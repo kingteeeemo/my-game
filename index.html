@@ -210,6 +210,7 @@ body.cineui .hud,body.cineui #mini,body.cineui .feed,body.cineui #stageChip,body
 .uqi .tx{display:flex;flex-direction:column;gap:2px;min-width:0}.uqi b{font:800 14.5px var(--ko)}.uqi small{font:600 12px/1.35 var(--ko);color:#cfc5b4}.uqi em{font:700 10.5px var(--ko);font-style:normal;color:#ff9a8a}
 .uqi i{position:absolute;right:10px;top:8px;font:800 10.5px var(--ko);font-style:normal;color:var(--rc)}.uqoff{align-self:center}.uqn{margin:6px 0;font:600 13px var(--ko);color:#a89e8c;text-align:center}
 #sxTabs button[hidden]{display:none}
+#grdB{position:fixed;left:50%;top:calc(150px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:40;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:5px}#grdB .gp{display:flex;align-items:center;gap:7px;white-space:nowrap;padding:7px 14px 7px 11px;border-radius:99px;background:rgba(22,20,14,.78);border:1px solid rgba(255,214,120,.65);color:#ffe9a8;font:600 13px/1 inherit;box-shadow:0 2px 14px rgba(0,0,0,.5),0 0 12px rgba(255,214,120,.25)}#grdB .gp span{color:#d9cfae;font-weight:500}#grdB .gbar{width:150px;height:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}#grdB .gbar i{display:block;height:100%;background:linear-gradient(90deg,#ffcf6a,#ffe9a8)}
 </style></head><body>
 <title>루멘하르</title>
 <meta name="claude:viewport-fit-sides" content="cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="루멘하르">
@@ -5427,9 +5428,10 @@ function egRunAsk(yes,no){const B='color:var(--ink)',pts=mutPts(S.mutRun||{}),n=
 function leaveTown(force){if(!inTown)return;if(TALK){afterTalk(()=>leaveTown(force));return}/* v1086 */if(!force&&!ldBusy&&egRun()){egRunAsk(()=>leaveTown(true),()=>{egDrop();openStage()});return}if(ptOn()&&!ptUse(S.tier)){toast('도전 횟수를 모두 썼습니다','위험도를 다시 열어야 들어갈 수 있습니다');openStage();return}S.egFresh=0;if(!force&&!ldBusy&&stRetryAsk()){const lb=S.ch===LAST&&S.phase===3;askConfirm(`${S.ch+1}장 · ${CH[S.ch].n}`,`<b style="color:var(--ink)">이어하기</b> · 떠났던 자리에서${lb?' 최종 결전을':', 보스 체력도 그대로'} 이어서 합니다.<br><b style="color:var(--ink)">재도전</b> · 이 장을 처음부터 다시 합니다. 길 처음 자리에서 시작하고 몬스터·보스가 모두 다시 나옵니다.`,'이어하기',()=>leaveTown(true),'재도전',()=>{stRetry();leaveTown(true)});return}inTown=false;toastOff();$('npcAct').hidden=true;fldFix();const f0=S.fld;mapLoad(mapTitle(),'사냥터로 이동합니다',()=>{const f=f0;setMap(true);applyTheme();resetWorld();if(f)applyFld(f,false)},()=>{guardOn();
   stageBanner()/* v626: 배너와 겹치는 토스트(지역 · 위험도 / 사냥터로 돌아왔습니다) 삭제 */})}
 /* v1119: 마을에서 사냥터로 들어가면 움직이거나 공격하기 전까지 무적(최대 30초) */
-function guardOn(){P.grd={t:30,x:null,z:0};P.inv=Math.max(P.inv,.6)}
-function guardOff(){if(!P.grd)return;P.grd=null;if(P.inv<=.7)P.inv=Math.min(P.inv,.3)}
-function guardTick(dt){const g=P.grd;if(!g)return;if(inTown||P.hp<=0){P.grd=null;return}if(ldBusy||TALK||paused())return;if(g.x===null){g.x=P.pos.x;g.z=P.pos.z;return}g.t-=dt;if(g.t<=0||Math.hypot(P.pos.x-g.x,P.pos.z-g.z)>.08||P.spin>0||P.cast||P.swing>0){guardOff();return}P.inv=Math.max(P.inv,.6)}
+function guardUi(on,r){let e=document.getElementById('grdB');if(!on){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='grdB';e.innerHTML='<div class="gp"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><b>무적</b><span>· 움직이거나 공격하면 해제</span></div><div class="gbar"><i></i></div>';document.body.appendChild(e)}e.querySelector('i').style.width=Math.max(0,Math.min(1,r))*100+'%'}
+function guardOn(){P.grd={t:30,x:null,z:0};P.inv=Math.max(P.inv,.6);guardUi(true,1)}
+function guardOff(){guardUi(false);if(!P.grd)return;P.grd=null;if(P.inv<=.7)P.inv=Math.min(P.inv,.3)}
+function guardTick(dt){const g=P.grd;if(!g)return;if(inTown||P.hp<=0){P.grd=null;guardUi(false);return}if(ldBusy||TALK||paused())return;if(g.x===null){g.x=P.pos.x;g.z=P.pos.z;return}g.t-=dt;if(g.t<=0||Math.hypot(P.pos.x-g.x,P.pos.z-g.z)>.08||P.spin>0||P.cast||P.swing>0){guardOff();return}P.inv=Math.max(P.inv,.6);guardUi(true,g.t/30)}
 function toggleTown(){inTown?leaveTown():goTown()}
 /* v131: 마을에서는 아이콘·글자를 「사냥터」(검)로 — PC 상단 버튼 포함 */
 const TOWN_SVG='<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',HUNT_SVG='<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M14.5 6.5L18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/><path d="M3 19l2 2"/>';
@@ -10210,7 +10212,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1127';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1128';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
