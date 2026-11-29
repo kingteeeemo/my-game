@@ -8405,7 +8405,7 @@ const RR_MAX=CUR_MAX,RR_TIER=40;function rrAdd(n){capAdd('rr',n,'윤회의 불�
 const rollN=x=>Math.floor(x)+(Math.random()<x%1?1:0);
 function dropEss(e){if(S.ch<NCH){/* v1013: 1~10장 광휘의 파편 — 모든 장 동일, 위험도 1 드롭 확률(정수 기대값 × 위험도 1 보정 1.0) */const n0=rollN((e.final||e.gate?5:[.015,.12,.5,3][e.rank])*.3);if(n0>0)lumiAdd(uqOn('greed')?rollN(n0*nsGain('gLumi')):n0);return}/* v209: 잿불 정수는 엔드게임(위험도 모드)에서만 */const tb=S.ch>=NCH?1+.03*Math.min(oT(S.tier),30):1;/* v131: 위험도 30부터 정수 드롭 고정 */
   /* v35: 드롭량 70% 감소 (기대 개수 ×0.3, 소수점은 확률로) */
-  const ex=(e.final||e.gate?5:[.015,.12,.5,3][e.rank])*tb*.3*mutM(),RR_K=.05/* v865: 정수 기대량 × 0.05 */,n=rollN(ex);for(let i=0,m=rollN(ex*nsGain('gEss'));i<m;i++)dropEssAt(e.pos,1);/* v520: 정수 획득량 옵션 */
+  const ex=(e.final||e.gate?5:[.015,.12,.5,3][e.rank])*tb*.09/* v1142: 정수 기대량 현재의 30% (.3→.09) */*mutM(),RR_K=.05/* v865: 정수 기대량 × 0.05 */,n=rollN(ex);for(let i=0,m=rollN(ex*nsGain('gEss'));i<m;i++)dropEssAt(e.pos,1);/* v520: 정수 획득량 옵션 */
   /* v508: 광휘의 파편(외형 재화) — 잿불 정수와 같은 확률로 같이 떨어짐, 소지 한도 1000 */
   if(n>0)lumiAdd(uqOn('greed')?rollN(n*nsGain('gLumi')):n);
   /* v520: 윤회의 불씨(옵션 리롤 화폐) — 위험도 40부터, 정수와 같은 확률 · 윤회의 불씨 획득량 옵션 적용 */
@@ -8497,7 +8497,7 @@ function riftWave(n){const Z=RZ,W=RIFT.wave[n-1];Z.wave=n;const list=[...Array(W
   Z.wT=0;Z.sp=list.length;list.forEach((rk,i)=>later(i/list.length*4,()=>{Z.sp--;if(RZ===Z&&Z.st==='on'){const e=riftMob(Z.gates[i%Z.gates.length],rk,W.hp);e.rw=n}}));/* v459: 모든 웨이브 몹은 4초에 걸쳐 등장 */
   for(const q of Z.gates)ringFx(q,2,0xc060ff,.4);
   riftBig(`<small>WAVE ${n}/6</small><b style="font-size:clamp(24px,6vmin,40px)">${n===6?'마지막 웨이브':`${n}웨이브`}</b>`,1.4)}
-function riftAcc(e){const A=RZ.acc,tb=1+.03*Math.min(oT(S.tier),30),ex=[.015,.12,.5,3][e.rank]*tb*.3;A.k++;A.g+=goldOf(e)*RIFT.goldK*(1+(NSX.gold||0));{const n=rollN(ex);A.e+=rollN(ex*nsGain('gEss'));A.l=(A.l||0)+n;A.r=(A.r||0)+rollN(ex*nsGain('gReroll'))}
+function riftAcc(e){const A=RZ.acc,tb=1+.03*Math.min(oT(S.tier),30),ex=[.015,.12,.5,3][e.rank]*tb*.09/* v1142 */;A.k++;A.g+=goldOf(e)*RIFT.goldK*(1+(NSX.gold||0));{const n=rollN(ex);A.e+=rollN(ex*nsGain('gEss'));A.l=(A.l||0)+n;A.r=(A.r||0)+rollN(ex*nsGain('gReroll'))}
   if(Math.random()<pouchP())dropPouch(e.pos,pouchAmt(oT(S.tier)),false,'acc');/* v407: 주머니는 빛기둥·끌려오는 연출 그대로, 알림 없이 정산에만 합산 */
   /* v892: 전설 골드 주머니 제거 */
   emit(PADD,{x:e.pos.x,y:1,z:e.pos.z,vy:2.5,life:.5,s0:.6,s1:.15,c0:0xffe080,c1:0xffa020,a:.9,tex:1})}/* 처치 시 금빛 불티만 — 실제 지급은 끝날 때 한 번에 */
@@ -10322,7 +10322,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1141';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1142';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
