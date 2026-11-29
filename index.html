@@ -2629,7 +2629,8 @@ function reconcile(s){if(s&&s.lvConv&&!s.lvConv.free2){s.lvConv.free2=1;s.clr=0;
   if(s.stats&&'vit' in s.stats){s.stats.str=(s.stats.str||0)+s.stats.vit;delete s.stats.vit}
   if(s.autoStat==='vit')s.autoStat='str';s.statV=3;
 }
-function parseSave(raw){try{const s=JSON.parse(raw);if(s&&(Array.isArray(s.picks)||s.sk)&&s.cls){migrate(s);reconcile(s);if(!s.inv)s.inv=[];if(!s.eq)s.eq={};/* 없어진 옵션(적중 시 생명력 등)은 아이템에서 제거 */for(const it of [...s.inv,...Object.values(s.eq)])if(it&&it.opts)it.opts=it.opts.filter(o=>OPT[o.k]&&(!OPT[o.k].slots||OPT[o.k].slots.includes(it.slot)));for(const k of EQS)if(!(k in s.eq))s.eq[k]=null;if(!s.pots){const o=s.pot||{hp:3,mp:3};s.pots={hp:{s:0,m:o.hp||0,l:0},mp:{s:0,m:o.mp||0,l:0}};delete s.pot}if(!s.gold)s.gold=0;return s}}catch(e){}return null}
+const CUT1171={fish:{ess:.27,rr:.27,seal:.14},'응곤':{ess:.27,rr:.27,seal:.14}};/* v1171: 현재 드랍 ÷ 직전(v1143~1160) 드랍 — 정수·불씨 0.27, 인장 0.14 */
+function parseSave(raw){try{const s=JSON.parse(raw);if(s&&(Array.isArray(s.picks)||s.sk)&&s.cls){migrate(s);reconcile(s);/* v1171: 드랍 하향 이전에 재화를 많이 모은 두 캐릭터(fish·응곤)만 보유 정수·불씨·인장을 드랍 하향 비율만큼 1회 감축(쓴 재화·광휘·장비는 그대로) */if(!s.cut1171&&!s.test&&!s.demo&&s.nick&&CUT1171[String(s.nick).trim().toLowerCase()]){s.cut1171=1;for(const it of [...(s.inv||[]),...Object.values(s.eq||{})])if(it)it.bound=1;/* 지금 가진 장비는 귀속(창고 이동 불가) */for(const k of ['ess','rr','seal'])if(s[k]>0)s[k]=Math.round(s[k]*CUT1171[String(s.nick).trim().toLowerCase()][k])}if(!s.inv)s.inv=[];if(!s.eq)s.eq={};/* 없어진 옵션(적중 시 생명력 등)은 아이템에서 제거 */for(const it of [...s.inv,...Object.values(s.eq)])if(it&&it.opts)it.opts=it.opts.filter(o=>OPT[o.k]&&(!OPT[o.k].slots||OPT[o.k].slots.includes(it.slot)));for(const k of EQS)if(!(k in s.eq))s.eq[k]=null;if(!s.pots){const o=s.pot||{hp:3,mp:3};s.pots={hp:{s:0,m:o.hp||0,l:0},mp:{s:0,m:o.mp||0,l:0}};delete s.pot}if(!s.gold)s.gold=0;return s}}catch(e){}return null}
 function otherChars(){for(let i=0;i<SLOTS;i++){if(i===curSlot)continue;try{const d=parseSave(localStorage.getItem(slotKey(i)));if(d&&d.cls&&!d.test)return true}catch(e){}}return false}/* v451: 다른 슬롯에 캐릭터가 있으면 튜토리얼·가이드 없음 */
 function readSlot(i){try{return parseSave(localStorage.getItem(slotKey(i)))}catch(e){return null}}
 /* v344: 계정 공유 — 골드·위험도 해금(maxTier·관문 gates)은 모든 슬롯이 같이 씀. localStorage 'ember-sanctum-acct'에 저장하고, 슬롯을 열 때 불러와 덮어쓰고 저장할 때마다 되돌려 씀.
@@ -9336,7 +9337,7 @@ function renderStash2(){const d=stashD,side=stashSide,cur=stashTab==='cur',src=c
   const one=!cur&&picks.length===1?src.find(x=>x.id===picks[0]):null,sd=stashSide;
   const ctile=(x,s)=>{const on=picks.includes(x.id);return `<button class="tile ctile${on?' sel':''}${sd&&sd!==s?' dim':''}" data-pick="${s},${x.id}" style="--tc:#6a6a78">${ci(x.ic)}<b>${x.v>=1e29?'∞':x.v.toLocaleString('ko-KR')}</b><small>${x.n}</small>${on&&stashMulti?'<span class="chk">✓</span>':''}</button>`};
   const clist=s=>{const l=stashCurList(s);return l.length?l.map(x=>ctile(x,s)).join(''):'<p class="hint" style="grid-column:1/-1;margin:6px 0">재화가 없어요</p>'};
-  const tile=(it,s)=>{const on=picks.includes(it.id);return `<button class="tile${on?' sel':''}${sd&&sd!==s?' dim':''}" data-pick="${s},${it.id}" style="border-color:${NT_C[it.tier]||'#555'};--tc:${NT_C[it.tier]||'#555'}">${ico(icoSlot(it.slot,it))}<small>${it.tier}티어</small>${on&&stashMulti?'<span class="chk">✓</span>':''}</button>`};
+  const tile=(it,s)=>{const on=picks.includes(it.id);return `<button class="tile${on?' sel':''}${sd&&sd!==s?' dim':''}" data-pick="${s},${it.id}" style="border-color:${NT_C[it.tier]||'#555'};--tc:${NT_C[it.tier]||'#555'}">${ico(icoSlot(it.slot,it))}<small>${it.tier}티어${it.bound?' 귀속':''}</small>${on&&stashMulti?'<span class="chk">✓</span>':''}</button>`};
   const mv=!picks.length?'옮기기':`${picks.length}개 ${sd==='s'?'가방으로 빼내기':'창고에 넣기'}`;
   let h=`<div class="shead"><div><h2>창고</h2></div><div class="shbtn"><button class="ghost sx" data-ns="expand">+5칸 <span class="gp">${stashCost(d.cap)>=1e8?(stashCost(d.cap)/1e8).toLocaleString("ko-KR")+"억":fmtG(stashCost(d.cap))}G</span></button><button class="close" data-ns="close">닫기</button></div></div>
   <div class="sttabs"><button class="${cur?'':'on'}" data-sttab="eq">장비</button><button class="${cur?'on':''}" data-sttab="cur">재화</button></div>
@@ -9606,7 +9607,7 @@ function disDlgHtml(){if(!disDlg)return'';const C=DIS_CAT[disCat],pic=disPicH();
     <div class="dab"><button class="dno" data-${one?'dcancel':'dcvback'}="1">${one?'취소':'이전'}</button><button class="dyes" data-dcvgo="1" ${L?'':'disabled'}>확인</button></div></div></div>`}
   if(disDlg.t==='cvr'){const R=disDlg;/* v1159: 변환 결과 — 가방처럼 5칸씩 배치, 장비를 누르면 옵션 줄 수 */
     return `<div class="dov dovr"><div class="drw"><div class="drt"><svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><path d="M32 4l5 17 17 5-17 5-5 17-5-17-17-5 17-5z" fill="#f4f0e6"/><path d="M50 40l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#e8dcc4"/></svg><h2>변환 완료</h2><small>${C.n} 장비 ${R.items.length}개를 얻었습니다</small></div>
-    <div class="cvgrid">${R.items.map((it,i)=>`<button class="tile cvt" data-cvi="${i}" style="border-color:${NT_C[it.tier]};--tc:${NT_C[it.tier]};--i:${Math.min(i,40)}">${it.lock?'<span class="lk">'+LKI()+'</span>':''}${ico(icoSlot(it.slot,it))}<small>${it.tier}티어</small></button>`).join('')}</div>
+    <div class="cvgrid">${R.items.map((it,i)=>`<button class="tile cvt" data-cvi="${i}" style="border-color:${NT_C[it.tier]};--tc:${NT_C[it.tier]};--i:${Math.min(i,40)}">${it.lock?'<span class="lk">'+LKI()+'</span>':''}${ico(icoSlot(it.slot,it))}<small>${it.tier}티어${it.bound?' 귀속':''}</small></button>`).join('')}</div>
     <p class="cvhint">장비를 누르면 옵션 줄 수를 보고 잠글 수 있어요</p>
     <button class="dyes dok" data-dok="1">확인</button></div></div>`}
   if(disDlg.t==='cb'){const P=disCbPlan(),r=P.rows[0]||{t:disMk,have:0,run:0},rs0=C.sl[0]==='weapon'?'weapon':C.sl[0]==='helm'?'armor':'amulet';
@@ -9922,8 +9923,8 @@ function nsClick(b){const a=b.dataset.ns;
     if(a==='multi'){stashMulti=!stashMulti;if(!stashMulti)stashPicks=stashPicks.slice(0,1);renderStash();return}
     if(stashTab==='cur'){const dir=stashSide==='s'?'out':'in';stashPicks.slice().forEach(id=>stashCurMove(dir,id.slice(2)));stashPicks=[];stashSide=null;renderStash();return}
     const inM=stashSide!=='s',from=inM?S.inv:stashD.items,to=inM?stashD.items:S.inv,cap=inM?stashD.cap:bagCap();let n=0;
-    for(const id of stashPicks){if(to.length>=cap)break;const i=from.findIndex(x=>x.id===id);if(i<0)continue;to.push(from.splice(i,1)[0]);n++}
-    if(n<stashPicks.length)toast('공간 부족',`${inM?'창고':'가방'}가 가득 차 ${n}개만 옮겼습니다`);stashPicks=[];stashSide=null;stashSave();save();renderStash();return}
+    let nb=0;for(const id of stashPicks){if(to.length>=cap)break;const i=from.findIndex(x=>x.id===id);if(i<0)continue;if(inM&&from[i].bound){nb++;continue}to.push(from.splice(i,1)[0]);n++}if(nb)toast('귀속 장비',`귀속 장비 ${nb}개는 창고에 넣을 수 없습니다`);
+    if(n+nb<stashPicks.length)toast('공간 부족',`${inM?'창고':'가방'}가 가득 차 ${n}개만 옮겼습니다`);stashPicks=[];stashSide=null;stashSave();save();renderStash();return}
   if(a==='move'&&stashOpen){const from=stashSrc==='s'?stashD.items:S.inv,to=stashSrc==='s'?S.inv:stashD.items,cap=stashSrc==='s'?bagCap():stashD.cap,i=from.findIndex(x=>x.id===stashSel);
     if(i<0)return;if(to.length>=cap){toast('공간 부족',stashSrc==='s'?'가방이 가득 찼습니다':'창고가 가득 찼습니다');return}to.push(from.splice(i,1)[0]);stashSel=null;stashSave();save();renderStash();return}
   if(a==='expand'&&stashOpen){const c=stashCost(stashD.cap);if(S.gold<c){toast('골드 부족',`${fmtG(c)}G가 필요합니다`);return}S.gold-=c;stashD.cap+=5;stashSave();save();renderStash();return}
@@ -10397,7 +10398,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1170';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1171';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11408,7 +11409,7 @@ function ivCardNS(it,role,L,oth){const bl=it.lines.find(l=>l.b),os=it.lines.filt
   const col=(a,c,lab)=>`<div class="ivcol2"><div class="ivch ${c}">${lab}</div>${a.length?a.map(row).join(''):'<div class="ivo none">—</div>'}</div>`;
   const pwc=role==='sel'&&!it.uid?pwChip(it):'';
   return `<div class="ivc ${role} ns3${it.tier<=2?' tpx':''}${pwc?' haspw':''}" style="--tc:${NT_C[it.tier]}"><span class="ivlab">${role==='cur'?'현재 장착':'선택한 아이템'}</span>${pwc}<span class="k">${SLOTEN[it.slot]} · ${SLOTN[it.slot]}${L?` · 강화 +${L}`:''}</span>
-    <b class="ivn" style="color:${NT_C[it.tier]}">${it.name}</b><span class="ivs">${it.tier}티어 · ${it.slot==='weapon'?wcN(it.wc):it.bt?NBT[it.bt]:SLOTN[it.slot]}${it.slot==='weapon'&&it.wc!==bc(S.cls)?' · 착용 불가':''}</span>
+    <b class="ivn" style="color:${NT_C[it.tier]}">${it.name}</b><span class="ivs">${it.tier}티어${it.bound?" · 귀속":""} · ${it.slot==='weapon'?wcN(it.wc):it.bt?NBT[it.bt]:SLOTN[it.slot]}${it.slot==='weapon'&&it.wc!==bc(S.cls)?' · 착용 불가':''}</span>
     ${bl?`<div class="ivfx"><span class="lb">고정 옵션</span><div class="fv"><span>${ivName(bl.k,it.slot,it)}</span><b>${nFmt(bl.k,bl.v*nLineMul(bl,L))}</b>${bd}</div>${L?`<small>강화 +${L} 적용 · 기본 ${nFmt(bl.k,bl.v)}</small>`:''}</div>`:''}
     ${it.uid?`<div class="ivseals"><div class="ivseal"><b>?</b>기본 옵션<small>미확인</small></div><div class="ivseal"><b>?</b>특수 옵션<small>미확인</small></div></div>`:`<div class="ivcols${it.idT&&Date.now()-it.idT<1500?' reveal':''}">${col(os,'a','기본 옵션')}${col(xs,'s','특수 옵션')}</div>`}</div>`}
 function ivCard(it,role,other){
