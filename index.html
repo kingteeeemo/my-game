@@ -1856,8 +1856,35 @@ async function doLogout(silent){
   try{await auth.signOut()}catch(e){}
   location.reload()}
 
-window.clRow=()=>{if(!CL.id)return'';const t=CL.lastSync?new Date(CL.lastSync).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'';return`<div class="clrow"><span>☁ <b>${esc(CL.id)}</b> · ${CL.offline?'오프라인':CL.synced||CL.lastSync?'클라우드 저장 중'+(t?' · '+t+' 동기화':''):'연결 중'}</span><button id="clOut">로그아웃</button></div>`};
-document.addEventListener('click',e=>{if(e.target&&e.target.id==='clOut')doLogout()});
+window.clRow=()=>{if(!CL.id)return'';const t=CL.lastSync?new Date(CL.lastSync).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'';return`<div class="clrow"><span>☁ <b>${esc(CL.id)}</b> · ${CL.offline?'오프라인':CL.synced||CL.lastSync?'클라우드 저장 중'+(t?' · '+t+' 동기화':''):'연결 중'}</span><span style="display:flex;gap:6px"><button id="clPwBtn">비밀번호 변경</button><button id="clOut">로그아웃</button></span></div>`};
+document.addEventListener('click',e=>{if(!e.target)return;if(e.target.id==='clOut')doLogout();else if(e.target.id==='clPwBtn')showChangePw()});
+
+/* v1119: 로그인한 상태에서 비밀번호 변경 (현재 비밀번호 확인 후 새 비밀번호로) */
+function showChangePw(msg,done){
+  show(head('비밀번호 변경')+(done?`<p class="hint">비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 써 주세요.</p><button class="primary" id="cpOk">확인</button>`:`<p class="hint">현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿔요.</p>
+<input class="clin" id="cpCur" type="password" placeholder="현재 비밀번호" autocomplete="current-password">
+<input class="clin" id="cpNew" type="password" placeholder="새 비밀번호 (6자 이상)" autocomplete="new-password">
+<input class="clin" id="cpNew2" type="password" placeholder="새 비밀번호 확인" autocomplete="new-password">
+<div class="clmsg" id="cpMsg">${msg?esc(msg):''}</div>
+<button class="primary" id="cpGo">비밀번호 변경</button>
+<button class="clsub" id="cpCancel">취소</button>`));
+  if(done){$c('cpOk').onclick=hide;return}
+  $c('cpCancel').onclick=hide;$c('cpGo').onclick=changePw;
+  box.querySelectorAll('.clin').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')changePw()}))}
+async function changePw(){
+  const cur=$c('cpCur').value||'',nw=$c('cpNew').value||'',msg=t=>{$c('cpMsg').textContent=t};
+  if(!cur)return msg('현재 비밀번호를 입력해 주세요.');
+  if(nw.length<6)return msg('새 비밀번호는 6자 이상이어야 해요.');
+  if(nw!==$c('cpNew2').value)return msg('새 비밀번호 확인이 달라요.');
+  if(nw===cur)return msg('현재 비밀번호와 다른 비밀번호를 정해 주세요.');
+  const u=auth&&auth.currentUser;if(!u)return msg('로그인 정보를 찾을 수 없어요. 다시 로그인해 주세요.');
+  $c('cpGo').disabled=true;msg('');
+  try{
+    await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(CL.id+DOM,cur));
+    await u.updatePassword(nw);
+    showChangePw('',true)}
+  catch(e){const c=e&&e.code,m={'auth/invalid-credential':'현재 비밀번호가 맞지 않아요.','auth/wrong-password':'현재 비밀번호가 맞지 않아요.','auth/weak-password':'새 비밀번호는 6자 이상이어야 해요.','auth/too-many-requests':'시도가 너무 많아요. 잠시 후 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.','auth/requires-recent-login':'보안을 위해 다시 로그인한 뒤 시도해 주세요.'};
+    showChangePw(m[c]||'변경에 실패했어요. ('+(c||e)+')')}}
 
 /* ---------- 시작 ---------- */
 function start(){
@@ -10159,7 +10186,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1118';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1119';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
