@@ -5424,8 +5424,12 @@ function egRunAsk(yes,no){const B='color:var(--ink)',pts=mutPts(S.mutRun||{}),n=
   /* v1090: 이어서 하기 / 새로 시작 — 버튼에 무엇이 일어나는지 적고, 새로 시작은 한 번 더 확인 */
   const fresh=()=>askConfirm('정말 새로 시작할까요?',`<b style="${B}">위험도 ${S.tier} · ${EGMAPS[egMapFor(S.tier)].n}</b><br>처치 ${n.toLocaleString('ko-KR')} / ${tkFor(S.tier).toLocaleString('ko-KR')} 진행도가 <b style="${B}">사라집니다.</b><br>위험도와 변이를 새로 골라 입장하며${on?` 도전 횟수는 <b style="${B}">${PZ_N} / ${PZ_N}</b>으로 새로 시작합니다.`:'.'}${mutOpen()?'<br>변이 입장료는 다시 냅니다.':''}`,'새로 시작',no,'돌아가기',()=>egRunAsk(yes,no));
   askConfirm('진행 중인 사냥터가 있습니다',`<b style="${B}">위험도 ${S.tier} · ${EGMAPS[egMapFor(S.tier)].n}</b><br>처치 ${n.toLocaleString('ko-KR')} / ${tkFor(S.tier).toLocaleString('ko-KR')} · ${pts?`변이 ×${mutRw(pts).toFixed(2)}`:'변이 없음'}${on?`<br>남은 도전 횟수 <b style="${B}">${L}</b> / ${PZ_N}`:''}`,`이어서 하기${on?`<br><small>도전 횟수 1 차감 (${L} → ${Math.max(0,L-1)})</small>`:''}`,yes,'새로 시작<br><small>진행도 삭제</small>',fresh)}
-function leaveTown(force){if(!inTown)return;if(TALK){afterTalk(()=>leaveTown(force));return}/* v1086 */if(!force&&!ldBusy&&egRun()){egRunAsk(()=>leaveTown(true),()=>{egDrop();openStage()});return}if(ptOn()&&!ptUse(S.tier)){toast('도전 횟수를 모두 썼습니다','위험도를 다시 열어야 들어갈 수 있습니다');openStage();return}S.egFresh=0;if(!force&&!ldBusy&&stRetryAsk()){const lb=S.ch===LAST&&S.phase===3;askConfirm(`${S.ch+1}장 · ${CH[S.ch].n}`,`<b style="color:var(--ink)">이어하기</b> · 떠났던 자리에서${lb?' 최종 결전을':', 보스 체력도 그대로'} 이어서 합니다.<br><b style="color:var(--ink)">재도전</b> · 이 장을 처음부터 다시 합니다. 길 처음 자리에서 시작하고 몬스터·보스가 모두 다시 나옵니다.`,'이어하기',()=>leaveTown(true),'재도전',()=>{stRetry();leaveTown(true)});return}inTown=false;toastOff();$('npcAct').hidden=true;fldFix();const f0=S.fld;mapLoad(mapTitle(),'사냥터로 이동합니다',()=>{const f=f0;setMap(true);applyTheme();resetWorld();if(f)applyFld(f,false)},()=>{
+function leaveTown(force){if(!inTown)return;if(TALK){afterTalk(()=>leaveTown(force));return}/* v1086 */if(!force&&!ldBusy&&egRun()){egRunAsk(()=>leaveTown(true),()=>{egDrop();openStage()});return}if(ptOn()&&!ptUse(S.tier)){toast('도전 횟수를 모두 썼습니다','위험도를 다시 열어야 들어갈 수 있습니다');openStage();return}S.egFresh=0;if(!force&&!ldBusy&&stRetryAsk()){const lb=S.ch===LAST&&S.phase===3;askConfirm(`${S.ch+1}장 · ${CH[S.ch].n}`,`<b style="color:var(--ink)">이어하기</b> · 떠났던 자리에서${lb?' 최종 결전을':', 보스 체력도 그대로'} 이어서 합니다.<br><b style="color:var(--ink)">재도전</b> · 이 장을 처음부터 다시 합니다. 길 처음 자리에서 시작하고 몬스터·보스가 모두 다시 나옵니다.`,'이어하기',()=>leaveTown(true),'재도전',()=>{stRetry();leaveTown(true)});return}inTown=false;toastOff();$('npcAct').hidden=true;fldFix();const f0=S.fld;mapLoad(mapTitle(),'사냥터로 이동합니다',()=>{const f=f0;setMap(true);applyTheme();resetWorld();if(f)applyFld(f,false)},()=>{guardOn();
   stageBanner()/* v626: 배너와 겹치는 토스트(지역 · 위험도 / 사냥터로 돌아왔습니다) 삭제 */})}
+/* v1119: 마을에서 사냥터로 들어가면 움직이거나 공격하기 전까지 무적(최대 30초) */
+function guardOn(){P.grd={t:30,x:null,z:0};P.inv=Math.max(P.inv,.6)}
+function guardOff(){if(!P.grd)return;P.grd=null;if(P.inv<=.7)P.inv=Math.min(P.inv,.3)}
+function guardTick(dt){const g=P.grd;if(!g)return;if(inTown||P.hp<=0){P.grd=null;return}if(ldBusy||TALK||paused())return;if(g.x===null){g.x=P.pos.x;g.z=P.pos.z;return}g.t-=dt;if(g.t<=0||Math.hypot(P.pos.x-g.x,P.pos.z-g.z)>.08||P.spin>0||P.cast||P.swing>0){guardOff();return}P.inv=Math.max(P.inv,.6)}
 function toggleTown(){inTown?leaveTown():goTown()}
 /* v131: 마을에서는 아이콘·글자를 「사냥터」(검)로 — PC 상단 버튼 포함 */
 const TOWN_SVG='<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',HUNT_SVG='<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M14.5 6.5L18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/><path d="M3 19l2 2"/>';
@@ -8669,7 +8673,7 @@ function retStart(p){const pp=p.m.position,dx=P.pos.x-pp.x,dz=P.pos.z-pp.z,l=Mat
   p.vx=dx/l*p.speed;p.vz=dz/l*p.speed;p.life=(l+(p.rng||12))/p.speed;p.back=true;p.park=false;p.hit=new Set();p.pierce=999;p.chain=0;p.split=null;p.dmg*=p.ret;p.ret=0;p.home=false}
 /* v128: 기본 공격도 스킬과 같은 방식 — 쿨타임의 25%(최대 0.3초) 시전 후 발동, 누를 때마다 한 번만 */
 function basicAttack(){
-  if(P.cast||P.mv||knAppr)return;
+  if(P.cast||P.mv||knAppr)return;guardOff();
   const b=C().basic,cd0=b==='melee'?.42:b==='arrow'?.45:.55;let cd=cd0*cdMul(),ct=Math.min(.3,CAST_K*cd);const ct0=Math.min(.3,CAST_K*cd0);
   if(NS()){/* v726: 기본 공격도 주력 스킬과 같은 쿨타임·시전 시간(가속·장비 반영) */const id=C().skills[0],st=skillStats(id),h=1-hasteP()*gl(id,'haste');
     if(SK[id].kind==='whirl'){cd=nsAct(h);ct=castTime(id,{...st,cd})}else{cd=st.cd;ct=castTime(id,st)}}
@@ -9760,7 +9764,7 @@ function nsWhirlTick(dt){if(knAppr)return false;const id=S&&S.cls?C().skills[0]:
     P.wSfxT=(P.chan?P.wSfxT||0:0)-dt;if(P.wSfxT<=0){P.wSfxT=.36;SFX.p('whirl')}}
   const fl=g2('flame');if(fl&&P.flameT<=0){const f=flameSt(fl);P.flameT=S.demo?.25:nsCd(CD_U*h,h);/* v752: 시연에서는 화염 폭발이 초당 4번 */FLAME_SW=st.radius||6;explode({x:P.pos.x,z:P.pos.z},baseDmg()*st.dmg*f.m,null,st.radius,whIce(),st.bossK);FLAME_SW=0}
   P.chan=true;return true}
-function castSkill(slot){if(knAppr)return;/* v590: 다리를 건너는 동안 스킬·물약·구르기 불가 */
+function castSkill(slot){if(knAppr)return;guardOff();/* v590: 다리를 건너는 동안 스킬·물약·구르기 불가 */
   const id=C().skills[slot==='s1'?0:1],b=SK[id],st=skillStats(id),base=baseDmg();if(b.kind==='purge'||NS()&&(b.kind==='whirl'||b.kind==='ray'))return;/* v484: 채널링은 nsWhirlTick / v882: 빛의 광선은 nsRayTick */
   const cost=mpCost(id);
   if(!(S.test&&S.testMp)&&P.mp<cost){if(P.mpWarn<=0){toast('마나가 부족합니다','기본 공격으로 싸웁니다');P.mpWarn=4}if(!P.cast&&!P.mv&&P.cd.atk<=0&&P.spin<=0&&!inTown)basicAttack();return}/* v439: 마나가 없으면 스킬 버튼으로 기본 공격 */
@@ -10206,7 +10210,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1125';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1126';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -12395,7 +12399,7 @@ function update(dt){try{cosTick(dt);uqTick(dt)}catch(e){console.error('[cos]',e)
   if(P.spin>0&&P.vortex){const V=P.vortex;for(const e of enemies){if(e.boss||e.rank>=3||e.rift)continue;const dx=P.pos.x-e.pos.x,dz=P.pos.z-e.pos.z,d=Math.hypot(dx,dz);
     if(d<V.r+e.r&&d>e.r+.7){const m=Math.min(V.sp*dt,d-e.r-.7);e.pos.x+=dx/d*m;e.pos.z+=dz/d*m}}}
   if(P.pois){const o=P.pois;if(!S.duel||P.hp<=0)P.pois=null;else{o.t-=dt;o.tk-=dt;if(o.tk<=0){o.tk+=.5;hurtPctRaw(o.pct);if(Math.random()<.9)emit(PADD,{x:P.pos.x,y:1,z:P.pos.z,vy:1.2,life:.4,s0:.5,s1:.1,c0:0x9aff5a,c1:0x2a5a10,a:.8,tex:1})}if(o&&o.t<=0)P.pois=null}}
-  if(nsShots.length)nsShotStep(dt);P.inv-=dt;P.swing-=dt;P.spin-=dt;P.dashT=(P.dashT||0)-dt;
+  if(nsShots.length)nsShotStep(dt);P.inv-=dt;P.swing-=dt;P.spin-=dt;P.dashT=(P.dashT||0)-dt;guardTick(dt);
   if(!inTown){
   /* v127: 스킬은 누를 때마다 한 번만 발동(꾹 눌러도 연발 없음) — 눌렀을 때 fireNow('s1')에서 처리 */
   if(!nsWhirlTick(dt)&&!nsRayTick(dt)&&!nsPurgeTick(dt)&&input.held.s1&&S.cls&&P.cd.s1<=0&&!P.cast&&!P.mv&&!inTown&&P.hp>0&&!paused())castSkill('s1');
