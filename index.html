@@ -7692,7 +7692,7 @@ function spawnGate(){const rt=mapKind==='route',a=rand(0,Math.PI*2),x=rt?ALTAR.x
   toast("관문 보스 출현",`${e.name} · 쓰러뜨리면 위험도 ${S.tier} 클리어`)}
 function gateClear(e){const t=e.gate;if(S.runClr)return;S.runClr=1;if(!S.test){const mp=mutPts(S.mutRun||{});if(mp>0&&mp*t>(S.mutBest||0)*(S.mutBestT||0)){S.mutBest=mp;S.mutBestT=t}}/* v1138·v1139: 랭킹용 — 변이 점수 = 변이 선택 점수 × 위험도, 클리어한 것 중 가장 큰 조합 */const first=!(S.gates||[]).includes(t);if(first)S.gates=(S.gates||[]).concat(t);
   for(let i=0;i<(first?2:1);i++)dropItem(e.pos,true,3);dropGold(e.pos,goldOf(e)*2);tele('gate',{g:t});
-  if(t>=10){const fb=t>=15&&Math.random()<.5?'maw':'knight';S.frag=S.frag||{};S.frag[fragK(fb)]=(S.frag[fragK(fb)]||0)+1;const fn=S.frag[fragK(fb)];feed(`${fragNm(fb)} +1 (${fn}개)`,fb==='maw'?'#b890ff':'#ffb050')}/* v1145: 보스 조각 — 위험도 10부터 검귀 조각, 15부터 아귀 조각도(검귀·아귀 반반) */
+  let fb=null,fn=0;if(t>=10){fb=t>=15&&Math.random()<.5?'maw':'knight';S.frag=S.frag||{};S.frag[fragK(fb)]=(S.frag[fragK(fb)]||0)+1;fn=S.frag[fragK(fb)];feed(`${fragNm(fb)} +1 (${fn}개)`,fb==='maw'?'#b890ff':'#ffb050')}/* v1145: 보스 조각 — 위험도 10부터 검귀 조각, 15부터 아귀 조각도(검귀·아귀 반반) */
   let msg='';if(t>=D_MAX){if(!S.d20){S.d20=1;msg='최고 위험도를 처음 돌파했습니다.'}if(S.maxTier<t+1){S.maxTier=t+1;msg=(msg?msg+' ':'')+`위험도 ${t+1}이(가) 열렸습니다.`}}/* v1137: 일반 모드도 · v1135: 위험도 20 이후는 끝없이 — 관문 보스를 넘을 때마다 다음 위험도 열림 */
   else if(lockNeed(t)){S.maxTier=Math.max(S.maxTier,t);msg=`위험도 ${t+1}은(는) <b style="color:${BLK[t].m==='u'?'#c890ff':'#ffd24a'}">${blkName(BLK[t])}</b>를 처치하면 열립니다.`}
   else if(S.maxTier<t+1){S.maxTier=t+1;msg=`위험도 ${t+1}이(가) 열렸습니다.`}
@@ -8316,7 +8316,7 @@ function ptDie(){if(ptDy)return;ptDy=1;if(mapKind==='route')rtDieMark();/* 돌�
 /* v1077: 위험도 클리어 배너 — 스토리 장 완료·쓰러짐 배너와 같은 형식(가운데 띠 + 아래 문구·버튼). 떠 있는 동안 게임 멈춤 */
 function gateBanner(t,msg,fb,fn,first){cinePause++;releaseAll();let done=0;const nm=EGMAPS[egMapFor(t)]?EGMAPS[egMapFor(t)].n:'',fc=fb==='maw'?'#b890ff':'#ffb050';
   $('clearSheet').innerHTML=`<div class="cban"><div class="cb-band"><div class="cb-l">${nm}${tpn(t)?' · '+tpn(t):''}</div><h1>위험도 ${t} 클리어</h1><div class="cb-s">${first?'첫 클리어 · 장비 2개':'관문 보스 처치'}</div></div>
-    <div class="cb-low">${msg?`<p>${msg}</p>`:''}<p><b style="color:${fc}">${fragNm(fb)} +1</b> · 보유 <b>${fn}</b>${fn>=BFRAG_N?'개 — 보스에 입장할 수 있습니다':` / ${BFRAG_N}개`}</p><p class="nx">재도전하면 처음부터 다시 · 보상도 다시 받습니다</p>
+    <div class="cb-low">${msg?`<p>${msg}</p>`:''}${fb?`<p><b style="color:${fc}">${fragNm(fb)} +1</b> · 보유 <b>${fn}</b>${fn>=BFRAG_N?'개 — 보스에 입장할 수 있습니다':` / ${BFRAG_N}개`}</p>`:''}<p class="nx">재도전하면 처음부터 다시 · 보상도 다시 받습니다</p>
     <div class="cb-2"><button class="ghost" id="gcRe">재도전</button><button class="primary" id="gcTown">마을로 이동</button></div></div></div>`;
   $('clear').hidden=false;const go=f=>{if(done)return;done=1;cinePause=Math.max(0,cinePause-1);$('clear').hidden=true;f()};
   let iv=0,t0=performance.now();const stop=()=>{clearInterval(iv);iv=0;document.removeEventListener('keydown',poke,true);$('clear').removeEventListener('pointerdown',poke,true)},
@@ -10322,7 +10322,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1145';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1146';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
