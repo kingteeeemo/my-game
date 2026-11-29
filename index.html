@@ -9260,9 +9260,9 @@ function nsPotUse(k){nsPotInit();if(P.cd.pot>0)return;if(!(P.pch[k]>0)){if(P.mpW
   P.pch[k]--;P.cd.pot=XP_CD;P.hot=P.hot||{};P.hot[k]=NPOT_T;if(k==='hp')dmgNum(P.pos,'회복','heal');else ringFx(P.pos,1.6,0x6a9aff,.35)}
 function nsPotTick(dt){if(P.xb)for(const id in P.xb)if(P.xb[id]>0)P.xb[id]-=dt;if(!P.hot)return;for(const k of ['hp','mp']){if(!(P.hot[k]>0))continue;const t=Math.min(dt,P.hot[k]);P.hot[k]-=dt;const f=npotP(k)*t/NPOT_T;
   if(k==='hp'){P.hp=Math.min(P.mhp,P.hp+P.mhp*f);if(P.esMax>0)P.es=Math.min(P.esMax,(P.es||0)+P.esMax*f)}else P.mp=Math.min(P.mmp,P.mp+P.mmp*f)}}
-const XP_KILL=100;/* v1023: 특수 물약은 몬스터 100마리 처치마다 1회(정예·유니크도 1마리로 셈) — 예전엔 생명력·마나 물약과 같은 40점(정예 3점·유니크 10점, 실제 약 11마리)마다 충전 */
+const XP_KILL=200;/* v1126: 생명력·마나 물약보다 적게 — 100→200마리(절반). 보스·정예 충전 경로도 절반(nsPotAdd) */ /* v1023: 특수 물약은 몬스터 100마리 처치마다 1회 */ /* v1023: 특수 물약은 몬스터 100마리 처치마다 1회(정예·유니크도 1마리로 셈) — 예전엔 생명력·마나 물약과 같은 40점(정예 3점·유니크 10점, 실제 약 11마리)마다 충전 */
 const xpAdd=n=>{xpInit();for(const id of XP_IDS)if(xpS().own[id])P.xch[id]=Math.min(xpMax(id),(P.xch[id]||0)+n*xpKillM(id))};
-const nsPotAdd=(n,noXp)=>{nsPotInit();for(const k of ['hp','mp'])P.pch[k]=Math.min(potMaxN(k),P.pch[k]+n);if(!noXp)xpAdd(n)};
+const nsPotAdd=(n,noXp)=>{nsPotInit();for(const k of ['hp','mp'])P.pch[k]=Math.min(potMaxN(k),P.pch[k]+n);if(!noXp){P.xbp=(P.xbp||0)+n;while(P.xbp>=2){P.xbp-=2;xpAdd(1)}}};/* v1126: 특수 물약은 보스 등 일괄 충전도 절반(2회분마다 1회) */
 function nsPotKill(e){if(e.duel||e.boss)return;nsPotInit();const mp=mutA('pot')?.5:1;P.pkp+=(e.rank>=2?10:e.rank===1?3:1)*mp;while(P.pkp>=NPOT_KILL){P.pkp-=NPOT_KILL;nsPotAdd(1,1)}P.xkp=(P.xkp||0)+mp;while(P.xkp>=XP_KILL){P.xkp-=XP_KILL;xpInit();xpAdd(1)}}
 function nsPotBoss(e,amt){if(e.dummy)return;const st=e.duel||e.boss?.2:.5;/* v1073: 결투 보스·엔드게임 보스(관문·메아리)는 체력 20%마다, 유니크는 50%마다 물약 1회 충전 */e.potAcc=(e.potAcc||0)+Math.min(amt,Math.max(0,e.hp+amt))/e.mhp;while(e.potAcc>=st){e.potAcc-=st;nsPotAdd(st<.5?3:1)}}/* v1074: 보스는 20%마다 3회 */
 /* v494: 충전식 물약 아이콘 — 최대 충전 횟수만큼 테두리를 나눠 남은 횟수만큼 밝게 */
@@ -10295,7 +10295,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1133';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1134';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
