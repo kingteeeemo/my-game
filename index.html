@@ -9676,6 +9676,8 @@ function cvPlay(it,t){const body=$('nsBody');if(!body){renderDis();return}disBus
   ov.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('#cxok')&&ov.classList.contains('dock'))cvClose(ov)});
   ov.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('dock'))cvClose(ov)})}
 function cvClose(ov){if(window.cvOv!==ov)return;window.cvOv=null;ov.classList.add('out');disT.push(setTimeout(()=>{ov.remove();disBusy=false;renderDis()},260*(window.DIS_TS||1)))}
+/* v1166: 창 안에서 단계가 바뀔 때(부위→개수) 창은 그대로 두고 안쪽만 교체 — 다시 불러오며 깜빡이지 않게 */
+function disDlgSwap(){const dk=document.querySelector('.dov .dask'),tmp=document.createElement('div');tmp.innerHTML=disDlgHtml();const nd=tmp.querySelector('.dask');if(dk&&nd)dk.innerHTML=nd.innerHTML;else renderDis()}
 function disClick(b){const d=b.dataset;if(d.dauto&&disAuto){disAutoStop();return true}if(disBusy)return true;
   if(d.dauto){if(disAuto){disAutoStop();return true}const t=disMk,T=TCUR();if(dtutOn()||disPc(disCat,t)<DIS_N||(!T&&(S.gold||0)<DIS_COST)||disMk<2)return true;
     disAuto={cat:disCat,t,last:0,ts0:window.DIS_TS,tm:setInterval(disAutoStep,150)};window.DIS_TS=(window.DIS_TS||1)/1.5;/* v1115: 자동 승급은 연출 1.5배 빠르게 */renderDis();return true}
@@ -9704,8 +9706,8 @@ function disClick(b){const d=b.dataset;if(d.dauto&&disAuto){disAutoStop();return
   if(d.dcv){const t=disMk;if(disCv(disCat,t)<1||dtutOn())return true;
     if(S.inv.length>=bagCap()){disMsg='가방이 가득 차 변환할 수 없습니다';renderDis();return true}
     const sl=DIS_CAT[disCat].sl;if(sl.length===1){disCvSl=sl[0];disCvN=disCvCap();disDlg={t:'cn'}}else{disCvSl=null;disDlg={t:'cv'}}renderDis();return true}
-  if(d.dcvnx){if(!disCvSl)return true;disCvN=disCvCap();disDlg={t:'cn'};renderDis();return true}
-  if(d.dcvback){disDlg={t:'cv'};renderDis();return true}
+  if(d.dcvnx){if(!disCvSl)return true;disCvN=disCvCap();disDlg={t:'cn'};disDlgSwap();return true}
+  if(d.dcvback){disDlg={t:'cv'};disDlgSwap();return true}
   if(d.dcn!==undefined){const L=disCvCap(),v=String(d.dcn);let n=v[0]==='='?+v.slice(1):disCvN+(+v);disCvN=Math.max(1,Math.min(L||1,n));
     const dk=document.querySelector('.dov .dask'),tmp=document.createElement('div');tmp.innerHTML=disDlgHtml();const nd=tmp.querySelector('.dask');if(dk&&nd)dk.innerHTML=nd.innerHTML;else renderDis();return true}
   if(d.cvi!==undefined){const it=disDlg&&disDlg.items&&disDlg.items[+d.cvi],dov=document.querySelector('.dov');if(!it||!dov)return true;const old=dov.querySelector('.cvpop');if(old)old.remove();
@@ -10395,7 +10397,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1165';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1166';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
