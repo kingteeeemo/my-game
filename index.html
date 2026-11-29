@@ -269,7 +269,7 @@ body.cineui .hud,body.cineui #mini,body.cineui .feed,body.cineui #stageChip,body
 .cxln .tl{flex:0 0 auto;min-width:38px;text-align:center;padding:2px 5px;border-radius:6px;font:900 10.5px var(--ko);background:#16161d;color:var(--c);border:1px solid var(--c)}
 .cxln .n{flex:1}.cxln b{font:900 13px var(--ko);color:#fff}
 .cxln.base .n:after{content:"고정";margin-left:6px;font:800 10.5px var(--ko);color:#a89e8c}
-.cxok{width:100%;height:48px;margin-top:2px;border-radius:12px;border:1.5px solid #fff6dc;background:linear-gradient(#f4f0e6,#e8dcc4);color:#1a1812;font:900 16px var(--ko);cursor:pointer}
+.cxbt{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:2px}.cxbt .cxok{margin-top:0}.cxlk{height:48px;border-radius:12px;border:1.5px solid #e8dcc4;background:rgba(232,220,196,.14);color:#f4f0e6;font:900 15px var(--ko);cursor:pointer}.cxlk.on{background:linear-gradient(#f4f0e6,#e8dcc4);color:#1a1812}.cxok{width:100%;height:48px;margin-top:2px;border-radius:12px;border:1.5px solid #fff6dc;background:linear-gradient(#f4f0e6,#e8dcc4);color:#1a1812;font:900 16px var(--ko);cursor:pointer}
 .cxo.out{animation:cx_out calc(.25s*var(--ts,1)) forwards}
 @keyframes cx_out{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.cxp,.cxr,.cxb,.cxsh,.cxf{display:none}.cxpc{animation:none;opacity:1}}
@@ -9667,13 +9667,13 @@ function cvPlay(it,t){const body=$('nsBody');if(!body){renderDis();return}disBus
   const ring=(r,k)=>`<svg viewBox="0 0 240 240" class="cxr ${k}" aria-hidden="true"><circle cx="120" cy="120" r="${r}" stroke-width="2" stroke-dasharray="${k==='cxr1'?'10 12':'3 9'}"/></svg>`;
   const lines=it.lines.map(l=>`<div class="cxln${l.b?' base':''}" style="--c:${NT_C[l.t||it.tier]}"><span class="tl">${l.t||it.tier}티어</span><span class="n">${NSO[l.k]?NSO[l.k].n:l.k}${nsDeadK(l.k)?'<i>효과 없음</i>':''}</span><b>${nFmt(l.k,l.v)}</b></div>`).join('');
   ov.innerHTML=`<div class="cxd"></div><div class="cxs" aria-hidden="true"><div class="cxg"></div>${ring(110,'cxr1')}${ring(112,'cxr2')}<div class="cxp">${parts}</div><div class="cxpc">${pcIco(rs)}</div><div class="cxsh"></div><div class="cxf"></div><div class="cxb"></div><div class="cxt"><div class="cxic">${ico(icoSlot(it.slot,it))}</div></div></div>
-  <div class="cxc" role="dialog" aria-modal="true" aria-label="획득한 장비"><div class="cxcap cxst" style="--i:0">장비 획득</div><div class="cxslot" id="cxslot"></div><h3 class="cxnm cxst" style="--i:1">${it.name}</h3><p class="cxsb cxst" style="--i:1">${t}티어 · ${sub}</p><div class="cxst" style="--i:2"><div class="cxlines">${lines}</div></div><button class="cxok cxst" style="--i:3" type="button" id="cxok">확인</button></div>`;
+  <div class="cxc" role="dialog" aria-modal="true" aria-label="획득한 장비"><div class="cxcap cxst" style="--i:0">장비 획득</div><div class="cxslot" id="cxslot"></div><h3 class="cxnm cxst" style="--i:1">${it.name}</h3><p class="cxsb cxst" style="--i:1">${t}티어 · ${sub}</p><div class="cxst" style="--i:2"><div class="cxlines">${lines}</div></div><div class="cxbt cxst" style="--i:3"><button class="cxlk${it.lock?' on':''}" type="button" id="cxlk">${it.lock?'잠금 해제':'잠금'}</button><button class="cxok" type="button" id="cxok">확인</button></div></div>`;
   body.appendChild(ov);
   const later=(ms,f)=>disT.push(setTimeout(f,ms*ts));
   const dock=()=>{if(window.cvOv!==ov)return;const s=ov.querySelector('#cxslot'),cd=ov.querySelector('.cxc'),or=ov.getBoundingClientRect();cd.style.transition='none';cd.style.transform='translate(-50%,-50%)';const sr=s.getBoundingClientRect();cd.style.transform='';void cd.offsetWidth;cd.style.transition='';
     const cx=or.left+or.width/2,cy=or.top+or.height*.46;ov.style.setProperty('--dx',(sr.left+sr.width/2-cx)+'px');ov.style.setProperty('--dy',(sr.top+sr.height/2-cy)+'px');ov.style.setProperty('--sc',(sr.width/120).toFixed(3));ov.classList.add('dock');later(900,()=>{const b=ov.querySelector('#cxok');if(b)b.focus()})};
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){ov.classList.add('burst');requestAnimationFrame(dock)}else{later(1150,()=>ov.classList.add('burst'));later(1950,dock)}
-  ov.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('#cxok')&&ov.classList.contains('dock'))cvClose(ov)});
+  ov.addEventListener('click',e=>{e.stopPropagation();const lk=e.target.closest('#cxlk');if(lk&&ov.classList.contains('dock')){it.lock=!it.lock;save();lk.classList.toggle('on',!!it.lock);lk.textContent=it.lock?'잠금 해제':'잠금';return}if(e.target.closest('#cxok')&&ov.classList.contains('dock'))cvClose(ov)});
   ov.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('dock'))cvClose(ov)})}
 function cvClose(ov){if(window.cvOv!==ov)return;window.cvOv=null;ov.classList.add('out');disT.push(setTimeout(()=>{ov.remove();disBusy=false;renderDis()},260*(window.DIS_TS||1)))}
 /* v1166: 창 안에서 단계가 바뀔 때(부위→개수) 창은 그대로 두고 안쪽만 교체 — 다시 불러오며 깜빡이지 않게 */
@@ -10397,7 +10397,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1166';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1167';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
