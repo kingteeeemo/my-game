@@ -2169,7 +2169,7 @@ const D_SM=(v,i,A)=>i>=10&&i<=12?Math.round(A[9]*Math.pow(A[13]/A[9],(i-9)/4)):v
   D_BR=D_CV(239,1.45,239*Math.pow(1.3,19)).map((v,i)=>i<10?Math.round(v*.8):v)/* v1067: 위험도 1~10 피해 −20% */.map(D_SM);/* 피해: 1→10 ×1.45, 10→20 약 ×1.19 (위험도 20 = 34,940 그대로) */
 const dI=d=>Math.min(D_MAX,Math.max(1,Math.round(d)))-1;
 /* v1135: 위험도 21+ (4부 · 끝없는 추락, v1137: 일반 모드 포함) — 위험도 20 값에서 단계마다 체력·골드 ×1.228 · 유니크 브루트 1타 피해 ×1.178 */
-const DX_H=1.228,DX_B=1.178/* v1136: 위험도 10→20 구간에서 단계마다 올라가던 비율(체력 약 ×1.228 · 피해 약 ×1.178) 그대로 */,dXs=d=>Math.max(0,Math.round(d)-D_MAX),dRw=d=>Math.pow(DX_H,dXs(d))/* 골드 보상도 체력과 같은 비율 */,dGH=d=>D_GH[dI(d)]*Math.pow(DX_H,dXs(d)),dBR=d=>D_BR[dI(d)]*Math.pow(DX_B,dXs(d));
+const DX_H=1.35,DX_B=1.35,DX_R=1.228/* v1144: 위험도 21+ 단계마다 체력·피해 ×1.35 (보상은 ×1.228 그대로) *//* v1136: 위험도 10→20 구간에서 단계마다 올라가던 비율(체력 약 ×1.228 · 피해 약 ×1.178) 그대로 */,dXs=d=>Math.max(0,Math.round(d)-D_MAX),dRw=d=>Math.pow(DX_R,dXs(d))/* 골드 보상도 체력과 같은 비율 */,dGH=d=>D_GH[dI(d)]*Math.pow(DX_H,dXs(d)),dBR=d=>D_BR[dI(d)]*Math.pow(DX_B,dXs(d));
 /* v624 변이 (위험도 20 전용) — 입장 전 켜고 끔. 보상 배율 = 1 + 점수 합 ÷ 100 */
 const MUT={hp:{n:'강인함',d:'몬스터 체력 +150%',s:'체력 +150%',p:25},dmg:{n:'흉포함',d:'몬스터 피해 +100%',s:'피해 +100%',p:25},spd:{n:'신속',d:'몬스터 이동·공격 속도 +40%',s:'속도 +40%',p:25},def:{n:'방어 약화',d:'방어력·회피·에너지 쉴드 −50%',s:'방어 −50%',p:30},
   shot:{n:'사수 군단',d:'원거리 몬스터 2배',s:'원거리 2배',p:20},elite:{n:'정예 행렬',d:'정예·유니크 몬스터 2배',s:'정예 2배',p:20},reg:{n:'재생 봉인',d:'생명력·마나 재생 −50%',s:'재생 −50%',p:20},burst:{n:'유언의 탄막',d:'몬스터가 죽을 때 사방으로 투사체',s:'죽을 때 탄막',p:20},pot:{n:'물약 봉인',d:'물약 충전 −50%',s:'물약 −50%',p:15}};
@@ -10322,7 +10322,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1143';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1144';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
