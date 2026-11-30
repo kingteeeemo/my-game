@@ -13102,12 +13102,12 @@ $('resume').addEventListener('pointerdown',e=>{e.preventDefault();hideResume()})
 
 /* v1189: 자동 사냥 — 계정 aaaaa 한정 · 사냥터(엔드게임)만 · 보스전은 수동 · 쓰러지면 재도전으로 이어감. 백그라운드(화면 꺼짐)에서는 돌지 않음 */
 const AUTO_IDS=['aaaaaa'],autoAllowed=()=>typeof CL!=='undefined'&&!!CL&&AUTO_IDS.includes(CL.id);
-let autoOn=false,autoHeld=false,autoDieT=0;
-function autoCan(){return autoOn&&autoAllowed()&&!!S&&!!S.cls&&S.ch>=NCH&&!inTown&&!S.duel&&!S.tutor&&!TALK&&!inArena()&&mapKind==='route'&&P.hp>0&&!paused()&&!P.cast&&!P.mv}
+let autoOn=false,autoHeld=false,autoDieT=0;const autoMap=()=>mapKind==='route'||mapKind==='field'/* v1216: 섬멸(field)도 자동 사냥 */;
+function autoCan(){return autoOn&&autoAllowed()&&!!S&&!!S.cls&&S.ch>=NCH&&!inTown&&!S.duel&&!S.tutor&&!TALK&&!inArena()&&autoMap()&&P.hp>0&&!paused()&&!P.cast&&!P.mv}
 function autoRelease(){if(autoHeld){input.held.s1=false;autoHeld=false}}
 /* v1193: 메인 길 위의 몬스터만 노린다 — 샛길(길 옆으로 꺾어 나간 좁은 길)에 있는 몬스터는 무시. 바로 곁(6m)까지 온 것은 길 밖이어도 상대 */
 function autoTarget(maxd){let best=null,bd=maxd;for(const e of enemies){if(e.air||(e.boss&&!e.aggro))continue;const d=Math.hypot(e.pos.x-P.pos.x,e.pos.z-P.pos.z)-e.r;if(d>=bd)continue;
-    if(d>6){const q=W2L(e.pos.x,e.pos.z);if(Math.abs(q.x-pathC(q.z))>pathW(q.z)+3)continue}
+    if(d>6&&mapKind==='route'){const q=W2L(e.pos.x,e.pos.z);if(Math.abs(q.x-pathC(q.z))>pathW(q.z)+3)continue}
     bd=d;best=e}return best}
 /* v1194: 주력 스킬의 사거리 — 이 안에 들어오면 멀리서도 바로 쓴다(몬스터 바로 앞까지 붙지 않음). 값은 약간 보수적으로(가장자리 오차 방지) */
 function autoReach(){try{const id=C().skills[0],b=SK[id],st=skillStats(id);switch(b.kind){case 'whirl':return Math.max(3,(st.radius||5)*.9);case 'wave':return Math.max(5,(st.len||14)*.85);case 'quake':return Math.max(6,(st.len||12)*.85);case 'purge':return Math.max(3,(st.r||st.radius||5)*.9);case 'chainl':return 18;case 'smite':return 9.5;case 'pillar':return 19;case 'ray':return 12;default:return 14}}catch(_){return C().basic==='melee'?3:12}}
@@ -13118,14 +13118,19 @@ function autoTick(dt){
     if(dd<=stop){P.face=Math.atan2(dx,dz);if(pcMode){mouseW.x=t.pos.x;mouseW.z=t.pos.z}input.held.s1=true;autoHeld=true;
       if(C().skills[1]&&P.cd.s2<=0&&P.spin<=0)try{castSkill('s2')}catch(_){}
       return {x:0,z:0}}
-    autoRelease();return {x:dx/d,z:dz/d}}
+    autoRelease();
+    if(mapKind==='field'){/* v1216: 섬멸 — 가운데에서 버티며 사방으로 공격. 사거리 밖이면 가만히 기다리고(몬스터가 몰려옴), 원거리 몬스터만 가운데에서 14 안쪽에서 쫓아감 */
+      const cx=P.pos.x,cz=P.pos.z;if(t.rng>0&&Math.hypot(cx,cz)<14)return {x:dx/d,z:dz/d};return {x:0,z:0}}
+    return {x:dx/d,z:dz/d}}
   autoRelease();
+  if(mapKind==='field'&&!S.runClr){/* 섬멸: 몬스터가 없으면 가운데로 돌아와 기다림 */
+    const cd=Math.hypot(P.pos.x,P.pos.z);if(cd>3)return {x:-P.pos.x/cd,z:-P.pos.z/cd};return null}
   if(mapKind==='route'&&!S.runClr){/* 돌파형: 주위에 몬스터가 없으면 길을 따라 앞으로 — 관문 보스가 남았으면 제단 쪽으로 */
     if(gatePending()){const ax=ALTAR.x-P.pos.x,az=ALTAR.z-P.pos.z,ad=Math.hypot(ax,az);if(ad>9)return {x:ax/ad,z:az/ad};return null}
     const pz=W2L(P.pos.x,P.pos.z).z,wz=Math.max(pz-12,-STORY_L+14)/* 길은 z가 줄어드는 쪽으로 이어짐 */,w=L2W(pathC(wz),wz),dx=w.x-P.pos.x,dz=w.z-P.pos.z,d=Math.hypot(dx,dz);if(d>.5)return {x:dx/d,z:dz/d}}
   return null}
-function autoUi(){const b=$('openAuto');if(!b)return;const ok=autoAllowed()&&!!S&&!!S.cls&&S.ch>=NCH&&!inTown&&mapKind==='route';b.hidden=!ok;if(!ok&&autoOn){autoOn=false;autoRelease()}if(!autoOn)ecoOff();b.classList.toggle('on',autoOn);const sp=b.querySelector('span');if(sp)sp.textContent=autoOn?'자동 ON':'자동'}
-$('openAuto').onclick=()=>{if(!autoAllowed())return;autoOn=!autoOn;if(!autoOn)autoRelease();autoUi();toast(autoOn?'자동 사냥 켜짐':'자동 사냥 꺼짐',autoOn?'돌파형 사냥터에서 길을 따라 자동 진행 · 쓰러지거나 클리어하면 재도전으로 이어갑니다':'')};
+function autoUi(){const b=$('openAuto');if(!b)return;const ok=autoAllowed()&&!!S&&!!S.cls&&S.ch>=NCH&&!inTown&&autoMap();b.hidden=!ok;if(!ok&&autoOn){autoOn=false;autoRelease()}if(!autoOn)ecoOff();b.classList.toggle('on',autoOn);const sp=b.querySelector('span');if(sp)sp.textContent=autoOn?'자동 ON':'자동'}
+$('openAuto').onclick=()=>{if(!autoAllowed())return;autoOn=!autoOn;if(!autoOn)autoRelease();autoUi();toast(autoOn?'자동 사냥 켜짐':'자동 사냥 꺼짐',autoOn?(mapKind==='field'?'섬멸 사냥터 가운데에서 사방으로 자동 공격 · 쓰러지거나 클리어하면 재도전으로 이어갑니다':'돌파형 사냥터에서 길을 따라 자동 진행 · 쓰러지거나 클리어하면 재도전으로 이어갑니다'):'')};
 $('openEco').onclick=()=>{if(autoLive())ecoStart()};
 function autoPoll(){autoUi();ecoTick();wlSync();
   /* 쓰러짐 배너 — 자동 사냥 중이면 잠시 뒤 재도전(도전 횟수 1 차감), 횟수를 다 썼으면 자동을 끈다 */
@@ -13147,7 +13152,7 @@ function ecoTick(){if(ecoOn){if(!autoLive()){ecoOff();return}
     ecoDraw()}
   const b=$('openEco');if(b)b.hidden=!autoLive()}
 async function wlSync(){if(wlBusy)return;wlBusy=true;try{if(autoOn&&autoAllowed()&&!document.hidden){if(!wlk&&navigator.wakeLock){wlk=await navigator.wakeLock.request('screen');wlk.addEventListener('release',()=>{wlk=null})}}else if(wlk){const w=wlk;wlk=null;await w.release()}}catch(_){}wlBusy=false}
-const autoLive=()=>autoOn&&autoAllowed()&&!!S&&!!S.cls&&!inTown&&mapKind==='route';
+const autoLive=()=>autoOn&&autoAllowed()&&!!S&&!!S.cls&&!inTown&&autoMap();
 const pausedUi=()=>(typeof stashOpen!=='undefined'&&(stashOpen||rrOpen))||!$('guide').hidden||!$('pause').hidden||menuOpen||!$('hmenu').hidden||invOpen||statOpen||shopOpen||restartOpen||stageOpen||bossOpen||(typeof rankOpen!=='undefined'&&rankOpen)||smithOpen||heirOpen||mapOpen;
 const paused=()=>window.CL_PAUSE||(window.PRO&&window.PRO.on)||(TALK&&TALK.pz)||!$('resume').hidden||!$('riftRes').hidden||!$('cine').hidden||!$('slots').hidden||!$('title').hidden||!$('nick').hidden||!$('bossAsk').hidden||!$('lvl').hidden||!$('clear').hidden||!$('notice').hidden||!$('classSel').hidden||cinePause>0||(document.hidden&&!bgRun())||(pausedUi()&&!autoLive());
 let last=performance.now();
