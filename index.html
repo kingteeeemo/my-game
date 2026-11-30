@@ -5170,7 +5170,7 @@ function knTick(dt,t){const LY=KNA.lavaY;KNA.lt.offset.set(t*.004,t*.0025);KNA.g
     const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:0xff8a30,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));fl.position.set(p.x,LY+.6,p.z);scene.add(fl);const S0=big?7:4;fx.push({cos:1,m:fl,t:0,dur:big?1.4:.9,upd(k){fl.scale.setScalar(S0*(.6+.6*k));fl.material.opacity=(1-k)*(1-k)}})}
   /* 가장자리 거품 */
   KNA.bub-=dt;while(KNA.bub<=0){KNA.bub+=.07/Math.max(.3,QM());const a=rnd(0,6.283),r=rnd(KNA.R+2.8,KNA.R+9)*KNA.s;emit(PADD,{x:Math.cos(a)*r,y:LY+.05,z:Math.sin(a)*r,vy:rnd(.8,2.2),life:rnd(.3,.6),s0:rnd(.2,.4),s1:.05,c0:0xffa040,c1:0x801000,a:.8,grav:-6,tex:1})}}
-function setMap(fresh){try{if(P){P.bloodS=null;P.bloodK=0}}catch(_){}/* v971: 맵 이동(마을·보스방 등) 시 혈조의 인장 스택 초기화 */const want=inTown?'town':inArena()?'arena':S.ch<NCH?'story':rtOn()?'route':'field';if(fresh||want!==mapKind||((want==='story'||want==='field'||want==='route')&&propTheme!==curTheme().key))want==='town'?buildTown():want==='arena'?buildArena():want==='story'?buildStory():want==='route'?buildRoute():buildField()}
+function setMap(fresh){wvCutN=0;wvBigT.length=0;try{if(P){P.bloodS=null;P.bloodK=0}}catch(_){}/* v971: 맵 이동(마을·보스방 등) 시 혈조의 인장 스택 초기화 */const want=inTown?'town':inArena()?'arena':S.ch<NCH?'story':rtOn()?'route':'field';if(fresh||want!==mapKind||((want==='story'||want==='field'||want==='route')&&propTheme!==curTheme().key))want==='town'?buildTown():want==='arena'?buildArena():want==='story'?buildStory():want==='route'?buildRoute():buildField()}
 /* 마을 (v29): 집 · 화로 · 우물 · 상인 · 대장장이. 몬스터 없음, 이동 스킬만 사용 가능 */
 const roofMat=SM({color:0x4a2a22,roughness:.85}),plankMat=SM({color:0x5a4434,roughness:.9}),clothMat=SM({color:0x7a2a2a,roughness:.95,side:THREE.DoubleSide});
 const NPCS=[{id:'shop',x:-6,z:-3,c:0x6a4a8a,hat:0x3a2a5a,ref:1}/* v1099: 스토리(세렌 마을)에는 포션 상인 없음 — 특수 물약은 쉼터 약초꾼 미라 */,{id:'gear',x:0,z:-5.6,c:0x2a4a6a,hat:0x8a6a2a},{id:'smith',x:6.5,z:-3,c:0x7a4a2a,hat:0x2a2420},{id:'heir',x:-6.8,z:3.4,c:0x2a6a6a,hat:0x123a3a},{id:'stash',x:6.8,z:3.4,c:0x6a4a2a,hat:0x2a2420},{id:'hearth',x:0,z:-1.5,ref:1},{id:'gate',x:2,z:19.4,vil:1},{id:'mor',x:-2.9,z:1.6,vil:1,c:0x2e2838,hat:0x1c1824},{id:'xchg',x:5.4,z:6.6,ref:1,c:0x4a3a22,hat:0xb08a3a}];/* v879: 환전상 벨로 — 쉼터 광장 남동쪽, 화폐 거래소 *//* v806: 대마법사 모르딘 — 세렌 마을 우물가, 이야기만 */
@@ -9178,10 +9178,11 @@ function wvPetals(c,n,r,up,mul=1){const q=QM(),f=n*q*.48*mul;n=Math.floor(f)+(Ma
       q.x+=(q.vx+sw)*dt;q.y=Math.max(.04,q.y+q.vy*dt);q.z+=(q.vz+Math.cos(T*4+q.ph)*.4)*dt;if(q.y<=.04){q.rx*=.9;q.rz*=.9}
       q.ex+=q.rx*dt;q.ey+=q.ry*dt;q.ez+=q.rz*dt;const al=kk<.65?1:1-(kk-.65)/.35;ipSet(P,q.id,q.x,q.y,q.z,q.ex,q.ey,q.ez,q.s,q.s,q.s,al*.95)}},end(){for(const q of ps)ipFree(P,q.id)}})}
 /* v652: 검기 타격 — 적을 가로지르는 베인 자국(흰 심지 + 매화빛, 0.05초에 그어지고 0.22초에 식음) */
-function wvCut(e,a,jx,jz,sc,ws=1){const L=Math.max(2.8,e.r*4.2)*(sc||1),mk=c=>new THREE.MeshBasicMaterial({map:dotTex,color:c,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}),
+let wvCutN=0;/* v1271: 동시에 살아있는 베인 자국 수 상한 — 몹 많은 곳에서 검기가 여러 발이면 칼질(재질 3개씩)이 수백 개 생겨 약한 PC가 멈추던 문제 */
+function wvCut(e,a,jx,jz,sc,ws=1){if(wvCutN>=Math.round(64*QM()))return;wvCutN++;const L=Math.max(2.8,e.r*4.2)*(sc||1),mk=c=>new THREE.MeshBasicMaterial({map:dotTex,color:c,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}),
     c1=mk(0xffffff),c2=mk(WV_C.body),c3=mk(WV_C.glow),g=new THREE.Group(),ms=[[c1,.16,1.4],[c2,.65,1],[c3,1.5,.45]].map(([m,w,o])=>{const q=new THREE.Mesh(slitGeo,m);q.userData={w,o};g.add(q);return q});
   g.position.set(e.pos.x+(jx||0),1+(e.h||0)*.3,e.pos.z+(jz||0));g.rotation.y=a;scene.add(g);
-  fx.push({m:g,t:0,dur:.26,upd(k){const d=Math.min(1,k/.16),f=k<.35?1:1-(k-.35)/.65;for(const q of ms){q.scale.set(q.userData.w*ws*(1+.6*(1-f)),1,L*(.2+.8*d));q.material.opacity=Math.min(1,q.userData.o*f)}},end(){c1.dispose();c2.dispose();c3.dispose()}})}
+  fx.push({m:g,t:0,dur:.26,upd(k){const d=Math.min(1,k/.16),f=k<.35?1:1-(k-.35)/.65;for(const q of ms){q.scale.set(q.userData.w*ws*(1+.6*(1-f)),1,L*(.2+.8*d));q.material.opacity=Math.min(1,q.userData.o*f)}},end(){wvCutN=Math.max(0,wvCutN-1);c1.dispose();c2.dispose();c3.dispose()}})}
 /* v653: 몬스터 한 마리당 분홍 칼질 3~4번 — 서로 다른 각도로 0.055초 간격, 마지막 칼질에 작은 불티 */
 function wvCuts(e,dir){const n=3+(Math.random()<.5?1:0),a0=rand(0,Math.PI);for(let i=0;i<n;i++)later(i*.055,()=>{const K=e.perch?.3:1/* v666: 아쉬카르는 칼질 크기 70% 줄임 */,a=a0+i*Math.PI/n+rand(-.25,.25),j=(e.r*.6+.25)*K;wvCut(e,a,rand(-j,j),rand(-j,j),rand(.85,1.15)*K,K);
     if(i===n-1)streaks({x:e.pos.x,z:e.pos.z},5,{dir:a,cone:Math.PI,sp:[5,10],up:[.5,2.5],y:[.8,1.3],life:[.12,.25],w:.05,len:.8,c0:0xffffff,c1:WV_C.spark,drag:3})})}
@@ -9204,6 +9205,7 @@ function waveMat(col,edge){return new THREE.ShaderMaterial({uniforms:{uOp:{value
 const pillarGeo=new THREE.CylinderGeometry(1,1,1,24,1,true);pillarGeo.translate(0,.5,0);
 function pillarMat(col,core){return new THREE.ShaderMaterial({uniforms:{uT:{value:0},uOp:{value:0},uCol:{value:new THREE.Color(col)},uCore:{value:new THREE.Color(core)}},vertexShader:PILLAR_VS,fragmentShader:PILLAR_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending})}
 /* ---------- 전사: 검기 ---------- */
+let wvBigT=[];const wvBigOk=()=>{const t=performance.now();while(wvBigT.length&&wvBigT[0]<t-150)wvBigT.shift();if(wvBigT.length>=Math.round(14*QM()))return false;wvBigT.push(t);return true};/* v1271: 0.15초에 큰 타격 이펙트(칼질·고리·번쩍임) 개수 상한 */
 function shootWave(a,o){const DIR=o.dir||WV_SW.dir,ROLL=o.roll||0,YAW=o.yaw||0,ASY=-.45*DIR;const K=o.k||0,AS=o.as||1,L0=o.life,S0=wvShape(K,0,WV_D0,AS),SEG=48,tE=WV_SW.t+WV_SW.m,H0=Math.min(WV_SW.hw,Math.max(1.1,wvShape(K,Math.min(1,tE/L0),WV_D0+o.speed*tE,AS).hw));/* v645: 크기·퍼짐(wvShape) · 매화색(WV_C) */
   shoot(a,{size:1,coreS:.001,color:WV_C.body,speed:o.speed,life:o.life,dmg:o.dmg,pierce:999,hr:S0.hw+S0.band,nofx:true,thru:true,so:o.so});const p=projs[projs.length-1];p.m.position.y=1;p.m.geometry=NOGEO;p.m.remove(...p.m.children);
   const cx=p.ox-Math.sin(a)*WV_D0,cz=p.oz-Math.cos(a)*WV_D0;let shN=S0;/* 호 중심(시전자 쪽) */
@@ -9226,7 +9228,7 @@ function shootWave(a,o){const DIR=o.dir||WV_SW.dir,ROLL=o.roll||0,YAW=o.yaw||0,A
     {const dd=Math.hypot(pp.x-trCx,pp.z-trCz);if(dd-trD>1.2&&q>=.5){trD=dd;const n=Math.max(1,Math.round(sh.hw*2/2.4));for(let i=0;i<n;i++){const f=n>1?(i/(n-1)-.5)*1.6:0,[gx,gz]=wp(f*sh.hw,wvCres(sh,f)[0]);if(Math.random()<.7)wvPetals({x:gx,z:gz},3,.5,1.6,wvPF())}}}/* v651: 지나간 자리에 매화 꽃잎(결정 파편은 검기 폭발 때만) */if(Math.random()<dt*34*q){const f=rnd(-1,1),t=f*sh.half,[sx,sz_]=wp(f*sh.hw,wvCres(sh,f)[0]);streak({x:sx,y:1+rnd(-.2,.2),z:sz_,vx:-sy*rnd(3,6)+Math.sin(t+ry)*2,vy:rnd(0,1.5),vz:-cy*rnd(3,6)+Math.cos(t+ry)*2,life:rnd(.15,.3),w:.05,len:rnd(1,1.8),c0:0xffffff,c1:WV_C.spark,drag:2.5})}
     if(Math.random()<dt*20*q){const f=rnd(-1,1),[bx,bz]=wp(f*sh.hw,wvCres(sh,f)[1]+rnd(-.3,.3));emit(PADD,{x:bx,y:.3,z:bz,vy:rnd(.5,1.5),life:rnd(.2,.4),s0:.5,s1:.1,c0:0xfff0f5,c1:WV_C.spark,a:.6,tex:1})}
     };
-  let nHit=0;p.onHit=(e,pp)=>{const d=p.m.rotation.y,first=nHit++===0,big=nHit<=12;/* v652: 타격감 — 베인 자국·불티 폭발·밀려남·첫 타격 히트스톱 */
+  let nHit=0;p.onHit=(e,pp)=>{const d=p.m.rotation.y,first=nHit++===0,big=nHit<=12&&wvBigOk();/* v652: 타격감 — 베인 자국·불티 폭발·밀려남·첫 타격 히트스톱 */
     hitSpark(e.pos,0xffffff,WV_C.hit,3);if(big){wvCuts(e,d);ringFx(e.pos,e.r*1.6,WV_C.ring,.2);flash(e.pos,WV_C.spark,1.4)}wvPetals(e.pos,3,.3,2,wvPF());
     streaks({x:e.pos.x,z:e.pos.z},big?9:4,{dir:d,cone:1.3,sp:[6,13],up:[1,3.5],y:[.8,1.4],life:[.14,.3],w:.07,len:1,c0:0xffffff,c1:WV_C.spark,drag:3,grav:-10});
     if(!e.boss&&e.hp>0){const k=.45/(1+(e.r||.5));e.pos.x+=Math.sin(d)*k;e.pos.z+=Math.cos(d)*k}
@@ -10540,7 +10542,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<15000)return;verLa
     verShow(live,[])}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id==='xcIn'){const v=e.target.value.replace(/[^0-9]/g,'');xcN=v===''?0:Math.min(CUR_MAX,+v);e.target.value=v===''?'':String(xcN);xcUpd()}});/* v1219 */
-const APP_VER='v1270';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1271';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
