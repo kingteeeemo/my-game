@@ -6846,6 +6846,9 @@ function spawnEnemy(type,x,z,rank=0,o={}){
   const lab=document.createElement('div');lab.className='nm r'+rank;lab.innerHTML=`<span style="color:${R.c}"></span><i><b></b></i>`;lab.firstChild.textContent=name;namesEl.appendChild(lab);
   const e={type,rank,name,g,mat,lab,labBar:lab.querySelector('b'),h:M.h*sc+.25,pos:g.position,hp,mhp:hp,shd:mutA('barr')&&!o.noMut?hp*.3:0,nm:o.noMut?1:0,gHp:hp0,rng:T.rng,spd:(NS()?.7:1)*T.spd*(rank===1?1.08:1)*(rank!==3&&S.ch>=NCH&&mapKind!=='story'&&!S.duel&&oT(S.tier)>=30?2:1)*(mutA('spd')&&!o.noMut?1.4:1),/* v277: 위험도 30부터 필드 몬스터 이동 속도 +100% */dmg:T.dmg*d.dmg*R.dmg*1.2*(NS()?nsDmMul():1)*(mutA('dmg')&&!o.noMut?2:1)*(o.noMut?1:mutK()),asp:mutA('spd')&&!o.noMut?1.4:1,r:T.r*R.sc,xp:Math.max(1,Math.round(xp)),acd:1,flash:0,kbT:0,kbx:0,kbz:0,slowT:0,ph:Math.random()*6,
     boss:rank===3,chBoss:!!o.chBoss,aggro:rank!==3||!!o.aggro,skill:3.5,M,wk:Math.random()*6,atk:0};
+  /* v1213: 그리기 호출 줄이기 — 일반 몬스터는 그림자를 따로 만들지 않고(발밑 그림자는 그대로), 작은 장식 조각은 멀리서 숨길 수 있게 모아 둠 */
+  if(rank===0&&!o.chBoss)M.root.traverse(c=>{c.castShadow=false});
+  if(rank<2&&!o.chBoss&&type!=='boss'){g.updateMatrixWorld(true);const det=[],ws=new THREE.Vector3();M.root.traverse(c=>{if(!c.isMesh||!c.geometry||c.isSprite)return;if(!c.geometry.boundingSphere)c.geometry.computeBoundingSphere();c.getWorldScale(ws);if(c.geometry.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z)<.2)det.push(c)});if(det.length)e.det=det}
   enemies.push(e);return e;
 }
 /* ===== v41 몬스터 모델: 종류별 형태(구울 = 웅크린 인간형, 러너 = 네발짐승, 브루트 = 거구 + 몽둥이, 보스 = 왕관·견갑·망토) + 걷기/공격 동작 ===== */
@@ -6858,7 +6861,7 @@ function enemyModel(type,mat,rank,ci,kind){const M=NM.mob(type,mat,rank,ci,kind)
   if(rank===2){const a=new THREE.Sprite(glowMat(0xf0d040));a.scale.setScalar(2.2);a.position.y=1;a.material.opacity=.35;M.root.add(a)}
   return M}
 /* 걷기·공격 동작 */
-function enemyAnim(e,dt,moving){const M=e.M;if(!M)return;if(e.sb)return sbAnim(e,dt,moving);if(M.dragon){dragonAnim(e,dt,moving);if(e.perch&&e.hp>0)ashPose(e);return}if(M.maw)return mawAnim(e,dt);if(M.duel)return duelAnim(e,dt,moving);e.wk+=dt*(moving?e.spd*2.6:0);const w=Math.sin(e.wk);e.atk=Math.max(0,e.atk-dt);
+function enemyAnim(e,dt,moving){const M=e.M;if(!M)return;if(e.sb)return sbAnim(e,dt,moving);if(M.dragon){dragonAnim(e,dt,moving);if(e.perch&&e.hp>0)ashPose(e);return}if(M.maw)return mawAnim(e,dt);if(M.duel)return duelAnim(e,dt,moving);if(e.rank<2&&!e.chBoss&&!e.boss){const dx=e.pos.x-P.pos.x,dz=e.pos.z-P.pos.z;if(dx*dx+dz*dz>324)return}/* v1213: 화면 밖(18 이상) 일반·레어 몬스터는 걷기·공격 동작 계산 생략 */e.wk+=dt*(moving?e.spd*2.6:0);const w=Math.sin(e.wk);e.atk=Math.max(0,e.atk-dt);
   if(M.fly){const at=e.atk>0?Math.sin(e.atk/.35*Math.PI):0;M.root.position.y=Math.sin(time*3+e.ph)*.12-at*.35;M.wings.forEach((g,i)=>g.rotation.z=(i?1:-1)*(Math.sin(time*16+e.ph)*.75+.1));M.body.rotation.x=.25+at*.6;return}
   if(M.float)M.root.position.y=.1+Math.sin(time*2.2+e.ph)*.08;if(M.hop)M.root.position.y=moving?Math.abs(Math.sin(e.wk))*.3:0;
   if(M.wings&&M.wings.length)M.wings.forEach((g,i)=>g.rotation.y=(i?-1:1)*(.35+Math.sin(time*(M.float?3:7)+e.ph)*.25));
@@ -7742,11 +7745,12 @@ function updLabels(){
   NPCS.forEach((n,i)=>{const d=npcLabs[i];if(!inTown||!npcOn(n)){if(!d.hidden)d.hidden=true;return}const lk=npcName(n.id)+'|'+npcSub(n.id);if(d._k!==lk){d._k=lk;d.innerHTML=`<span>${npcName(n.id)}</span><small>${npcSub(n.id)}</small>`}labV.set(n.x,2.5+groundH(n.x,n.z),n.z).project(camera);d.hidden=labV.z>1;d.style.transform=`translate(${(labV.x+1)/2*innerWidth}px,${(1-labV.y)/2*innerHeight}px) translate(-50%,-100%)`});
   {const T=S&&S.title&&BTITLE[S.title]&&S.bcos&&S.bcos[S.title]?BTITLE[S.title]:null;if(!T||cinePause||(typeof PRO!=='undefined'&&PRO.on)){if(!pTitleEl.hidden)pTitleEl.hidden=true}else{labV.set(P.pos.x,(P.pos.y||0)+2.45,P.pos.z).project(camera);
     if(pTitleEl._k!==S.title){pTitleEl._k=S.title;pTitleEl.innerHTML=`<span style="color:${T.c}">《${T.n}》</span>`}pTitleEl.hidden=labV.z>1;pTitleEl.style.transform=`translate(${(labV.x+1)/2*innerWidth}px,${(1-labV.y)/2*innerHeight}px) translate(-50%,-100%)`}}
-  for(const e of enemies){labV.set(e.pos.x,e.h+e.g.position.y,e.pos.z).project(camera);
+  for(const e of enemies){if(e.det){const far=(e.pos.x-P.pos.x)**2+(e.pos.z-P.pos.z)**2>169;if(far!==e._far){e._far=far;for(const m of e.det)m.visible=!far}}/* v1213: 멀리(13 이상) 있는 일반·레어 몬스터는 작은 장식 조각을 숨김 */
+    labV.set(e.pos.x,e.h+e.g.position.y,e.pos.z).project(camera);
     if(labV.z>1||Math.abs(labV.x)>1.1||Math.abs(labV.y)>1.1||((e.final||e.duel)&&bossIntroE(e))/* v557: 보스 등장 연출 중에는 이름표·체력바 숨김 */||!e.g.visible/* v636: 하늘로 날아올라 안 보이는 동안 */){if(!e.lab.hidden)e.lab.hidden=true;continue}
     if(e.lab.hidden)e.lab.hidden=false;
-    e.lab.style.transform=`translate(${(labV.x+1)/2*innerWidth}px,${(1-labV.y)/2*innerHeight}px) translate(-50%,-100%)`;
-    e.labBar.style.width=Math.max(0,e.hp/e.mhp*100)+'%'}
+    {const ts=`translate(${Math.round((labV.x+1)/2*innerWidth)}px,${Math.round((1-labV.y)/2*innerHeight)}px) translate(-50%,-100%)`;if(e._lt!==ts){e._lt=ts;e.lab.style.transform=ts}/* v1213: 값이 바뀔 때만 DOM에 씀 */
+    const bw=Math.round(Math.max(0,e.hp/e.mhp*1000))/10+'%';if(e._lw!==bw){e._lw=bw;e.labBar.style.width=bw}}}
 }
 function nearestEnemy(p,maxd,skip){let best=null,bd=maxd;for(const e of enemies){if(skip&&skip.has(e))continue;if(e.air)continue;if(e.boss&&!e.aggro)continue;const d=Math.hypot(e.pos.x-p.x,e.pos.z-p.z)-e.r;if(d<bd){bd=d;best=e}}return best}
 
@@ -10427,7 +10431,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1212';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1213';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
