@@ -8657,7 +8657,9 @@ function addItem(it){
 /* 더 좋은 장비 찾기 · 자동 장착 */
 /* v603: 반지는 칸이 두 개 — 장착할 칸: 빈 칸 우선, 아니면 평가가 낮은 쪽 */
 function eqKey(it){if(!it||it.slot!=='ring')return it&&it.slot;if(!S.eq.ring)return 'ring';if(!S.eq.ring2)return 'ring2';return score(S.eq.ring)<=score(S.eq.ring2)?'ring':'ring2'}
-const eqCur=it=>S.eq[eqKey(it)];
+let ringT=null;/* v1217: 반지 두 칸이 다 찼을 때 어느 반지와 바꿀지 고른 값 */
+const ekOf=it=>it.slot==='ring'&&S.eq.ring&&S.eq.ring2&&(ringT==='ring'||ringT==='ring2')?ringT:it.ns&&NS()&&it.slot==='ring'?(pwGain(it).k||eqKey(it)):eqKey(it);
+const eqCur=it=>S.eq[ekOf(it)];
 /* v1057: 자동 장착 — ① 하나씩 전투력이 가장 많이 오르는 것부터(v640) ② 방어구(방어·회피·쉴드 베이스) 부위를 유형별로 통째로 맞춘 세트와 비교해 가장 높은 쪽.
    S.eqCon(방어구 컨셉 고정: def·eva·es)이 켜져 있으면 그 유형 방어구만 쓰고, 다른 유형을 입고 있으면 그 유형으로 바꿈 */
 const EQCON={def:'방어',eva:'회피',es:'쉴드'};
@@ -10459,7 +10461,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id==='xcIn'){const v=e.target.value.replace(/[^0-9]/g,'');xcN=v===''?0:Math.min(CUR_MAX,+v);e.target.value=v===''?'':String(xcN);xcUpd()}});/* v1219 */
-const APP_VER='v1235';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1236';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11582,7 +11584,7 @@ function renderInv(){/* v511: 새 장비창 UI는 일반 모드에도 적용 (�
   const pico=it=>`<span class="pico" style="--rc:${it.ns?NT_C[it.tier]:RAR[it.rar].c}">${ico(icoSlot(it.slot,it))}</span>`;
   const cmpOk=sel&&cur&&sel.ns&&cur.ns&&!sel.uid&&!(lockMode);
   if(cmpOk){const cw=(it,r,o)=>`<div class="cmpc">${pico(it)}${ivCard(it,r,o)}</div>`;
-    pop=`<div class="iv2dim"><div class="iv2pop cmp2"><div class="cmphd"><button class="pclose" id="iPopX" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ivcmp two">${cw(cur,'cur',sel)}${cw(sel,'sel',cur)}</div><div class="ivact"><div class="btns cmpb"><button class="ghost${sel.lock?' lockon':''}" id="iLock">${sel.lock?LKI()+' 해제':LKI(1)+' 잠금'}</button><button class="primary" id="iEquip">장착</button></div></div></div></div>`}
+    pop=`<div class="iv2dim"><div class="iv2pop cmp2"><div class="cmphd"><button class="pclose" id="iPopX" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${sel.slot==='ring'&&S.eq.ring&&S.eq.ring2?`<div class="ringsel" style="display:flex;gap:8px;margin:0 0 10px">${['ring','ring2'].map((k,n)=>`<button data-rt="${k}" class="${ekOf(sel)===k?'primary':'ghost'}" style="flex:1;padding:9px 0">반지 ${n+1}과 교체</button>`).join('')}</div>`:''}<div class="ivcmp two">${cw(cur,'cur',sel)}${cw(sel,'sel',cur)}</div><div class="ivact"><div class="btns cmpb"><button class="ghost${sel.lock?' lockon':''}" id="iLock">${sel.lock?LKI()+' 해제':LKI(1)+' 잠금'}</button><button class="primary" id="iEquip">장착</button></div></div></div></div>`}
   else if(sel)pop=`<div class="iv2dim"><div class="iv2pop"><button class="pclose" id="iPopX" aria-label="닫기">✕</button>${pico(sel)}<div class="ivcmp one">${ivCard(sel,'sel',cur)}</div>${sel.uid?ivAct(sel,cur).replace('🔒 해제',LKI()+' 해제').replace('🔓 잠금',LKI(1)+' 잠금'):ivAct(sel,cur).replace('<button class="primary" id="iEquip">장착</button>','').replace('</div></div>','<button class="primary" id="iEquip">장착</button></div></div>').replace('🔒 해제',LKI()+' 해제').replace('🔓 잠금',LKI(1)+' 잠금')}</div></div>`;
   else if(eqSel&&S.eq[eqSel])pop=`<div class="iv2dim"><div class="iv2pop"><button class="pclose" id="iPopX" aria-label="닫기">✕</button>${pico(S.eq[eqSel])}<div class="ivcmp one">${ivCard(S.eq[eqSel],'cur')}</div></div></div>`;
   if(!pop&&invFilter==='etc'&&etcSel!=null)pop=etcPop();
@@ -11621,16 +11623,17 @@ $('invSheet').addEventListener('click',e=>{
   if(b.id==='iClose'){closeInv();return}
   if(b.dataset.dd){ddOpen=ddOpen===b.dataset.dd?null:b.dataset.dd;renderInv();return}
   if(b.dataset.sub!==undefined){const [k,sl]=b.dataset.sub.split(',');invFilter=k;invSub=sl||null;ddOpen=null;renderInv();return}
-  if(b.id==='iPopX'){invSel=null;eqSel=null;etcSel=null;renderInv();return}
+  if(b.dataset.rt){ringT=b.dataset.rt;renderInv();return}
+  if(b.id==='iPopX'){invSel=null;eqSel=null;etcSel=null;ringT=null;renderInv();return}
   if(ddOpen&&!b.dataset.if){ddOpen=null}
   if(b.id==='iLockMode'){lockMode=!lockMode;if(lockMode){invSel=null;eqSel=null}renderInv();return}
   if(b.dataset.i&&lockMode){const it=S.inv.find(x=>x.id===+b.dataset.i);if(it){it.lock=!it.lock;save()}renderInv();return}
-  if(b.dataset.i){const id=+b.dataset.i;invSel=invSel===id?null:id;eqSel=null;renderInv();return}
+  if(b.dataset.i){const id=+b.dataset.i;ringT=null;invSel=invSel===id?null:id;eqSel=null;renderInv();return}
   if(b.id==='iEtcX'){const L=etcList(),e=L[etcSel];if(e&&e.xp){const id=e.xp,x=xpS(),k=x.eq.indexOf(id);if(k>=0)x.eq[k]=null;else{const j=x.eq.indexOf(null);if(j<0){toast('슬롯이 가득 찼습니다','다른 물약을 먼저 해제하세요');return}x.eq[j]=id}save();etcSel=null;renderInv()}return}
   if(b.dataset.etc!==undefined){etcSel=+b.dataset.etc;invSel=null;eqSel=null;renderInv();return}
   if(b.dataset.uq){uqPicker();return}
   if(b.dataset.eq){invSel=null;eqSel=eqSel===b.dataset.eq?null:b.dataset.eq;if(eqSel){const k=eqSel;invFilter=k==='weapon'?'weapon':['helm','armor','gloves','boots'].includes(k)?'armor':'acc';invSub=k==='weapon'?null:kSlot(k)}renderInv();return}
-  if(b.id==='iEquip'){const i=S.inv.findIndex(x=>x.id===invSel);if(i<0)return;const it=S.inv[i];if(it.uid){toast('감정 필요','옵션을 감정한 뒤 장착할 수 있습니다');return}const ek=it.ns&&NS()&&it.slot==='ring'?(pwGain(it).k||eqKey(it)):eqKey(it),old=S.eq[ek];if(it.ns&&it.slot==='weapon'&&it.wc!==bc(S.cls)){toast('착용 불가',`${wcN(it.wc)}은(는) 다른 직업의 무기입니다 · 창고로 다른 캐릭터에게 옮길 수 있습니다`);return}S.eq[ek]=it;if(old)S.inv[i]=old;else S.inv.splice(i,1);invSel=null;refreshMax();save();renderInv();return}
+  if(b.id==='iEquip'){const i=S.inv.findIndex(x=>x.id===invSel);if(i<0)return;const it=S.inv[i];if(it.uid){toast('감정 필요','옵션을 감정한 뒤 장착할 수 있습니다');return}const ek=ekOf(it),old=S.eq[ek];if(it.ns&&it.slot==='weapon'&&it.wc!==bc(S.cls)){toast('착용 불가',`${wcN(it.wc)}은(는) 다른 직업의 무기입니다 · 창고로 다른 캐릭터에게 옮길 수 있습니다`);return}S.eq[ek]=it;if(old)S.inv[i]=old;else S.inv.splice(i,1);invSel=null;ringT=null;refreshMax();save();renderInv();return}
   if(b.dataset.look){lookSet(S.look===b.dataset.look?null:b.dataset.look);renderInv();return}
   if(b.dataset.wlook){S.wlook=S.wlook===b.dataset.wlook?null:b.dataset.wlook;save();renderInv();return}
   if(b.dataset.if){invFilter=b.dataset.if;invSub=null;ddOpen=null;invSel=null;etcSel=null;renderInv();return}
