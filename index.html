@@ -1645,6 +1645,7 @@ body.demo .hud,body.demo .pchint,body.demo .acts{visibility:hidden}
       <div class="rail v">
         <button class="tbtn" id="openInv" style="color:#f0d040"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><span style="color:var(--ink)">장비</span></button>
         <button class="tbtn" id="openTown" style="color:#ffb070"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span style="color:var(--ink)">마을</span></button>
+        <button class="tbtn" id="openAuto" hidden style="color:#8fd0ff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l14 8-14 8z"/></svg><span style="color:var(--ink)">자동</span></button>
       </div>
       <div class="lstack"><div class="env" id="qenv" hidden></div>
       <button class="autoeq" id="autoEq" hidden></button>
@@ -10413,7 +10414,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1188';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1189';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -12686,6 +12687,7 @@ function update(dt){try{cosTick(dt);uqTick(dt)}catch(e){console.error('[cos]',e)
   if(input.keys.KeyW||input.keys.ArrowUp)mz=-1;if(input.keys.KeyS||input.keys.ArrowDown)mz=1;
   if(input.keys.KeyA||input.keys.ArrowLeft)mx=-1;if(input.keys.KeyD||input.keys.ArrowRight)mx=1;
   if(camYaw){const c=Math.cos(camYaw),n=Math.sin(camYaw),x=mx*c+mz*n;mz=-mx*n+mz*c;mx=x}/* v611 */
+  if(autoOn&&Math.hypot(mx,mz)<=.05){const v=autoTick(dt);if(v){mx=v.x;mz=v.z}}else if(autoHeld)autoRelease();/* v1189: 자동 사냥 */
   if(ASHC.on){mx=0;mz=0}/* v617: 결말 동안 이동 잠금 */
   if(knAppr===2&&mwOn){/* v597: 미끼 연출 — 불빛에 이끌리듯 몇 걸음 걸어 들어가 멈춤 */mx=0;mz=P.pos.z>14.2?-1:0}
   const ml=Math.hypot(mx,mz);
@@ -13029,6 +13031,29 @@ $('openPause').addEventListener('click',openPause);$('pResume').addEventListener
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{$('openFs').querySelector('path').setAttribute('d',fsOn()?FS_OUT:FS_IN);$('fsTitleP').setAttribute('d',fsOn()?FS_OUT:FS_IN)}));
 
 $('resume').addEventListener('pointerdown',e=>{e.preventDefault();hideResume()});
+
+/* v1189: 자동 사냥 — 계정 aaaaa 한정 · 사냥터(엔드게임)만 · 보스전은 수동 · 쓰러지면 재도전으로 이어감. 백그라운드(화면 꺼짐)에서는 돌지 않음 */
+const AUTO_IDS=['aaaaa'],autoAllowed=()=>typeof CL!=='undefined'&&!!CL&&AUTO_IDS.includes(CL.id);
+let autoOn=false,autoHeld=false,autoDieT=0;
+function autoCan(){return autoOn&&autoAllowed()&&!!S&&!!S.cls&&S.ch>=NCH&&!inTown&&!S.duel&&!S.tutor&&!TALK&&!inArena()&&!bossFight()&&P.hp>0&&!paused()&&!P.cast&&!P.mv}
+function autoRelease(){if(autoHeld){input.held.s1=false;autoHeld=false}}
+function autoTick(dt){
+  if(!autoCan()){autoRelease();return null}
+  const t=nearestEnemy(P.pos,48);
+  if(t){const dx=t.pos.x-P.pos.x,dz=t.pos.z-P.pos.z,d=Math.hypot(dx,dz),dd=d-t.r,stop=C().basic==='melee'?2.2:9;
+    if(dd<=stop+.6){P.face=Math.atan2(dx,dz);if(pcMode){mouseW.x=t.pos.x;mouseW.z=t.pos.z}input.held.s1=true;autoHeld=true;
+      if(C().skills[1]&&P.cd.s2<=0&&P.spin<=0)try{castSkill('s2')}catch(_){}
+      return dd<=stop?{x:0,z:0}:{x:dx/d,z:dz/d}}
+    autoRelease();return {x:dx/d,z:dz/d}}
+  autoRelease();
+  if(mapKind==='route'&&!S.runClr&&!gatePending()){/* 돌파형: 앞 몬스터가 없으면 길을 따라 앞으로 */const pz=W2L(P.pos.x,P.pos.z).z,wz=Math.min(pz+12,RT_L-3),w=L2W(pathC(wz),wz),dx=w.x-P.pos.x,dz=w.z-P.pos.z,d=Math.hypot(dx,dz);if(d>.5)return {x:dx/d,z:dz/d}}
+  return null}
+function autoUi(){const b=$('openAuto');if(!b)return;const ok=autoAllowed()&&!!S&&!!S.cls&&S.ch>=NCH;b.hidden=!ok;if(!ok&&autoOn){autoOn=false;autoRelease()}b.style.background=autoOn?'#1f3b57':'';b.style.borderColor=autoOn?'#8fd0ff':'';const sp=b.querySelector('span');if(sp)sp.textContent=autoOn?'자동 ON':'자동'}
+$('openAuto').onclick=()=>{if(!autoAllowed())return;autoOn=!autoOn;if(!autoOn)autoRelease();autoUi();toast(autoOn?'자동 사냥 켜짐':'자동 사냥 꺼짐',autoOn?'보스전은 직접 싸웁니다 · 쓰러지면 재도전으로 이어갑니다':'')};
+setInterval(()=>{autoUi();
+  /* 쓰러짐 배너 — 자동 사냥 중이면 잠시 뒤 재도전(도전 횟수 1 차감), 횟수를 다 썼으면 자동을 끈다 */
+  if(autoOn&&autoAllowed()&&!$('clear').hidden){const re=$('ptRe');if(re){if(!autoDieT)autoDieT=setTimeout(()=>{autoDieT=0;const r2=$('ptRe');if(autoOn&&r2&&!$('clear').hidden)r2.click()},1800)}else if($('ptBack')){autoOn=false;autoUi();toast('자동 사냥 중지','도전 횟수를 모두 썼습니다')}}},500);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&autoOn){autoOn=false;autoRelease();autoUi()}});
 const paused=()=>window.CL_PAUSE||(window.PRO&&window.PRO.on)||(TALK&&TALK.pz)||(typeof stashOpen!=='undefined'&&(stashOpen||rrOpen))||!$('guide').hidden||!$('resume').hidden||!$('riftRes').hidden||!$('cine').hidden||!$('pause').hidden||menuOpen||!$('hmenu').hidden||invOpen||statOpen||shopOpen||restartOpen||stageOpen||bossOpen||(typeof rankOpen!=='undefined'&&rankOpen)||smithOpen||heirOpen||!$('slots').hidden||!$('title').hidden||!$('nick').hidden||!$('bossAsk').hidden||!$('lvl').hidden||!$('clear').hidden||!$('notice').hidden||mapOpen||!$('classSel').hidden||cinePause>0||document.hidden;
 let last=performance.now();
 /* v45: 마을 상점·대장간 창이 열려 있어도 이펙트·흔들림은 계속 재생 (게임 진행은 멈춘 채) */
