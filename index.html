@@ -5326,22 +5326,22 @@ function ptDraw(){ptM=[];if(!ptOn()||!refH||!refH.g)return;const hp=refH.g.posit
     g.position.set(x,groundH(x,z),z);g.rotation.y=Math.atan2(x-hp.x,z-hp.z)*.3;/* 화면(남쪽)을 향하되 화로 쪽으로 살짝 */scene.add(g);propMeshes.push(g);
     /* v1063: 포탈마다 넣던 점광원 제거 — 켜고 끌 때마다 장면 전체 셰이더를 다시 만들어 끊김. 바닥 빛만 남김 */
     const pool=refPool(x,z,2.4,0x6a7aff,.5),P2={g,disk,rim,halo,sh,pts,pool,ph:i*1.3,st:i<pv?'on':'off',t0:0};ptM.push(P2);ptVis(P2,i<pv?1:0)}
-  /* 마을에 돌아오면 쓴 포탈이 켜진 역순으로 하나씩 사라짐 (클리어했으면 남은 것 모두) */const now=performance.now()/1000;for(let i=pv-1,k=0;i>=tg;i--,k++){ptM[i].st='out';ptM[i].t0=now+1.1+k*.45}S.ptShow=tg}/* 클리어하고 돌아오면 남은 포탈이 역순으로 사라짐 · 입장할 때 쓴 포탈은 입장 전에 이미 사라짐 */
+  /* 마을에 돌아오면 쓴 포탈이 켜진 역순으로 하나씩 사라짐 (클리어했으면 남은 것 모두) */const now=performance.now()/1000;for(let i=pv-1,k=0;i>=tg;i--,k++){ptM[i].st='out';ptM[i].t0=now+.55+k*.225}S.ptShow=tg}/* 클리어하고 돌아오면 남은 포탈이 역순으로 사라짐 · 입장할 때 쓴 포탈은 입장 전에 이미 사라짐 */
 let ptBusy=0,ptSv=null;
 /* v1091: 포탈 튜토리얼 — 대사 동안 6개가 차례로 켜졌다가, 대사가 끝나면 원래대로(꺼져 있던 것은) 하나씩 사라짐 */
 function ptDemo(on){if(!ptM.length||!inTown)return;const now=performance.now()/1000;
   if(on){ptSv=ptM.map(p=>p.st);ptM.forEach((p,i)=>{if(p.st==='on')return;p.st='in';p.fl=0;p.t0=now+.3+i*.32;ptVis(p,0)})}
-  else{const sv=ptSv||[];ptSv=null;let k=0;ptM.forEach((p,i)=>{if(sv[i]==='on')return;p.st='out';p.fo=0;p.t0=now+.1+k*.18;k++})}}
+  else{const sv=ptSv||[];ptSv=null;let k=0;ptM.forEach((p,i)=>{if(sv[i]==='on')return;p.st='out';p.fo=0;p.t0=now+.05+k*.09;k++})}}
 const ptBase=()=>ptOn()&&S.pt&&S.pt.t===S.tier&&!S.runClr&&!S.egFresh?Math.max(0,S.pt.left):0;
 function ptVis(p,k){/* k: 0 꺼짐 ~ 1 켜짐 */const on=k>.001;p.g.visible=p.pool.visible=on;if(!on)return;const e=Math.min(1,k);p.g.scale.set(.35+.65*e,e,.35+.65*e);p.pool.material.opacity=.6*e}
 function ptGo(light,cb){/* v1064: 입장 — (새 도전이면 6개가 차례로 켜진 뒤) 이번에 쓸 포탈이 사라지는 걸 보여 주고 들어감 */ptBusy=1;const now=performance.now()/1000;let d=.15;
   if(light){ptM.forEach((p,i)=>{p.st='in';p.fl=0;p.t0=now+.15+i*.16;ptVis(p,0)});d=.15+PZ_N*.16+.3}
   const n=light?PZ_N:Math.min(PZ_N,S.pt.left),p=ptM[n-1];S.ptShow=Math.max(0,n-1);
-  setTimeout(()=>{if(p){p.st='out';p.t0=performance.now()/1000;p.fo=0}},d*1000);setTimeout(()=>{ptBusy=0;cb&&cb()},(d+.55+.45)*1000)}
+  setTimeout(()=>{if(p){p.st='out';p.t0=performance.now()/1000;p.fo=0}},d*1000);setTimeout(()=>{ptBusy=0;cb&&cb()},(d+.275+.25)*1000)}
 function ptAnim(){if(!ptM.length||!inTown)return;const t=performance.now()/1000;PTU.t.value=t%1000;
   for(const p of ptM){
     if(p.st==='in'){const q=(t-p.t0)/.225;if(q<0){ptVis(p,0);continue}if(q>=1){p.st='on';ptVis(p,1)}else{ptVis(p,1+Math.sin(q*Math.PI)*.25*(1-q)-(1-q)*(1-q));p.halo.material.opacity=1.2*(1-q)+.4;if(!p.fl&&q>0){p.fl=1;try{hitSpark(new THREE.Vector3(p.g.position.x,1.3,p.g.position.z),0x9ab0ff)}catch(_){}}continue}}
-    else if(p.st==='out'){const q=(t-p.t0)/.55;if(q<0){}else if(q>=1){p.st='off';ptVis(p,0);continue}else{ptVis(p,1-q*q);p.halo.material.opacity=.4+1.1*Math.sin(q*Math.PI);if(!p.fo){p.fo=1;try{hitSpark(new THREE.Vector3(p.g.position.x,1.3,p.g.position.z),0xb9a2ff)}catch(_){}}continue}}
+    else if(p.st==='out'){const q=(t-p.t0)/.275;if(q<0){}else if(q>=1){p.st='off';ptVis(p,0);continue}else{ptVis(p,1-q*q);p.halo.material.opacity=.4+1.1*Math.sin(q*Math.PI);if(!p.fo){p.fo=1;try{hitSpark(new THREE.Vector3(p.g.position.x,1.3,p.g.position.z),0xb9a2ff)}catch(_){}}continue}}
     else if(p.st==='off'){continue}
     {const k=Math.sin(t*2.3+p.ph);p.rim.material.opacity=.75+.2*k;p.halo.material.opacity=.35+.12*k;
     p.sh.forEach((r,j)=>{r.position.y=.95+.06*Math.sin(t*1.7+p.ph+j*2);r.rotation.y=t*1.2+j});
@@ -5530,7 +5530,7 @@ const stRetryAsk=()=>{fldFix();return S.ch<NCH&&!S.tutor&&!S.demo&&(!!S.fld||S.p
 function stRetry(){S.phase=0;S.kills=0;S.fld=null;S.duel=null;fldHold=false;/* v834: 장 처음 자리(모닥불 체크포인트 지움) · 이 장의 사건(관문·모닥불·매복 등) 되돌림 · 몬스터 배치 새로 굴림 */if(S.chk&&S.chk.ch===S.ch)S.chk=null;if(S.chev){const pf=S.ch+':';for(const k of Object.keys(S.chev))if(k.startsWith(pf))delete S.chev[k]}S.sSeed=0;save()}
 /* v838: 엔드게임 — 진행 중인 사냥터가 있으면 마을에서 다시 나갈 때 이어할지 묻는다 */
 const egRun=()=>!!(S&&S.ch>=NCH&&!S.runClr&&!S.egFresh&&(S.tierKills||0)>0&&!S.duel);
-function ptClear(){/* v1186: 새로 입장 상태가 되면 마을의 포탈이 모두 꺼짐 */if(!ptM.length||!inTown)return;const now=performance.now()/1000;let k=0;for(let i=ptM.length-1;i>=0;i--){const p=ptM[i];if(p.st==='off')continue;p.st='out';p.fo=0;p.t0=now+k*.12;k++}S.ptShow=0}
+function ptClear(){/* v1186: 새로 입장 상태가 되면 마을의 포탈이 모두 꺼짐 */if(!ptM.length||!inTown)return;const now=performance.now()/1000;let k=0;for(let i=ptM.length-1;i>=0;i--){const p=ptM[i];if(p.st==='off')continue;p.st='out';p.fo=0;p.t0=now+k*.06;k++}S.ptShow=0}
 function egDrop(){ptClear();S.fld=null;S.tierKills=0;S.egSp=0;S.egK=0;S.egFresh=1;save()}
 function egRunAsk(yes,no){const B='color:var(--ink)',pts=mutPts(S.mutRun||{}),n=Math.min(S.tierKills||0,tkFor(S.tier)),on=ptOn()&&ptLeft(S.tier)!=null,L=on?ptLeft(S.tier):0;
   /* v1090: 이어서 하기 / 새로 시작 — 버튼에 무엇이 일어나는지 적고, 새로 시작은 한 번 더 확인 */
@@ -10413,7 +10413,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1187';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1188';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
