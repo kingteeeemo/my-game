@@ -7592,7 +7592,7 @@ function mawAnim(e,dt){const M=e.M,t=time+e.ph;M.root.position.y=MWP.dy-((e.sink
   mawPose(M,t,e.jaw||0);mawLureUpd(M,t);M.root.rotation.z=Math.sin(t*.7)*.03;{const br=e.dA&&e.dA.k==='breath'&&e.dA.t>.8,ty=br?e.dA.a:Math.atan2(P.pos.x-e.pos.x,P.pos.z-e.pos.z),cy=e.g.rotation.y;let d=((ty-cy+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;e.g.rotation.y=cy+d*Math.min(1,dt*(br?14:5))}/* v214: 항상 플레이어를 바라봄 */for(const m of M.eyes)m.scale.setScalar(1+Math.sin(t*5+m.position.x*7)*.12);
   if(Math.random()<dt*8*QM()){const a=rnd(0,6.28),r=rnd(0,2.9);emit(PADD,{x:e.pos.x+Math.cos(a)*r,y:MWP.wy+.05,z:e.pos.z+Math.sin(a)*r,vy:rnd(.3,.9),life:rnd(.5,1),s0:.25,s1:.5,c0:S.duel&&S.duel.uber?0xff5a8a:0xb060ff,c1:0x1a0630,a:.5,tex:1})}
   if(Math.random()<dt*3*QM()){const a=rnd(0,6.28),r=rnd(1.5,2.9);emit(PNRM,{x:e.pos.x+Math.cos(a)*r,y:MWP.wy+.03,z:e.pos.z+Math.sin(a)*r,vy:rnd(.2,.5),life:rnd(.6,1.1),s0:.3,s1:.9,c0:0x4a2a6a,c1:0x100818,a:.35,drag:1,tex:2})}}
-function duelEnter(m='n',b,dummy){if(S.ch<NCH)return;bossFailed.knight=bossFailed.maw=0;if(b==='maw'&&S.noMaw){toast('입장 불가','만렙 150을 넘긴 세이브는 심연의 아귀에 도전할 수 없습니다');return}if(!dummy&&uberLk(m)){toast('아직 열리지 않았습니다','우버 보스는 위험도 20에 도달하면 도전할 수 있습니다');return}if(!dummy&&!bossPay(b==='maw'?'maw':'knight',m))return;/* v886: 보스 조각 */closeAllSheets();inTown=false;$('npcAct').hidden=true;/* v107: 마을에서 바로 입장해도 보스가 마을에 소환되지 않도록 */const D=duelCfg(m,b);if(b!=='maw')bkLoad();/* v396: 검귀 모델 미리 받기 */S.duel={tier:D.tier,uber:m==='u',m,b:b||'knight'};if(NS())nsPotInit(true);if(dummy&&S.test)S.duel.dummy=1;/* v273: 테스트 허수아비 결투장 */const N=duelDef().n;save();mapLoad(N,(b==='maw'?'심연의 밑바닥으로':'무너진 성채로')+' 이동합니다',()=>{setMap(true);applyTheme();resetWorld()},()=>{/* v552: 입장 안내 문구(결투장·저주 −20%)는 띄우지 않음 */stageBanner()})}
+function duelEnter(m='n',b,dummy){if(S.ch<NCH)return;bossFailed.knight=bossFailed.maw=0;if(b==='maw'&&S.noMaw){toast('입장 불가','만렙 150을 넘긴 세이브는 심연의 아귀에 도전할 수 없습니다');return}if(!dummy&&uberLk(m,b==='maw')){toast('아직 열리지 않았습니다',uberLkTx(b==='maw'));return}if(!dummy&&!bossPay(b==='maw'?'maw':'knight',m))return;/* v886: 보스 조각 */closeAllSheets();inTown=false;$('npcAct').hidden=true;/* v107: 마을에서 바로 입장해도 보스가 마을에 소환되지 않도록 */const D=duelCfg(m,b);if(b!=='maw')bkLoad();/* v396: 검귀 모델 미리 받기 */S.duel={tier:D.tier,uber:m==='u',m,b:b||'knight'};if(NS())nsPotInit(true);if(dummy&&S.test)S.duel.dummy=1;/* v273: 테스트 허수아비 결투장 */const N=duelDef().n;save();mapLoad(N,(b==='maw'?'심연의 밑바닥으로':'무너진 성채로')+' 이동합니다',()=>{setMap(true);applyTheme();resetWorld()},()=>{/* v552: 입장 안내 문구(결투장·저주 −20%)는 띄우지 않음 */stageBanner()})}
 function duelLeave(){collectAll();S.duel=null;bossAuto(false);save();mapLoad('엔드게임','사냥터로 이동합니다',()=>{setMap(true);applyTheme();resetWorld()},()=>{stageBanner();toast('엔드게임으로 돌아왔습니다',`위험도 ${S.tier}`)})}
 function duelWin(e){if(S.duel&&!(e&&e.dummy))S.duel.won=1;if(e&&e.dummy){const sec=Math.max(.1,time-(e.t0||time)),dps=e.mhp/sec;later(1.5,()=>victory('허수아비 처치',`${sec.toFixed(1)}초 · 평균 DPS ${fmtN(dps)}`,'90,209,200',()=>showDummyClear(sec,dps,e.mhp)));return}clearPools();const gold=0/* v1084: 결투 보스 골드 보상 없음 */,U=!!(S.duel&&S.duel.uber);
   S.duelWins=(S.duelWins||0)+1;if(S.duel)lockWin(S.duel.b==='maw'?'maw':'knight',S.duel.m||'n');if(!(S.duel&&S.duel.b==='maw')&&!S.test)try{localStorage.setItem('ember-sanctum-skip','1')}catch(e){}/* v228: 검귀 카이렌를 클리어하면 새 캐릭터를 31레벨 엔드게임에서 시작할 수 있음(계정 공통) */const bk=(S.duel&&S.duel.b==='maw'?'m':'k')+(U?'u':'n'),sec=Math.max(.1,time-((e&&e.t0)||time)-((e&&e.sipeOff)||0)),gr=bGrade(bk,sec),rec=S.bossRec=S.bossRec||{},nr=!rec[bk]||sec<rec[bk];if(nr)rec[bk]=+sec.toFixed(1);{const H=S.bossHist=S.bossHist||{};(H[bk]=H[bk]||[]).push(+sec.toFixed(1));if(H[bk].length>5)H[bk].shift()}if(gr[0]==='S')(S.bossS=S.bossS||{})[bk]=1;titleCheck(S);
@@ -7685,7 +7685,7 @@ function spawnFinalBoss(){if(enemies.some(e=>e.final))return;const e=spawnEnemy(
    - 「단계」 창에서 해금된 위험도 중 아무 곳이나 골라 사냥할 수 있음 (낮은 단계로 돌아가 성장 가능) */
 const gateNeed=t=>t>=1&&!(S.gates||[]).includes(t);/* v627: 모든 위험도 끝에 관문 보스 *//* v621: 관문은 구간 끝(4·9·14·19)과 위험도 20 */
 /* v369 보스 봉인: 위험도 20→21 일반 검귀 카이렌 · 40→41 일반 심연의 아귀 · 50→51 우버 검귀 카이렌 · 60→61 우버 심연의 아귀를 처치해야 다음 위험도가 열림 (우버 처치는 일반 조건도 충족, 계정 공유) */
-const BLK={9:{b:'knight',m:'n'},14:{b:'maw',m:'n'}};/* v1083: 19→20 우버 검귀 봉인 삭제 — 우버 보스(검귀·아귀)는 위험도 20에 도달하면 열림 */const uberLk=m=>m==='u'&&!S.test&&(S.maxTier||0)<D_MAX;/* v621: 구간을 넘어갈 때 — 9→10 일반 검귀 · 14→15 일반 아귀 · 19→20 우버 검귀 (우버 아귀는 위험도 20 담당) */
+const BLK={9:{b:'knight',m:'n'},14:{b:'maw',m:'n'}};/* v1083: 19→20 우버 검귀 봉인 삭제 — 우버 보스(검귀·아귀)는 위험도 20에 도달하면 열림 *//* v1203: 우버 보스는 한 단계씩 — 위험도 20 관문 클리어 → 우버 검귀 → 우버 아귀 → 신전의 가호. 이미 처치한 보스(예전 세이브)는 그대로 열림 */const g20=()=>(S.gates||[]).includes(D_MAX),uberLk=(m,maw)=>m==='u'&&!S.test&&!(S.bclr&&S.bclr[maw?'mu':'ku'])&&(maw?!(g20()&&egKai()):!g20()),uberLkTx=maw=>maw?'우버 검귀 카이렌을 먼저 쓰러뜨려야 열립니다':'위험도 20 관문을 클리어하면 열립니다';/* v621: 구간을 넘어갈 때 — 9→10 일반 검귀 · 14→15 일반 아귀 · 19→20 우버 검귀 (우버 아귀는 위험도 20 담당) */
 /* v886: 시즌 2 보스 보상 — 보스 조각 5개로 입장(첫 처치는 무료) · 처치 시간 등급(S 3회·A 2회·B 1회 굴림) · 검귀 = 불씨·인장, 아귀 = 재점화의 촉매 · 외형(칭호·발밑 효과·작은 보스 동반·카이렌의 대검) */
 const BFRAG_N=5,BREF={kn:25,ku:100,mn:12.5,mu:18}/* 등급 기준 시간(초) — S ≤40% · A ≤70% (임시 값, 실제 처치 기록 보고 조정) */,BGR=[['S',.4,3],['A',.7,2],['B',1e9,1]];
 const fragK=b=>b==='maw'?'m':'k',fragNm=b=>b==='maw'?'아귀 조각':'검귀 조각',fragHave=b=>((S.frag||{})[fragK(b)]||0);
@@ -10892,10 +10892,14 @@ STSL.bless={tag:'Lumenhar · 잠든 빛의 신전',bgm:'refuge',sc:[
     {img:'story/tmp_f2.webp',alt:'prolog/p6.webp',f:[.5,.5],fy:.4,z:[1.02,1.1],fx:'mote',c:['「…드디어, 닿았구나.」']},
     {img:'story/tmp_f3.webp',alt:'prolog/p8.webp',f:[.5,.5],fy:.55,z:[1.02,1.1],fx:'mote',c:['「필멸의 몸으로도 저 용 앞에 설 수 있도록.」','「나의 가호를 주마.」']},
     {img:'story/tmp_f4.webp',alt:'prolog/p4.webp',f:[.5,.5],fy:.5,z:[1.02,1.1],fx:'throne',c:['빛의 신의 가호를 받았다.','이제, 저 불 앞으로.']}]};
+STSL.gate20={tag:'Lumenhar · 불의 뿌리의 끝',bgm:'refuge',sc:[
+    {img:'prolog/p5.webp',alt:'prolog/p5.webp',f:[.5,.5],fy:.5,z:[1.02,1.1],fx:'ash2',c:['불의 뿌리의 끝.\n신전의 문이 열린다.']},
+    {img:'prolog/p7.webp',alt:'prolog/p7.webp',f:[.4,.5],fy:.5,z:[1.02,1.1],fx:'ash2',c:['그러나 문 앞에,\n불에 삼켜진 검이 서 있다.']}]};
 const egKai=()=>!!(S.bclr&&S.bclr.ku),egMaw=()=>!!(S.bclr&&S.bclr.mu),egBlessOk=()=>(S.maxTier||0)>=D_MAX&&egKai()&&egMaw();
 /* 쉼터에 들어올 때 아직 안 본 장면을 하나씩: 슬라이드 → 하란·목소리 대사 */
 const EG_FIN=[
-  {k:'fk',ok:egKai,sl:'uberK',l:()=>[[HR,'그 불씨… 대장의 것이군. 마지막까지 꺼뜨리지 않았던 거야.'],...(egMaw()?[]:[[VO,'「불씨는 모였다. 이제 심연이 삼킨 빛을 되찾아라.」']])]},
+  {k:'f20',ok:()=>g20()&&!egKai(),sl:'gate20',l:()=>[[VO,'「문 앞까지 왔구나. 허나 저 안으로 들기 전에, 불에 삼켜진 자의 불씨를 되찾아야 한다.」'],[HR,'우버 검귀… 대장이 아직 저 불 속에 있다는 거군. 이번엔 끝까지 가 봐라.']],done:()=>toast('우버 검귀 카이렌','도전할 수 있습니다','#c890ff')},
+  {k:'fk',ok:egKai,sl:'uberK',l:()=>[[HR,'그 불씨… 대장의 것이군. 마지막까지 꺼뜨리지 않았던 거야.'],...(egMaw()?[]:[[VO,'「불씨는 모였다. 이제 심연이 삼킨 빛을 되찾아라.」']])],done:()=>{if(!egMaw())toast('우버 심연의 아귀','도전할 수 있습니다','#c890ff')}},
   {k:'fm',ok:egMaw,sl:'uberM',l:()=>[[HR,'아귀가 삼켰던 빛이라… 그날 밤 꺼진 줄만 알았던 것들이, 아직 남아 있었군.'],...(egKai()?[]:[[VO,'「빛은 모였다. 이제 불에 삼켜진 자의 불씨를 되찾아라.」']])]},
   {k:'fb',ok:egBlessOk,pre:()=>[[VO,'「불씨와 빛이 모였구나. 신전으로 오라.」']],sl:'bless',l:()=>[[HR,'…그 빛, 화로와 같은 색이군.'],[HR,'이제 정말로 저 불 앞에 설 수 있겠어. 왕좌로 가는 길은 화로가 열어 줄 거다.']],done:()=>{S.bless=1;toast('빛의 신의 가호','아쉬카르와 다시 맞설 수 있습니다','#ffd870')}}];
 function egFinNext(){S.lore=S.lore||{};return EG_FIN.find(b=>!S.lore[b.k]&&b.ok())}
@@ -11926,7 +11930,7 @@ function renderBoss(){const eg=S.ch>=NCH,bs=bossSel,mawOff=!!S.noMaw;if(!bs.b)bs
   const mx=Math.max(1,...hist),bars=[...Array(5)].map((_,i)=>{const v=hist[i-(5-hist.length)];return v==null?'<i style="height:8%;background:#2a2630"></i>':`<i style="height:${Math.max(10,v/mx*100)}%;background:${v<=rf*.4?'#5ae0ff':v<=rf*.7?'#4a8a40':'#4a4450'}"></i>`}).join('');
   const span=rf*1.4,gcol=best?BGC[best.g]:'#6a6470',last=hist[hist.length-1];
   const rws=R.rr?[[bwTx(R.rr),'불씨','#ff9a4a'],[bwTx(R.sl),'인장','#7ad8ff'],[(BCOS_P[U?'u':'n']*100)+'%','외형','#ff9ae8'],...(U?[[(KSW_P.u*100)+'%','대검','#ffd24a'],[(WG_P.u*100)+'%','날개','#ff7a3a']]:[])]:[[bwTx(R.ct),'촉매','#ffb070'],[(BCOS_P[U?'u':'n']*100)+'%','발밑','#ff9ae8'],[(BCOS_P[U?'u':'n']*100)+'%','동반','#ff9ae8']];
-  const dis=!eg||S.duel||(isMaw&&mawOff)||uberLk(bs.m)||(!S.test&&hv<cst),inDuel=S.duel&&S.duel.m===bs.m&&((S.duel.b==='maw')===isMaw);
+  const dis=!eg||S.duel||(isMaw&&mawOff)||uberLk(bs.m,isMaw)||(!S.test&&hv<cst),inDuel=S.duel&&S.duel.m===bs.m&&((S.duel.b==='maw')===isMaw);
   const test=S.test?`<div class="cmp2 duelc" style="border-color:#5ad1c8"><div class="dt"><b>허수아비 (테스트)</b><small>우버 ${MAW.n} · 체력 우버의 5배 · 패턴 없음 · 보상 없음</small></div><button class="primary" data-duel="u" data-boss="maw" data-dummy="1" ${S.duel?'disabled':''}>${S.duel&&S.duel.dummy?'도전 중':'도전'}</button></div><div class="cmp2 duelc" style="border-color:#5ad1c8;margin-top:8px"><div class="dt"><b>${FINAL.boss} (테스트)</b><small>최종 보스 용 · 체력 우버 ${MAW.n}와 같음 · 등장 연출 포함 · 보상 없음</small></div><button class="primary" data-drg="1">${S.ch===LAST&&S.phase>=3&&!S.duel&&enemies.some(e=>e.final&&e.hp>0)?'다시 도전':'도전'}</button></div>`:'';/* v545: 테스트 — 최종 보스 바로 도전 */
   $('bossSheet').innerHTML=`<div class="shead"><div><h2>보스</h2></div><button class="close" id="bsClose">닫기</button></div>
   <div class="bwrap"><div class="bleft">
@@ -11944,7 +11948,7 @@ function renderBoss(){const eg=S.ch>=NCH,bs=bossSel,mawOff=!!S.noMaw;if(!bs.b)bs
       <div class="bxlab"><span style="color:#5ae0ff">S ≤ ${Math.round(rf*.4)}초 · 3회</span><span style="color:#7fe07a">A ≤ ${Math.round(rf*.7)}초 · 2회</span><span>B · 1회</span></div></div>
     <div class="bxrw"><div class="bxrh"><b>보상 · 굴림 1회당</b><small>S등급이면 ×3</small></div><div class="bxrg">${rws.map(r=>`<div><b style="color:${r[2]}">${r[0]}</b><span>${r[1]}</span></div>`).join('')}</div></div>
     ${U?'<p class="hint" style="color:#ff9ad0;margin:0">☠ 입장 시 저주 — 최종 피해 −20%</p>':''}${isMaw&&mawOff?'<small class="hint" style="color:#ff8a6a">만렙 150을 넘긴 세이브는 도전할 수 없습니다</small>':''}${!eg?'<small class="hint" style="color:#ff8a6a">엔드게임에서 입장할 수 있습니다</small>':''}
-    <button class="primary bxgo${U?' u':''}" data-enter="1" ${dis?'disabled':''}>${inDuel?'도전 중':uberLk(bs.m)?'위험도 20에 도달하면 열립니다':`${best?'기록 갱신 도전':'입장'}${cst?` · ${fragNm(bb)} ${cst}개`:' · 첫 처치 무료'}`}</button>
+    <button class="primary bxgo${U?' u':''}" data-enter="1" ${dis?'disabled':''}>${inDuel?'도전 중':uberLk(bs.m,isMaw)?uberLkTx(isMaw):`${best?'기록 갱신 도전':'입장'}${cst?` · ${fragNm(bb)} ${cst}개`:' · 첫 처치 무료'}`}</button>
     ${cst?`<small class="hint" style="text-align:center;margin:0">관문 보스를 잡을 때마다 조각 1개 · 위험도 10부터 검귀 조각, 15부터 아귀 조각도(반반)</small>`:''}${test}
   </div></div>`}
 function openBoss(){closeAllSheets();bossOpen=true;renderBoss();$('bossP').hidden=false;releaseAll()}
@@ -12087,31 +12091,38 @@ const EGWM=[
   {n:'2부 · 얼어붙은 길',img:'story/egmap2.webp',lock:10,bt:14,boss:'심연의 아귀',d:'서리 내린 문을 지나 얼어붙은 기사들 사이로 내려가, 가장 깊은 검은 물의 심연의 아귀에게 닿습니다.',
    P:[[476,118,10],[585,160],[760,205],[640,262,11],[455,290],[560,398,12],[480,545,13],[745,522,14],[745,628],[615,740,'b']],
    T:{10:'l',11:'r',12:'r',13:'l',14:'r',b:'r'}},
-  {n:'3부 · 불의 뿌리',img:'story/egmap3.webp',lock:15,bt:19,boss:'우버 검귀 카이렌',d:'불의 뿌리를 거슬러 녹은 쇠의 강과 불타는 숲을 오르고, 왕좌의 그림자에서 다시 검귀를 넘어 잠든 빛의 신전 문 앞에 섭니다.',
-   P:[[600,752,15],[380,692],[292,610,16],[420,560],[600,520],[640,430,17],[752,265,18],[545,250,19],[372,290,'b'],[522,186,20]],
-   T:{15:'r',16:'l',17:'r',18:'r',19:'b',b:'l',20:'r'}}];
+  {n:'3부 · 불의 뿌리',img:'story/egmap3.webp',lock:15,bt:19,boss:'우버 검귀 카이렌',boss2:'우버 심연의 아귀',d:'불의 뿌리를 거슬러 녹은 쇠의 강과 불타는 숲을 오르고, 신전의 문(20)을 넘으면 불꽃 고리의 우버 검귀 카이렌이, 그를 쓰러뜨리면 뿌리의 심장에서 우버 심연의 아귀가 길을 엽니다. 둘을 모두 넘으면 신전의 가호를 받습니다.',
+   /* v1203 A: 19 → 20 → 우버 검귀 → 우버 아귀 로 이어지는 한 줄 길 */
+   P:[[600,752,15],[380,692],[292,610,16],[420,560],[600,520],[640,430,17],[752,265,18],[545,250,19],[522,186,20],[440,232],[372,290,'b'],[450,222],[620,206],[700,180],[765,140,'m']],
+   /* B: 길은 20에서 끝나고 우버 둘은 20에서 갈라지는 점선 칸 */
+   PB:[[600,752,15],[380,692],[292,610,16],[420,560],[600,520],[640,430,17],[752,265,18],[545,250,19],[522,186,20]],
+   X:[[372,290,'b'],[765,140,'m']],
+   T:{15:'r',16:'l',17:'r',18:'r',19:'b',b:'l',m:'r',20:'t'}}];
+let EG_MAPV='A';
 let wmTab=null;
 const egPageOf=t=>t>=15?2:t>=10?1:0,egMaxT=()=>Math.max(1,S.maxTier||1);
 const egSeg=(P,j)=>{const p0=P[j-1]||P[j],p1=P[j],p2=P[j+1],p3=P[j+2]||P[j+1],f=v=>v.toFixed(1);return ` C${f(p1[0]+(p2[0]-p0[0])/6)},${f(p1[1]+(p2[1]-p0[1])/6)} ${f(p2[0]-(p3[0]-p1[0])/6)},${f(p2[1]-(p3[1]-p1[1])/6)} ${p2[0]},${p2[1]}`};
 function wmTabs(cur){const mt=egMaxT();return `<div class="wmtabs"><button data-wmt="story" class="${cur==='story'?'on':''}">루멘하르</button>${EGWM.map((m,i)=>{const lk=mt<m.lock;return `<button data-wmt="${i}" class="${cur===i?'on':''}${lk?' lk':''}">${lk?LKI()+' ':''}${m.n}</button>`}).join('')}</div>`}
 function wmBossIco(x,y,st){const c=st==='done'?['#3a1410','#d7a45f','#f0d090']:st==='cur'?['#5a120e','#ff7a4a','#ffd0a0']:['#1a0c0a','#a0503a','#e0a080'];
   return `${st==='cur'?`<circle cx="${x}" cy="${y}" r="30" fill="none" stroke="#ff7a4a" stroke-width="2" opacity=".6"><animate attributeName="r" values="24;34;24" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0;.6" dur="2s" repeatCount="indefinite"/></circle>`:''}<circle cx="${x}" cy="${y}" r="24" fill="#0b0908" opacity=".55"/><path d="M${x} ${y-22} l20 22 -20 22 -20 -22z" fill="${c[0]}" stroke="${c[1]}" stroke-width="2.4" stroke-linejoin="round"/><g transform="translate(${x} ${y})" stroke="${c[2]}" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M-8 8 L8 -8 M8 8 L-8 -8"/><path d="M-10 4 l6 6 M10 4 l-6 6"/></g>${st==='done'?`<path d="M${x-9} ${y+2} l6 6 12 -13" stroke="#7fe07a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(14 12)"/>`:''}`}
-function renderEgMap(pg){const M=EGWM[pg],mt=egMaxT(),lk=mt<M.lock,INK='#9e2a26',P=M.P,ti=S.tier||1;
+function renderEgMap(pg){const M=EGWM[pg],mt=egMaxT(),lk=mt<M.lock,INK='#9e2a26',MB=pg===2&&EG_MAPV==='B',P=MB?M.PB:M.P,ti=S.tier||1,
+    /* v1203: 3부 우버 둘의 상태 — 20 관문 클리어 → 우버 검귀 → 우버 아귀 */U3=pg===2?{b:egKai()?'done':g20()?'cur':'',m:egMaw()?'done':(g20()&&egKai())?'cur':''}:null;
   let g=`<image href="${M.img}" x="0" y="0" width="1200" height="896" preserveAspectRatio="xMidYMid slice"${lk?' filter="url(#wmLk)"':''}/><rect width="1200" height="896" fill="#000" opacity="${lk?.62:.06}"/>`;
   let lines='',nodes='',mk='';
   if(lk){const pv=EGWM[pg-1];nodes=`<g transform="translate(600 448)"><circle r="54" fill="#0b0908" fill-opacity=".8" stroke="#a8834e" stroke-width="2"/><g transform="translate(-24 -26) scale(2)" fill="none" stroke="#e9dcc4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g></g><text x="600" y="548" text-anchor="middle" font-family="${WMF}" font-size="26" font-weight="700" fill="#efe1c8">아직 닿지 못한 길</text><text x="600" y="584" text-anchor="middle" font-family="${WMF}" font-size="19" fill="#cbbfa8">위험도 ${pv.bt} 관문 · ${pv.boss} 처치 시 열립니다</text>`}
   else{
     /* 진행: 열린 최고 위험도(또는 관문 보스를 넘었으면 끝)까지 진홍 잉크 */
     const ix=t=>P.findIndex(q=>q[2]===t),bi=P.findIndex(q=>q[2]==='b'),last=P.length-1,
-      fi=mt>M.bt?(P[last][2]==='b'||mt>=20?last:ix(Math.min(mt,20))):Math.max(0,ix(mt));
+      fi=pg===2?(U3.m&&!MB&&ix('m')>=0?ix('m'):U3.b&&!MB&&ix('b')>=0?ix('b'):mt>=20?ix(20):Math.max(0,ix(mt))):mt>M.bt?(P[last][2]==='b'||mt>=20?last:ix(Math.min(mt,20))):Math.max(0,ix(mt));
     const dAll=(a,b)=>{let d=`M${P[a][0]},${P[a][1]}`;for(let j=a;j<b;j++)d+=egSeg(P,j);return d};
     const fut=d=>`<path d="${d}" fill="none" stroke="#0b0908" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 13" opacity=".55"/><path d="${d}" fill="none" stroke="#e8d6b0" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 13" opacity=".9"/>`,
       ink=d=>`<path d="${d}" fill="none" stroke="#0b0908" stroke-width="8" stroke-linecap="round" opacity=".45"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>`;
     if(fi>0)lines+=ink(dAll(0,fi));if(fi<last)lines+=fut(dAll(fi,last));
     for(const [x,y,k] of P){if(k===undefined)continue;const dir=M.T[k]||'r';
       if(k==='v'){nodes+=`<g transform="translate(${x} ${y})"><circle r="15" fill="#1a1511" stroke="#d7a45f" stroke-width="2"/><path d="M-7 5 v-7 l7 -6 l7 6 v7z" fill="none" stroke="#f0c878" stroke-width="2" stroke-linejoin="round"/></g>`+wmLab(x,y,dir,'추락자의 쉼터','done');continue}
-      if(k==='b'){const st=mt>M.bt?'done':mt===M.bt?'cur':'';nodes+=wmLab(x,y,dir,M.boss,st==='done'?'done':st==='cur'?'boss':'')+wmBossIco(x,y,st);continue}
+      if(k==='b'||k==='m'){const st=pg===2?U3[k]:mt>M.bt?'done':mt===M.bt?'cur':'';nodes+=wmLab(x,y,dir,k==='m'?M.boss2:M.boss,st==='done'?'done':st==='cur'?'boss':'')+wmBossIco(x,y,st);continue}
       const st=k===ti?'cur':k<mt||(k===20&&(S.gates||[]).includes(20))?'done':k<=mt?'open':'';nodes+=wmLab(x,y,dir,tpn(k),st==='cur'?'cur':st==='done'||st==='open'?'done':'')+wmSeal(x,y,k,st==='open'?'done':st)}
+    if(MB){const p20=P[ix(20)];for(const [x,y,k] of M.X){const dx=x-p20[0],dy=y-p20[1],cx=(p20[0]+x)/2-dy*.18,cy=(p20[1]+y)/2+dx*.18;lines+=fut(`M${p20[0]},${p20[1]} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x},${y}`);const st=U3[k];nodes+=wmLab(x,y,M.T[k]||'r',k==='m'?M.boss2:M.boss,st==='done'?'done':st==='cur'?'boss':'')+wmBossIco(x,y,st)}}
     const ci=ix(ti);if(ci>=0)mk=`<g transform="translate(${P[ci][0]} ${P[ci][1]})"><circle r="20" fill="#ffb35a" opacity=".3"><animate attributeName="r" values="12;26;12" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;0;.45" dur="1.6s" repeatCount="indefinite"/></circle></g>`}
   const here=egPageOf(ti)===pg;
   $('wmapSheet').innerHTML=`<div class="shead"><div><h2>추락자의 길</h2></div><button class="close" id="wmClose">닫기</button></div>${wmTabs(pg)}
