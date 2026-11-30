@@ -8920,7 +8920,7 @@ const WV_SPD=20.8,/* v650: 검기 속도 16 → 20.8 (+30%) */WV_A0=[13.8,72],/*
   WV_C={body:0xe61833,core:0xffd4d6,pale:0xff6a6e,under:0x9a0a1a,under2:0xf04450,glow:0xf02a3c,trail:0xf03040,spark:0xff2a3a,petal:0xff9fb4,hit:0xff5a64,ring:0xff8890}/* v657: 참고 이미지의 칼 색 — 진한 홍색(#e61833) + 흰빛 분홍 심지 */;/* 매화색(홍매 몸·연분홍·백매 심지) */
 const wvProg=(l,e,x)=>Math.min(1,.3*(l+e)/20+.7*x/g2Max('wfan')),/* v645: 크기는 추가 강화 「검기 확장」이 70%, 1차 강화(참격 연장·연속 참격)가 30% */
   wvShape=(k,u,d,as=1)=>{const lp=(a,b)=>a+(b-a)*k,sp=1-(1-u)*(1-u),d0=lp(WV_A0[0],WV_A0[1]),deg=(d0+(lp(WV_A1[0],WV_A1[1])-d0)*sp)*as,half=deg*Math.PI/360;
-    const band=lp(WV_B[0],WV_B[1])+WV_BD*d,hw=d*Math.sin(half),so=hw*WV_SO+.35,si=Math.max(0,so-(hw*WV_CT+.35*(1+k)));/* v645: 두께는 초승달 폭에만 비례 */return {deg,half,R:d,band,off:-d,hw,so,si,zt:-(so+si)/2}};/* so·si: 바깥·안쪽 곡선이 앞으로 휜 정도, zt: 양 끝 위치(투사체 기준) *//* R: 호 반지름(=시전 중심에서의 거리), off: 투사체 위치 기준 호 중심 */
+    const band=lp(WV_B[0],WV_B[1])+WV_BD*d,hw=d*Math.sin(half)*(NSX&&NSX.area||1)/* v1264: 효과 범위 → 검기 폭 */,so=hw*WV_SO+.35,si=Math.max(0,so-(hw*WV_CT+.35*(1+k)));/* v645: 두께는 초승달 폭에만 비례 */return {deg,half,R:d,band,off:-d,hw,so,si,zt:-(so+si)/2}};/* so·si: 바깥·안쪽 곡선이 앞으로 휜 정도, zt: 양 끝 위치(투사체 기준) *//* R: 호 반지름(=시전 중심에서의 거리), off: 투사체 위치 기준 호 중심 */
 /* 갈래는 없음(하나의 파동) — as=1 */
 const wvFanLayout=(n,sp0)=>({sp:sp0,as:1});
 /* v645: 진짜 초승달 — 바깥·안쪽 가장자리가 모두 앞으로 볼록, 바깥이 더 휨(so>si) → 가운데 두껍고 양 끝 뾰족. 국소 좌표: x 좌우, z 앞 */
@@ -9232,7 +9232,7 @@ function shootWave(a,o){const DIR=o.dir||WV_SW.dir,ROLL=o.roll||0,YAW=o.yaw||0,A
     if(!e.boss&&e.hp>0){const k=.45/(1+(e.r||.5));e.pos.x+=Math.sin(d)*k;e.pos.z+=Math.cos(d)*k}
     if(first){hitStop=Math.max(hitStop,.055);shake=Math.max(shake,.09)}};
   p.onEnd=()=>{gl_.material.dispose();if(rb&&rb.m){const m=rb.m,mat=rb.mat;p.rbm=null;fx.push({m,t:0,dur:.14,upd(k){mat.uniforms.fade.value=1-k},end(){m.geometry.dispose()}/* 재질은 fx 정리에서 풀로 반환 */})}geo.dispose();geo2.dispose();geo3.dispose();for(const x of [m1,m2,m3])x.material.dispose();
-    if(o.burst){SFX.p('plumboom');SFX.p('petal',{v:.5});const q=p.m.position,c={x:q.x,z:q.z};fbT.push(time);while(fbT.length&&fbT[0]<time-.25)fbT.shift();fireBurst(c,o.burst.r*.4,.45*Math.max(.55,1/Math.sqrt(fbT.length)),false,PAL_WAVE);/* v645: 불덩이는 작게 — X자 참격이 주인공 */shake=Math.max(shake,.16);wvCross(c,a,o.burst.r);aoe(c,o.burst.r,o.burst.dmg,{quiet:2,so:o.so})}};
+    if(o.burst){SFX.p('plumboom');SFX.p('petal',{v:.5});const q=p.m.position,c={x:q.x,z:q.z};fbT.push(time);while(fbT.length&&fbT[0]<time-.25)fbT.shift();fireBurst(c,o.burst.r*.4,.45*Math.max(.55,1/Math.sqrt(fbT.length)),false,PAL_WAVE);/* v645: 불덩이는 작게 — X자 참격이 주인공 */shake=Math.max(shake,.16);wvCross(c,a,o.burst.r*(NSX&&NSX.area||1));aoe(c,o.burst.r,o.burst.dmg,{quiet:2,so:o.so})}};
   return p}
 /* ---------- 궁수: 폭발 사격 ---------- */
 /* v174 폭발 사격 폭발: 화염 불덩이·번개와 다른 「충격 폭발」 — 흰빛 섬광 심지 + 두꺼운 호박색 충격파 고리 2겹 + 바닥을 따라 뻗는 빛살 + 돌 파편·흙먼지 고리 + 크레이터 */
@@ -10540,7 +10540,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<15000)return;verLa
     verShow(live,[])}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id==='xcIn'){const v=e.target.value.replace(/[^0-9]/g,'');xcN=v===''?0:Math.min(CUR_MAX,+v);e.target.value=v===''?'':String(xcN);xcUpd()}});/* v1219 */
-const APP_VER='v1263';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1264';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
