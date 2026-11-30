@@ -9111,6 +9111,7 @@ function purgeNova(r,iv){if(!pgNova)pgBuild();const q=Math.max(.35,Math.min(1,(i
   flash({x:P.pos.x,z:P.pos.z},0xffe0a0,q>.6?1.4:.9);
   for(let i=0;i<60*q;i++){const a=Math.random()*6.28,v=rnd(r*1.2,r*2.2);emit(PADD,{x:P.pos.x+Math.cos(a)*.6,y:rnd(.2,1.2),z:P.pos.z+Math.sin(a)*.6,vx:Math.cos(a)*v,vy:rnd(.3,2.5),vz:Math.sin(a)*v,life:rnd(.35,.6),s0:rnd(.1,.22),s1:.02,c0:0xffffff,c1:0xffb040,a:.95,drag:.9})}
   for(let i=0;i<14*q;i++){const a=Math.random()*6.28;emit(PADD,{x:P.pos.x+Math.cos(a)*r*.3,y:.3,z:P.pos.z+Math.sin(a)*r*.3,vx:Math.cos(a)*r*1.6,vz:Math.sin(a)*r*1.6,life:.5,s0:1.1,s1:.3,c0:0xffe8b0,c1:0x8a5010,a:.35,drag:.88})}}
+let pgWasOn=false;
 function nsPurgeTick(dt){const id=S&&S.cls?C().skills[0]:null;if(!id||!SK[id]||SK[id].kind!=='purge'){if(P.purgeOn){P.purgeOn=false;purgeDraw(false)}pgPrev=false;return false}
   const st=skillStats(id),held=!!input.held.s1;
   if(S.demo)P.purgeOn=!!nearestEnemy(P.pos,st.r+4);
@@ -9118,6 +9119,7 @@ function nsPurgeTick(dt){const id=S&&S.cls?C().skills[0]:null;if(!id||!SK[id]||S
   else if(autoLive()){P.purgeOn=!!(P.hp>0&&nearestEnemy(P.pos,st.r+6))}/* v1273: 자동 사냥 중 정화의 빛 — 누를 때마다 켜짐/꺼짐이 번갈아 바뀌어 꺼지던 문제. 자동에서는 근처에 몬스터가 있으면 켜고 없으면 끔 */
   else if(held&&!pgPrev&&!paused()&&!inTown&&P.hp>0){P.purgeOn=!P.purgeOn;feed(P.purgeOn?'정화의 빛 켜짐':'정화의 빛 꺼짐',P.purgeOn?'#ffe080':'#9ab');try{SFX.p(P.purgeOn?'pillar':'swing')}catch(_){}}
   pgPrev=held;if(inTown||P.hp<=0||knAppr)P.purgeOn=false;
+  if(P.purgeOn&&!pgWasOn&&P.inv>0&&P.inv<=5)P.inv=0;pgWasOn=!!P.purgeOn;/* v1274: 정화의 빛을 켜는 순간 무적(맵 입장·재개 직후 등) 해제 — 무적인 채로 오라로 몬스터를 태우지 못하게. 로딩·연출의 큰 값(99)은 건드리지 않음 */
   const b1=$('bS1');if(b1)b1.classList.toggle('auraon',!!P.purgeOn&&!S.autoSkSet);
   if(!P.purgeOn||paused()){purgeDraw(P.purgeOn&&!inTown,st.r,0);return true}
   purgeDraw(true,st.r,dt);P.pgT=Math.max(-.05,(P.pgT||0)-dt);P.pgNv=(P.pgNv||0)-dt;
@@ -10547,7 +10549,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1273';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1274';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
