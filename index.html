@@ -9334,7 +9334,7 @@ function stashLoad(){try{stashD=JSON.parse(localStorage.getItem(STASH_KEY())||'n
 function stashSave(){try{localStorage.setItem(STASH_KEY(),JSON.stringify(stashD))}catch(_){}}
 const stashCost=cap=>1e8*Math.pow(2,(cap-50)/5);
 function nsSheet(){{const o=document.getElementById('nsBody');if(o){o.classList.remove('dismode');o.classList.remove('stmode')}}let el=$('nsSheet');if(!el){el=document.createElement('div');el.className='scrim';el.id='nsSheet';el.hidden=true;el.innerHTML='<div class="sheet" id="nsBody"></div>';document.body.appendChild(el);
-  el.addEventListener('click',e=>{if(e.target.id==='nsSheet')nsClose();const b=e.target.closest('button');if(b)nsClick(b)})}return el}
+  el.addEventListener('click',e=>{if(e.target.id==='nsSheet'){/* v1196: 변환·합성 결과 창을 닫는 터치가 뒤로 새어 창 전체가 닫히지 않게 — 결과 창이 있거나 방금 닫았으면 바깥 터치 무시 */if(nsKind==='dis'&&(window.cvOv||disBusy||Date.now()-(window.cvT||0)<1200))return;nsClose()}const b=e.target.closest('button');if(b)nsClick(b)})}return el}
 function nsClose(){if(typeof disAbort==='function')disAbort();stashOpen=false;rrOpen=false;nsKind=null;const el=$('nsSheet');if(el)el.hidden=true;const bd=$('nsBody');if(bd){bd.classList.remove('rrmode');bd.classList.remove('dismode');bd.classList.remove('stmode')}}
 /* v639: 가방은 티어가 높은 순(1티어부터) → 부위 순 → 새로 얻은 순 */
 const invSort=a=>[...a].sort((x,y)=>((x.ns?x.tier:9)-(y.ns?y.tier:9))||(EQS.indexOf(x.slot)-EQS.indexOf(y.slot))||((y.id||0)-(x.id||0)));
@@ -9692,9 +9692,9 @@ function cvPlay(it,t){const body=$('nsBody');if(!body){renderDis();return}disBus
   const dock=()=>{if(window.cvOv!==ov)return;const s=ov.querySelector('#cxslot'),cd=ov.querySelector('.cxc'),or=ov.getBoundingClientRect();cd.style.transition='none';cd.style.transform='translate(-50%,-50%)';const sr=s.getBoundingClientRect();cd.style.transform='';void cd.offsetWidth;cd.style.transition='';
     const cx=or.left+or.width/2,cy=or.top+or.height*.46;ov.style.setProperty('--dx',(sr.left+sr.width/2-cx)+'px');ov.style.setProperty('--dy',(sr.top+sr.height/2-cy)+'px');ov.style.setProperty('--sc',(sr.width/120).toFixed(3));ov.classList.add('dock');later(900,()=>{const b=ov.querySelector('#cxok');if(b)b.focus()})};
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){ov.classList.add('burst');requestAnimationFrame(dock)}else{later(1150,()=>ov.classList.add('burst'));later(1950,dock)}
-  ov.addEventListener('click',e=>{e.stopPropagation();const lk=e.target.closest('#cxlk');if(lk&&ov.classList.contains('dock')){it.lock=!it.lock;save();lk.classList.toggle('on',!!it.lock);lk.textContent=it.lock?'잠금 해제':'잠금';return}if(e.target.closest('#cxok')&&ov.classList.contains('dock'))cvClose(ov)});
+  ov.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();window.cvT=Date.now();const lk=e.target.closest('#cxlk');if(lk&&ov.classList.contains('dock')){it.lock=!it.lock;save();lk.classList.toggle('on',!!it.lock);lk.textContent=it.lock?'잠금 해제':'잠금';return}if(e.target.closest('#cxok')&&ov.classList.contains('dock'))cvClose(ov)});
   ov.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('dock'))cvClose(ov)})}
-function cvClose(ov){if(window.cvOv!==ov)return;window.cvOv=null;ov.classList.add('out');disT.push(setTimeout(()=>{ov.remove();disBusy=false;renderDis()},260*(window.DIS_TS||1)))}
+function cvClose(ov){if(window.cvOv!==ov)return;window.cvOv=null;window.cvT=Date.now();ov.classList.add('out');disT.push(setTimeout(()=>{ov.remove();disBusy=false;renderDis()},260*(window.DIS_TS||1)))}
 /* v1166: 창 안에서 단계가 바뀔 때(부위→개수) 창은 그대로 두고 안쪽만 교체 — 다시 불러오며 깜빡이지 않게 */
 function disDlgSwap(){const dk=document.querySelector('.dov .dask'),tmp=document.createElement('div');tmp.innerHTML=disDlgHtml();const nd=tmp.querySelector('.dask');if(dk&&nd)dk.innerHTML=nd.innerHTML;else renderDis()}
 function disClick(b){const d=b.dataset;if(d.dauto&&disAuto){disAutoStop();return true}if(disBusy)return true;
@@ -9744,7 +9744,7 @@ function disClick(b){const d=b.dataset;if(d.dauto&&disAuto){disAutoStop();return
       disDlg={t:'cvr',items};disMsg='';save();if(typeof refreshUpBtn==='function')refreshUpBtn();renderDis();return true}if(S.inv.length>=bagCap()){disDlg=null;disMsg='가방이 가득 차 변환할 수 없습니다';renderDis();return true}
     const it=nsMakeItem(sl0,t,{wc:bc(S.cls)});/* v1130: 변환한 장비는 옵션이 바로 공개(감정 불필요) */S.inv.push(it);disAdd(disCat,t,-1);disAddCv(disCat,t,-1);disDlg=null;disMsg=`${t}티어 ${SLOTN[sl0]} 획득`;save();if(typeof refreshUpBtn==='function')refreshUpBtn();cvPlay(it,t);return true}
   if(d.dcancel){disDlg=null;renderDis();return true}
-  if(d.dok){disDlg=null;renderDis();return true}
+  if(d.dok){disDlg=null;window.cvT=Date.now();renderDis();return true}
   if(d.dyes==='sell'){const C=DIS_CAT[disCat],L=S.inv.filter(x=>disSel.has(x.id)&&x.ns&&C.sl.includes(x.slot)&&!x.lock);if(!L.length){disDlg=null;renderDis();return true}
     const g=L.reduce((a,x)=>a+sellPrice(x),0);S.gold+=g;S.inv=S.inv.filter(x=>!L.includes(x));if(L.some(x=>x.id===invSel))invSel=null;disSel.clear();
     disDlg={t:'res',m:'sell',n:L.length,g};disMsg='';save();if(typeof refreshUpBtn==='function')refreshUpBtn();renderDis();return true}
@@ -10416,7 +10416,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1195';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1196';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
