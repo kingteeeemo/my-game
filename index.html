@@ -13075,9 +13075,13 @@ const AUTO_IDS=['aaaaaa'],autoAllowed=()=>typeof CL!=='undefined'&&!!CL&&AUTO_ID
 let autoOn=false,autoHeld=false,autoDieT=0;
 function autoCan(){return autoOn&&autoAllowed()&&!!S&&!!S.cls&&S.ch>=NCH&&!inTown&&!S.duel&&!S.tutor&&!TALK&&!inArena()&&mapKind==='route'&&P.hp>0&&!paused()&&!P.cast&&!P.mv}
 function autoRelease(){if(autoHeld){input.held.s1=false;autoHeld=false}}
+/* v1193: 메인 길 위의 몬스터만 노린다 — 샛길(길 옆으로 꺾어 나간 좁은 길)에 있는 몬스터는 무시. 바로 곁(6m)까지 온 것은 길 밖이어도 상대 */
+function autoTarget(maxd){let best=null,bd=maxd;for(const e of enemies){if(e.air||(e.boss&&!e.aggro))continue;const d=Math.hypot(e.pos.x-P.pos.x,e.pos.z-P.pos.z)-e.r;if(d>=bd)continue;
+    if(d>6){const q=W2L(e.pos.x,e.pos.z);if(Math.abs(q.x-pathC(q.z))>pathW(q.z)+3)continue}
+    bd=d;best=e}return best}
 function autoTick(dt){
   if(!autoCan()){autoRelease();return null}
-  const t=nearestEnemy(P.pos,48);
+  const t=autoTarget(48);
   if(t){const dx=t.pos.x-P.pos.x,dz=t.pos.z-P.pos.z,d=Math.hypot(dx,dz),dd=d-t.r,stop=C().basic==='melee'?2.2:9;
     if(dd<=stop+.6){P.face=Math.atan2(dx,dz);if(pcMode){mouseW.x=t.pos.x;mouseW.z=t.pos.z}input.held.s1=true;autoHeld=true;
       if(C().skills[1]&&P.cd.s2<=0&&P.spin<=0)try{castSkill('s2')}catch(_){}
