@@ -7723,7 +7723,7 @@ function gateClear(e){const t=e.gate;if(S.runClr)return;S.runClr=1;if(!S.test){c
   let msg='';if(t>=D_MAX){if(!S.d20){S.d20=1;msg='최고 위험도를 처음 돌파했습니다.'}if(S.maxTier<t+1){S.maxTier=t+1;msg=(msg?msg+' ':'')+`위험도 ${t+1}이(가) 열렸습니다.`}}/* v1137: 일반 모드도 · v1135: 위험도 20 이후는 끝없이 — 관문 보스를 넘을 때마다 다음 위험도 열림 */
   else if(lockNeed(t)){S.maxTier=Math.max(S.maxTier,t);msg=`위험도 ${t+1}은(는) <b style="color:${BLK[t].m==='u'?'#c890ff':'#ffd24a'}">${blkName(BLK[t])}</b>를 처치하면 열립니다.`}
   else if(S.maxTier<t+1){S.maxTier=t+1;msg=`위험도 ${t+1}이(가) 열렸습니다.`}
-  save();later(1.6,()=>{if(S.ch>=NCH&&!inTown&&S.tier===t)gateBanner(t,msg,fb,fn,first)})}/* v628: 클리어하면 재도전(처음부터 다시, 보상 다시) 또는 마을로 이동 */
+  save();later(1.6,()=>{if(S.ch>=NCH&&!inTown&&S.tier===t&&!ptDy)gateBanner(t,msg,fb,fn,first)/* v1207: 쓰러짐 배너가 떠 있으면 겹쳐 띄우지 않음 */})}/* v628: 클리어하면 재도전(처음부터 다시, 보상 다시) 또는 마을로 이동 */
 /* v1051: 길 맵(스토리·돌파)에서는 몬스터를 항상 앞으로 갈 길 위에 — 지나온 길(뒤)에는 생기지 않음 */
 function aheadPt(d0,d1,m=2){const pl=W2L(P.pos.x,P.pos.z),lz=Math.max(-STORY_L+12,pl.z-rand(d0,d1)),w=pathW(lz);return L2W(pathC(lz)+rand(-1,1)*Math.max(0,w-m),lz)}
 function spawnEchoBoss(){if(RZ&&RZ.st==='on'){riftEcho();return}/* v405: 균열 중엔 균열 우두머리로 */
@@ -8329,7 +8329,7 @@ function nsHurt(d,raw){const D=nsDef();d*=1-NSX.dr;/* v903: 피해 감소 */if(P
   P.inv=.15;P.flinch=true;if(d>0){P.hp-=d;dmgNum(P.pos,d,'hurt');bloodHit()}
   const f=$('flash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),60);
   if(P.hp<=0)die()}
-function die(){{const fb=thOn&&enemies.find(e=>e.perch&&e.a2);if(fb){/* v614: 2막에서 쓰러지면 패배 화면 없이 바로 추락 결말로 */P.hp=1;P.inv=99;ashA2Go(fb,'breath');return}}tele('die',{duel:S.duel?1:0,arena:inArena()?1:0});if(RZ&&RZ.st==='on')riftEnd(false,'쓰러졌습니다');
+function die(){/* v1207: 관문 보스를 잡은 직후(클리어 배너가 뜨기 전)에 쓰러지면 쓰러짐 배너와 클리어 배너가 겹쳐 화면이 멈춤 → 클리어한 판에서는 쓰러지지 않음 */if(S.runClr&&S.ch>=NCH&&!S.duel&&!inTown&&!inArena()&&mapKind!=='story'){P.hp=Math.max(P.hp,1);P.inv=Math.max(P.inv,2);return}{const fb=thOn&&enemies.find(e=>e.perch&&e.a2);if(fb){/* v614: 2막에서 쓰러지면 패배 화면 없이 바로 추락 결말로 */P.hp=1;P.inv=99;ashA2Go(fb,'breath');return}}tele('die',{duel:S.duel?1:0,arena:inArena()?1:0});if(RZ&&RZ.st==='on')riftEnd(false,'쓰러졌습니다');
   if(S.duel){P.pos.set(FB_START.x,0,FB_START.z);P.hp=P.mhp;P.mp=P.mmp;for(const e of enemies)if(e.duel){e.hp=e.mhp;e.dA=null;e.chg=null;e.jy=0;e.rage=false;if(e.maw)mawReset(e);else{e.spd=3.2;e.pt=3;e.pos.set(FB_POS.x,0,FB_POS.z);e.introT=undefined;e.holdT=0}}S.duel.fail=1;/* v582: 지고 나서 「다시 도전」을 누를 때만 등장 연출 생략 */later(.25,()=>defeatCine(`${duelDef().n}에게 패배했습니다`,showDuelFail));return}
   if(ptOn()&&mapKind!=='story'&&!inArena()&&!inTown){ptDie();return}
   if(!inArena()){const loss=Math.min(S.xp,Math.round(needXp()*.2));S.xp-=loss;if(mapKind==='route')rtDieMark();toast('쓰러졌습니다',`${mapKind==='story'&&S.chk&&S.chk.ch===S.ch?'마지막 모닥불에서':mapKind==='story'?'길 처음에서':mapKind==='route'?'조금 뒤에서':'성역 중앙에서'} 다시 일어섭니다 · 경험치 -${fmtG(loss)} (20%)`);save()}
@@ -10420,7 +10420,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1206';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1207';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
