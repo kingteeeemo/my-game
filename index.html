@@ -2436,7 +2436,7 @@ function nsGear(){const g={wd:0,def:0,eva:0,es:0,cc:0,cdm:0,aspd:0,cspd:0,inc:0,
 let NSX={msk:0,bossd:0,area:1,projr:0,killH:0,killM:0,esrc:1,dr:0,gold:0,find:0};
 function nsxUpd(){if(!NS()||!S||!S.eq){NSX={bossd:0,area:1,projr:0,killH:0,killM:0,esrc:1,dr:0,gold:0,find:0};return}const g=gear();NSX={msk:(g.msk||0)/100,bossd:g.bossd/100,area:S.demo&&S.main==='purge'?1.2:1+g.area/100/* v984: 시연 영상의 정화의 빛은 효과 범위 +20%로 보여줌 */,projr:Math.min(.4,g.projr/100),killH:g.killH/100,killM:g.killM/100,esrc:1+g.esrc/100,dr:Math.min(.4,g.dr/100),gold:g.gold/100,find:g.find/100}}
 /* 방어 유형 혼합: 주력 100% · 나머지 35%, 합산 후 x/(x+K) (상한 90%), 비율대로 배분 · v603: K 60,000 → 3,000, 상한 85% → 90%, 증가% 옵션은 오라와 더해서 곱함 */
-const NS_K=3000,NS_DCAP=.99;/* v909: 상한 사실상 없음(곡선이 100%에 닿지 않도록 안전값만) */const nsDefK=()=>{const B=S.duel?nsBossCfg():null;return B?B.K:NS_K};
+const NS_K=3000,NS_DCAP=.999999;/* v1253: 99% 상한 제거 — 곡선(y/(y+1))은 수식상 100%에 닿지 않으며, 이 값은 부동소수점 0 나눗셈 방지용 안전값일 뿐 */const nsDefK=()=>{const B=S.duel?nsBossCfg():null;return B?B.K:NS_K};
 /* v907·v909: 방어 곡선 — 감소율 = ρ^0.66/(ρ^0.66+1) (1티어 +22 최적 + 오라 10단계 ≈ 90%), ρ = 방어 합계 ÷ 기준값. 낮은 구간은 거의 그대로, 최상위(1티어 +22 최적)는 약 85%로 눌러 상한(90%)까지 여유를 둠 */
 const NS_DEXP=.66,NS_DEXP2=.87,nsDefCurve=x=>{const y=x<=1?Math.pow(x,NS_DEXP):Math.pow(x,NS_DEXP2);return y/(y+1)};/* v1251: ρ>1 구간 지수 .66→.87 — 1티어 +22 최적 + 오라 ≈ 90%→95%(+30 ≈ 98%), 100%에는 닿지 않고 강화할수록 계속 상승. ρ≤1(낮은 구간)은 그대로 */
 function nsDef(){const g=gear(),mw=mutA('def')?.5:1,am=k=>(1+(g[k+'p']||0)/100)*(1+(auraOn(k)?.03*auraLe(k):0))*mw/* v908: 오라는 장비 % 옵션과 따로 곱함(증폭) */,v={def:g.def*am('def'),eva:g.eva*am('eva'),es:g.es*am('es')},m=Object.keys(v).reduce((a,b)=>v[b]>v[a]?b:a,'def');
