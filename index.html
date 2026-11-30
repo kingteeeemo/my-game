@@ -2180,7 +2180,7 @@ const RANK=[
 ];
 const RARE_PRE=['광폭한','교활한','단단한','재빠른','굶주린'],UNI_PRE=['피에 굶주린','저주받은','불멸의','잔혹한','고대의'];
 /* v621 위험도 20단계 — 1~4 · 5~9 · 10~14 · 15~19 · 20 다섯 구간(구간마다 지역·최고 아이템 티어). oT = 대응하는 옛 위험도(0~100), 골드·경험치·지역 효과는 옛 곡선을 이 값으로 따름 */
-const NS_ITEM_K=.0432/* v865: 필드 장비 ×3 (0.0144 → 0.0432) */,D_MAX=20,oT=d=>(Math.min(D_MAX,Math.max(1,d))-1)*100/19,dBand=d=>d>=20?4:d>=15?3:d>=10?2:d>=5?1:0,D_BANDS=[[1,4],[5,9],[10,14],[15,19],[20,20]],dTop=d=>Math.max(1,4-dBand(d))/* v826: 한 구간씩 당김 */,D_GATES=[4,9,14,19,20];
+const GEAR_NERF=.7/* v1229: 엔드게임 장비 드랍 전체 −30% */,NS_ITEM_K=.0432*GEAR_NERF/* v865: 필드 장비 ×3 (0.0144 → 0.0432) · v1229 ×0.7 */,D_MAX=20,oT=d=>(Math.min(D_MAX,Math.max(1,d))-1)*100/19,dBand=d=>d>=20?4:d>=15?3:d>=10?2:d>=5?1:0,D_BANDS=[[1,4],[5,9],[10,14],[15,19],[20,20]],dTop=d=>Math.max(1,4-dBand(d))/* v826: 한 구간씩 당김 */,D_GATES=[4,9,14,19,20];
 /* 구울 체력(적정 DPS × 0.12) · 유니크 브루트 1타(감소 전) 목표 — 설계 문서 10장 표 */
 /* v826: 티어 배율·드롭 구간 변경 후 실측 재계산 — 위험도별 표준 스펙(Lv 31+4.4(d−1) · 강화 +4→+15 · 티어 4.3→1.1 · 1차 강화 완료) 직업 4종 평균 DPS × 엔드게임 성장분(1.0 → 위험도 20 봇 실측 기준 2.48), 구울 = 적정 DPS × 0.12
    유니크 브루트 1타 = 생명력 대비 목표(2.5 → 12%) ÷ (1 − 새 방어 감소율) */
@@ -8629,7 +8629,7 @@ function lootMesh(it){const g=new THREE.Group(),inner=new THREE.Group();inner.po
   g.userData.inner=inner;g.userData.rar=it.rar;g.userData.sp=sp;return g}
 /* 특수 능력치 장비 빛기둥: 특수 능력치 배지와 같은 청록색 */
 const beamSpMat=new THREE.MeshBasicMaterial({color:0x5ae0d0,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending});
-function dropItem(p,boss,rar,_m){if(!_m&&NS()&&S.ch>=NCH&&rar===undefined&&!S.duel&&Math.random()>NS_ITEM_K*(1+(NSX.find||0)))return;/* v632: 필드 장비 드랍 ×0.0036 — 관문 보스 보상은 그대로 */if(!_m&&mutZone()){const n=rollN(mutM());for(let i=0;i<n;i++)dropItem(p,boss,rar,1);return}/* v624 변이 보상: 아이템 수 × 배율 */
+function dropItem(p,boss,rar,_m){if(!_m&&NS()&&S.ch>=NCH&&rar!==undefined&&!S.duel&&Math.random()>GEAR_NERF)return;/* v1229: 관문 보스·최종 보스·보물 상자 등 확정 드랍도 −30% */if(!_m&&NS()&&S.ch>=NCH&&rar===undefined&&!S.duel&&Math.random()>NS_ITEM_K*(1+(NSX.find||0)))return;/* v632: 필드 장비 드랍 ×0.0036 — 관문 보스 보상은 그대로 */if(!_m&&mutZone()){const n=rollN(mutM());for(let i=0;i<n;i++)dropItem(p,boss,rar,1);return}/* v624 변이 보상: 아이템 수 × 배율 */
   const it=makeItem(rollSlot(),dropLvl(),rar!==undefined?rar:rollRarity(boss));if(it.ns)it.uid=1;/* v926: 사냥터에서 얻은 장비는 옵션 미확인 — 가방에서 무료 감정 */
   const q=scatter(p),g=lootMesh(it);
   g.position.set(q.x,0,q.z);scene.add(g);pickups.push({m:g,t:0,kind:'item',item:it,ph:Math.random()*6});
@@ -10456,7 +10456,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id==='xcIn'){const v=e.target.value.replace(/[^0-9]/g,'');xcN=v===''?0:Math.min(CUR_MAX,+v);e.target.value=v===''?'':String(xcN);xcUpd()}});/* v1219 */
-const APP_VER='v1228';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1229';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
