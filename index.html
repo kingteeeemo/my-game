@@ -2176,7 +2176,7 @@ const dI=d=>Math.min(D_MAX,Math.max(1,Math.round(d)))-1;
 const DX_H=1.45/* v1148: 위험도 21+ 체력 단계당 ×1.45 (피해는 ×1.35 그대로) */,DX_B=1.35,DX_R=1.228/* v1144: 위험도 21+ 단계마다 체력·피해 ×1.35 (보상은 ×1.228 그대로) *//* v1136: 위험도 10→20 구간에서 단계마다 올라가던 비율(체력 약 ×1.228 · 피해 약 ×1.178) 그대로 */,dXs=d=>Math.max(0,Math.round(d)-D_MAX),dRw=d=>Math.pow(DX_R,dXs(d))/* 골드 보상도 체력과 같은 비율 */,dGH=d=>D_GH[dI(d)]*Math.pow(DX_H,dXs(d)),dBR=d=>D_BR[dI(d)]*Math.pow(DX_B,dXs(d));
 /* v624 변이 (위험도 20 전용) — 입장 전 켜고 끔. 보상 배율 = 1 + 점수 합 ÷ 100 */
 const MUT={hp:{n:'강인함',d:'몬스터 체력 +150%',s:'체력 +150%',p:25},dmg:{n:'흉포함',d:'몬스터 피해 +100%',s:'피해 +100%',p:25},spd:{n:'신속',d:'몬스터 이동·공격 속도 +40%',s:'속도 +40%',p:25},def:{n:'방어 약화',d:'방어력·회피·에너지 쉴드 −50%',s:'방어 −50%',p:30},
-  shot:{n:'사수 군단',d:'원거리 몬스터 2배',s:'원거리 2배',p:20},elite:{n:'정예 행렬',d:'정예·유니크 몬스터 2배',s:'정예 2배',p:20},reg:{n:'재생 봉인',d:'생명력·마나 재생 −50%',s:'재생 −50%',p:20},burst:{n:'유언의 탄막',d:'몬스터가 죽을 때 사방으로 투사체',s:'죽을 때 탄막',p:20},pot:{n:'물약 봉인',d:'물약 충전 −50%',s:'물약 −50%',p:15}};
+  shot:{n:'사수 군단',d:'원거리 몬스터 2배',s:'원거리 2배',p:20},elite:{n:'정예 행렬',d:'정예·유니크 몬스터 2배',s:'정예 2배',p:20},reg:{n:'재생 봉인',d:'생명력·마나 재생 −50%',s:'재생 −50%',p:20},cri:{n:'치명 억제',d:'내 치명타 확률 −50%',s:'치명타 −50%',p:20}/* v1175: 유언의 탄막(렉 유발) 대신 */,pot:{n:'물약 봉인',d:'물약 충전 −50%',s:'물약 −50%',p:15}};
 const mutOpen=()=>!!(S&&S.ch>=NCH),mutZoneAt=()=>!!(S&&mutOpen()&&mutPts()>0),mutZone=()=>!!(S&&S.ch>=NCH&&!S.duel&&!inTown&&mapKind!=='story'),/* v631: 변이는 모든 위험도에서 (위험도 1부터) */
   mutA=k=>mutZone()&&!!(S.mutRun&&S.mutRun[k]),mutPts=(o=S.mut)=>Object.keys(MUT).reduce((a,k)=>a+(o&&o[k]?MUT[k].p:0),0),mutRw=p=>(1+p/100)*(1+p/200),mutM=()=>mutZone()?mutRw(mutPts(S.mutRun||{})):1,mutT1=()=>mutZone()?1+mutPts(S.mutRun||{})/100:1,mutK=()=>mutZone()?1+mutPts(S.mutRun||{})/200:1,/* v835: 보상 = (1 + 점수÷100) × (1 + 점수÷200) — 공통 배율만큼 보상도 곱함 (200점 ×6) · 1티어 확률 가중은 기존(1 + 점수÷100) 유지 · 몬스터 체력·피해 공통 배율 = 1 + 점수÷200 */
   /* v629: 변이 입장 비용 — 골드. 위험도 20 한 판(1,000마리)의 기본 골드 × 60% × (점수 ÷ 200)² — 전부 켜면 기본 골드의 60%(보상 ×3이라 남는 장사), 적게 켜면 아주 쌈. 골드 드랍을 조정해도 비용이 따라감 */
@@ -2496,7 +2496,6 @@ function nsShoot(e){const dx=P.pos.x-e.pos.x,dz=P.pos.z-e.pos.z,d=Math.hypot(dx,
   if(e.type==='shooter'){const m=new THREE.Mesh(mArrGeo,mArrMat);m.position.set(e.pos.x,1.1,e.pos.z);m.rotation.y=Math.atan2(dx,dz);scene.add(m);const gl_=new THREE.Sprite(glowMat(0xffd8a0));gl_.scale.setScalar(.45);gl_.material.opacity=.5;m.add(gl_);nsShots.push({m,vx:dx/d*11,vz:dz/d*11,t:0,L:1.6,dmg:e.dmg});return}
   const m=new THREE.Mesh(shotGeo,shotMat);m.position.set(e.pos.x,1.1,e.pos.z);scene.add(m);
   const gl_=new THREE.Sprite(glowMat(0xff7a2a));gl_.scale.setScalar(.9);m.add(gl_);nsShots.push({m,vx:dx/d*9,vz:dz/d*9,t:0,dmg:e.dmg})}
-function mutBurst(e){const n=e.rank>=2?10:e.rank===1?8:6,a0=Math.random()*6.28;for(let i=0;i<n;i++){const a=a0+i*6.283/n,m=new THREE.Mesh(shotGeo,shotMat);m.position.set(e.pos.x,1.1,e.pos.z);scene.add(m);const gl_=new THREE.Sprite(glowMat(0xc070ff));gl_.scale.setScalar(.8);m.add(gl_);nsShots.push({m,vx:Math.cos(a)*6,vz:Math.sin(a)*6,t:0,dmg:e.dmg*.5})}}
 function nsShotStep(dt){for(let i=nsShots.length-1;i>=0;i--){const o=nsShots[i];o.t+=dt;o.m.position.x+=o.vx*dt;o.m.position.z+=o.vz*dt;
   const hit=Math.hypot(o.m.position.x-P.pos.x,o.m.position.z-P.pos.z)<.7&&P.hp>0;if(hit&&!P.mv)hurtPlayer(o.dmg*(1-NSX.projr));/* v603: 투사체 피해 감소 */
   if(o.spin)o.m.scale.setScalar(1+Math.sin(o.t*14)*.12);if(hit&&!P.mv||o.t>(o.L||2)||inTown){scene.remove(o.m);nsShots.splice(i,1)}}}
@@ -8234,7 +8233,7 @@ function hurt(e,amt,quiet,so){
   if(NSX.bossd&&(e.boss||e.duel||e.final))amt*=1+NSX.bossd;/* v603: 보스 피해 증가 *//* v235: 스토리 장 보스 받는 피해 -20% (표기 없음) / v236: 최종 보스 제외 */
   if(e.boss&&bc(S.cls)==='mage'&&C().skills[0]==='frost')amt*=1.1;/* v106: 얼음 보주는 단일 대상이 약해서 보스전 최종 피해 +10% */
   if(so){if(so.giant&&e.rank>=2)amt*=1+so.giant;if(so.exec&&e.hp/e.mhp<.3)amt*=1+so.exec}
-  const crit=Math.random()<critCh()+(so?so.crit:0);SFX.hit(crit,quiet);/* v724: 숫자를 숨기는 타격(quiet)도 치명타 판정 — 숫자 표시와 치명타를 분리 */
+  const crit=Math.random()<(critCh()+(so?so.crit:0))*(mutA('cri')?.5:1);SFX.hit(crit,quiet);/* v1175: 변이 치명 억제 — 치명타 확률 절반 *//* v724: 숫자를 숨기는 타격(quiet)도 치명타 판정 — 숫자 표시와 치명타를 분리 */
   let v=Math.max(1,Math.round(amt*(crit?(NS()?nsCritMul():1.8):1)*(critNew()?critComp(S.lv):1)*rand(.9,1.1)));/* v445 시험: 레벨 보정은 치명타 판정을 받는 타격에만(치명타 없는 지속·장판 피해는 원래도 손실이 없으므로 제외) */
   let itl=0;if(e.perch&&!e.p2&&e.hp-v<=e.mhp*ASH.p1){v=Math.max(0,Math.round(e.hp-e.mhp*ASH.p1));itl=1}/* v606: 90%에서 멈추고 사이페 → v629 93.3% */
   else if(e.perch&&e.p2&&!e.p3&&e.hp-v<=e.mhp*ASH.p1b){v=Math.max(0,Math.round(e.hp-e.mhp*ASH.p1b));itl=3}/* v629: 86.7% 사이페 B */
@@ -8261,7 +8260,7 @@ function kill(e){
   if(uqOn('blood')){if(time>(P.bloodKT||0)+20)P.bloodK=0;P.bloodKT=time;P.bloodK=(P.bloodK||0)+1;if(P.bloodK>=20){P.bloodK=0;const a=P.bloodS=P.bloodS||[];bloodN();if(a.length>=20)a.shift();a.push(time+20)}}
   const rz=!!(e.rift&&RZ&&RZ.st==='on');/* v406: 균열 몬스터는 골드·정수·주머니를 땅에 떨구지 않고 정산에 쌓음 */
   if(NS())nsPotKill(e);
-  if(mutA('burst')&&!e.boss&&!e.rift&&!e.gate)mutBurst(e);/* v624 유언의 탄막 */
+  
   if(rz)riftAcc(e);else{dropEss(e);
   if(!e.duel)dropGold(e.pos,goldOf(e))}
   if(!rz&&S.ch>=NCH&&mapKind!=='story'&&!S.duel&&!e.dummy){const uk=uqRoll();if(uk)dropUq(e.pos,uk)}/* v1079: 고유 장비 — 종류마다 따로 확률(등급·위험도 무관), 가진 것은 나오지 않음 */
@@ -10398,7 +10397,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1174';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1175';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -10534,7 +10533,7 @@ const GUIDES={
   smith:{n:'대장장이',steps:()=>[{t:'부위 강화',d:`장비가 아니라 ${GB}부위</b>를 강화합니다. 더 좋은 장비로 바꿔도 강화 단계는 그대로 남습니다. 최대 ${GB}+30</b>까지 올립니다.`,d2:`성공률은 +4까지 100%, 이후 낮아져 +15→+20은 10%, +21 5%, +22 3%, +23부터는 1%입니다. 실패해도 단계는 내려가지 않고 골드만 듭니다.`}]},
   stash:{n:'창고',steps:()=>[{t:'창고',d:`장비를 ${GB}맡겨 두었다가 다른 캐릭터가 꺼내 갈 수</b> 있습니다. 창고는 모든 캐릭터가 함께 씁니다. 「선택」을 켜면 여러 개를 한 번에 옮깁니다.`,d2:`칸이 모자라면 골드로 5칸씩 늘립니다. 가방이 가득 차기 전에 아껴 둘 장비를 맡기는 데도 좋습니다.`},{t:'재화 보관',d:`${GB}잿불 정수 · 윤회의 불씨 · 성역의 인장 · 광휘의 파편</b>도 맡길 수 있습니다. 재화마다 창고에 최대 9,999개까지 쌓아 둘 수 있고, 다른 캐릭터가 꺼내 쓸 수 있습니다.`,d2:`꺼낼 때는 그 캐릭터의 소지 한도(9,999)까지만 가져갑니다.`}]},
   look:{n:'외형 장비',steps:()=>[{t:'재단사 세라',d:`${GB}광휘의 파편</b>으로 ${GB}등 부착물(날개 등) · 무기 · 캐릭터</b>의 외형을 삽니다. 산 외형은 계속 가지고 있고, 언제든 바꿔 입을 수 있습니다.`,d2:`외형은 보이는 모습만 바꿉니다. 직업마다 어울리는 외형이 앞에 정렬됩니다.`}]},
-  mut:{n:'몬스터 변이',steps:()=>[{t:'변이 — 더 강한 몬스터, 더 큰 보상',d:`엔드게임에서 ${GB}위험도 창</b>에 「변이」 목록이 열립니다. 켠 변이마다 ${GB}점수</b>가 쌓이고, 몬스터가 강해지는 대신 보상이 ${GB}(1 + 점수÷100) × (1 + 점수÷200)배</b>가 됩니다. 점수만큼 모든 몬스터의 체력·피해도 ${GB}1 + 점수÷200배</b>로 함께 오릅니다.`,d2:`보상 배율은 아이템 수 · 윤회의 불씨 · 성역의 인장 · 잿불 정수에 적용되고(골드는 변이로 늘지 않습니다), 1티어 확률은 1 + 점수÷100배로 오릅니다.`},{t:'변이 종류와 입장 비용',d:`강인함(체력 +150%) · 흉포함(피해 +100%) · 신속(속도 +40%) · 방어 약화 · 사수 군단 · 정예 행렬 · 재생 봉인 · 유언의 탄막 · 물약 봉인. 모두 켜면 점수 200으로 보상 ×6, 몬스터 체력·피해는 개별 변이와 별도로 ×2가 더 곱해집니다.`,d2:`입장할 때마다 점수에 따라 ${GB}골드</b>를 냅니다(점수가 낮으면 아주 쌉니다). 고른 변이는 그 판이 끝날 때까지 유지되고, 변이는 ${GB}마을에서만</b> 바꿀 수 있습니다.`}]},
+  mut:{n:'몬스터 변이',steps:()=>[{t:'변이 — 더 강한 몬스터, 더 큰 보상',d:`엔드게임에서 ${GB}위험도 창</b>에 「변이」 목록이 열립니다. 켠 변이마다 ${GB}점수</b>가 쌓이고, 몬스터가 강해지는 대신 보상이 ${GB}(1 + 점수÷100) × (1 + 점수÷200)배</b>가 됩니다. 점수만큼 모든 몬스터의 체력·피해도 ${GB}1 + 점수÷200배</b>로 함께 오릅니다.`,d2:`보상 배율은 아이템 수 · 윤회의 불씨 · 성역의 인장 · 잿불 정수에 적용되고(골드는 변이로 늘지 않습니다), 1티어 확률은 1 + 점수÷100배로 오릅니다.`},{t:'변이 종류와 입장 비용',d:`강인함(체력 +150%) · 흉포함(피해 +100%) · 신속(속도 +40%) · 방어 약화 · 사수 군단 · 정예 행렬 · 재생 봉인 · 치명 억제 · 물약 봉인. 모두 켜면 점수 200으로 보상 ×6, 몬스터 체력·피해는 개별 변이와 별도로 ×2가 더 곱해집니다.`,d2:`입장할 때마다 점수에 따라 ${GB}골드</b>를 냅니다(점수가 낮으면 아주 쌉니다). 고른 변이는 그 판이 끝날 때까지 유지되고, 변이는 ${GB}마을에서만</b> 바꿀 수 있습니다.`}]},
   map:{n:'월드맵',steps:()=>[{t:'월드맵',d:`1장에서 10장까지 이어지는 ${GB}여정의 길</b>과 지금 위치를 보여줍니다. 진홍 실선은 이미 지나온 길입니다. 8~10장은 루멘 성 안을 오르는 길이고, 최종 결전 뒤에는 엔드게임 영역에 표시됩니다.`}]},
   stage:{n:'단계',steps:()=>[{t:'단계',d:`장과 위험도 목록, 지금 위치를 봅니다. 엔드게임에서는 여기서 ${GB}위험도</b>를 골라 사냥하고, ${GB}결투장</b>에 도전합니다.`,d2:`위험도가 높을수록 좋은 장비가 나옵니다.`}]}
 };
