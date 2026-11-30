@@ -8730,7 +8730,7 @@ function aimAt(range){const t=nearestEnemy(P.pos,range);if(t)P.face=Math.atan2(t
 /* PC: 마우스 커서 방향으로 조준 · 모바일: 가장 가까운 적 자동 조준 */
 let pcMode=false,lastTouch=0;const mouseW={x:0,z:0},mNdc=new THREE.Vector2(),ray=new THREE.Raycaster(),gPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitV=new THREE.Vector3();
 function aim(range){if(pcMode){P.face=Math.atan2(mouseW.x-P.pos.x,mouseW.z-P.pos.z);return null}return aimAt(range)}
-function updMouseWorld(){ray.setFromCamera(mNdc,camera);if(ray.ray.intersectPlane(gPlane,hitV)){mouseW.x=hitV.x;mouseW.z=hitV.z}}
+function updMouseWorld(){if(typeof autoLive==='function'&&autoLive())return;/* v1202: 자동 사냥 중엔 마우스 위치를 무시 — 스킬은 몬스터 쪽으로 */ray.setFromCamera(mNdc,camera);if(ray.ray.intersectPlane(gPlane,hitV)){mouseW.x=hitV.x;mouseW.z=hitV.z}}
 const trailTex=(()=>{const c=mkCv(64),g=c.getContext('2d');const v=g.createLinearGradient(0,0,0,64);v.addColorStop(0,'rgba(255,255,255,0)');v.addColorStop(.7,'rgba(255,255,255,.5)');v.addColorStop(1,'rgba(255,255,255,1)');
   g.fillStyle=v;g.fillRect(0,0,64,64);g.globalCompositeOperation='destination-in';const h=g.createLinearGradient(0,0,64,0);h.addColorStop(0,'rgba(0,0,0,0)');h.addColorStop(.5,'rgba(0,0,0,1)');h.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=h;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 const trailMats={},glowMats={};
@@ -10419,7 +10419,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1201';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1202';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
