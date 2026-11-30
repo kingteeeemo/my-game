@@ -38,6 +38,7 @@ body.invmode .hud,body.invmode .acts,body.invmode .pchint,body.invmode #topStack
 .iv2pop .ivact .btns .lki{font-size:15px;margin-right:2px}
 .iv2slot.on{box-shadow:0 0 0 2px #fff,0 0 14px rgba(255,255,255,.35)}
 .iv2slot .lv{position:absolute;left:-4px;top:-6px;min-width:20px;height:18px;padding:0 5px;border-radius:9px;background:#14141a;border:1px solid rgba(255,255,255,.25);font:800 10.5px var(--en);font-stretch:87%;color:#fff;display:flex;align-items:center;justify-content:center}
+.iv2slot .bsdm,.rkq-s .bsdm{position:absolute;left:1px;top:15px;width:10px;height:10px;background:var(--bc);transform:rotate(45deg);border-radius:2px;border:1px solid rgba(0,0,0,.55);box-shadow:0 0 6px var(--bc);pointer-events:none}
 .iv2slot .tg{position:absolute;right:2px;bottom:1px;font:700 9px var(--ko);color:#fff;opacity:.85;text-shadow:0 1px 2px #000}
 .iv2slot .up{position:absolute;left:4px;bottom:1px;right:auto;top:auto;color:#7fe07a;font-size:11px}.iv2slot .ln{position:absolute;right:3px;top:2px;font:800 9.5px var(--en);font-stretch:87%;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:0 4px}
 .iv2sum{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:10px;font-size:11.5px;color:#d8d0c0;background:rgba(10,10,14,.6);padding:5px 12px;border-radius:14px;white-space:nowrap;z-index:1}
@@ -2465,16 +2466,16 @@ const uqOn=k=>!!(S&&S.uniq===k&&UNQ[k]);
 const bloodN=()=>{if(!uqOn('blood')||!P.bloodS)return 0;const a=P.bloodS;while(a.length&&a[0]<=time)a.shift();return a.length},bloodHit=()=>{};/* v971: 혈조의 인장 — 20마리 처치마다 1스택, 스택마다 얻은 뒤 20초 유지(개별 만료), 최대 20, 피격 감소 없음 */
 const nsGain=k=>((k==='gGold'||k==='gEss'||k==='gReroll'||k==='gLumi'||k==='gSeal')&&uqOn('greed')?1.3:1)*(k==='gGold'&&NSX?1+(NSX.gold||0):1);/* v1118: 골드 획득량 옵션 *//* v603: 획득량 옵션 삭제 */
 /* 아이템 표시 */
-const nLineTxt=(l,L,it)=>{const v=l.v*nLineMul(l,L)*(it?bsMul(nsItSlot(it)):1);return `${nName(l.k,it)} ${nFmt(l.k,v)}${l.b&&L>0?` <small class="obase">(기본 ${nFmt(l.k,l.v)})</small>`:''}`};
+const nLineTxt=(l,L,it)=>{const v=l.v*nLineMul(l,L)*bsMulIt(it);return `${nName(l.k,it)} ${nFmt(l.k,v)}${l.b&&L>0?` <small class="obase">(기본 ${nFmt(l.k,l.v)})</small>`:''}`};
 /* 줄 티어 표시 (기본옵은 아이템 티어) */
 const nTT=(l,it)=>{const t=l.t||it.tier;return `<i class="ltt" style="--tc:${NT_C[t]}">${t}T</i>`};
 /* 아이템이 장착된 칸(반지는 두 칸 중 하나) — 가방 아이템은 같은 종류의 첫 칸 */
 const nsItSlot=it=>EQS.find(k=>S.eq&&S.eq[k]===it)||it.slot;
 function nsItemList(it,L=0){return `<ul><li class="spopt"><span>${it.tier}티어</span>${it.slot==='weapon'?wcN(it.wc)+(it.wc!==bc(S.cls)?' (착용 불가)':''):it.bt?NBT[it.bt]+' 베이스':SLOTN[it.slot]}</li>${(()=>{const li=l=>`<li class="${l.b?'nsb':l.o?'':'nsx'}">${nTT(l,it)}${l.b?'<i class="nsxi nsbi">고정</i> ':''}${nLineTxt(l,L,it)}</li>`;return it.lines.filter(l=>l.b).map(li).join('')+(it.uid?'<li class="optsec u">? 옵션 미확인 · 가방에서 감정</li>':'<li class="optsec a">기본 옵션</li>'+it.lines.filter(l=>!l.b&&l.o).map(li).join('')+'<li class="optsec s">특수 옵션</li>'+it.lines.filter(l=>!l.b&&!l.o).map(li).join('')+jwList(it))})()}</ul>`}
 /* v1253: 보스 단련석 — 검귀(방어구 5종)·아귀(무기·장신구)가 격별 재화를 확률로 드랍, 부위마다 단계별 1칸씩 써서 그 부위 장비의 모든 능력치를 %만큼 올림 */
-const BST=[['n','일반',2,'#9ab0c0',.3],['u','우버',4,'#b48cff',.3],['g1','1격',9,'#ff9a4a',.3],['g2','2격',15,'#ff6a6a',.3],['g3','3격',25,'#ffd75a',.3]],BSK=['helm','armor','gloves','boots','belt'],bsB=k=>BSK.includes(k)?'k':'m',bsBN=b=>b==='k'?'검귀':'아귀',
-  bsMul=k=>{const t=S.bsl&&BST.find(x=>x[0]===S.bsl[k]);return t?1+t[2]/100:1};/* 부위당 단련석 1개만 */
-function nsVals(it){const sl=nsItSlot(it),L=enhL(sl),bm=bsMul(sl),m={};for(const l of it.lines)m[l.k]=(m[l.k]||0)+l.v*nLineMul(l,L)*bm;if(it.jw)for(const x of it.jw){const j=jwObj(x);if(j)for(const l of j.l)if(l.k==='dr')m.dr=(m.dr||0)+l.v}return m}
+const BST=[['n','일반',2,'#7fe07a',.3],['u','우버',4,'#6a9aff',.3],['g1','1격',9,'#c890ff',.3],['g2','2격',15,'#ff7ac8',.3],['g3','3격',25,'#ff8a3a',.3]],BSK=['helm','armor','gloves','boots','belt'],bsB=k=>BSK.includes(k)?'k':'m',bsBN=b=>b==='k'?'검귀':'아귀',
+  bsMulIt=it=>{const t=it&&it.bs&&BST.find(x=>x[0]===it.bs);return t?1+t[2]/100:1},bsMul=k=>bsMulIt(S.eq&&S.eq[k]);/* v1253: 단련석은 장비 1개에 1개만 박힘 — 장비를 바꾸면 새 장비에 다시 박아야 함 */
+function nsVals(it){const sl=nsItSlot(it),L=enhL(sl),bm=bsMulIt(it),m={};for(const l of it.lines)m[l.k]=(m[l.k]||0)+l.v*nLineMul(l,L)*bm;if(it.jw)for(const x of it.jw){const j=jwObj(x);if(j)for(const l of j.l)if(l.k==='dr')m.dr=(m.dr||0)+l.v}return m}
 const nsDpsRel=it=>it.slot==='weapon'||it.lines.some(l=>['cc','cdm','aspd','cspd','inc','mdmg','pdmg','sdmg','amp','bcrit'].includes(l.k));
 /* 종합 평가: 줄마다 1티어 최상 대비 비율 (기본옵 ×2, 접두어 ×1.5) · 다른 직업 전용 옵션은 0 */
 function nsScore(it){let s=0;const own=NS_CDMG[S.cls],spd=bc(S.cls)==='mage'?'cspd':'aspd';for(const l of it.lines){if(['mdmg','pdmg','sdmg'].includes(l.k)&&l.k!==own)continue;if((l.k==='aspd'||l.k==='cspd')&&l.k!==spd)continue;const r=l.b?NSB[it.slot].r[0][1]:NSO[l.k]&&NSO[l.k].r?NSO[l.k].r[0][1]:1;s+=l.v/r*(l.b?2:l.o?1.5:1)}return s}
@@ -2573,7 +2574,7 @@ function dpsWith(it){const sig=EQS.map(k=>S.eq[k]?S.eq[k].name+S.eq[k].base:'-')
 /* v640 자동 장착 — 전투력 하나로 비교. 전투력 = DPS × 버티는 힘(생명력·에너지 쉴드 ÷ (1 − 방어·회피 감소)).
    장비를 바꿔 껴서 전투력이 오를 때만 바꾸므로 두 장비를 번갈아 끼는 일이 생기지 않음. 결과는 장착 상태(아이템 id)로 기억 */
 const _pwM=new Map();
-/* v1197: 옵션 수치(윤회로 다시 뽑아도 id는 그대로)까지 키에 넣어 낡은 비교값이 남지 않게 */const pwIt=it=>it?it.id+'~'+it.tier+'~'+(it.lines?it.lines.map(l=>l.k+':'+l.v+(l.t?'/'+l.t:'')).join(','):it.opts?it.opts.map(o=>o.k+':'+o.v).join(','):''):'-';
+/* v1197: 옵션 수치(윤회로 다시 뽑아도 id는 그대로)까지 키에 넣어 낡은 비교값이 남지 않게 */const pwIt=it=>it?it.id+'~'+it.tier+(it.bs?'~'+it.bs:'')+'~'+(it.lines?it.lines.map(l=>l.k+':'+l.v+(l.t?'/'+l.t:'')).join(','):it.opts?it.opts.map(o=>o.k+':'+o.v).join(','):''):'-';
 function pwSig(){return EQS.map(k=>pwIt(S.eq[k])).join(',')+'|'+S.lv+'|'+EQS.map(enhL).join(',')+'|'+C().skills[0]+'|'+JSON.stringify(S.sk||{})+'|'+JSON.stringify(S.aura||{})+JSON.stringify(S.auraOn||{})}
 function pwParts(){let d=0;try{d=skillDps(C().skills[0]).main}catch(_){}const hp=heroMax(),D=nsDef(),sh=D.es>0?hp*D.es/(1-D.es):0,dr=NS()?Math.min(.4,(gear().dr||0)/100):0;return {d:Math.max(1,d),e:(hp+sh)/Math.max(.01,1-(D.def+D.eva))/(1-dr)/* v903: 피해 감소 */}}
 function pwWith(k,it){const key=pwSig()+'#'+k+'='+pwIt(it);let v=_pwM.get(key);if(v)return v;const old=S.eq[k];S.eq[k]=it;try{v=pwParts()}finally{S.eq[k]=old}if(_pwM.size>4000)_pwM.clear();_pwM.set(key,v);return v}
@@ -7721,7 +7722,7 @@ function bossPay(b,m){const c=bossCost(b,m);if(S.test||!c)return true;if(fragHav
 const BTHR=k=>String(k)[0]==='m'?[7,15]:[8,18];
 const bGrade=(k,sec)=>{const t=BTHR(k);return sec<=t[0]?BGR[0]:sec<=t[1]?BGR[1]:BGR[2]};
 const BTITLE={t_kn:{n:'잿불을 꺾은 자',c:'#ffb050',how:'일반 검귀 카이렌 처치'},t_ku:{n:'카이렌의 숙적',c:'#c890ff',how:'우버 검귀 카이렌 처치'},t_mn:{n:'심연을 건넌 자',c:'#9a8aff',how:'일반 심연의 아귀 처치'},t_mu:{n:'아귀를 삼킨 자',c:'#ff6aa0',how:'우버 심연의 아귀 처치'},
-  t_s:{n:'찰나의 검',c:'#5ae0ff',how:'아무 보스나 S등급으로 처치'},t_sall:{n:'보스 정복자',c:'#ffe27a',how:'보스 4종(일반·우버) 모두 S등급으로 처치'},t_100:{n:'보스 사냥꾼',c:'#8aff9a',how:'보스 100회 처치'}};
+  t_s:{n:'찰나의 검',c:'#5ae0ff',how:'아무 보스나 기준 시간 안에 처치 (검귀 8초 · 아귀 7초)'},t_sall:{n:'보스 정복자',c:'#ffe27a',how:'보스 4종(일반·우버) 모두 기준 시간 안에 처치'},t_100:{n:'보스 사냥꾼',c:'#8aff9a',how:'보스 100회 처치'}};
 const BFOOT={ft_ember:{n:'잿불 발자국',d:'걸을 때마다 불씨 자국이 남습니다',how:'검귀 카이렌 보상에서 낮은 확률',b:'knight'},ft_abyss:{n:'심연 안개',d:'발밑에서 보랏빛 안개가 피어오릅니다',how:'심연의 아귀 보상에서 낮은 확률',b:'maw'}};
 const BPET={pet_kn:{n:'작은 카이렌',how:'일반 검귀 카이렌 보상에서 낮은 확률',b:'knight',U:0},pet_ku:{n:'작은 카이렌 · 우버',how:'우버 검귀 카이렌 보상에서 낮은 확률',b:'knight',U:1},pet_mn:{n:'작은 아귀',how:'일반 심연의 아귀 보상에서 낮은 확률',b:'maw',U:0},pet_mu:{n:'작은 아귀 · 우버',how:'우버 심연의 아귀 보상에서 낮은 확률',b:'maw',U:1}};
 const BCOS_P={n:.05,u:.1},KSW_P={n:0,u:.05},WG_P={n:0,u:.05};/* v944: 굴림 1회당(한 번 굴림에 하나만) — 발밑·동반 일반 5%·우버 10% · 대검은 우버 검귀만 5% · 날개(용사냥꾼)는 우버 아귀만 5% *//* 굴림 1회당 외형 확률(이미 가진 것은 나오지 않음) */
@@ -11549,7 +11550,7 @@ const icoSlot=(s,it)=>it&&it.bt&&ICO[kSlot(s)+'_'+it.bt]?kSlot(s)+'_'+it.bt/* v6
 /* v900 장비 정보 — 고정 옵션(강화 적용)을 위에 따로, 그 아래 왼쪽 기본 옵션 · 오른쪽 특수 옵션. 비교는 전투력 변화로만 */
 function pwChip(it){const r=pwGain(it),b=pwNow(),g=r.g*100,c=Math.abs(g)<.1?'same':g>0?'good':'bad',dd=r.w?(r.w.d/b.d-1)*100:0,de=r.w?(r.w.e/b.e-1)*100:0,f=x=>`${x>=0?'+':'−'}${Math.abs(x).toFixed(1)}%`;
   return `<div class="ivpw ${c}"><b>${c==='same'?'변화 없음':`${g>0?'▲':'▼'} ${Math.abs(g).toFixed(1)}%`}</b><small>장착 시 전투력</small><span>DPS ${f(dd)}</span><span>EHP ${f(de)}</span></div>`}
-function ivCardNS(it,role,L,oth){const bsl=nsItSlot(it),bm=bsMul(bsl),bl=it.lines.find(l=>l.b),os=it.lines.filter(l=>!l.b&&l.o),xs=it.lines.filter(l=>!l.b&&!l.o);
+function ivCardNS(it,role,L,oth){const bm=bsMulIt(it),bl=it.lines.find(l=>l.b),os=it.lines.filter(l=>!l.b&&l.o),xs=it.lines.filter(l=>!l.b&&!l.o);
   /* v1053: 비교 — 선택한 아이템엔 착용 중 대비 ▲▼·새 옵션, 착용 중엔 바꾸면 빠지는 옵션 */
   const cmp=oth&&oth.ns&&!oth.uid&&!it.uid,oL=k=>cmp?oth.lines.find(q=>!q.b&&q.k===k):null,dif=(k,a,b)=>{const x=Math.round((a-b)*100)/100;if(!x)return '<span class="d same">=</span>';const lw=/^(cd|mana|mpc|cost|skc)/i.test(k)||/감소/.test(nName(k));const g=lw?x<0:x>0;return `<span class="d ${g?'good':'bad'}">${x>0?'▲':'▼'} ${nFmt(k,Math.abs(x)).replace(/^[-+]/,'')}</span>`};
   const row=l=>{const dead=nsDeadK(l.k),o=oL(l.k),v=l.v*nLineMul(l,L)*bm;let ch='',d='',lost=false;
@@ -11558,7 +11559,7 @@ function ivCardNS(it,role,L,oth){const bsl=nsItSlot(it),bm=bsMul(bsl),bl=it.line
   const ob=cmp&&oth.lines.find(q=>q.b),bd=cmp&&role==='sel'&&bl&&ob&&ob.k===bl.k?dif(bl.k,bl.v*nLineMul(bl,L)*bm,ob.v*nLineMul(ob,L)*bm):'';
   const col=(a,c,lab)=>`<div class="ivcol2"><div class="ivch ${c}">${lab}</div>${a.length?a.map(row).join(''):'<div class="ivo none">—</div>'}</div>`;
   const pwc=role==='sel'&&!it.uid?pwChip(it):'';
-  return `<div class="ivc ${role} ns3${it.tier<=2?' tpx':''}${pwc?' haspw':''}" style="--tc:${NT_C[it.tier]}"><span class="ivlab">${role==='cur'?(RKV?'장착 중':'현재 장착'):'선택한 아이템'}</span>${pwc}<span class="k">${SLOTEN[it.slot]} · ${SLOTN[it.slot]}${L?` · 강화 +${L}`:''}</span>${bsPips(bsl)}
+  return `<div class="ivc ${role} ns3${it.tier<=2?' tpx':''}${pwc?' haspw':''}" style="--tc:${NT_C[it.tier]}"><span class="ivlab">${role==='cur'?(RKV?'장착 중':'현재 장착'):'선택한 아이템'}</span>${pwc}<span class="k">${SLOTEN[it.slot]} · ${SLOTN[it.slot]}${L?` · 강화 +${L}`:''}</span>${bsPips(it)}
     <b class="ivn" style="color:${NT_C[it.tier]}">${it.name}</b><span class="ivs">${it.tier}티어${it.bound?" · 귀속":""} · ${it.slot==='weapon'?wcN(it.wc,RKV&&RKV.cls):it.bt?NBT[it.bt]:SLOTN[it.slot]}${!RKV&&it.slot==='weapon'&&it.wc!==bc(S.cls)?' · 착용 불가':''}</span>
     ${bl?`<div class="ivfx"><span class="lb">고정 옵션</span><div class="fv"><span>${ivName(bl.k,it.slot,it)}</span><b>${nFmt(bl.k,bl.v*nLineMul(bl,L)*bm)}</b>${bd}</div>${L?`<small>강화 +${L} 적용 · 기본 ${nFmt(bl.k,bl.v)}</small>`:''}</div>`:''}
     ${it.uid?`<div class="ivseals"><div class="ivseal"><b>?</b>기본 옵션<small>미확인</small></div><div class="ivseal"><b>?</b>특수 옵션<small>미확인</small></div></div>`:`<div class="ivcols${it.idT&&Date.now()-it.idT<1500?' reveal':''}">${col(os,'a','기본 옵션')}${col(xs,'s','특수 옵션')}</div>`}</div>`}
@@ -11624,7 +11625,7 @@ function renderInv(){/* v511: 새 장비창 UI는 일반 모드에도 적용 (�
   if(!['weapon','armor','acc','etc'].includes(invFilter))invFilter='weapon';
   const sel=S.inv.find(x=>x.id===invSel),cur=sel?eqCur(sel):eqSel?S.eq[eqSel]:null,ups=upgrades();
   const slot=k=>{const it=S.eq[k],L=enhL(k),c=it?(it.ns?NT_C[it.tier]:RAR[it.rar].c):'',up=ups.some(x=>(x._ek||x.slot)===k);
-    return `<button class="iv2slot${it?'':' empty'}${eqSel===k?' on':''}" data-eq="${k}" style="${c?'--rc:'+c:''}" aria-label="${SLOTN[k]}">${ico(icoSlot(k,it))}${L?`<span class="lv">+${L}</span>`:''}${it&&it.ns?`<span class="tg">${it.tier}T</span>`:''}${it&&it.ns&&it.lines?`<span class="ln">${it.lines.filter(l=>!l.b).length}</span>`:''}${up?'<span class="up">▲</span>':''}</button>`};
+    return `<button class="iv2slot${it?'':' empty'}${eqSel===k?' on':''}" data-eq="${k}" style="${c?'--rc:'+c:''}" aria-label="${SLOTN[k]}">${ico(icoSlot(k,it))}${L?`<span class="lv">+${L}</span>`:''}${bsDm(it)}${it&&it.ns?`<span class="tg">${it.tier}T</span>`:''}${it&&it.ns&&it.lines?`<span class="ln">${it.lines.filter(l=>!l.b).length}</span>`:''}${up?'<span class="up">▲</span>':''}</button>`};
   const lockSlot=t=>`<div class="iv2slot lock" title="${t}"><span>${LKI()}</span></div>`;
   const uqSlot=()=>{const u=UNQ[S.uniq];return `<button class="iv2slot uq${u?'':' empty'}" data-uq="1" style="${u?'--rc:'+u.c:''}" aria-label="고유 장비">${u?ico(u.ic):'<span class="uqe">고유</span>'}</button>`};
   const g=gear(),dps=skillDps(C().skills[0]).main;
@@ -12126,7 +12127,7 @@ function rkViewHtml(){const v=RK.view;let body;
   else if(v.st==='err')body='<div class="rk-msg">장비를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>';
   else{RKV={cls:v.d.c};try{
     const slots=['weapon','helm','armor','gloves','boots','amulet','ring','ring2','belt'].map(k=>{const it=v.d.i[k],L=v.d.h[k]||0;
-      return it?`<button class="rkq-s${v.sel===k?' on':''}" data-rks="${k}" style="--rc:${NT_C[it.tier]}">${ico(icoSlot(k,it))}${L?`<span class="lv">+${L}</span>`:''}<span class="tg">${it.tier}T</span><small>${SLOTN[k]}</small></button>`:`<div class="rkq-s empty"><small>${SLOTN[k]}</small></div>`}).join('');
+      return it?`<button class="rkq-s${v.sel===k?' on':''}" data-rks="${k}" style="--rc:${NT_C[it.tier]}">${ico(icoSlot(k,it))}${L?`<span class="lv">+${L}</span>`:''}${bsDm(it)}<span class="tg">${it.tier}T</span><small>${SLOTN[k]}</small></button>`:`<div class="rkq-s empty"><small>${SLOTN[k]}</small></div>`}).join('');
     const it=v.sel&&v.d.i[v.sel],card=it?`<div class="iv2pop rkq-pop">${ivCardNS(it,'cur',v.d.h[v.sel]||0)}</div>`:'<div class="rk-foot">장비를 누르면 옵션을 볼 수 있어요</div>';
     body=`<div class="rkq-w"><div class="rkq-l"><div class="rkq-g">${slots}</div></div><div class="rkq-r">${card}</div></div>`}finally{RKV=null}}
   return `<div class="rk-h"><div><h2>${rkEsc(v.n||'이름 없음')}</h2><small>Lv.${v.l|0} · ${rkEsc(rkCn(v.c))} · 장비</small></div><button class="close" id="rkClose">닫기</button></div><button class="rkq-back" data-rkback="1">← 랭킹으로</button>${body}`}
@@ -12333,11 +12334,13 @@ function drEnd(){const d=drDrag;drDrag=null;if(!d||!d.moved)return;drNoClick=per
 document.addEventListener('pointerup',drEnd);document.addEventListener('pointercancel',drEnd);
 /* v615: 새 강화 창 — 옵션 조율 창과 같은 서랍 구조. 고르기 전엔 부위 서랍이 크게 올라와 있고, 고르면 내려가며 강화 화면 */
 let smDrUp=true,useCat=false;
-const bsN=k=>S.bsl&&S.bsl[k]?1:0;
-function bsPips(k){const T=S.bsl&&BST.find(x=>x[0]===S.bsl[k]);return `<span class="bspips" title="보스 단련석 — 부위당 1개, 그 부위 장비의 모든 능력치 강화"><span class="bsl">단련석</span>${T?`<i style="background:${T[3]};box-shadow:0 0 5px ${T[3]}"></i><b>${T[1]} +${T[2]}%</b>`:'<i></i><b style="color:#6a6470">없음</b>'}</span>`}
-function bsPanel(k){const b=bsB(k),cur=S.bsl&&S.bsl[k];const rows=BST.map(T=>{const has=cur===T[0],n=(S.bsc||{})[b+T[0]]||0;return `<div class="bsr"><span class="bsi">${bsIc(T[3])}</span><span class="bsn" style="color:${T[3]}">${T[1]}</span><b>+${T[2]}%</b>${has?'<em class="bsd">장착 중</em>':`<button class="bsb" data-bs="${T[0]}" ${n>0?'':'disabled'}>${n>0?`${cur?'교체':'사용'} · 보유 ${n}`:'재화 없음'}</button>`}</div>`}).join('');
-  return `<div class="optsec a">보스 강화 · ${bsBN(b)}의 단련석</div><div class="bspn">${rows}<small>${bsBN(b)}의 단련석은 ${b==='k'?'방어구 5종':'무기·장신구'}에만 씁니다 · 한 부위에 1개만 박을 수 있고, 다른 단련석으로 바꾸면 기존 것은 사라집니다 · 이 부위 모든 능력치 현재 +${cur?BST.find(x=>x[0]===cur)[2]:0}% · 장비를 바꿔도 남습니다</small></div>`}
-function bsApply(k,t){const b=bsB(k),key=b+t,T=BST.find(x=>x[0]===t);if(!T||!((S.bsc||{})[key]>0))return;S.bsl=S.bsl||{};if(S.bsl[k]===t)return;S.bsc[key]--;S.bsl[k]=t;try{refreshMax()}catch(_){}save();toast('보스 강화',`${SLOTN[k]} 모든 능력치 +${T[2]}%`);renderSmith()}
+const bsN=k=>S.eq&&S.eq[k]&&S.eq[k].bs?1:0;
+const bsDm=it=>{const T=it&&it.bs&&BST.find(x=>x[0]===it.bs);return T?`<span class="bsdm" style="--bc:${T[3]}" title="단련석 ${T[1]} +${T[2]}%"></span>`:''};
+function bsPips(it){const T=it&&it.bs&&BST.find(x=>x[0]===it.bs);return `<span class="bspips" title="보스 단련석 — 장비 1개에 1개, 그 장비의 모든 능력치 강화"><span class="bsl">단련석</span>${T?`<i style="background:${T[3]};box-shadow:0 0 5px ${T[3]}"></i><b>${T[1]} +${T[2]}%</b>`:'<i></i><b style="color:#6a6470">없음</b>'}</span>`}
+function bsPanel(k){const b=bsB(k),it=S.eq[k],cur=it&&it.bs;if(!it)return `<div class="optsec a">보스 강화 · ${bsBN(b)}의 단련석</div><div class="bspn"><small>장착한 장비가 있어야 단련석을 박을 수 있습니다</small></div>`;
+  const rows=BST.map(T=>{const has=cur===T[0],n=(S.bsc||{})[b+T[0]]||0;return `<div class="bsr"><span class="bsi">${bsIc(T[3])}</span><span class="bsn" style="color:${T[3]}">${T[1]}</span><b>+${T[2]}%</b>${has?'<em class="bsd">박혀 있음</em>':`<button class="bsb" data-bs="${T[0]}" ${n>0?'':'disabled'}>${n>0?`${cur?'교체':'박기'} · 보유 ${n}`:'재화 없음'}</button>`}</div>`}).join('');
+  return `<div class="optsec a">보스 강화 · ${bsBN(b)}의 단련석</div><div class="bspn">${rows}<small>${bsBN(b)}의 단련석은 ${b==='k'?'방어구 5종':'무기·장신구'}에만 박을 수 있습니다 · 장비 1개에 1개만, 다른 단련석으로 바꾸면 기존 것은 사라집니다 · 이 장비 모든 능력치 현재 +${cur?BST.find(x=>x[0]===cur)[2]:0}% · 단련석은 부위가 아니라 장비에 박혀서, 장비를 바꾸면 새 장비에 다시 박아야 합니다</small></div>`}
+function bsApply(k,t){const b=bsB(k),key=b+t,T=BST.find(x=>x[0]===t),it=S.eq[k];if(!T||!it||!((S.bsc||{})[key]>0)||it.bs===t)return;S.bsc[key]--;it.bs=t;try{refreshMax()}catch(_){}save();toast('보스 강화',`${it.name} 모든 능력치 +${T[2]}%`);renderSmith()}
 function renderSmithNS(){const sh=$('smithSheet'),k=smithSel,up=smDrUp||!k,old=sh.querySelector('.rrdl'),sc=old?old.scrollTop:0,wasUp=old?!!sh.querySelector('.rrdr.up'):true,om=sh.querySelector('.rrmain'),mt=om&&sh.dataset.sel===(k||'')?om.scrollTop:0;
   let main,foot='';
   if(!k)main=`<div class="rrempty"><span class="slotx"></span><p>강화할 부위를 ${matchMedia('(orientation:landscape)').matches?'오른쪽':'아래'}에서 고르세요<br><small>강화는 부위에 남고, 기본 옵션만 올라갑니다</small></p></div>`;
