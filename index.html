@@ -39,7 +39,7 @@ body.invmode .hud,body.invmode .acts,body.invmode .pchint,body.invmode #topStack
 .iv2slot.on{box-shadow:0 0 0 2px #fff,0 0 14px rgba(255,255,255,.35)}
 .iv2slot .lv{position:absolute;left:-4px;top:-6px;min-width:20px;height:18px;padding:0 5px;border-radius:9px;background:#14141a;border:1px solid rgba(255,255,255,.25);font:800 10.5px var(--en);font-stretch:87%;color:#fff;display:flex;align-items:center;justify-content:center}
 .iv2slot .tg{position:absolute;right:2px;bottom:1px;font:700 9px var(--ko);color:#fff;opacity:.85;text-shadow:0 1px 2px #000}
-.iv2slot .up{position:absolute;right:3px;top:1px;color:#7fe07a;font-size:11px}
+.iv2slot .up{position:absolute;left:4px;bottom:1px;right:auto;top:auto;color:#7fe07a;font-size:11px}.iv2slot .ln{position:absolute;right:3px;top:2px;font:800 9.5px var(--en);font-stretch:87%;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:0 4px}
 .iv2sum{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:10px;font-size:11.5px;color:#d8d0c0;background:rgba(10,10,14,.6);padding:5px 12px;border-radius:14px;white-space:nowrap;z-index:1}
 .iv2sum b{color:var(--ink)}
 .iv2panel{min-height:0;display:flex;flex-direction:column;gap:8px;background:rgba(18,18,24,.96);border-top:1px solid rgba(255,255,255,.08);border-radius:18px 18px 0 0;padding:12px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(12px,env(safe-area-inset-left,0px));position:relative}
@@ -10417,7 +10417,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1197';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1198';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11498,7 +11498,7 @@ function renderInv(){/* v511: 새 장비창 UI는 일반 모드에도 적용 (�
   if(!['weapon','armor','acc','etc'].includes(invFilter))invFilter='weapon';
   const sel=S.inv.find(x=>x.id===invSel),cur=sel?eqCur(sel):eqSel?S.eq[eqSel]:null,ups=upgrades();
   const slot=k=>{const it=S.eq[k],L=enhL(k),c=it?(it.ns?NT_C[it.tier]:RAR[it.rar].c):'',up=ups.some(x=>(x._ek||x.slot)===k);
-    return `<button class="iv2slot${it?'':' empty'}${eqSel===k?' on':''}" data-eq="${k}" style="${c?'--rc:'+c:''}" aria-label="${SLOTN[k]}">${ico(icoSlot(k,it))}${L?`<span class="lv">+${L}</span>`:''}${it&&it.ns?`<span class="tg">${it.tier}T</span>`:''}${up?'<span class="up">▲</span>':''}</button>`};
+    return `<button class="iv2slot${it?'':' empty'}${eqSel===k?' on':''}" data-eq="${k}" style="${c?'--rc:'+c:''}" aria-label="${SLOTN[k]}">${ico(icoSlot(k,it))}${L?`<span class="lv">+${L}</span>`:''}${it&&it.ns?`<span class="tg">${it.tier}T</span>`:''}${it&&it.ns&&it.lines?`<span class="ln">${it.lines.filter(l=>!l.b).length}</span>`:''}${up?'<span class="up">▲</span>':''}</button>`};
   const lockSlot=t=>`<div class="iv2slot lock" title="${t}"><span>${LKI()}</span></div>`;
   const uqSlot=()=>{const u=UNQ[S.uniq];return `<button class="iv2slot uq${u?'':' empty'}" data-uq="1" style="${u?'--rc:'+u.c:''}" aria-label="고유 장비">${u?ico(u.ic):'<span class="uqe">고유</span>'}</button>`};
   const g=gear(),dps=skillDps(C().skills[0]).main;
