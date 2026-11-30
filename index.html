@@ -5620,6 +5620,7 @@ function atmos(dt){atT+=dt;const t=atT,q=GQS[GUQ];
     if(ptPos[j+1]>7.5||ptPos[j+1]<-.05||Math.abs(ptPos[j]-camT.x)>18||ptPos[j+2]-camT.z>13||ptPos[j+2]-camT.z<-17)seedMote(i,false)}
   ptGeo.attributes.position.needsUpdate=true;ptGeo.attributes.color.needsUpdate=true}
 function applyGfx(){const q=GQS[GUQ];renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,q.pr));
+  {const t=GUQ>=2?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;/* v1275: 그림자 — 중은 가벼운 방식(PCF), 상만 부드러운 방식, 하는 끔 */if(renderer.shadowMap.type!==t){renderer.shadowMap.type=t;try{scene.traverse(o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>{x.needsUpdate=true})})}catch(e){}}}
   sun.castShadow=!!q.sh;if(q.sh&&sun.shadow.mapSize.x!==q.sh){sun.shadow.mapSize.set(q.sh,q.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
   shadowMat.opacity=q.sh?.24:.4;fireLights.forEach((l,i)=>l.visible=i<q.fl);for(const m of mists)m.visible=!!q.mist;ptGeo.setDrawRange(0,q.pt);
   resize();document.querySelectorAll('#gfxSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.q===GUQ));const h=$('gfxHint');if(h)h.textContent=GFX_HINT[GUQ]}
@@ -10549,7 +10550,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1274';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1275';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13329,8 +13330,12 @@ let slowT=0,hitStop=0;/* v652: 히트스톱 — 맞는 순간 아주 짧게 멈�
 let _lpErrN=0;/* v771: 매 프레임 오류가 나서 화면이 멈추면 오류 내용을 화면에 띄움(캡처해서 알려 주기용) */
 function lpErrShow(e){try{let d=$('lpErr');if(!d){d=document.createElement('div');d.id='lpErr';d.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 120px);z-index:99999;background:rgba(40,10,12,.94);color:#ffd8d0;border:1px solid #c44;border-radius:10px;padding:10px 12px;font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;pointer-events:auto';d.addEventListener('click',()=>d.remove());document.body.appendChild(d)}
   d.textContent=`게임 오류 (${APP_VER}) — 이 화면을 캡처해서 알려 주세요 · 누르면 닫힘\n${e&&e.message}\n${String(e&&e.stack||'').split('\n').slice(1,4).join('\n')}\nmap:${mapKind} ch:${S&&S.ch} ph:${S&&S.phase} town:${inTown} cine:${CHC.on}`}catch(_){}}
+/* v1275: 자동 화질 낮추기 — 4초 평균 프레임이 55ms(약 18fps) 넘게 느리면 화질을 한 단계 낮춤(15초에 한 번, 접속 직후 8초는 제외). 마을·로딩·절전·가려진 창은 제외 */
+let afT=0,afN=0,afLast=0,afCool=performance.now()+8000;
+function autoGfx(now){if(document.hidden||ecoOn||ldBusy||paused()){afLast=0;afT=0;afN=0;return}const d=afLast?now-afLast:0;afLast=now;if(d<=0||d>1000){afT=0;afN=0;return}afT+=d;afN++;
+  if(afT>=4000){const avg=afT/afN;afT=0;afN=0;if(avg>55&&GUQ>0&&now>afCool){GUQ--;afCool=now+15000;try{localStorage.setItem(GFX_KEY,String(GUQ))}catch(e){}applyGfx();toast('화질을 자동으로 낮췄어요','화면이 많이 느려서 「'+GQS[GUQ].n+'」으로 바꿨습니다 · 설정에서 다시 올릴 수 있어요')}}}
 function loop(now){
-  requestAnimationFrame(loop);/* v594: 다음 프레임을 먼저 예약 — 한 프레임에서 오류가 나도 게임이 멈추지 않음 */
+  requestAnimationFrame(loop);try{autoGfx(now)}catch(e){}/* v594: 다음 프레임을 먼저 예약 — 한 프레임에서 오류가 나도 게임이 멈추지 않음 */
   if(document.hidden&&bgRun())return;/* v1201: 가려진 동안은 아래 백그라운드 타이머가 대신 돌림 */
   step(now)}
 function step(now){
