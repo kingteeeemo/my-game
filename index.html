@@ -2464,7 +2464,7 @@ const UNQ={gale:{n:'질풍의 장화',ic:'u_gale',d:'이동 속도 +100%',c:'#f0
   storm:{n:'폭풍 소환사의 장갑',ic:'u_storm',d:'공격 속도·시전 속도 ×1.8 · 쿨타임 회복 ×1.8',c:'#f0e6c8',pw:1},
   elixir:{n:'끝없는 연금술사의 피',ic:'u_elixir',d:'장착한 특수 물약 3종의 효과가 항상 적용됩니다 (지속시간 없음 · 효과 옵션은 그대로 · 물약 사용·충전은 필요 없음) · 물약 효과 +25% — 수호 물약은 쉴드 최대치만 적용',c:'#f0e6c8'}};
 const uqOn=k=>!!(S&&S.uniq===k&&UNQ[k]);
-const bloodN=()=>{if(!uqOn('blood')||!P.bloodS)return 0;const a=P.bloodS;while(a.length&&a[0]<=time)a.shift();return a.length},bloodHit=()=>{};/* v971: 혈조의 인장 — 20마리 처치마다 1스택, 스택마다 얻은 뒤 20초 유지(개별 만료), 최대 20, 피격 감소 없음 */
+const bloodClr=()=>{try{if(P){P.bloodS=null;P.bloodK=0}}catch(_){}},/* v1255: 판이 바뀔 때(재도전·새로 입장·다음 판) 혈조의 인장 스택 무조건 초기화 */bloodN=()=>{if(!uqOn('blood')||!P.bloodS)return 0;const a=P.bloodS;while(a.length&&a[0]<=time)a.shift();return a.length},bloodHit=()=>{};/* v971: 혈조의 인장 — 20마리 처치마다 1스택, 스택마다 얻은 뒤 20초 유지(개별 만료), 최대 20, 피격 감소 없음 */
 const nsGain=k=>((k==='gGold'||k==='gEss'||k==='gReroll'||k==='gLumi'||k==='gSeal')&&uqOn('greed')?1.3:1)*(k==='gGold'&&NSX?1+(NSX.gold||0):1);/* v1118: 골드 획득량 옵션 *//* v603: 획득량 옵션 삭제 */
 /* 아이템 표시 */
 const nLineTxt=(l,L,it)=>{const v=l.v*nLineMul(l,L)*bsMulIt(it);return `${nName(l.k,it)} ${nFmt(l.k,v)}${l.b&&L>0?` <small class="obase">(기본 ${nFmt(l.k,l.v)})</small>`:''}`};
@@ -5567,7 +5567,7 @@ function stRetry(){S.phase=0;S.kills=0;S.fld=null;S.duel=null;fldHold=false;/* v
 /* v838: 엔드게임 — 진행 중인 사냥터가 있으면 마을에서 다시 나갈 때 이어할지 묻는다 */
 const egRun=()=>!!(S&&S.ch>=NCH&&!S.runClr&&!S.egFresh&&(S.tierKills||0)>0&&!S.duel);
 function ptClear(){/* v1186: 새로 입장 상태가 되면 마을의 포탈이 모두 꺼짐 */if(!ptM.length||!inTown)return;const now=performance.now()/1000;let k=0;for(let i=ptM.length-1;i>=0;i--){const p=ptM[i];if(p.st==='off')continue;p.st='out';p.fo=0;p.t0=now+k*.06;k++}S.ptShow=0}
-function egDrop(){ptClear();S.fld=null;S.tierKills=0;S.egSp=0;S.egK=0;S.egFresh=1;save()}
+function egDrop(){bloodClr();ptClear();S.fld=null;S.tierKills=0;S.egSp=0;S.egK=0;S.egFresh=1;save()}
 function egRunAsk(yes,no){const B='color:var(--ink)',pts=mutPts(S.mutRun||{}),n=Math.min(S.tierKills||0,tkFor(S.tier)),on=ptOn()&&ptLeft(S.tier)!=null,L=on?ptLeft(S.tier):0;
   /* v1090: 이어서 하기 / 새로 시작 — 버튼에 무엇이 일어나는지 적고, 새로 시작은 한 번 더 확인 */
   const fresh=()=>{askConfirm('정말 새로 시작할까요?',`<b style="${B}">위험도 ${S.tier} · ${EGMAPS[egMapFor(S.tier)].n}</b><br>처치 ${n.toLocaleString('ko-KR')} / ${tkFor(S.tier).toLocaleString('ko-KR')} 진행도가 <b style="${B}">사라집니다.</b><br>위험도와 변이를 새로 골라 입장하며${on?` 도전 횟수는 <b style="${B}">${PZ_N} / ${PZ_N}</b>으로 새로 시작합니다.`:'.'}${mutOpen()?'<br>변이는 새로 굴려야 합니다.':''}`,'새로 시작',no,'돌아가기',()=>egRunAsk(yes,no));cfOut=true};
@@ -7742,7 +7742,7 @@ const egCleared=()=>(S.egSp||0)>=tkFor(S.tier)&&!enemies.some(x=>!x.boss&&!x.rif
 const tierMin=()=>1,/* v621: 낮은 위험도 이동 제한 해제 */tierMovable=t=>!(INF_LOCK&&!S.test&&t>D_MAX)&&(t<=(S.maxTier||0)||(S.test&&t>=1))&&t>=tierMin();
 function tierCheck(){if(S.ch<NCH||S.runClr||(S.tierKills<tkFor(S.tier)&&!egCleared()))return;S.tierKills=tkFor(S.tier);if(!S.test&&S.tier>(S.clr||0))S.clr=S.tier;if(!enemies.some(x=>x.gate))spawnGate()}/* v628: 한 판 = 1,000마리 + 관문 보스 (자동 상승 없음) */
 const TEST_TOP=D_MAX;/* v403: 테스트 캐릭터는 해금 없이 위험도 140까지 이동 가능 */
-function setTier(t,auto){const m0=egMapFor(S.tier),m1=egMapFor(t);S.tier=t;S.rtRun=patFor(t)==='route'?1:0;S.tierKills=0;S.egSp=0;S.egK=0;S.runClr=0;save();if(S.test){riftClear();riftNow=1}/* v403: 테스트 캐릭터는 위험도에 들어가면 바로 균열 시작 */
+function setTier(t,auto){bloodClr();const m0=egMapFor(S.tier),m1=egMapFor(t);S.tier=t;S.rtRun=patFor(t)==='route'?1:0;S.tierKills=0;S.egSp=0;S.egK=0;S.runClr=0;save();if(S.test){riftClear();riftNow=1}/* v403: 테스트 캐릭터는 위험도에 들어가면 바로 균열 시작 */
   if(m0!==m1){if(!inTown){const f=$('regionFade');f.innerHTML=`<div><small>다음 지역으로 이동합니다</small><b>${EGMAPS[m1].n}</b><span>위험도 ${t}</span></div>`;f.className='rfade hold';P.inv=99;
       /* 이동 화면을 먼저 띄운 뒤 다음 프레임에 지역 생성 (생성 중 끊김을 화면 뒤로 숨김) */
       requestAnimationFrame(()=>setTimeout(()=>{setMap(true);applyTheme();resetWorld();P.inv=1.5;setTimeout(()=>{f.className='rfade';void f.offsetWidth;f.className='rfade on';stageBanner(true)},350)},30))}
@@ -8399,7 +8399,7 @@ function ptDeathBanner(t,l,loss,cb,retry){cinePause++;releaseAll();shake=Math.ma
   $('clearSheet').innerHTML=`<div class="cban dead"><div class="cb-band"><div class="cb-l">위험도 ${t}${nm?' · '+nm:''}</div><h1>쓰러졌습니다</h1><div class="cb-s">${loss>0?`경험치 -${fmtG(loss)} (20%)`:on&&!ex?'다시 도전할 수 있습니다':'쉼터로 돌아갑니다'}</div></div>
     <div class="cb-low">${on?`<p>${ex?'도전 횟수를 모두 썼습니다.':`남은 도전 횟수 <b style="color:#b9a2ff">${L}</b> / ${PZ_N}`}</p><p class="nx">${ex?`위험도 ${t}은(는) 다시 열어야 도전할 수 있습니다 · 깨지 못하면 다음 위험도는 열리지 않습니다`:`재도전하면 <b style="color:#b9a2ff">도전 횟수가 1 차감</b>됩니다 (${L} → ${L-1})`}</p>
     <div class="cb-2"${ex?' style="grid-template-columns:1fr"':''}><button class="${ex?'primary':'ghost'}" id="ptBack">마을로 이동</button>${ex?'':'<button class="primary" id="ptRe">재도전 · 도전 횟수 1 차감</button>'}</div>`:`<p class="nx">쉼터 화로에서 다시 도전할 수 있습니다</p><button class="primary" id="ptBack">쉼터로</button>`}</div></div>`;
-  $('clear').hidden=false;const go=f=>{if(done)return;done=1;cinePause=Math.max(0,cinePause-1);$('clear').hidden=true;f&&f()};$('ptBack').onclick=()=>go(cb);const r=$('ptRe');if(r)r.onclick=()=>go(retry)}
+  $('clear').hidden=false;const go=f=>{if(done)return;done=1;bloodClr();cinePause=Math.max(0,cinePause-1);$('clear').hidden=true;f&&f()};$('ptBack').onclick=()=>go(cb);const r=$('ptRe');if(r)r.onclick=()=>go(retry)}
 /* v116: 스탯 자동 분배 — 한 스탯에 몰기 또는 「균형」(가장 낮은 스탯부터 1점씩) */
 const autoStatName=k=>k==='bal'?'균형(고르게)':STATS[k]?STATS[k].n:'';
 function spendAutoStat(){const a=S.autoStat;if(!a)return;if(a==='bal'){while(S.statPts>0){const k=Object.keys(STATS).reduce((m,q)=>S.stats[q]<S.stats[m]?q:m);S.stats[k]++;S.statPts--}}else if(STATS[a]){S.stats[a]+=S.statPts;S.statPts=0}}
@@ -10522,20 +10522,19 @@ if(TELE_URL){setInterval(()=>{tele('hb');teleFlush()},60000);document.addEventLi
    어느 세션이 올리든 커밋 메시지만 「vNNN: …」로 시작하면 자동으로 잡힘. 3분마다 + 앱으로 돌아올 때 확인(GitHub 무인증 한도 시간당 60회 안) */
 let verNote=null,verLast=0,verSeen=0;
 function verApply(){try{save()}catch(e){}location.replace(location.pathname+'?u='+Date.now())}
-function verShow(vn,msgs){if(verNote&&verNote.v>=vn)return;if(verNote)verNote.d.remove();const d=document.createElement('div');d.id='verBox';
-  const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-  d.innerHTML=`<b>새 버전 v${vn} 업데이트</b><span class="vc">적용하면 저장 후 다시 시작합니다</span><button>지금 적용</button><button class="vl" style="background:#3a3a46;color:#d8d0c0">나중에</button>`;
-  document.body.appendChild(d);d.querySelector('button').onclick=verApply;d.querySelector('.vl').onclick=()=>{d.remove();verSeen=vn;verNote=null};verNote={v:vn,d}}
-async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLast=now;const cur=+APP_VER.slice(1);
-  try{const r=await fetch('https://api.github.com/repos/kingteeeemo/my-game/commits?sha=main&per_page=15',{cache:'no-store'});if(!r.ok)return;const L=await r.json();
-    const msgs=[];let top=0;for(const c of L){const t=((c.commit&&c.commit.message)||'').split('\n')[0],m=/^v(\d+)\s*[:：]?\s*(.*)$/.exec(t);if(!m)continue;const k=+m[1];if(k<=cur)break;top=Math.max(top,k);msgs.push(m[2]||t)}
-    if(!top||top<=verSeen||verNote&&verNote.v>=top)return;
-    /* 배포(GitHub Pages)가 끝났는지 실제 파일의 버전으로 확인 — 아직이면 다음 확인 때 다시 */
-    const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
-    verShow(live,msgs)}catch(e){}}
-setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
+function verShow(vn,msgs){if(verNote&&verNote.v>=vn)return;if(verNote){clearInterval(verNote.t);verNote.d.remove()}const d=document.createElement('div');d.id='verBox';let n=10;
+  d.innerHTML=`<b>새 버전 v${vn} 업데이트</b><span class="vc">저장 후 <em>${n}</em>초 뒤 자동으로 다시 시작합니다</span><button>지금 적용</button>`;
+  document.body.appendChild(d);d.querySelector('button').onclick=verApply;
+  const t=setInterval(()=>{n--;const e=d.querySelector('em');if(e)e.textContent=Math.max(0,n);if(n<=0){clearInterval(t);verApply()}},1000);verNote={v:vn,d,t}}/* v1255: 새 버전이 확인되면 10초 카운트다운 뒤 강제로 새로고침(저장 후) */
+let verTag='';
+async function verCheck(){const now=Date.now();if(now-verLast<15000)return;verLast=now;const cur=+APP_VER.slice(1);
+  try{/* 같은 주소를 조건부로 요청 — 바뀌지 않았으면 서버가 304로 가볍게 답함. 바뀌었을 때만 내용을 읽어 버전 확인 */
+    const h=await fetch('index.html',{cache:'no-cache'});if(!h.ok)return;const tag=h.headers.get('etag')||h.headers.get('last-modified')||'';if(tag&&tag===verTag)return;
+    const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;verTag=tag;if(live<=cur||verNote&&verNote.v>=live)return;
+    verShow(live,[])}catch(e){}}
+setTimeout(verCheck,5000);setInterval(verCheck,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id==='xcIn'){const v=e.target.value.replace(/[^0-9]/g,'');xcN=v===''?0:Math.min(CUR_MAX,+v);e.target.value=v===''?'':String(xcN);xcUpd()}});/* v1219 */
-const APP_VER='v1256';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1257';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
