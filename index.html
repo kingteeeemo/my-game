@@ -10419,7 +10419,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1200';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1201';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13105,10 +13105,12 @@ function autoTick(dt){
 function autoUi(){const b=$('openAuto');if(!b)return;const ok=autoAllowed()&&!!S&&!!S.cls&&S.ch>=NCH&&!inTown&&mapKind==='route';b.hidden=!ok;if(!ok&&autoOn){autoOn=false;autoRelease()}if(!autoOn)ecoOff();b.classList.toggle('on',autoOn);const sp=b.querySelector('span');if(sp)sp.textContent=autoOn?'자동 ON':'자동'}
 $('openAuto').onclick=()=>{if(!autoAllowed())return;autoOn=!autoOn;if(!autoOn)autoRelease();autoUi();toast(autoOn?'자동 사냥 켜짐':'자동 사냥 꺼짐',autoOn?'돌파형 사냥터에서 길을 따라 자동 진행 · 쓰러지거나 클리어하면 재도전으로 이어갑니다':'')};
 $('openEco').onclick=()=>{if(autoLive())ecoStart()};
-setInterval(()=>{autoUi();ecoTick();wlSync();
+function autoPoll(){autoUi();ecoTick();wlSync();
   /* 쓰러짐 배너 — 자동 사냥 중이면 잠시 뒤 재도전(도전 횟수 1 차감), 횟수를 다 썼으면 자동을 끈다 */
-  if(autoOn&&autoAllowed()&&!$('clear').hidden){const re=$('ptRe');if(re){if(!autoDieT)autoDieT=setTimeout(()=>{autoDieT=0;const r2=$('ptRe');if(autoOn&&r2&&!$('clear').hidden)r2.click()},1800)}else if($('ptBack')){autoOn=false;autoUi();toast('자동 사냥 중지','도전 횟수를 모두 썼습니다')}const gr=$('gcRe');if(gr&&!autoDieT)autoDieT=setTimeout(()=>{autoDieT=0;const g2=$('gcRe');if(autoOn&&g2&&!$('clear').hidden)g2.click()},1800)}},500);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&autoOn){autoOn=false;autoRelease();autoUi()}});
+  if(autoOn&&autoAllowed()&&!$('clear').hidden){const re=$('ptRe'),gr=$('gcRe'),btn=re||gr;if(re||gr){/* v1201: 타이머 대신 시각으로 — 가려진 창에서 setTimeout이 늦어져도 안 밀림 */if(!autoDieT)autoDieT=Date.now();else if(Date.now()-autoDieT>=1800){autoDieT=0;btn.click()}}else if($('ptBack')){autoOn=false;autoUi();toast('자동 사냥 중지','도전 횟수를 모두 썼습니다')}}else autoDieT=0}
+setInterval(autoPoll,500);
+/* v1201: PC(마우스 환경)는 창을 가리거나 최소화해도 자동 사냥 유지 — 폰은 그대로 끔 */const bgPc=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;const bgRun=()=>document.hidden&&bgPc()&&autoLive();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&autoOn&&!bgPc()){autoOn=false;autoRelease();autoUi()}});
 /* v1195: 자동 사냥 중(aaaaaa)에는 메뉴·장비·상태 같은 창을 열어도 게임이 멈추지 않음 — 멈추려면 메뉴의 「일시정지」 */
 
 /* v1200: 자동 사냥 절전 — 검은 가림막(OLED 절전) + 그리기 빈도 축소 + 화면 꺼짐 방지. 체력 15% 미만·확인창·레벨업 등이 뜨면 자동 해제 */
@@ -13125,7 +13127,7 @@ function ecoTick(){if(ecoOn){if(!autoLive()){ecoOff();return}
 async function wlSync(){if(wlBusy)return;wlBusy=true;try{if(autoOn&&autoAllowed()&&!document.hidden){if(!wlk&&navigator.wakeLock){wlk=await navigator.wakeLock.request('screen');wlk.addEventListener('release',()=>{wlk=null})}}else if(wlk){const w=wlk;wlk=null;await w.release()}}catch(_){}wlBusy=false}
 const autoLive=()=>autoOn&&autoAllowed()&&!!S&&!!S.cls&&!inTown&&mapKind==='route';
 const pausedUi=()=>(typeof stashOpen!=='undefined'&&(stashOpen||rrOpen))||!$('guide').hidden||!$('pause').hidden||menuOpen||!$('hmenu').hidden||invOpen||statOpen||shopOpen||restartOpen||stageOpen||bossOpen||(typeof rankOpen!=='undefined'&&rankOpen)||smithOpen||heirOpen||mapOpen;
-const paused=()=>window.CL_PAUSE||(window.PRO&&window.PRO.on)||(TALK&&TALK.pz)||!$('resume').hidden||!$('riftRes').hidden||!$('cine').hidden||!$('slots').hidden||!$('title').hidden||!$('nick').hidden||!$('bossAsk').hidden||!$('lvl').hidden||!$('clear').hidden||!$('notice').hidden||!$('classSel').hidden||cinePause>0||document.hidden||(pausedUi()&&!autoLive());
+const paused=()=>window.CL_PAUSE||(window.PRO&&window.PRO.on)||(TALK&&TALK.pz)||!$('resume').hidden||!$('riftRes').hidden||!$('cine').hidden||!$('slots').hidden||!$('title').hidden||!$('nick').hidden||!$('bossAsk').hidden||!$('lvl').hidden||!$('clear').hidden||!$('notice').hidden||!$('classSel').hidden||cinePause>0||(document.hidden&&!bgRun())||(pausedUi()&&!autoLive());
 let last=performance.now();
 /* v45: 마을 상점·대장간 창이 열려 있어도 이펙트·흔들림은 계속 재생 (게임 진행은 멈춘 채) */
 const fxOnly=()=>(inTown&&(shopOpen||smithOpen||heirOpen)&&$('pause').hidden)||(!$('clear').hidden&&$('pause').hidden&&!document.hidden);/* v1006: 장 완료 창 뒤에서도 보스 쓰러지는 연출 계속 */
@@ -13151,6 +13153,9 @@ function lpErrShow(e){try{let d=$('lpErr');if(!d){d=document.createElement('div'
   d.textContent=`게임 오류 (${APP_VER}) — 이 화면을 캡처해서 알려 주세요 · 누르면 닫힘\n${e&&e.message}\n${String(e&&e.stack||'').split('\n').slice(1,4).join('\n')}\nmap:${mapKind} ch:${S&&S.ch} ph:${S&&S.phase} town:${inTown} cine:${CHC.on}`}catch(_){}}
 function loop(now){
   requestAnimationFrame(loop);/* v594: 다음 프레임을 먼저 예약 — 한 프레임에서 오류가 나도 게임이 멈추지 않음 */
+  if(document.hidden&&bgRun())return;/* v1201: 가려진 동안은 아래 백그라운드 타이머가 대신 돌림 */
+  step(now)}
+function step(now){
   if(innerWidth!==_vwW||innerHeight!==_vwH)dispatchEvent(new Event('resize'));
   try{
   if(!fxWarm)prewarmFx();
@@ -13158,7 +13163,7 @@ function loop(now){
   const fo=paused()&&fxOnly();
   if(!paused()){update(dt);updDmg(dt);hud();cdLabels(dt);if(S.cls&&!S.demo&&!S.test&&curSlot!==null)S.playSec=(S.playSec||0)+dt}else{if(fo)fxTick(dt);else if(cineFocus)drgCineTick(dt);hudMoney();hudBars()}
   updLabels();if(++miniT%2===0)drawMini();
-  if(cineFocus)frameCam(dt*.35,cineFocus);else frameCam(paused()&&!fo?0:dt);atmos(paused()&&!fo?0:dt);wingTick(paused()&&!fo&&!invOpen?0:dt);if(invOpen&&IVS.on){skwTick(dt);if(IVS.hf!=null){hero.rotation.set(0,IVS.hf,0)}}/* v1200: 장비창 캐릭터 — 회전·구르기·회전베기·피격 기울임 없이 열 때 방향의 대기 자세 */if(!ecoOn||++ecoF%12===0)renderFrame(now/1000);/* v1200: 절전 중엔 그리기 1/12 — 전투 계산은 그대로 */
+  if(cineFocus)frameCam(dt*.35,cineFocus);else frameCam(paused()&&!fo?0:dt);atmos(paused()&&!fo?0:dt);wingTick(paused()&&!fo&&!invOpen?0:dt);if(invOpen&&IVS.on){skwTick(dt);if(IVS.hf!=null){hero.rotation.set(0,IVS.hf,0)}}/* v1200: 장비창 캐릭터 — 회전·구르기·회전베기·피격 기울임 없이 열 때 방향의 대기 자세 */if(!document.hidden&&(!ecoOn||++ecoF%12===0))renderFrame(now/1000);/* v1200: 절전 중엔 그리기 1/12 — 전투 계산은 그대로 */
   _lpErrN=0}catch(e){if(now-_lpErrT>3000){_lpErrT=now;console.error('[loop]',e)}if(++_lpErrN===45)lpErrShow(e)}
 }
 
@@ -13197,6 +13202,8 @@ $('goStart').onclick=()=>{showLoading(()=>{$('title').hidden=true;showSlots()},n
 setTimeout(skwPreload,600);
 hud();
 requestAnimationFrame(loop);
+/* v1201: PC에서 창이 가려지면 브라우저가 그리기 루프와 타이머를 멈추거나 늦춘다 → 워커 타이머(늦춰지지 않음)로 게임 계산과 자동 사냥 점검을 이어 돌림 */
+try{const wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'],{type:'text/javascript'})));let pollT=0;wk.onmessage=()=>{if(!(document.hidden&&bgRun()))return;const n=performance.now();step(n);if(n-pollT>=500){pollT=n;try{autoPoll()}catch(e){}}}}catch(e){}
 /* v963: 터치 표시 — 버튼·창·타이틀을 누르면 금빛 번짐. 전투 조작(조이스틱·스킬 버튼)은 제외 */
 (()=>{let live=0;const OK='button,[role=button],.tile,.iv2it,.scrim,.sheet,#title,.go,a,label,summary',NO='#stick,.acts,canvas';
   function tfx(x,y){if(live>=6)return;live++;const d=document.createElement('div');d.className='tfx';d.style.transform=`translate(${x}px,${y}px)`;
