@@ -10420,7 +10420,7 @@ async function verCheck(){const now=Date.now();if(now-verLast<60000)return;verLa
     const h=await fetch('index.html?_='+now,{cache:'no-store'});if(!h.ok)return;const x=/APP_VER='v(\d+)'/.exec(await h.text());const live=x?+x[1]:0;if(live<=cur||live<=verSeen)return;
     verShow(live,msgs)}catch(e){}}
 setTimeout(verCheck,5000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const APP_VER='v1205';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1206';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11793,16 +11793,16 @@ function renderStageB(){const t=stSel,me=skillDps(C().skills[0]).main,req=stageR
 /* v1176: 변이 — 불씨로 4~9줄 랜덤 굴림. 굴린 변이는 이번 입장에만 적용(다음 입장은 다시 비어 있음). 사냥 중·진행 중인 도전은 변경 불가 */
 const MUT_LN=[[4,30],[5,25],[6,20],[7,13],[8,8],[9,4]];
 const mutBlock=t=>t===S.tier&&S.ch>=NCH&&!S.duel&&((!inTown&&!S.runClr)||(inTown&&egRun()&&!ptOut(t))),mutShow=t=>mutBlock(t)?(S.mutRun||{}):(S.mut||{}),mutKeyOf=o=>Object.keys(o||{}).filter(k=>o[k]&&MUT[k]),
-  mutRollCost=()=>1;/* v1177: 잠금 없음 — 굴릴 때마다 불씨 1개, 전부 새로 뽑음 */
-const mutSum=(ks,pts,nm)=>ks.length?`<b>${ks.length}줄 · 점수 ${pts}</b>${nm===false?'':`<small>${ks.slice(0,3).map(k=>MUT[k].n).join(' · ')}${ks.length>3?' 외 '+(ks.length-3):''}</small>`}`:`<b>변이 없음</b>${nm===false?'':'<small>불씨로 굴려서 몬스터를 강하게 만들고 보상을 늘립니다</small>'}`;
+  mutRollCost=(d=S.tier)=>{/* v1206: 굴릴 때마다 골드 — 예전 변이 9종을 전부 켰을 때(점수 200)의 입장 골드와 같은 값(그 위험도 한 판 기본 골드 × 0.9), 불씨는 쓰지 않음 */const v=runGold(d)*.9,u=v>=1e6?1e4:v>=1e3?10:1;return Math.max(1,Math.round(v/u)*u)};
+const mutSum=(ks,pts,nm)=>ks.length?`<b>${ks.length}줄 · 점수 ${pts}</b>${nm===false?'':`<small>${ks.slice(0,3).map(k=>MUT[k].n).join(' · ')}${ks.length>3?' 외 '+(ks.length-3):''}</small>`}`:`<b>변이 없음</b>${nm===false?'':'<small>골드로 굴려서 몬스터를 강하게 만들고 보상을 늘립니다</small>'}`;
 function mutCard(t){if(!mutOpen())return '';
   const mb=mutBlock(t);if(!mb)return '';/* v1179: 새로 입장할 때는 입장 준비 창에서 굴림 — 지도 창에는 진행 중인 변이 현황만 */
   const o=mutShow(t),ks=mutKeyOf(o),pts=mutPts(o);
   return `<div class="stmut"><div class="stmh"><span>몬스터 변이${mb?' · 진행 중':''}</span><span>점수<b>${pts}</b> · 보상<b>×${mutRw(pts).toFixed(2)}</b></span></div>
     ${mb?`<button class="stmopen" data-mutopen="1"><span class="mo">${mutSum(ks,pts,false)}</span><i>보기 ›</i></button>`:`<button class="stmopen" data-mutopen="1"><span class="mo">${mutSum(ks,pts)}</span><i>${ks.length?'다시 굴리기':'굴리기'} ›</i></button>`}</div>`}
-function mutRoll(){const cost=mutRollCost();
-  if(!TCUR()&&(S.rr||0)<cost){toast('윤회의 불씨 부족',`굴리는 데 불씨 ${cost}개가 필요합니다`);return false}
-  if(!TCUR())S.rr-=cost;
+function mutRoll(t){const cost=mutRollCost(t);
+  if(!TCUR()&&(S.gold||0)<cost){toast('골드 부족',`변이를 굴리는 데 ${fmtG(cost)} 골드가 필요합니다`);return false}
+  if(!TCUR()){S.gold-=cost;hudMoney&&hudMoney()}
   let r=Math.random()*100,n=4;for(const [c,w] of MUT_LN){if(r<w){n=c;break}r-=w}
   const pool=Object.keys(MUT);for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
   S.mut={};pool.slice(0,n).forEach(k=>S.mut[k]=true);acctSave&&acctSave();save();return true}
@@ -11820,22 +11820,22 @@ function entPopR(){const o=$('entPop');if(!o||o.hidden)return;const t=entT,ks=mu
   o.innerHTML=`<div class="epb"><div class="mph"><h2>입장 준비</h2><button class="close" id="epClose">닫기</button></div>
   <div class="epi"><span>위험도 <b>${t}</b> · ${EGMAPS[egMapFor(t)].n}</span>${ptOn()?`<span>도전 <b>${PZ_N}/${PZ_N}</b></span>`:''}</div>
   <div class="stmut"><div class="stmh"><span>몬스터 변이</span><span>점수<b>${pts}</b> · 보상<b>×${mutRw(pts).toFixed(2)}</b></span></div><div class="stmopen" style="cursor:default"><span class="mo">${mutSum(ks,pts)}</span></div></div><div class="stsp"></div>
-  <div class="epbt"><button data-eproll="1"><span>${n?'다시 굴리기':'변이 굴리기'}</span><small>불씨 1개</small></button><button class="pri" data-epgo="1"><span>입장</span><small>${n?`변이 ×${mutRw(pts).toFixed(2)}`:'변이 없이'}</small></button></div></div>`}
+  <div class="epbt"><button data-eproll="1"><span>${n?'다시 굴리기':'변이 굴리기'}</span><small>${fmtG(mutRollCost(t))} 골드</small></button><button class="pri" data-epgo="1"><span>입장</span><small>${n?`변이 ×${mutRw(pts).toFixed(2)}`:'변이 없이'}</small></button></div></div>`}
 function entClose(){const o=$('entPop');if(o){o.hidden=true;o.innerHTML=''}if(stageOpen)renderStage()}
 function mutPop(){let o=$('mutPop');if(!o){o=document.createElement('div');o.id='mutPop';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o){mutPopClose();return}const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.id==='mpClose'||b.dataset.mpok!==undefined){mutPopClose();return}
     const t=typeof stSel!=='undefined'?stSel:S.tier;
     if(b.dataset.mproll!==undefined||b.dataset.mpclr!==undefined){if(mutBlock(t)){toast('지금은 변이를 바꿀 수 없습니다','새로 입장할 때 굴려 주세요');return}
-      if(b.dataset.mproll!==undefined){if(mutRoll())mutPopR(true);return}
+      if(b.dataset.mproll!==undefined){if(mutRoll(typeof stSel!=='undefined'?stSel:S.tier))mutPopR(true);return}
       S.mut={};save();mutPopR(true)}})}
   o.hidden=false;mutPopR(true)}
-function mutPopR(top){const o=$('mutPop');if(!o)return;const sc=o.querySelector('.mpl'),y=sc&&!top?sc.scrollTop:0,t=typeof stSel!=='undefined'?stSel:S.tier,mb=mutBlock(t),ob=mutShow(t),ks=mutKeyOf(ob),pts=mutPts(ob),cost=mutRollCost(),can=!mb&&mutOpen();
-  const hint=mb?(inTown?'진행 중인 도전은 변이를 바꿀 수 없습니다 · 새로 시작하면 다시 굴릴 수 있어요':'사냥 중에는 변이를 바꿀 수 없습니다 · 새로 입장할 때 굴려 주세요'):'굴릴 때마다 불씨 1개 · 줄 전체가 새로 뽑힙니다';
+function mutPopR(top){const o=$('mutPop');if(!o)return;const sc=o.querySelector('.mpl'),y=sc&&!top?sc.scrollTop:0,t=typeof stSel!=='undefined'?stSel:S.tier,mb=mutBlock(t),ob=mutShow(t),ks=mutKeyOf(ob),pts=mutPts(ob),cost=mutRollCost(t),can=!mb&&mutOpen();
+  const hint=mb?(inTown?'진행 중인 도전은 변이를 바꿀 수 없습니다 · 새로 시작하면 다시 굴릴 수 있어요':'사냥 중에는 변이를 바꿀 수 없습니다 · 새로 입장할 때 굴려 주세요'):`굴릴 때마다 골드 ${fmtG(cost)} · 줄 전체가 새로 뽑힙니다`;
   o.innerHTML=`<div class="mpb"><div class="mph"><h2>몬스터 변이</h2><button class="close" id="mpClose">닫기</button></div>
   <div class="muthd"><span>줄<b>${ks.length}</b></span><span>점수<b>${pts}</b></span><span>보상<b>×${mutRw(pts).toFixed(2)}</b></span></div>
-  <div class="mpl">${ks.length?`<div class="mutl">${ks.map(k=>{const m=MUT[k];return `<div class="mutr"><span class="mn"><b>${m.n}</b><small>${m.d}</small></span><em>+${m.p}</em></div>`}).join('')}</div>`:`<div class="emp"><b>${mb?'변이 없이 진행 중입니다':'아직 변이가 없어요'}</b>${mb?'':'불씨를 써서 굴리면 변이가 4~9줄 붙습니다.<br>마음에 안 들면 다시 굴릴 수 있어요.'}</div>`}</div>
-  <div class="mpf">${mb?`<button class="okb on" data-mpok="1">닫기</button>`:`<div class="mown"><span>보유 불씨</span><span>${ci('r')} <b>${TCUR()?'∞':(S.rr||0).toLocaleString('ko-KR')}</b></span></div>
-  <div class="btn2"><button class="sub" data-mpclr="1" ${can&&ks.length?'':'disabled'}>변이 비우기</button><button class="rrgo rr" data-mproll="1" ${can?'':'disabled'}><span>${ks.length?'다시 굴리기':'굴리기'}</span><span class="cst">${ci('r')}${cost}</span></button></div>
+  <div class="mpl">${ks.length?`<div class="mutl">${ks.map(k=>{const m=MUT[k];return `<div class="mutr"><span class="mn"><b>${m.n}</b><small>${m.d}</small></span><em>+${m.p}</em></div>`}).join('')}</div>`:`<div class="emp"><b>${mb?'변이 없이 진행 중입니다':'아직 변이가 없어요'}</b>${mb?'':'골드를 내고 굴리면 변이가 4~9줄 붙습니다.<br>마음에 안 들면 다시 굴릴 수 있어요.'}</div>`}</div>
+  <div class="mpf">${mb?`<button class="okb on" data-mpok="1">닫기</button>`:`<div class="mown"><span>보유 골드</span><span>${ci('g')} <b>${TCUR()?'∞':fmtG(S.gold||0)}</b></span></div>
+  <div class="btn2"><button class="sub" data-mpclr="1" ${can&&ks.length?'':'disabled'}>변이 비우기</button><button class="rrgo rr" data-mproll="1" ${can?'':'disabled'}><span>${ks.length?'다시 굴리기':'굴리기'}</span><span class="cst">${ci('g')}${fmtG(cost)}</span></button></div>
   <button class="okb${ks.length?' on':''}" data-mpok="1">확인</button><div class="tg">${hint}</div></div>`}</div></div>`;
   const l=o.querySelector('.mpl');if(l)l.scrollTop=y}
 function mutPopClose(){const o=$('mutPop');if(o){o.hidden=true;o.innerHTML=''}try{const e=$('entPop');if(e&&!e.hidden)entPopR();else renderStage()}catch(e){}}
