@@ -10554,7 +10554,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1278';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1275';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11239,6 +11239,37 @@ let cineFocus=null,cineTimers=[];
 /* v713: 10장 보스를 쓰러뜨리면 — 보스 뒤 큰 계단을 직접 걸어 오르고, 화면이 불빛으로 물들며 불타는 왕좌(최종 결전)로 이어짐 */
 let STC=null;
 function stairCine(){releaseAll();P.mv=null;const e=endPtL(),p0=W2L(P.pos.x,P.pos.z);STC={t:0,a:{x:p0.x,z:p0.z},b:{x:e.x,z:-STORY_L+2.5},c:{x:e.x,z:-STORY_L-12.5},done:0};document.body.classList.add('stc');toastOff()}
+/* v1280: 저주받은 제단 — 사냥터 돌발 이벤트(테스트 캐릭터 전용). 한 판에 1~2번 몬스터 사이에 제단이 나타나고, 손을 얹으면 변이 1~2줄이 이번 판 끝까지 더해지는 대신 재화 드랍 배율이 오름(받을지 말지는 선택) */
+let ALT=null;
+const ALT_ON=()=>!!(S&&S.test&&S.ch>=NCH&&!S.duel&&!inTown&&mapKind!=='story'&&!S.runClr&&P.hp>0);
+function altHide(){if(!ALT)return;for(const m of ALT.ms||[]){scene.remove(m);const i=propMeshes.indexOf(m);if(i>=0)propMeshes.splice(i,1)}ALT.ms=[];ALT.on=false;ALT.cs=null}
+function altOff(){altHide();ALT=null}
+function altBuild(x,z){const g=new THREE.Group(),st=SM({color:0x2a2036,roughness:.9}),em=new THREE.MeshBasicMaterial({color:0xd08cff});
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.4,.5,8),st);b.position.y=.25;g.add(b);
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.55,.8,1.1,6),st);c.position.y=1.05;g.add(c);
+  const o=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),em);o.position.y=2.0;g.add(o);
+  g.position.set(x,0,z);egAdd(g);const gl=egGlow(x,2.0,z,6,0xb060ff,.85);return [g,gl,o]}
+function altAsk(){const B='color:var(--ink)',cur=mutPts(S.mutRun||{}),add=ALT.cs.reduce((a,k)=>a+MUT[k].p,0),r0=mutRw(cur),r1=mutRw(cur+add);
+  askConfirm('저주받은 제단',`<b style="${B}">손을 얹으면 이번 판이 끝날 때까지 저주가 붙습니다.</b><br>${ALT.cs.map(k=>`· ${MUT[k].n} — ${MUT[k].d}`).join('<br>')}<br>재화 드랍 배율 ×${r0.toFixed(2)} → <b style="${B}">×${r1.toFixed(2)}</b>`,'저주를 받는다',altTake,'무시한다',()=>{})}
+function altTake(){if(!ALT||!ALT.cs)return;if(!S.mutRun)S.mutRun={};const nm=ALT.cs.map(k=>MUT[k].n);for(const k of ALT.cs)S.mutRun[k]=1;ALT.i++;altHide();save();try{hud()}catch(_){}toast('저주를 받았다',nm.join(' · ')+' — 재화 드랍 배율 상승','#c080ff')}
+function altTick(dt){
+  if(!ALT_ON()){if(ALT)altOff();return}
+  const tk=S.tierKills||0,need=tkFor(S.tier);
+  if(!ALT||ALT.tier!==S.tier||tk<ALT.lastK){altOff();const n=Math.random()<.5?1:2,f=n===1?[rand(.25,.7)]:[rand(.15,.4),rand(.55,.85)];ALT={tier:S.tier,th:f.map(x=>Math.round(x*need)).filter(x=>x>tk),i:0,lastK:tk,ms:[],on:false,away:false,t:0,life:0,cs:null}}
+  ALT.lastK=tk;
+  if(!ALT.on){
+    if(ALT.i>=ALT.th.length||tk<ALT.th[ALT.i])return;
+    ALT.t-=dt;if(ALT.t>0)return;ALT.t=.5;
+    const keys=Object.keys(MUT).filter(k=>!(S.mutRun&&S.mutRun[k]));if(keys.length<2){ALT.i++;return}
+    const c=enemies.filter(e=>!e.boss&&!e.gate&&!e.dead&&e.hp>0&&e.pos).map(e=>({e,d:Math.hypot(e.pos.x-P.pos.x,e.pos.z-P.pos.z)})).filter(o=>o.d>6&&o.d<16);
+    if(!c.length)return;const q=c[Math.floor(Math.random()*c.length)].e;
+    for(let i=keys.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]]}
+    ALT.cs=keys.slice(0,Math.random()<.5?1:2);ALT.x=q.pos.x;ALT.z=q.pos.z;ALT.ms=altBuild(ALT.x,ALT.z);ALT.on=true;ALT.away=false;ALT.life=90;
+    toast('저주받은 제단이 나타났다','가까이 가면 저주를 받고 보상을 올릴 수 있습니다','#c080ff');return}
+  ALT.life-=dt;const o=ALT.ms[2],gl=ALT.ms[1];if(o){o.position.y=2.0+Math.sin(time*2.2)*.15}if(gl)gl.material.opacity=.6+Math.sin(time*3)*.2;
+  if(ALT.life<=0){altHide();ALT.i++;toast('제단이 사라졌다','','#a090b8');return}
+  const d=Math.hypot(P.pos.x-ALT.x,P.pos.z-ALT.z);if(d>5.5)ALT.away=false;
+  if(d<2.6&&!ALT.away&&$('notice').hidden){ALT.away=true;altAsk()}}
 function stcTick(dt){const T=STC;T.t+=dt;const rise=.55,stY=z=>z>-STORY_L+1.5?0:Math.min(16,Math.ceil(-STORY_L+1.5-z+.001))*rise;let q;
   if(T.t<1.6){const k=T.t/1.6,u=k*k*(3-2*k);q={x:T.a.x+(T.b.x-T.a.x)*u,z:T.a.z+(T.b.z-T.a.z)*u}}else{const k=Math.min(1,(T.t-1.6)/4.2);q={x:T.b.x+(T.c.x-T.b.x)*k,z:T.b.z+(T.c.z-T.b.z)*k}}
   const w=L2W(q.x,q.z);P.pos.x=w.x;P.pos.z=w.z;P.pos.y+=(stY(q.z)-P.pos.y)*Math.min(1,dt*10);camT.set(w.x,P.pos.y*.6,w.z);const d=L2W(0,-1);P.face=Math.atan2(d.x,d.z);
@@ -12903,7 +12934,7 @@ function uqTick(dt){if(uqOn('blood')||P.bloodShown){const bn=bloodN();if(bn!==P.
   if(chBfT===time&&chBf>0&&chMassT!==time){chMassT=time;
     if(chBf===1){if(chOne){const S=1.15*1.875*(chOne.sz||1);chPillar(chOne.x,chOne.z,.55*S,6*S,chOne.gold?.7:1,chOne.gold)}}/* v1006: 폭발이 하나일 때만 빛기둥 — 겹치면 기둥 숲이 연쇄처럼 보여서 생략 */
     else{const L=Math.min(4,1+Math.floor(Math.log2(chBf))),V=Math.min(2,.9+.3*Math.log2(chBf));/* 겹친 만큼 크고 두껍게: 같은 소리를 음높이·시간을 달리해 쌓음 */for(let i=0;i<L;i++)try{SFX.p('cboom',{nl:1,v:V*(i?.65:1),rate:[1,.72,1.18,.55][i],delay:i*.022,pr:.05})}catch(_){}}}}
-function update(dt){try{cosTick(dt);uqTick(dt)}catch(e){console.error('[cos]',e)}if(STC){stcTick(dt)}packTick();if(mapKind==='route'&&!inTown)rtTick(dt);wxTick(dt);wx2Tick(dt);if(mapKind==='story'&&!inTown&&S.ch<NCH&&CHZ[S.ch])chzTick(dt);
+function update(dt){try{cosTick(dt);uqTick(dt)}catch(e){console.error('[cos]',e)}if(STC){stcTick(dt)}packTick();try{altTick(dt)}catch(e){console.error('[alt]',e);ALT=null}if(mapKind==='route'&&!inTown)rtTick(dt);wxTick(dt);wx2Tick(dt);if(mapKind==='story'&&!inTown&&S.ch<NCH&&CHZ[S.ch])chzTick(dt);
   time+=dt;
   if(pcMode)updMouseWorld();
   let mx=input.x,mz=input.z;
