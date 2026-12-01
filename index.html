@@ -8485,7 +8485,7 @@ const RR_MAX=CUR_MAX,RR_TIER=40;function rrAdd(n){capAdd('rr',n,'윤회의 불�
 const rollN=x=>Math.floor(x)+(Math.random()<x%1?1:0);
 function dropEss(e){if(S.ch<NCH){/* v1013: 1~10장 광휘의 파편 — 모든 장 동일, 위험도 1 드롭 확률(정수 기대값 × 위험도 1 보정 1.0) */const n0=rollN((e.final||e.gate?5:[.015,.12,.5,3][e.rank])*.3);if(n0>0)lumiAdd(uqOn('greed')?rollN(n0*nsGain('gLumi')):n0);return}altKill(e);altGate(e);/* v209: 잿불 정수는 엔드게임(위험도 모드)에서만 */const tb=S.ch>=NCH?1+.03*Math.min(oT(S.tier),30):1;/* v131: 위험도 30부터 정수 드롭 고정 */
   /* v35: 드롭량 70% 감소 (기대 개수 ×0.3, 소수점은 확률로) */
-  const ex=(e.final||e.gate?.75:[.015,.06,.225,.75][e.rank])*tb*.1125*mutM()*altGateK(e)/* v1203: 전 재화(정수·파편·불씨·인장) 드랍량 ×1.25 — .09→.1125 */ /* v1174: 정수·파편·불씨·인장 등급 배율(일반 대비) — 레어 ×4 · 유니크 ×15 · 보스(고유)·관문·최종 보스 ×50 */,RR_K=RR_P/* v1161: 정수 기대량 × RR_P 고정 */,n=rollN(ex*essM());for(let i=0,m=rollN(ex*essM()*nsGain('gEss'));i<m;i++)dropEssAt(e.pos,1);/* v520: 정수 획득량 옵션 */
+  const ex=(e.final||e.gate?.75:[.015,.06,.225,.75][e.rank])*tb*.1125*mutM()*altGateK(e)/* v1203: 전 재화(정수·파편·불씨·인장) 드랍량 ×1.25 — .09→.1125 */ /* v1174: 정수·파편·불씨·인장 등급 배율(일반 대비) — 레어 ×4 · 유니크 ×15 · 보스(고유)·관문·최종 보스 ×50 */,RR_K=RR_P/* v1161: 정수 기대량 × RR_P 고정 */,n=rollN(ex*essM()/altGateK(e))/* 광휘의 파편은 제단 관문 보스 배율에서 제외 */;for(let i=0,m=rollN(ex*essM()*nsGain('gEss'));i<m;i++)dropEssAt(e.pos,1);/* v520: 정수 획득량 옵션 */
   /* v508: 광휘의 파편(외형 재화) — 잿불 정수와 같은 확률로 같이 떨어짐, 소지 한도 1000 */
   if(n>0)lumiAdd(uqOn('greed')?rollN(n*nsGain('gLumi')):n);
   /* v520: 윤회의 불씨(옵션 리롤 화폐) — 위험도 40부터, 정수와 같은 확률 · 윤회의 불씨 획득량 옵션 적용 */
@@ -10554,7 +10554,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1283';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1284';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11249,7 +11249,7 @@ function altBuild(x,z){const g=new THREE.Group(),st=SM({color:0x2a2036,roughness
   const c=new THREE.Mesh(new THREE.CylinderGeometry(.55,.8,1.1,6),st);c.position.y=1.05;g.add(c);
   const o=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),em);o.position.y=2.0;g.add(o);
   g.position.set(x,0,z);egAdd(g);const gl=egGlow(x,2.0,z,6,0xb060ff,.85);return [g,gl,o]}
-const ALT_BN={seal:'성역의 인장',rr:'윤회의 불씨',ess:'잿불 정수'},ALT_PR=[.012,.028]/* 처치 시 드랍 확률 1.2~2.8% — 재화 종류와 무관하게 동일 */,ALT_W={ess:30,gold:25,rr:20,seal:5,gq:10,gr:10}/* 축복이 뜰 확률(%) — 인장은 드물게, 정수는 자주 */,ALT_GOLD=.5,ALT_P=.2/* 입장(새 판)마다 제단이 나올 확률 · 나오면 1~3개 */,ALT_Q=400/* 관문 보스 재화 드랍량 ×400 */,ALT_RR=.3,ALT_RS=.02/* 관문 보스 희귀도: 불씨 +30%p · 인장 +2%p 추가 확률 */;
+const ALT_BN={seal:'성역의 인장',rr:'윤회의 불씨',ess:'잿불 정수'},ALT_PR=[.012,.028]/* 처치 시 드랍 확률 1.2~2.8% — 재화 종류와 무관하게 동일 */,ALT_W={ess:30,gold:25,rr:20,seal:5,gq:10,gr:10}/* 축복이 뜰 확률(%) — 인장은 드물게, 정수는 자주 */,ALT_GOLD=.5,ALT_P=.2/* 입장(새 판)마다 제단이 나올 확률 · 나오면 1~3개 */,ALT_Q=400/* 관문 보스 재화 드랍량 ×400 */,ALT_RR=.3,ALT_RS=.3/* 관문 보스 희귀도: 불씨 +30%p · 인장 +30%p 추가 확률 */;
 const altBoon=()=>S.altB&&S.altB.t===S.tier&&mutZone()?S.altB:null,altGoldK=()=>{const b=altBoon();return b&&b.g?1+b.g:1};
 function altBoonTxt(o){if(o.k==='gq')return `관문 보스 재화 드랍량 ×${ALT_Q}`;if(o.k==='gr')return `관문 보스 처치 시 불씨 +${Math.round(ALT_RR*100)}%p · 인장 +${Math.round(ALT_RS*100)}%p 추가 확률`;return o.k==='gold'?`골드 획득량 +${Math.round(ALT_GOLD*100)}%`:`처치 시 ${(o.p*100).toFixed(1)}% 확률로 ${ALT_BN[o.k]} 1개 드랍`}
 function altRollBoon(){let r=Math.random()*100,k='ess';for(const q in ALT_W){if((r-=ALT_W[q])<0){k=q;break}}return k==='gold'||k==='gq'||k==='gr'?{k}:{k,p:Math.round(rand(ALT_PR[0],ALT_PR[1])*1000)/1000}}
