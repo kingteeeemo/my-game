@@ -9418,7 +9418,7 @@ function purgeDraw(on,r,dt){if(!on){if(pgG)pgG.visible=false;if(pgSeal)pgSeal.vi
     N.sh.material.uniforms.k.value=1.3*f;N.sh.material.uniforms.w.value=.12+.35*k;N.nw.material.uniforms.k.value=1.5*f*f;
     for(const m of [N.sh,N.nw]){m.material.uniforms.t.value=u.t;m.material.uniforms.cir.value=R*6}}else N.g.visible=false}
 /* v1351: 맥동하는 성배 — 1초 맥동 폭발 이펙트(오라 대신). 금빛 원반·불덩이·빛기둥 + 2겹 충격파 + 위로 솟는 불씨·바깥으로 튀는 파편 */
-function pgPulseFx(r){const x=P.pos.x,z=P.pos.z;purgeNova(r,1.5);try{SFX.p('pnova',{v:.7})}catch(_){}
+function pgPulseFx(r){const x=P.pos.x,z=P.pos.z;try{SFX.p('pnova',{v:.7})}catch(_){}
   flash({x,z},0xfff0b0,2.2);shake=Math.max(shake,.09);
   try{chDisc(x,z,r*1.05,1,true);chBall(x,z,.4,Math.max(1.6,r*.55),1,true);chPillar(x,z,.9,9,1,true)}catch(_){}
   for(let k=0;k<2;k++)later(.09+k*.11,()=>{if(!P.purgeOn)return;try{chDisc(P.pos.x,P.pos.z,r*(.75+.35*k),.7-.2*k,true)}catch(_){}});
@@ -9451,7 +9451,7 @@ function nsPurgeTick(dt){const id=S&&S.cls?C().skills[0]:null;if(!id||!SK[id]||S
       if(!(e.pgS>time-(cp?1.45:.45)))e.pgIn=time;e.pgS=time;const fk=st.brand?1+st.brand*Math.min(1,(time-e.pgIn)/3):1;
       if(Math.random()<.22)popFx(e.pos.x,1+Math.random(),e.pos.z,.15,.6,.3,0xfff0b0,.8);hurt(e,base*fk,q,st.so);}
     if(Math.random()<.5)popFx(P.pos.x+rnd(-1,1)*st.r*.6,.3,P.pos.z+rnd(-1,1)*st.r*.6,.15,.7,.5,0xfff4c0,.7)}
-  if(st.nova&&P.pgNv<=0){P.pgNv=st.nvIv;purgeNova(st.r,st.nvIv);aoe({x:P.pos.x,z:P.pos.z},st.r/(NSX.area||1),baseDmg()*st.dmg*st.nova,{so:st.so})}
+  if(st.nova&&P.pgNv<=0){P.pgNv=st.nvIv;if(!cp)purgeNova(st.r,st.nvIv);/* 맥동하는 성배: 파동 이펙트 없음(피해는 그대로) */aoe({x:P.pos.x,z:P.pos.z},st.r/(NSX.area||1),baseDmg()*st.dmg*st.nova,{so:st.so})}
   return true}
 /* 기둥 셰이더: 아래가 밝고 위로 갈수록 옅어지는 마력 광선 + 가장자리 프레넬 */
 const PILLAR_VS=`varying float vH;varying vec3 vN,vV;void main(){vH=position.y;vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
@@ -10869,7 +10869,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1358';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1359';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
