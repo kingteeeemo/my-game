@@ -31,6 +31,7 @@ const rs=m=>require.resolve(m,{paths:[__dirname]});
   console.log('fix1',await fix());
   let T=1000;
   const adv=n=>p.evaluate(n=>{for(let i=0;i<n;i++){T=(window._T=(window._T||(performance.now()+5000))+33);step(window._T);if(window._void){camera.layers.set(1);scene.background=new THREE.Color(0);if(scene.fog)scene.fog.far=1e5;hero.traverse(x=>x.layers.enable(1));scene.traverse(o=>{const m=o.material,ms=m?(Array.isArray(m)?m:[m]):[];const add=ms.some(q=>q.blending===THREE.AdditiveBlending),fresh=!window._pre.has(o);if(fresh||(o.isInstancedMesh&&add)||(o.isPoints&&add)){if(fresh||add||(o.isInstancedMesh))o.layers.enable(1)}});document.querySelectorAll('.hud,#mini,.feed,.vig,#flash').forEach(e=>e.style.display='none')}for(const id of ['notice','guide','lvl','clear'])if($(id)&&!$(id).hidden)$(id).hidden=true}},n);
+  if(process.env.BIG)await p.evaluate(()=>{S.uniq='blood';P.bloodS=Array(15).fill(time+9999)});
   await adv(150);console.log('fix2',await fix());
   // 앞에 몹 몇 마리
   if(process.env.NOENEMY)await p.evaluate(()=>{window.__ne=1});
@@ -39,7 +40,7 @@ const rs=m=>require.resolve(m,{paths:[__dirname]});
   if(process.env.VOID)await p.evaluate(()=>{window._pre=new Set();scene.traverse(o=>window._pre.add(o));window._void=1});
   await p.screenshot({path:'/tmp/cap/pre_'+pal+'.png'});
   await p.evaluate(()=>{P.mp=P.mmp;castSkill('s1')});
-  for(let k=0;k<5;k++){await adv(k===0?4:5);if(k===0)console.log(await p.evaluate(()=>JSON.stringify({cast:!!P.cast,why:[window.CL_PAUSE,window.PRO&&window.PRO.on,TALK&&TALK.pz,cinePause,document.hidden,pausedUi(),autoLive(),['resume','riftRes','cine','slots','title','nick','bossAsk','lvl','clear','notice','classSel'].filter(i=>!$(i).hidden)],hs:hitStop,sl:slowT,ps:paused(),cd:P.cd,mp:P.mp})));await p.screenshot({path:`/tmp/cap/${process.env.VOID?'void':'wave'}_${pal}_${k}.png`});}
+  for(let k=0;k<5;k++){await adv(k===0?4:5);if(k===0)console.log(await p.evaluate(()=>JSON.stringify({cast:!!P.cast,why:[window.CL_PAUSE,window.PRO&&window.PRO.on,TALK&&TALK.pz,cinePause,document.hidden,pausedUi(),autoLive(),['resume','riftRes','cine','slots','title','nick','bossAsk','lvl','clear','notice','classSel'].filter(i=>!$(i).hidden)],hs:hitStop,sl:slowT,ps:paused(),cd:P.cd,mp:P.mp})));await p.screenshot({path:`/tmp/cap/${process.env.VOID?'void':process.env.BIG?'big':'wave'}_${pal}_${k}.png`});}
   console.log('buy',await p.evaluate(()=>[window._b,S.lumi,S.lkOwn&&S.lkOwn.ssk_wave_blue,window._h.includes('청매참'),window._h.includes('2.5K')||window._h.includes('2,500')||window._h.includes('2500')]),'done',await p.evaluate(()=>window._se||''));
   await b.close();
 })();
