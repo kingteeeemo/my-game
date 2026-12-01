@@ -2760,7 +2760,7 @@ function lvConvert(s){const o=s.lv;let tot=Math.max(0,s.xp||0);for(let l=1;l<o;l
   if(s.clr>0)s.clr=0;if((s.tier||0)>T){s.tier=T;s.tierKills=0}
   s.lvConv={from:o,to:n,gr,er,eb,ea:{...s.enh},st:ex*STAT_PER_LV,dmg:[d0,d1],ess:[es0,s.ess],tier:[t0,T],v438:1}}
 const lvBase=lv=>lv<=30?10+3*lv:lv<=50?100*Math.pow(1.023,lv-30):100*Math.pow(1.023,20)*(lv<=70?Math.pow(1.01,lv-50):Math.pow(1.01,20)*(lv<=90?Math.pow(1.005,lv-70):Math.pow(1.005,20)*Math.pow(1.003,lv-90)));/* v68: 30lv 이후 레벨당 +2.3% 복리 · v260: 50lv 이후 +1% · 70lv 이후 +0.5% · 90lv 이후 +0.3% (복리) */
-const CURSE_FD=.8,curseOn=()=>!!(S.duel&&S.duel.uber&&!inTown),curseName=()=>S.duel&&S.duel.b==='maw'?'심연의 저주':'잿불의 저주';/* v227: 우버 결투 — 입장 시 저주 발동, 최종 피해 −20% */
+const CURSE_FD=.8,curseOn=()=>false/* v1342: 우버 입장 저주(최종 피해 −20%) 제거 */,curseName=()=>S.duel&&S.duel.b==='maw'?'심연의 저주':'잿불의 저주';/* v227: 우버 결투 — 입장 시 저주 발동, 최종 피해 −20% */
 const baseDmg=()=>{const g=gear();if(NS())return (lvBase(S.lv)+g.wd)*C().dmg*(1+.5*g.inc/100)*(1+.5*g.amp/100)*nsBloodMul()*(curseOn()&&!dpsRaw?CURSE_FD:1);return (lvBase(S.lv)+g.wdmg)*C().dmg*(1+g.dmgPct/100)*(1+g.fdmg/100)*(curseOn()&&!dpsRaw?CURSE_FD:1)};
 const heroMax=()=>NS()?(g=>Math.round((100+(S.lv-1)*7.5+g.hp)*(1+g.hpp/100)))(gear()):Math.round((100+(S.lv-1)*14)*C().hp*(1+.08/3*stN('str'))+gear().hp);
 const heroMp=()=>NS()?Math.round(60+(S.lv-1)*4.1+gear().mp):Math.round(((60+(S.lv-1)*2.5)*C().mpm+gear().mp)*(1+.08/3*stN('int')));
@@ -10812,7 +10812,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1341';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1342';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -12417,7 +12417,6 @@ function renderBoss(){const eg=S.ch>=NCH,bs=bossSel,mawOff=!!S.noMaw;if(!bs.b)bs
     <div class="bxchips" style="grid-template-columns:1fr"><button class="bxchip on" data-noop="1"><span>일반</span><em style="color:${ar?'#cfc5b4':'#6a6470'}">${ar?ar.toFixed(1)+'s':'—'}</em></button></div></div>
   <div class="bright"><div class="bxrec"><div class="bxrow"><div class="bxbest"><small>최고 기록</small><b>${ar?ar.toFixed(1)+'<span>s</span>':'기록 없음'}</b><small style="color:${ar?'#cfc5b4':'#a89e8c'}">${ar?'':'첫 해방 시 기록 저장'}</small></div></div></div>
     <div class="bxrw"><div class="bxrh"><b>보상 · 클리어당</b><button class="bxall" data-allrw="1">모든 보상 보기</button></div><div class="bxrl">${(bossRwAll=ars,[ars[2]]).map(r=>`<div class="bxrr"><span class="bxi">${r[1]}</span><span class="bxt"><b>${r[3]}</b><small>${r[4]}</small></span><em style="color:${r[2]}">${r[0]}</em></div>`).join('')}</div></div>
-    <small class="hint" style="text-align:center;margin:0">재도전마다 카이렌의 불꽃·심연의 빛 1개씩 소모 (첫 도전 무료)</small>
     <button class="primary bxgo" data-rm="1" ${ok?'':'disabled'}>도전</button>${test}</div></div>`;return}
   $('bossSheet').innerHTML=`<div class="shead"><div><h2>보스</h2></div><button class="close" id="bsClose">닫기</button></div>
   <div class="bwrap"><div class="bleft">
@@ -12432,12 +12431,12 @@ function renderBoss(){const eg=S.ch>=NCH,bs=bossSel,mawOff=!!S.noMaw;if(!bs.b)bs
       <div class="bxhist" aria-label="최근 5회 기록">${bars}</div></div>
       </div>
     <div class="bxrw"><div class="bxrh"><b>보상 · 클리어당</b><button class="bxall" data-allrw="1">모든 보상 보기</button></div><div class="bxrl">${(bossRwAll=rws,rws.slice(0,1)).map(r=>`<div class="bxrr"><span class="bxi">${r[1]}</span><span class="bxt"><b>${r[3]}</b><small>${r[4]}</small></span><em style="color:${r[2]}">${r[0]}</em></div>`).join('')}</div></div>
-    ${U?'<p class="hint" style="color:#ff9ad0;margin:0">☠ 입장 시 저주 — 최종 피해 −20%</p>':''}${isMaw&&mawOff?'<small class="hint" style="color:#ff8a6a">만렙 150을 넘긴 세이브는 도전할 수 없습니다</small>':''}${!eg?'<small class="hint" style="color:#ff8a6a">엔드게임에서 입장할 수 있습니다</small>':''}
+    ${isMaw&&mawOff?'<small class="hint" style="color:#ff8a6a">만렙 150을 넘긴 세이브는 도전할 수 없습니다</small>':''}${!eg?'<small class="hint" style="color:#ff8a6a">엔드게임에서 입장할 수 있습니다</small>':''}
     <button class="primary bxgo${U?' u':''}" data-enter="1" ${dis?'disabled':''}>${inDuel?'도전 중':uberLk(bs.m,isMaw)?uberLkTx(isMaw,bs.m):`${best?'기록 갱신 도전':'입장'}${cst?` · ${fragNm(bb)} ${cst}개`:' · 첫 처치 무료'}`}</button>
     ${cst?`<small class="hint" style="text-align:center;margin:0">관문 보스를 잡을 때마다 조각 1개 · 위험도 10부터 검귀 조각, 15부터 아귀 조각도(반반)</small>`:''}${test}
   </div></div>`}
 function bossAllRw(){const bs=bossSel,ash=bs.b==='ash',isMaw=bs.b==='maw',row=(ic,c,t,d,r)=>`<div class="bxrr"><span class="bxi">${ic}</span><span class="bxt"><b>${t}</b><small>${d}</small></span><em style="color:${c}">${r}</em></div>`,L=bossRwAll.map(x=>row(x[1],x[2],x[3],x[4],x[0]));/* v1338: 모든 보상 = 메인 보상 포함 전부 */
-  if(ash){['k','m'].forEach(m=>L.push(row(cmIc(m),CM_C[m],(m==='k'?'카이렌의 불꽃':'심연의 빛')+' ×1','아쉬카르 도전 입장 재료 — 우버 이상 '+(m==='k'?'검귀':'아귀')+'를 처치해 얻습니다 (재도전마다 소모 · 첫 도전 무료)','입장')));L.push(row(bsSpark('#7fe07a'),'#7fe07a','위험도 21 개방','첫 해방 시 4부 사냥터가 열립니다','최초 1회'))}
+  if(ash){['k','m'].forEach(m=>L.push(row(cmIc(m),CM_C[m],(m==='k'?'카이렌의 불꽃':'심연의 빛')+' ×1','아쉬카르 도전 입장 재료 — 우버 이상 '+(m==='k'?'검귀':'아귀')+'를 처치해 얻습니다 (도전할 때마다 1개 소모)','입장')));L.push(row(bsSpark('#7fe07a'),'#7fe07a','위험도 21 개방','첫 해방 시 4부 사냥터가 열립니다','최초 1회'))}
   else{const n=CM_N[bs.m],m=isMaw?'m':'k';if(n)L.push(row(cmIc(m),CM_C[m],(m==='k'?'카이렌의 불꽃':'심연의 빛')+' ×'+n,'아쉬카르 도전 입장 재료 — 우버 이상 처치 시','100%'));
     const T=BTITLE[(isMaw?'t_m':'t_k')+(bs.m==='n'?'n':'u')];if(T)L.push(row(bsSpark(T.c),T.c,'칭호 · '+T.n,T.how+' (재단사의 외형 장비 › 보스 전리품)','첫 처치'));
     ['t_s','t_sall','t_100'].forEach(k=>{const t=BTITLE[k];if(t)L.push(row(bsSpark(t.c),t.c,'칭호 · '+t.n,t.how,'조건'))})}
