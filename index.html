@@ -8815,8 +8815,8 @@ function jwcClick(b){const a=b.dataset.ns,T=TCUR();S.jwb=S.jwb||[];
   if(a==='jwt'){if(!S.test)return true;if(S.jwb.length<jwCap()){const n=jwMake(+b.dataset.t);S.jwb.push(n);jwcSel=n.id}save();renderJWC();return true}
   return false}
 /* v1319: 장비창 → 주얼 홈(옵션 조율 창을 홈 전용으로) */
-let rrSock=false;
-function openSock(it){openRR();rrSock=true;rrTab='jw';rrSel=it.id;rrLine=null;jwSel=null;jwDel=null;rrDrUp=false;renderRR()}
+let rrSock=false,rrSockInv=false;
+function openSock(it){const fi=invOpen;if(fi){if(rrOpen)nsClose();nsSheet();rrOpen=true;rrSock=true;nsKind=null;rrSel=null;rrLine=null;rrPrev=null;rrPw0=null;rrTab='rr';rrDrUp=true;$('nsBody')&&$('nsBody').replaceChildren();$('nsSheet').hidden=false;releaseAll()}else openRR();/* v1343: 장비창에서 연 주얼 홈은 장비창을 그대로 두고 위에 띄움 */rrSockInv=fi;rrSock=true;rrTab='jw';rrSel=it.id;rrLine=null;jwSel=null;jwDel=null;rrDrUp=false;renderRR()}
 function keepBeam(p){const u=p.m.userData,bm=u.bm;if(!bm)return;bm.position.set(p.m.position.x,11.5-.0,p.m.position.z);scene.add(bm);/* 그룹에서 분리 */const bms=u.bms;
   fx.push({m:bm,t:0,dur:5,keep:true,upd:k=>{const f=k<.75?1:(1-k)/.25,pl=.85+.15*Math.sin(k*40);for(const mt of bms)mt.opacity=mt.userData.o*f*pl},end:()=>{bm.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}})}
 /* ===== v398 잿불 균열 — 엔드게임 필드 돌발 이벤트 · v401: 성화 방어 방식으로 재구성 =====
@@ -9693,7 +9693,7 @@ function stashSave(){try{localStorage.setItem(STASH_KEY(),JSON.stringify(stashD)
 const stashCost=cap=>1e8*Math.pow(2,(cap-50)/5);
 function nsSheet(){{const o=document.getElementById('nsBody');if(o){o.classList.remove('dismode');o.classList.remove('stmode')}}let el=$('nsSheet');if(!el){el=document.createElement('div');el.className='scrim';el.id='nsSheet';el.hidden=true;el.innerHTML='<div class="sheet" id="nsBody"></div>';document.body.appendChild(el);
   el.addEventListener('click',e=>{if(e.target.id==='nsSheet'){/* v1196: 변환·합성 결과 창을 닫는 터치가 뒤로 새어 창 전체가 닫히지 않게 — 결과 창이 있거나 방금 닫았으면 바깥 터치 무시 */if(nsKind==='dis'&&(window.cvOv||disBusy||Date.now()-(window.cvT||0)<1200))return;nsClose()}const b=e.target.closest('button');if(b)nsClick(b)})}return el}
-function nsClose(){if(typeof disAbort==='function')disAbort();stashOpen=false;rrOpen=false;rrSock=false;nsKind=null;const el=$('nsSheet');if(el)el.hidden=true;const bd=$('nsBody');if(bd){bd.classList.remove('rrmode');bd.classList.remove('dismode');bd.classList.remove('stmode')}}
+function nsClose(){if(typeof disAbort==='function')disAbort();const bk=rrSock&&rrSockInv&&invOpen;rrSockInv=false;stashOpen=false;rrOpen=false;rrSock=false;nsKind=null;const el=$('nsSheet');if(el)el.hidden=true;const bd=$('nsBody');if(bd){bd.classList.remove('rrmode');bd.classList.remove('dismode');bd.classList.remove('stmode')}if(bk)try{renderInv()}catch(_){}}
 /* v639: 가방은 티어가 높은 순(1티어부터) → 부위 순 → 새로 얻은 순 */
 const invSort=a=>[...a].sort((x,y)=>((x.ns?x.tier:9)-(y.ns?y.tier:9))||(EQS.indexOf(x.slot)-EQS.indexOf(y.slot))||((y.id||0)-(x.id||0)));
 const nsTile=(it,sel,src)=>`<button class="tile${sel?' sel':''}" data-pick="${src},${it.id}" style="border-color:${it.ns?NT_C[it.tier]:RAR[it.rar].c};--tc:${it.ns?NT_C[it.tier]:RAR[it.rar].c}">${ico(icoSlot(it.slot,it))}${jwDots(it)}<small>${it.ns?it.tier+'티어':'iLv '+it.ilvl}</small></button>`;
@@ -9763,11 +9763,12 @@ function rrPw(it){if(EQS.some(k=>S.eq[k]===it))return pwParts();const ek=eqKey(i
 function rrPwHtml(it){let cur,base=null,lab='';try{cur=rrPw(it);if(rrPw0&&rrPw0.id===it.id){base=rrPw0;lab='직전 대비'}else if(!EQS.some(k=>S.eq[k]===it)){base=pwParts();lab='장착 중 대비'}}catch(_){return ''}
   const dl=(a,b)=>{if(!b)return '';const r=(a/b-1)*100;if(Math.abs(r)<.05)return '<i class="z">±0%</i>';return `<i class="${r>0?'u':'d'}">${r>0?'▲':'▼'}${Math.abs(r).toFixed(1)}%</i>`};
   return `<div class="rrpw"><div><small>DPS</small><b>${fmtG4(cur.d)}</b>${base?dl(cur.d,base.d):''}</div><div><small>EHP</small><b>${Math.round(cur.e).toLocaleString('ko-KR')}</b>${base?dl(cur.e,base.e):''}</div>${lab?`<em>${lab}</em>`:EQS.some(k=>S.eq[k]===it)?'<em>장착 중</em>':''}</div>`}
+const rrSide=()=>rrSock&&matchMedia('(orientation:landscape)').matches;/* v1343: 가로(PC)는 주얼 목록을 오른쪽 칸에 */
 function rrCard(it){const L=enhL(nsItSlot(it));
   return `<div class="rri"><span class="ii">${ico(icoSlot(it.slot,it))}</span><div><small>${SLOTEN[it.slot].toUpperCase()} · ${SLOTN[it.slot]}${L?` · 강화 +${L}`:''}</small><b>${it.name}</b><span>${it.tier}티어 · ${it.slot==='weapon'?wcN(it.wc):it.bt?NBT[it.bt]:SLOTN[it.slot]}</span></div>${rrPwHtml(it)}</div>
   ${rrSock?'':`<div class="rrseg">${[['rr','수치 조정'],['cv','옵션 변환'],['up','티어 승급']].map(([k,n])=>`<button class="${rrTab===k?'on':''}" data-rt="${k}">${n}</button>`).join('')}</div>`}
   <div class="rrsd">${rrTab==='rr'?'모든 줄의 수치를 각자 티어 범위 안에서 다시 뽑습니다':rrTab==='cv'?'바꿀 줄을 누르세요 · 티어는 그대로, 옵션 종류만 바뀜':rrTab==='jw'?'뚫린 홈에 주얼을 끼웁니다 · 홈 뚫기는 대장장이에게서':`올릴 줄을 누르세요 · 아이템 티어(${it.tier}티어)까지`}</div>
-  <div class="rrlines">${(()=>{if(rrTab==='jw')return jwRows(it);const ix=it.lines.map((l,i)=>[l,i]),g=f=>ix.filter(([l])=>f(l)).map(([l,i])=>rrRow(it,l,i,L)).join('');return g(l=>l.b)+`<div class="optsec a">기본 옵션</div>`+g(l=>!l.b&&l.o)+`<div class="optsec s">특수 옵션</div>`+g(l=>!l.b&&!l.o)})()}</div>${rrTab==='jw'?jwPick(it):''}`}
+  <div class="rrlines">${(()=>{if(rrTab==='jw')return jwRows(it);const ix=it.lines.map((l,i)=>[l,i]),g=f=>ix.filter(([l])=>f(l)).map(([l,i])=>rrRow(it,l,i,L)).join('');return g(l=>l.b)+`<div class="optsec a">기본 옵션</div>`+g(l=>!l.b&&l.o)+`<div class="optsec s">특수 옵션</div>`+g(l=>!l.b&&!l.o)})()}</div>${rrTab==='jw'&&!rrSide()?jwPick(it):''}`}
 /* v895: 장비 옵션표 — 부위마다 붙을 수 있는 옵션(NSLOT 기준, 티어 무관). 조율 중인 아이템의 부위 열과 가진 옵션을 강조 */
 const OPT_COLS=[['weapon','무기',0],['gloves','장갑',0],['amulet','목걸이',1],['ring','반지',1],['helm','투구',2],['armor','갑옷',2],['boots','신발',2],['belt','허리띠',2]],OPT_GC=['#c8605a','#a07ad0','#5a9ad8'],OPT_GN=['공격','장신구','방어'];
 const OPT_ROWS={o:[['inc'],['mdmg'],['pdmg'],['sdmg'],['cc'],['cdm'],['aspd'],['cspd'],['bcrit'],['cdr'],['defp','evap','esp','방어·회피·에너지 쉴드 증가'],['hp'],['dr']],
@@ -9806,16 +9807,16 @@ function renderRR(){const all=[...EQS.map(k=>S.eq[k]).filter(x=>x&&x.ns),...S.in
   const eqI=EQS.map(k=>S.eq[k]).filter(x=>x&&x.ns),bgI=invSort(S.inv.filter(x=>x.ns)),up=rrDrUp||!sel;
   const tl=(it,src)=>`<div class="rrt">${nsTile(it,it.id===rrSel,src)}<span>${SLOTN[it.slot]}${src==='e'&&enhL(nsItSlot(it))?` +${enhL(nsItSlot(it))}`:''}</span></div>`;
   const body=$('nsBody'),old=body.querySelector('.rrdl'),sc=old?old.scrollTop:0,wasUp=body.querySelector('.rrdr.up')!==null||(!old&&true);
-  let h=`<div class="shead"><div><h2>${rrSock?'주얼 홈':'옵션 조율'}</h2></div><div class="hdbtns">${sel&&!rrSock?'<button class="close" data-ns="optt">옵션표</button>':''}<button class="close" data-ns="close">닫기</button></div></div>
+  let h=`<div class="shead"><div><h2>${rrSock?'주얼 홈':'옵션 조율'}</h2></div><div class="hdbtns">${sel&&!rrSock?'<button class="close" data-ns="optt">옵션표</button>':''}<button class="close" data-ns="close">${rrSock?'‹ 뒤로 가기':'닫기'}</button></div></div>
   <div class="rrmain">${sel?`<div class="rrwrap2">${rrCard(sel)}</div>`:`<div class="rrempty"><span class="slotx"></span><p>${rrSock?'주얼을 끼울':'조율할'} 아이템을 ${matchMedia('(orientation:landscape)').matches?'오른쪽':'아래'}에서 고르세요<br><small>${rrSock?'홈 뚫기 · 주얼 끼우기':'수치 조정 · 옵션 변환 · 티어 승급'}</small></p></div>`}</div>
   ${sel?`<div class="rrfoot"><div class="rrbal">${rrSock?'':`<span>${ci('r')}<b>${T?'∞':fmtC(S.rr||0)}</b></span><span>${ci('s')}<b>${T?'∞':fmtC(S.seal||0)}</b></span>`}</div><div class="rrct">${ct}</div>${sel?(rrTab==='jw'?jwSplit(sel,btn):rrSplit(sel,btn)):btn}</div>`:''}
-  <div class="rrpk"></div>
+  ${rrSock?(rrSide()&&sel?`<div class="rrdr up"><div class="rrdl">${jwPick(sel)}</div></div>`:''):`<div class="rrpk"></div>
   <div class="rrdr${wasUp?' up':''}"><button class="rrdh" data-ns="drw"><i></i><span>${sel?(up?'아이템 선택 · 탭해서 닫기':`<b>${sel.name}</b> · 다른 아이템 고르기`):'아이템 선택'}</span></button>
     <div class="rrdl"><div class="tag">장착 중</div><div class="bag rrbag">${eqI.map(it=>tl(it,'e')).join('')}</div>
-    <div class="tag">가방 <em>${bgI.length}</em></div><div class="bag rrbag">${bgI.length?bgI.map(it=>tl(it,'b')).join(''):'<p class="rrnone">가방에 장비가 없습니다</p>'}</div></div></div>`;
+    <div class="tag">가방 <em>${bgI.length}</em></div><div class="bag rrbag">${bgI.length?bgI.map(it=>tl(it,'b')).join(''):'<p class="rrnone">가방에 장비가 없습니다</p>'}</div></div></div>`}`;
   const rk=`${rrSel}|${rrTab}|${rrSock?1:0}`,om=body.querySelector('.rrmain'),msc=om&&body.dataset.rrk===rk?om.scrollTop:0;/* v1334: 같은 아이템·탭에서 다시 그릴 땐 위로 튀지 않게 스크롤 위치 유지 */
-  body.classList.add('rrmode');body.innerHTML=h;body.dataset.rrk=rk;const nm=body.querySelector('.rrmain');if(nm&&msc)nm.scrollTop=msc;const dl=body.querySelector('.rrdl');dl.scrollTop=sc;
-  drFit(body);const dr=body.querySelector('.rrdr');if(wasUp!==up){void dr.offsetHeight;dr.classList.toggle('up',up)}}
+  body.classList.add('rrmode');body.innerHTML=h;body.dataset.rrk=rk;const nm=body.querySelector('.rrmain');if(nm&&msc)nm.scrollTop=msc;const dl=body.querySelector('.rrdl');if(dl)dl.scrollTop=sc;
+  drFit(body);const dr=body.querySelector('.rrdr');if(dr&&!rrSock&&wasUp!==up){void dr.offsetHeight;dr.classList.toggle('up',up)}}
 /* v508: 재단사 세라 — 외형 장비(능력치 없음). 재화 구매는 추후, 지금은 테스트 캐릭터에서 무료로 착용·해제 */
 let nsKind=null;
 /* 외형 미리보기 — 장비창 전용 공간에서 캐릭터 뒷모습 3/4 각도를 한 번에 그려 이미지로 저장(직업별 캐시). 날개 모양을 고쳐도 항상 최신 모습 */
@@ -10812,7 +10813,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1342';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1343';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
