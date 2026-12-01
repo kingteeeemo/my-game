@@ -2258,7 +2258,7 @@ const NS_DROP=['weapon','helm','armor','gloves','boots','amulet','ring','ring','
 const kSlot=k=>k==='ring2'?'ring':k;
 const SLOTN={weapon:'무기',armor:'갑옷',helm:'투구',boots:'신발',amulet:'목걸이',ring:'반지',ring2:'반지',gloves:'장갑',belt:'허리띠'},SLOTEN={weapon:'Weapon',armor:'Armor',helm:'Helm',boots:'Boots',amulet:'Amulet',ring:'Ring',ring2:'Ring',gloves:'Gloves',belt:'Belt'};
 const SLOTW={weapon:.22,armor:.2,helm:.16,boots:.16,amulet:.13,ring:.13};
-const itemName=(slot,t)=>slot==='weapon'?WNAME[S.cls||'warrior'][t]:slot==='helm'?HNAME[t]:slot==='boots'?BNAME[t]:slot==='amulet'?NNAME[t]:slot==='ring'?RNAME[t]:ANAME[t];
+const itemName=(slot,t)=>slot==='weapon'?WNAME[S.cls||'warrior']?.[t]??WNAME.warrior[t]:slot==='helm'?HNAME[t]:slot==='boots'?BNAME[t]:slot==='amulet'?NNAME[t]:slot==='ring'?RNAME[t]:ANAME[t];
 /* v254 생명력·마나 재조정: 장비 생명력·마나(옵션·반지 기본 생명력·목걸이 기본 마나) ×0.5, 강화로 오르는 양 ×0.25 */
 const GEAR_HM=.385/* v466: 0.55 → 0.385 (장비 생명력·마나 −30%) */,ENH_HM=.35;/* v256: 장비 생명력·마나 0.5 → 0.55(+10%), 강화 상승량 1/4 → 35% */
 const itemBase=(slot,l)=>Math.round(slot==='weapon'?2+l*1.6:slot==='armor'?4+l*3:slot==='helm'?2+l*1.5:slot==='boots'?2+l*1.2:slot==='ring'?(8+l*2)*GEAR_HM:(6+l*1.5)*GEAR_HM);
@@ -2725,6 +2725,10 @@ try{const old=localStorage.getItem(KEY);if(old&&!localStorage.getItem(slotKey(0)
 CLS.musa={base:'warrior',/* v722: 일반 모드 공개 */n:'무사',en:'Blade',d:'매화 가면을 쓴 검객. 대검을 크게 휘둘러 붉은 검기를 날리는 매화참으로 길 위의 적을 모두 벱니다.',opts:['wave'],get skills(){return [mainOf(this)]},basic:'melee',bn:'베기',mpm:.8,hp:1.3,dmg:1,spd:6.2,body:0x7a1420,hood:0x1a1618,c:'#e61833'};
 /* v882: 사제 — 테스트 전용. base:'mage' = 기본 공격·장비(지팡이·주문 피해·시전 속도)·모델은 마법사 것(모델은 임시) */
 CLS.priest={base:'mage',n:'사제',en:'Priest',d:'빛의 신을 섬기는 사제. 정화의 빛을 두르고 적 사이를 걸으며 주변의 적을 태웁니다.',opts:['purge'],get skills(){return [mainOf(this)]},basic:'bolt',bn:'마력탄',mpm:1.4,hp:.95,dmg:1.1,spd:6.2,body:0xe8dcc0,hood:0xd8c890,c:'#f0d070'};
+/* v1352: 도적(프로토타입, 테스트 전용) — 주력 스킬 「그림자 난무」: 누르고 있으면 가까운 적 사이를 점멸하며 연속으로 벤다. 모델은 전사 모델 임시 */
+SK.shadow={n:'그림자 난무',role:'다수 공격',tag:'blink',en:'Blink · Melee',kind:'shadow',gems:['sdn','srg','haste'],mp:12,dmg:.55,cd:1.1,hits:5,rng:13,desc:'가까운 적 사이를 그림자처럼 점멸하며 연속으로 벱니다. 적 한 마리를 베고 다음 적으로 순식간에 넘어가며, 난무하는 동안은 피해를 받지 않습니다. 점멸 한 번마다 베는 자리 주변 적도 함께 맞습니다.'};
+Object.assign(GEMS,{sdn:{n:'난무',t:'shadow',c:'#c8a8ff',d:L=>`점멸 횟수 +${Math.floor(L/2)}회 (총 ${5+Math.floor(L/2)}회)\n피해 +${4*L}%`},srg:{n:'그림자 보폭',t:'shadow',c:'#a8b8ff',d:L=>`점멸 사거리 ${(13+1.2*L).toFixed(1)}m\n점멸 간격 -${Math.round(L*2)}%`}});
+CLS.rogue={base:'warrior',testOnly:true,n:'도적',en:'Rogue',d:'그림자 속을 달리는 암살자. 적 사이를 점멸하며 연속으로 베어 넘기는 그림자 난무로 싸웁니다.',opts:['shadow'],get skills(){return [mainOf(this)]},basic:'melee',bn:'단검 베기',mpm:.9,hp:.9,dmg:1.05,spd:6.9,body:0x2a2238,hood:0x14101c,c:'#a07aff'};
 function bc(c){return (CLS[c]&&CLS[c].base)||c}
 const C=()=>CLS[S.cls]||CLS.warrior;
 function mainOf(c){const m=typeof S!=='undefined'&&S&&S.main;return m&&c.opts.includes(m)?m:c.opts[0]}/* v82: 시작할 때 고른 주력 스킬 */
@@ -2835,6 +2839,7 @@ function skillStats(id){
   if(b.kind==='rain'){st.radius=rR(L('rarea'));st.dur=rDur(L('rarea'));const d=rDen(L('rdens'));st.rate=d.rate;st.zones=d.zones;st.rslow=L('rdens')>0;const e=g2('relem'),m=g2('meteor2');st.rel=e?relSt(e):null;st.met=0;st.spl=m?splSt(m):null;st.bolt=arEl()!=='fire'}
   if(b.kind==='chainl'){const c=cBnc(L('cbounce')),f=cFrk(L('cfork'));st.bn=c.n;st.bk=c.k;st.jr=c.jr;st.forks=f.n;st.csl=f.sl;const x=g2('cstorm'),o=g2('overl');st.cst=x?csSt(x):null;st.ovl=o?ovSt(o):null}
   if(b.kind==='wave'){const l=L('wlen'),e=L('wecho');st.len=wvLen(l);{const w=wvEcho(e);st.dmg*=(1+.05*l)*(1+.04*e)*(1+w.n*w.m)}st.wec={n:0,m:0};/* v648: 한 번 휘둘러 검기 하나 — 추가 검기 몫은 피해로 */const f=g2('wfan'),bu=g2('wburst');st.fan={n:1,m:1,sp:0};/* v645: 갈래 없음 — 하나의 파동 */st.burst=bu?wvBurst(bu):null;st.wk=wvProg(l,e,f);if(cuOn('musa3')){st.dmg/=3;st.rep=3}/* v1265: 삼연매화 검집 */}
+  if(b.kind==='shadow'){const l=L('sdn'),r=L('srg');st.hits=b.hits+Math.floor(l/2);st.dmg*=1+.04*l;st.rng=b.rng+1.2*r;st.step=.11*(1-.02*r)}
   if(b.kind==='boom'){const r=L('brad'),q=g2('bret');st.r=bmRad(r);st.dmg*=bmDmg(r);st.ember=null;st.multi=bmMulti(g2('bmulti'));st.bspd=bmSpd(L('bacc'));st.ret=q?retSt(q):null}/* v719: 잔불 삭제 · 가속 화살 1차(10단계) · 2차 회귀 화살 */
   if(b.kind==='smite'){const r=L('srad'),a=L('sarc'),f=g2('sfield'),t=g2('stwin');st.r=smRad(r);st.dmg*=smDmg(r);st.arc=a?smArc(a):null;st.fld=f?smField(f):null;st.stw=t?smTwin(t):null}/* v757: 전사 「심판의 검」 (v760 이름 변경: 옛 천뢰검) */
   if(b.kind==='pillar'){const r=L('prad'),e=g2('pecho');st.r=plRad(r);st.dmg*=plDmg(r);st.pecho=e?plEcho(e):null;const c=g2('pchain');st.pch=c?plChain(c):null;st.twin=plTwin(L('ptwin'))}
@@ -6403,7 +6408,7 @@ const NM=(()=>{
   return {hero,mob,tex,flatten,kindOf,CK}})();
 
 function makeHero(cls){return NM.hero(cls)}
-const SKC={warrior:{file:'models/warrior.glb',S:1.764,wp:/sword/i,tip:[0,0,1.13],lift:135,swRef:1},mage:{file:'models/mage.glb',S:1.70,wp:/staff/i,tip:[0,.66,0],lift:90},archer:{file:'models/archer.glb',S:1.76,wp:/bow/i,tip:[.05,0,0],lift:0}/* v961: 궁수 공용 얼굴 붙이기 되돌림 — v889 원래 얼굴 모델 */,musa:{file:'models/blossom.glb',S:1.614,wp:/sword/i,tip:[0,0,1.24],lift:135,col:1.6,knee:1.75,bl:1}/* v662: 무사 — 매화 검객 모델(전사 뼈대에 직접 리깅, 전사 동작 공유) */};SKC.priest=Object.assign({},SKC.mage,{file:'models/priest.glb',S:1.9427,knee:1.25,metal:0,swCol:1,swRef:0,tip:[0,0,.45],book:1,invK:[1.1,.93,1.1],/* v1108: 얼굴만 장비창·필드 10% 밝게 */bkE:.8,bkC:.8,bdC:1.06});/* v999: 사제 무기 = 성서(Meshy Gilded Sacred Tome, 1.8만 삼각형·텍스처 1k) — 오른손이 책등을 쥐고(손가락 굽힘을 모든 동작에 넣음) 표지가 바깥을 향함. 지팡이 숨김(noW) 해제, 무기 색 배수 1, 마법 나가는 자리 = 표지 앞 *//* v989: 새 사제 모델(Meshy 상반신+하체 합침, 믹사모 리깅·믹사모 Idle) — 모델 1.059배라 S 2.05735→1.9427 *//* v971: 사제 전체 1.07배(S 2.05735)·옷깃 원래 길이·살색 목만 늘림(턱선 아래까지만)·지팡이 숨김(noW). *//* v969: 사제 몸 1.09배(S 1.92276)·머리 크기 유지(91.7%)·어깨 폭 +20%·목 +110%·허리 아래(다리·치마) 11% 줄여 궁수와 허리 높이 맞춤(코르셋은 원래 길이). v964: Meshy 새 사제 원래 머리 + 은빛 흉상 얼굴 투영, 공용 얼굴 붙이기(v960) 폐기 *//* v882: 사제 — 임시로 마법사 모델 *//* v380: 궁수 3D 모델 */
+const SKC={warrior:{file:'models/warrior.glb',S:1.764,wp:/sword/i,tip:[0,0,1.13],lift:135,swRef:1},mage:{file:'models/mage.glb',S:1.70,wp:/staff/i,tip:[0,.66,0],lift:90},archer:{file:'models/archer.glb',S:1.76,wp:/bow/i,tip:[.05,0,0],lift:0}/* v961: 궁수 공용 얼굴 붙이기 되돌림 — v889 원래 얼굴 모델 */,musa:{file:'models/blossom.glb',S:1.614,wp:/sword/i,tip:[0,0,1.24],lift:135,col:1.6,knee:1.75,bl:1}/* v662: 무사 — 매화 검객 모델(전사 뼈대에 직접 리깅, 전사 동작 공유) */};SKC.rogue=Object.assign({},SKC.warrior,{col:1.05});/* v1352: 도적 — 전사 모델을 어둡게(임시) */SKC.priest=Object.assign({},SKC.mage,{file:'models/priest.glb',S:1.9427,knee:1.25,metal:0,swCol:1,swRef:0,tip:[0,0,.45],book:1,invK:[1.1,.93,1.1],/* v1108: 얼굴만 장비창·필드 10% 밝게 */bkE:.8,bkC:.8,bdC:1.06});/* v999: 사제 무기 = 성서(Meshy Gilded Sacred Tome, 1.8만 삼각형·텍스처 1k) — 오른손이 책등을 쥐고(손가락 굽힘을 모든 동작에 넣음) 표지가 바깥을 향함. 지팡이 숨김(noW) 해제, 무기 색 배수 1, 마법 나가는 자리 = 표지 앞 *//* v989: 새 사제 모델(Meshy 상반신+하체 합침, 믹사모 리깅·믹사모 Idle) — 모델 1.059배라 S 2.05735→1.9427 *//* v971: 사제 전체 1.07배(S 2.05735)·옷깃 원래 길이·살색 목만 늘림(턱선 아래까지만)·지팡이 숨김(noW). *//* v969: 사제 몸 1.09배(S 1.92276)·머리 크기 유지(91.7%)·어깨 폭 +20%·목 +110%·허리 아래(다리·치마) 11% 줄여 궁수와 허리 높이 맞춤(코르셋은 원래 길이). v964: Meshy 새 사제 원래 머리 + 은빛 흉상 얼굴 투영, 공용 얼굴 붙이기(v960) 폐기 *//* v882: 사제 — 임시로 마법사 모델 *//* v380: 궁수 3D 모델 */
 /* v770: 캐릭터 외형(몸 전체 스킨) — 재단사 세라 「캐릭터」 분류. S.blook = 착용 중인 스킨 id. 스킨마다 모델 상태(K)를 따로 두고(SKV), 지금 쓸 것을 SKN[cls]에 둠.
    은빛 발키리: Mixamo 리깅 모델에 전사 동작 12개를 옮겨 담음(뼈마다 '전사 바인드 → 전사 동작' 세계 회전 차이를 발키리 바인드에 곱함, 중지·약지·새끼는 검지 동작, 엉덩이 이동은 엉덩이 높이 비율) + 전사 대검을 같은 손 기준 자리에 */
 const BLOOKS={bsk_valk:{n:'은빛 발키리',head:'',cls:['warrior','mage','archer','musa'],pr:4500,file:'models/valkyrie.glb',img:'models/valkyrie_thumb.jpg',S:1.764,col:1.3,knee:1.35,swCol:1.9,metal:.5,swRef:1,cn:'전 직업',
@@ -6430,7 +6435,7 @@ function hdAttach(K,r,id){if(!id||K.headM)return;hdGet(id,src=>{if(K.headM||K.ro
   m.bind(new THREE.Skeleton(bones,src.skeleton.boneInverses.map(x=>x.clone())),body.bindMatrix.clone());K.headM=m;portOk[K.cls]=0;if(!$('classSel').hidden&&!portQ){portQ=1;requestAnimationFrame(portFill)}},K.C.hv)}
 const bskOf=cls=>{if(!S||!S.blook)return null;const B=BLOOKS[S.blook],cs=$('classSel');return B&&B.cls.includes(cls)&&S.cls===cls&&(!cs||cs.hidden)?S.blook:null};
 const SKN={},SKV={};function skMk(cls){const sk=bskOf(cls),id=sk?cls+'@'+sk:cls;if(SKV[id])return SKN[cls]=SKV[id];const C=sk?Object.assign({},SKC[cls],BLOOKS[sk],(BLOOKS[sk].per||{})[cls]):SKC[cls];return SKN[cls]=SKV[id]={cls,sk,C,st:0,root:null,mx:null,acts:null,tip:null,swM:null,sw:null,cur:'idle',prev:null,fade:0,fadeT:0,tm:{},hitT:0,pp:null,S:C.S,_v:new THREE.Vector3(),_q:new THREE.Quaternion(),stQ:null}}
-const SKW=skMk('warrior');skMk('mage');skMk('archer');skMk('musa');/* SKW: 전사 상태(기존 이름 유지) */
+const SKW=skMk('warrior');skMk('mage');skMk('archer');skMk('musa');skMk('rogue');/* SKW: 전사 상태(기존 이름 유지) */
 /* v775: 밝은 텍스처 모델(무사·발키리)의 몸 색 — 색 배수를 통째로 곱하면 흰 옷깃·손이 하얗게 날아가고(장비창 밝은 조명에서 특히) 얼룩이 생김 → 어두운 색만 k배 가까이 올리고 밝은 색은 1을 넘지 않는 곡선 c·k/(1+c·(k−1)) + 조명을 받은 최종 색도 .62 넘는 부분을 부드럽게 눌러 1에서 멈춤(여러 조명이 겹쳐 흰 옷깃·손이 하얗게 타고 무늬가 얼룩처럼 보이던 것) */
 /* v896: 장비창 전용 밝기 — 장비창(invOpen)이 열려 있을 때만 셰이더에서 어둡게(필드·초상화는 그대로). hd>0: 머리(색 hd배), hd=0: 몸(흰색에 가까운 텍스처만 40%) · 둘 다 최종 색 .62 넘는 부분을 부드럽게 눌러 멈춤 */
 const INVU={value:0};
@@ -10434,18 +10439,32 @@ function castSkill(slot){if(knAppr)return;guardOff();/* v590: 다리를 건너�
   if(!(S.test&&S.testMp)&&P.mp<cost){if(P.mpWarn<=0){toast('마나가 부족합니다','기본 공격으로 싸웁니다');P.mpWarn=4}if(!P.cast&&!P.mv&&P.cd.atk<=0&&P.spin<=0&&!inTown)basicAttack();return}/* v439: 마나가 없으면 스킬 버튼으로 기본 공격 */
   if(P.cast||P.mv)return;
   if(b.kind==='pillar'&&!pillarTargets(pcMode?mouseW:P.pos).length){if(P.mpWarn<=0){toast('사거리 안에 적이 없습니다','사술 폭발은 적이 있어야 발동합니다');P.mpWarn=1.5}return}/* v180: 사거리 안에 적이 없으면 발동하지 않음(마나·대기시간 소모 없음) */
+  if(b.kind==='shadow'&&!shadowPick(P.pos,null,st.rng)){if(P.mpWarn<=0){toast('사거리 안에 적이 없습니다','그림자 난무는 적이 있어야 발동합니다');P.mpWarn=1.5}return}
   P.mp-=cost;P.cd[slot]=st.cd;
   /* v122: 시전시간 = 쿨타임의 25% (최대 0.6초). st.cd에는 가속 강화·투구 쿨감이 이미 반영돼 있어 같이 줄어듦. 회전 베기는 시전시간 없음 */
-  const ct=b.kind==='whirl'?0:castTime(id,st);/* 회전 베기는 시전시간 없음 */
-  const ct0=b.kind==='whirl'?0:Math.max(Math.min(CAST_MAX,CAST_K*b.cd),Math.min(CT_MIN,b.cd*.6));
+  const ct=b.kind==='whirl'||b.kind==='shadow'?0:castTime(id,st);/* 회전 베기는 시전시간 없음 */
+  const ct0=b.kind==='whirl'||b.kind==='shadow'?0:Math.max(Math.min(CAST_MAX,CAST_K*b.cd),Math.min(CT_MIN,b.cd*.6));
   P.wvClip=SK[id]&&SK[id].kind==='wave'?WV_PAT[wvSeq%WV_PAT.length].clip:null;/* v655 */if(ct>=.04){aim(16);P.cast={slot,id,t:ct,T:ct,T0:ct0};P.skSwing=true;ringFx(P.pos,1.2,bc(S.cls)==='warrior'?0xffc08a:S.cls==='archer'?0xb8f07a:0xa08aff,ct);return}
   P.castF=castF(ct,ct0);try{castFire(slot,id)}finally{P.castF=1}}
 const CAST_K=.25,CAST_MAX=.6;
 /* v124: 가속 0단계는 기존 시전시간 그대로, 10단계는 (가속 10단계를 찍은 기존 수치)의 절반 — 사이는 선형. 장비 쿨감·강화 보정(st.cd에서 가속분만 뺀 값)은 그대로 반영 */
 const CT_MIN=.15;/* v307: 시전 최소 0.15초 — 쿨타임이 아주 짧아져도(110 스펙 0.28초) 쓰는 순간 잠깐 멈춤. 단 쿨타임의 60%를 넘지 않음(연속 시전 DPS 유지) */
 function castTime(id,st){const L=gl(id,'haste'),hp=hasteP(),base=st.cd/Math.max(.05,1-hp*L),f=1-hp*L;const ct=Math.min(CAST_MAX,CAST_K*base*f);return Math.max(ct,Math.min(CT_MIN,st.cd*.6))}
+/* v1352: 그림자 난무 — 가까운 적을 따라 점멸하며 연속 타격. 적이 사라지면 거기서 끝 */
+function shadowPick(from,last,rng){let best=null,bd=1e9,any=0;for(const e of enemies){if(!e||e.hp<=0||e.air||(e.boss&&!e.aggro))continue;const d=Math.hypot(e.pos.x-from.x,e.pos.z-from.z)-e.r;if(d>rng)continue;any++;if(e===last)continue;if(d<bd){bd=d;best=e}}return best||(any&&last&&last.hp>0?last:null)}
+function shadowDance(st,base){const n=st.hits,gap=st.step||.11,T=n*gap+.1;P.shU=time+T;P.inv=Math.max(P.inv||0,T+.12);P.mv=null;P.swing=T;
+  let last=null;SFX.p('whirl');
+  for(let i=0;i<n;i++)later(i*gap,()=>{if(P.hp<=0)return;const e=shadowPick(P.pos,last,st.rng);if(!e){P.shU=0;return}last=e;
+    const ax=P.pos.x,az=P.pos.z;let dx=e.pos.x-ax,dz=e.pos.z-az;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
+    const tx=e.pos.x+dx*(e.r+1.1),tz=e.pos.z+dz*(e.r+1.1);
+    for(let k=0;k<7;k++){const f=k/6;emit(PADD,{x:ax+(tx-ax)*f,y:.9+Math.random()*.5,z:az+(tz-az)*f,life:.3,s0:1.5,s1:.2,c0:0xc8a8ff,c1:0x2a1250,a:.85,tex:1})}
+    streaks({x:ax,z:az},8,{dir:Math.atan2(dx,dz),cone:.12,sp:[10,18],up:[0,.6],y:[.8,1.4],life:[.12,.24],w:.05,len:1.1,c0:0xe8d8ff,c1:0x5a2aa0,drag:3});
+    P.pos.x=tx;P.pos.z=tz;P.face=Math.atan2(dx,dz);
+    ringFx({x:tx,z:tz},2,0xb08aff,.28);hitSpark(e.pos,0xffffff,0xb08aff,3);SFX.p('swing');
+    aoe(e.pos,2.1,base*st.dmg,{spark:1,bm:st.bossK});poseStart('slash',gap,{d:i%2?1:-1});shake=Math.max(shake,.12)})}
 function castFire(slot,id){
   const b=SK[id],st=skillStats(id),base=baseDmg();P.skSwing=true;
+  if(b.kind==='shadow'){shadowDance(st,base);return}
   if(b.kind==='proj'){
     aim(16);{const fx_=P.pos.x+Math.sin(P.face)*.9,fz=P.pos.z+Math.cos(P.face)*.9;emit(PADD,{x:fx_,y:1.2,z:fz,life:.12,s0:1.4,s1:.4,c0:0xdaff9a,c1:0x6ac030,a:.9,tex:1});streaks({x:fx_,z:fz},6,{dir:P.face,cone:.45,sp:[8,14],up:[0,1.5],y:[1.1,1.3],life:[.12,.22],w:.06,len:.8,c0:0xeaffc0,c1:0x4a9a20,drag:4})}const spr=Math.min(b.spread,1.4/Math.max(1,st.proj-1))*(bossOn('volley')?.36:1.2);/* v263 보스 모드: 절반 각도 → v271: 일반 ×1.2(20% 넓게) · 보스 모드 ×0.4(기존 절반에서 20% 더 좁게) → v441: 보스 모드 ×0.36(10% 더 좁게) */
     /* 회귀 화살 (v40): 화살 속도가 빨라져도 사거리는 같음. 회귀하는 화살은 모두 같은 순간(사거리 끝 시점)에 한꺼번에 돌아옴 */
@@ -10879,7 +10898,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1363';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1364';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11662,6 +11681,7 @@ function skillDps0(id){
   if(b.kind==='chainl'){const h0=base*st.dmg*crit,hit=h0*CH_HIT,stm=st.cst?h0*st.cst.m*1.5:0,ov=st.ovl?h0*st.ovl.m*(st.ovl.dur/.3)*.5:0;
     return {main:(hit+stm+ov)/cd,label:`번개 1발 기준 · 적이 하나면 ${st.forks}줄 모두 같은 적에게`,sub:`번개 ${st.forks}줄 · ${st.bn}번 튕김 · 1회 ${fmtN(hit)}${stm?' · 번개 폭풍':''}${ov?' · 과부하':''}`}}
   if(b.kind==='wave'){const hit=base*st.dmg*crit,ec=hit*st.wec.n*st.wec.m,bu=st.burst?hit*st.burst.m*.6:0;return {main:(hit+ec+bu)*(st.rep||1)/cd,label:'검기에 맞은 적 1명당',sub:`사거리 ${st.len.toFixed(1)}m · 1회 ${fmtN(hit)}${st.rep?' ×'+st.rep+'연속':''}${ec?' · 연속 참격':''}${bu?' · 끝 폭발':''}`}}
+  if(b.kind==='shadow'){const hit=base*st.dmg*crit,act=st.hits*(st.step||.11)+.1;return {main:hit*st.hits/Math.max(cd,act),label:'난무에 맞은 적 1명 기준 (연속 점멸)',sub:`점멸 ${st.hits}회 · 사거리 ${st.rng.toFixed(1)}m · 1회 ${fmtN(hit)}`}}
   if(b.kind==='boom'){const hit=base*st.dmg*st.multi.m*crit*BM_OV*4/* v675: 겹쳐 맞음 — 줄기 위 적 평균 약 4번 */,em=st.ret?hit*st.ret.m*st.ret.p:0/* v719: 회귀 화살 */,sh=0,ov=1+(st.multi.n-1)*.4;return {main:(hit+em+sh)*ov/cd,label:'폭발에 맞은 적 1명당',sub:`화살 ${st.multi.n}발 · 반경 ${st.r.toFixed(1)}m · 1회 ${fmtN(hit)}${em?' · 회귀':''}${sh?' · 파편':''}`}}
   if(b.kind==='smite'){const hit=base*st.dmg*crit,tw=st.stw?hit*st.stw.m*st.stw.n*.5:0,ar=st.arc?hit*st.arc.m*.5:0,fd=st.fld?hit*st.fld.m*Math.min(st.fld.dur,cd)/st.fld.iv*.6:0;return {main:(hit+tw+ar+fd)/cd,label:'검에 맞은 적 1명당',sub:`반경 ${st.r.toFixed(1)}m · 1회 ${fmtN(hit)}${tw?` · 검 ${1+st.stw.n}자루`:''}${ar?' · 갈래 번개':''}${fd?' · 잔향':''}`}}
   if(b.kind==='ray'){const h=1-hasteP()*gl(id,'haste'),iv=RAY_TK*h/(1+gear().aspd/100),hit=base*st.dmg*crit,fk=1+(st.focus||0);return {main:hit*fk/iv,label:'광선에 맞은 적 1명당 (누르고 있는 동안)',sub:`${iv.toFixed(2)}초마다 타격 · 타격당 ${fmtN(hit)} · 광선 ${st.beams}줄${st.focus?` · 집속 최대 ×${fk.toFixed(2)}`:''}`}}
@@ -13358,7 +13378,7 @@ function update(dt){TELE_S=(S&&S.rmF&&S.rmAct===2&&thOn)?.72:1.44;/* v1298: 재�
   mvStep(dt);
   if(P.hp<=0)P.cast=null;
   if(P.cast){P.cast.t-=dt;if(P.cast.t<=0){const c=P.cast;P.cast=null;P.castPre=true;P.castF=castF(c.T,c.T0);try{if(c.id==='atk')basicFire();else castFire(c.slot,c.id)}finally{P.castPre=false;P.castF=1}}}
-  if(ml>.05&&!P.mv&&!P.cast){const k=Math.min(1,ml)/ml;const spd=heroSpd()*(P.dashT>0?P.dashM:1)*(P.spin>0?.5+.05*gl('whirl','swift'):P.swing>0&&!P.skSwing?.55:1);P.pos.x+=mx*k*spd*dt;P.pos.z+=mz*k*spd*dt;if(P.swing<=0&&P.spin<=0)P.face=Math.atan2(mx,mz)}
+  if(ml>.05&&!P.mv&&!P.cast&&!(time<P.shU)){const k=Math.min(1,ml)/ml;const spd=heroSpd()*(P.dashT>0?P.dashM:1)*(P.spin>0?.5+.05*gl('whirl','swift'):P.swing>0&&!P.skSwing?.55:1);P.pos.x+=mx*k*spd*dt;P.pos.z+=mz*k*spd*dt;if(P.swing<=0&&P.spin<=0)P.face=Math.atan2(mx,mz)}
   if(ml>.05&&P.pose&&!P.pose.relax&&P.pose.id!=='whirl'&&!P.cast&&!P.mv)P.pose.t-=dt*3;/* v343: 발사 동작 중 이동하면 남은 동작을 빠르게 마무리(미끄러지듯 이동 방지) */
   pushOut(P.pos,.45);
   for(const k in P.cd)P.cd[k]=Math.max(0,P.cd[k]-dt);
@@ -13707,7 +13727,7 @@ function autoTarget(maxd){let best=null,bd=maxd;for(const e of enemies){if(e.air
     if(d>6&&mapKind==='route'){const q=W2L(e.pos.x,e.pos.z);if(Math.abs(q.x-pathC(q.z))>pathW(q.z)+3)continue}
     bd=d;best=e}return best}
 /* v1194: 주력 스킬의 사거리 — 이 안에 들어오면 멀리서도 바로 쓴다(몬스터 바로 앞까지 붙지 않음). 값은 약간 보수적으로(가장자리 오차 방지) */
-function autoReach(){try{const id=C().skills[0],b=SK[id],st=skillStats(id);switch(b.kind){case 'whirl':return Math.max(3,(st.radius||5)*.9);case 'wave':return Math.max(5,(st.len||14)*.85);case 'quake':return Math.max(6,(st.len||12)*.85);case 'purge':return Math.max(3,(st.r||st.radius||5)*.9);case 'chainl':return 18;case 'smite':return 9.5;case 'pillar':return 19;case 'ray':return 12;default:return 14}}catch(_){return C().basic==='melee'?3:12}}
+function autoReach(){try{const id=C().skills[0],b=SK[id],st=skillStats(id);switch(b.kind){case 'whirl':return Math.max(3,(st.radius||5)*.9);case 'wave':return Math.max(5,(st.len||14)*.85);case 'quake':return Math.max(6,(st.len||12)*.85);case 'purge':return Math.max(3,(st.r||st.radius||5)*.9);case 'chainl':return 18;case 'shadow':return Math.max(5,(st.rng||13)*.85);case 'smite':return 9.5;case 'pillar':return 19;case 'ray':return 12;default:return 14}}catch(_){return C().basic==='melee'?3:12}}
 function autoTick(dt){
   if(!autoCan()){autoRelease();return null}
   const t=autoTarget(48);
