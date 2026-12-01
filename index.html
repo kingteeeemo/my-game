@@ -1752,6 +1752,9 @@ body.demo .hud,body.demo .pchint,body.demo .acts{visibility:hidden}
       <div class="sx-sec">Graphics</div>
       <div class="sx-q" id="gfxSeg"><button data-q="0"><i class="sx-bars"><u class="f"></u><u></u><u></u></i><b>하</b><small>오래된 기기</small></button><button data-q="1"><i class="sx-bars"><u class="f"></u><u class="f"></u><u></u></i><b>중</b><small>휴대폰 권장</small></button><button data-q="2"><i class="sx-bars"><u class="f"></u><u class="f"></u><u class="f"></u></i><b>상</b><small>PC · 고사양</small></button></div>
       <p class="sx-note" id="gfxHint"></p>
+      <div class="sx-rh"><b>그림자</b><output id="shO">켜짐</output></div>
+      <div class="sx-q two" id="shSeg"><button data-s="0"><b>끄기</b><small>더 부드러운 화면</small></button><button data-s="1"><b>켜기</b><small>실시간 그림자</small></button></div>
+      <p class="sx-note">끄면 발밑에 단순한 둥근 그림자만 남아 렉이 줄어듭니다. 화질 「하」에서는 항상 꺼져 있습니다.</p>
       <div class="sx-sec">Camera</div>
       <div class="sx-rh"><b>카메라 확대 잠금</b><output id="camZO">기본</output></div>
       <div class="sx-q two" id="camLk"><button data-l="0"><b>끄기</b><small>휠 · 두 손가락으로 확대</small></button><button data-l="1"><b>켜기</b><small>지금 시점 고정</small></button></div>
@@ -2845,6 +2848,7 @@ const canvas=$('c');
 /* 화질 (v28): 0 하 · 1 중 · 2 상. 기기마다 따로 저장 (터치 기기 기본 중, PC 기본 상) */
 const GFX_KEY='ember-sanctum-gfx';
 const GQS=[{n:'하',pr:1,sh:0,post:0,mist:0,fl:1,pt:50},{n:'중',pr:1.5,sh:1024,post:1,mist:1,fl:2,pt:110},{n:'상',pr:2,sh:2048,post:1,mist:1,fl:3,pt:180}];
+let SH_ON=(()=>{try{return localStorage.getItem('gfxShadow')!=='0'}catch(e){return true}})();/* v1276: 그림자 끄기/켜기 */
 let GUQ=(()=>{try{const v=localStorage.getItem(GFX_KEY);if(v!==null&&GQS[+v])return +v}catch(e){}return matchMedia('(pointer:coarse)').matches?1:2})();
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 const TKM={},TKPIC=new WeakMap();/* v906: 대사 화자 → 메시 */
@@ -5621,8 +5625,8 @@ function atmos(dt){atT+=dt;const t=atT,q=GQS[GUQ];
   ptGeo.attributes.position.needsUpdate=true;ptGeo.attributes.color.needsUpdate=true}
 function applyGfx(){const q=GQS[GUQ];renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,q.pr));
   {const t=GUQ>=2?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;/* v1275: 그림자 — 중은 가벼운 방식(PCF), 상만 부드러운 방식, 하는 끔 */if(renderer.shadowMap.type!==t){renderer.shadowMap.type=t;try{scene.traverse(o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>{x.needsUpdate=true})})}catch(e){}}}
-  sun.castShadow=!!q.sh;if(q.sh&&sun.shadow.mapSize.x!==q.sh){sun.shadow.mapSize.set(q.sh,q.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
-  shadowMat.opacity=q.sh?.24:.4;fireLights.forEach((l,i)=>l.visible=i<q.fl);for(const m of mists)m.visible=!!q.mist;ptGeo.setDrawRange(0,q.pt);
+  const shv=SH_ON?q.sh:0;sun.castShadow=!!shv;if(shv&&sun.shadow.mapSize.x!==shv){sun.shadow.mapSize.set(shv,shv);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+  shadowMat.opacity=shv?.24:.4;{const o=$('shO');if(o)o.textContent=shv?'켜짐':'꺼짐';document.querySelectorAll('#shSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='1')===!!shv))}fireLights.forEach((l,i)=>l.visible=i<q.fl);for(const m of mists)m.visible=!!q.mist;ptGeo.setDrawRange(0,q.pt);
   resize();document.querySelectorAll('#gfxSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.q===GUQ));const h=$('gfxHint');if(h)h.textContent=GFX_HINT[GUQ]}
 const GFX_HINT=['그림자·안개·후처리를 끄고 해상도를 낮춥니다. 오래된 기기용.','그림자·블룸·안개를 켜고 해상도를 조금 낮춥니다. 휴대폰 권장.','모든 효과를 최고 품질로 켭니다. PC 권장.'];
 mapKind='field';buildField();
@@ -10550,7 +10554,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1275';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1276';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13353,6 +13357,7 @@ function step(now){
 /* boot */
 camT.set(0,0,0);frameCam(1);
 applyTheme();applyGfx();
+document.querySelectorAll('#shSeg button').forEach(b=>b.addEventListener('click',()=>{SH_ON=b.dataset.s==='1';try{localStorage.setItem('gfxShadow',SH_ON?'1':'0')}catch(e){}applyGfx()}));
 document.querySelectorAll('#gfxSeg button').forEach(b=>b.addEventListener('click',()=>{GUQ=+b.dataset.q;try{localStorage.setItem(GFX_KEY,String(GUQ))}catch(e){}applyGfx()}));
 function camSegUI(){const o=$('camZO');if(o)o.textContent=CAM_LOCK?'잠김':CAM_Z===0?'기본':(CAM_Z>0?'확대 ':'축소 ')+Math.round(Math.abs(CAM_Z)/(CAM_Z>0?CZ_MAX:-CZ_MIN)*100)+'%';document.querySelectorAll('#camLk button').forEach(b=>b.classList.toggle('on',(b.dataset.l==='1')===CAM_LOCK))}
 function rngPc(r){r.style.setProperty('--pc',((+r.value-+r.min)/(+r.max-+r.min)*100)+'%')}
