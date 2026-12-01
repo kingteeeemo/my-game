@@ -10464,6 +10464,18 @@ const CT_MIN=.15;/* v307: 시전 최소 0.15초 — 쿨타임이 아주 짧아�
 function castTime(id,st){const L=gl(id,'haste'),hp=hasteP(),base=st.cd/Math.max(.05,1-hp*L),f=1-hp*L;const ct=Math.min(CAST_MAX,CAST_K*base*f);return Math.max(ct,Math.min(CT_MIN,st.cd*.6))}
 /* v1352: 그림자 난무 — 가까운 적을 따라 점멸하며 연속 타격. 적이 사라지면 거기서 끝 */
 function shadowPick(from,last,rng){let best=null,bd=1e9,any=0;for(const e of enemies){if(!e||e.hp<=0||e.air||(e.boss&&!e.aggro))continue;const d=Math.hypot(e.pos.x-from.x,e.pos.z-from.z)-e.r;if(d>rng)continue;any++;if(e===last)continue;if(d<bd){bd=d;best=e}}return best||(any&&last&&last.hp>0?last:null)}
+/* v1369: 그림자 파문 — 테두리 고리 없이, 어둠 연기가 바닥을 타고 터져 나가고 보랏빛 섬광·균열·불티가 흩날림 */
+function shadowBurst(c,R,hit){const p={x:c.x,z:c.z};flash(p,0x9a5aff,2.2);
+  emit(PADD,{x:p.x,y:.9,z:p.z,life:.22,s0:R*1.1,s1:R*1.9,c0:0xe8d0ff,c1:0x6a2ad0,a:.9,tex:1});
+  emit(PADD,{x:p.x,y:.5,z:p.z,life:.35,s0:R*.8,s1:R*2.4,c0:0x8a4aff,c1:0x1a0838,a:.6,tex:1});
+  decalFx(p,crackTex,0x7a3ae0,R*.75,1.4,.85,true);
+  spray(PNRM,p,22,{sp:[R*2.2,R*3.6],up:[.2,1.4],y:[.2,.7],life:[.55,.95],s0:[1.2,2],s1:[2.6,3.6],c0:0x2a1440,c1:0x07040c,a:.75,drag:3.2,rv:1.5,tex:2,r0:.4});
+  spray(PADD,p,16,{sp:[R*1.8,R*3],up:[.1,.8],y:[.3,.8],life:[.35,.6],s0:[1,1.6],s1:[.2,.4],c0:0xb27aff,c1:0x3a1080,a:.7,drag:3,rv:1,tex:0,r0:.3});
+  streaks(p,18,{sp:[R*3,R*5],up:[0,1.2],y:[.2,.9],life:[.18,.32],w:.07,len:1.4,c0:0xf0e0ff,c1:0x6a2ad0,drag:4});
+  spray(PADD,p,20,{sp:[1,R*1.5],up:[3,7],y:[.3,1],life:[.6,1.1],s0:[.22,.38],s1:[.04,.08],c0:0xffffff,c1:0x9a5aff,a:1,drag:1.2,grav:-2,tex:1,r0:R*.4});
+  spray(PADD,p,8,{sp:[.5,1.5],up:[1.5,3],y:[.6,1.2],life:[.4,.6],s0:[.6,1],s1:[.1,.2],c0:0xd8b8ff,c1:0x4a1a9a,a:.9,rv:6,tex:3});
+  later(.08,()=>{spray(PNRM,p,10,{sp:[.3,1.2],up:[1.2,2.4],y:[.4,1],life:[.8,1.2],s0:[1,1.6],s1:[2.2,3],c0:0x24123a,c1:0x05030a,a:.55,drag:1.5,rv:1,tex:2,r0:R*.5});hit&&hit()});
+  shake=Math.max(shake,.18)}
 function shadowDance(st,base){const n=st.hits,gap=st.step||.2,T=n*gap+.1;P.shU=time+T;P.inv=Math.max(P.inv||0,T+.12);P.mv=null;P.swing=T;
   let last=null;SFX.p('whirl');
   for(let i=0;i<n;i++)later(i*gap,()=>{if(P.hp<=0)return;const e=shadowPick(P.pos,last,st.rng);if(!e){P.shU=0;return}last=e;
@@ -10474,7 +10486,7 @@ function shadowDance(st,base){const n=st.hits,gap=st.step||.2,T=n*gap+.1;P.shU=t
     P.pos.x=tx;P.pos.z=tz;P.face=Math.atan2(dx,dz);
     ringFx({x:tx,z:tz},2,0xb08aff,.28);hitSpark(e.pos,0xffffff,0xb08aff,3);SFX.p('swing');
     aoe(e.pos,2.1,base*st.dmg,{spark:1,bm:st.bossK});
-    if(st.spl){const q=st.spl;later(.06,()=>{ringFx({x:tx,z:tz},q.r,0x9a6aff,.45);ringFx({x:tx,z:tz},q.r*.6,0xe0c8ff,.3);groundFx&&0;for(let k=0;k<10;k++){const a=k/10*6.283;emit(PADD,{x:tx+Math.cos(a)*q.r*.7,y:.4,z:tz+Math.sin(a)*q.r*.7,life:.4,s0:1.3,s1:.2,c0:0xb890ff,c1:0x2a1250,a:.8,tex:1})}aoe({x:tx,z:tz},q.r,base*st.dmg*q.m,{quiet:1,knock:1})})}poseStart('slash',gap,{d:i%2?1:-1});shake=Math.max(shake,.12)})}
+    if(st.spl){const q=st.spl;later(.05,()=>shadowBurst({x:tx,z:tz},q.r,()=>aoe({x:tx,z:tz},q.r,base*st.dmg*q.m,{quiet:1})))}poseStart('slash',gap,{d:i%2?1:-1});shake=Math.max(shake,.12)})}
 function castFire(slot,id){
   const b=SK[id],st=skillStats(id),base=baseDmg();P.skSwing=true;
   if(b.kind==='shadow'){shadowDance(st,base);return}
@@ -10911,7 +10923,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1368';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1369';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
