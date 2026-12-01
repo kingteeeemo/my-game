@@ -9030,10 +9030,16 @@ const eqCur=it=>S.eq[ekOf(it)];
 /* v1057: 자동 장착 — ① 하나씩 전투력이 가장 많이 오르는 것부터(v640) ② 방어구(방어·회피·쉴드 베이스) 부위를 유형별로 통째로 맞춘 세트와 비교해 가장 높은 쪽.
    S.eqCon(방어구 컨셉 고정: def·eva·es)이 켜져 있으면 그 유형 방어구만 쓰고, 다른 유형을 입고 있으면 그 유형으로 바꿈 */
 const EQCON={def:'방어',eva:'회피',es:'쉴드'};
+let _npK='',_npV=null;
 function nsPlan(){const con=EQCON[S.eqCon]?S.eqCon:null,keep=EQS.map(k=>[k,S.eq[k]]),P=()=>pwV(pwParts()),inEq=it=>EQS.some(k=>S.eq[k]===it),
   ok=it=>it&&it.ns&&!it.uid&&!(it.slot==='weapon'&&it.wc!==bc(S.cls))&&!(con&&it.bt&&it.bt!==con),
   armK=EQS.filter(k=>S.inv.some(it=>it.ns&&it.bt&&it.slot===kSlot(k))||(S.eq[k]&&S.eq[k].bt));
-  const greedy=()=>{for(let n=0;n<EQS.length;n++){const b0=P();let best=null;for(const it of S.inv){if(!ok(it)||inEq(it))continue;const ks=it.slot==='ring'?['ring','ring2']:[it.slot];
+  /* v1351: 가방이 커도 느려지지 않게 — 부위·방어 종류별로 단독 전투력 상위 3개만 후보로 두고 그리디를 돌린다 (단독 평가는 pwWith 캐시 → 새 아이템 1개만 계산) */
+  const CD=(()=>{const gr={};for(const it of S.inv){if(!ok(it)||inEq(it))continue;const ks=(it.slot==='ring'?['ring','ring2']:[it.slot]).filter(k=>EQS.includes(k));let p=-1;for(const k of ks){const v=pwV(pwWith(k,it));if(v>p)p=v}if(p<0)continue;(gr[it.slot+'|'+(it.bt||'')]=gr[it.slot+'|'+(it.bt||'')]||[]).push([p,it])}
+    const o=[];for(const g in gr){gr[g].sort((x,y)=>y[0]-x[0]);for(const x of gr[g].slice(0,8))o.push(x[1])}return o})();
+  const npk=pwSig()+'|'+(con||'')+'|'+CD.map(pwIt).join(',')+'|'+keep.map(x=>x[1]?x[1].id:'-').join(',');
+  if(npk===_npK&&_npV&&Object.values(_npV).every(it=>!it||S.inv.includes(it)||inEq(it)))return _npV;
+  const greedy=()=>{for(let n=0;n<EQS.length;n++){const b0=P();let best=null;for(const it of CD){if(!ok(it)||inEq(it))continue;const ks=it.slot==='ring'?['ring','ring2']:[it.slot];
       for(const k of ks){if(!EQS.includes(k))continue;const o=S.eq[k];if(con&&o&&o.bt&&o.bt===con&&it.bt!==con)continue;S.eq[k]=it;const g=P()/b0-1;S.eq[k]=o;if(g>.001&&(!best||g>best.g))best={it,k,g}}}
     if(!best)break;S.eq[best.k]=best.it}};
   const snap=()=>Object.fromEntries(EQS.map(k=>[k,S.eq[k]])),put=m=>{for(const k of EQS)S.eq[k]=m[k]};
@@ -9042,19 +9048,19 @@ function nsPlan(){const con=EQCON[S.eqCon]?S.eqCon:null,keep=EQS.map(k=>[k,S.eq[
     const cands=[];
     if(!con){greedy();cands.push({m:snap(),p:P(),g:1})}
     for(const T of con?[con]:['def','eva','es']){put(Object.fromEntries(keep));
-      for(let pass=0;pass<2;pass++)for(const k of armK){const pool=S.inv.filter(it=>it.ns&&!it.uid&&it.bt===T&&it.slot===kSlot(k)&&!inEq(it));const cur=S.eq[k];if(cur&&cur.bt===T)pool.push(cur);if(!pool.length)continue;
+      for(let pass=0;pass<2;pass++)for(const k of armK){const pool=CD.filter(it=>it.ns&&!it.uid&&it.bt===T&&it.slot===kSlot(k)&&!inEq(it));const cur=S.eq[k];if(cur&&cur.bt===T)pool.push(cur);if(!pool.length)continue;
         let bi=null,bp=-1;for(const it of pool){S.eq[k]=it;const p=P();if(p>bp){bp=p;bi=it}}S.eq[k]=bi}
       greedy();cands.push({m:snap(),p:P()})}
     const base=cands.find(c=>c.g),sets=cands.filter(c=>!c.g),bs=sets.reduce((a,c)=>!a||c.p>a.p?c:a,null);res=!base?bs:bs&&bs.p>base.p*1.001?bs:base}
   finally{put(Object.fromEntries(keep))}
-  return res?res.m:null}
+  _npK=npk;_npV=res?res.m:null;return _npV}
 let _upK='',_upV=null;/* v1337: 자동 장착 계산(nsPlan)은 가방이 클수록 무거워 장비창·버튼 갱신마다 돌면 렉 — 장비·가방·스킬이 그대로면 결과 재사용 */
 function upgrades(){if(NS()){const key=pwSig()+'|'+(S.eqCon||'')+'|'+S.inv.map(x=>x.ns&&!x.uid?pwIt(x)+x.slot+(x.bt||'')+(x.wc||''):x.id+'u').join(',');if(key===_upK&&_upV){for(const it of _upV)it._ek=it._ek2;return _upV.slice()}const m=nsPlan(),out=[];if(m)for(const k of EQS){const it=m[k];if(it&&it!==S.eq[k]&&S.inv.includes(it)){it._ek=k;it._ek2=k;out.push(it)}}_upK=key;_upV=out;return out.slice()}
   const out=[],used=new Set();for(const k of EQS){const ks=kSlot(k);let best=null;for(const it of S.inv)if(it.slot===ks&&!used.has(it)&&isBetter(it,best||S.eq[k]))best=it;if(best){best._ek=k;used.add(best);out.push(best)}}return out}
 function equipBest(){const ups=upgrades();for(const it of ups){const i=S.inv.indexOf(it),k=it._ek||it.slot,old=S.eq[k];delete it._ek;S.eq[k]=it;if(old)S.inv[i]=old;else S.inv.splice(i,1)}
   if(ups.length){refreshMax();save();feed(`장비 ${ups.length}개 자동 장착`,'#7fe07a')}refreshUpBtn();return ups.length}/* v81: 화면 중앙 알림 없음 */
 let upSig='',upUntil=0,upTm=0;/* v126: 자동 장착 알림은 4초 후 사라짐 (장비창의 「자동 장착」으로 계속 가능) */
-let _upDb=0;function refreshUpBtn(){if(_upDb)return;_upDb=setTimeout(()=>{_upDb=0;refreshUpBtnNow()},350)}/* v1337: 드랍이 연달아 들어와도 자동 장착 계산은 한 번만 */
+let _upDb=0;function refreshUpBtn(){if(_upDb)return;const run=()=>{_upDb=0;refreshUpBtnNow()};_upDb=setTimeout(()=>{if(window.requestIdleCallback){_upDb=1;requestIdleCallback(run,{timeout:1500})}else run()},350)}/* v1351: 한가한 때 계산 *//* v1337: 드랍이 연달아 들어와도 자동 장착 계산은 한 번만 */
 function refreshUpBtnNow(){const ups=upgrades(),n=ups.length,b=$('autoEq');if(!n||S.hideUp){upSig='';b.hidden=true;return}/* v364: 장비창에서 숨김 */
   const sig=ups.map(x=>x.id).join(',');if(sig!==upSig){upSig=sig;upUntil=Date.now()+4000;clearTimeout(upTm);upTm=setTimeout(refreshUpBtnNow,4050)}
   b.hidden=Date.now()>upUntil;if(!b.hidden)b.innerHTML=`<span class="up">▲</span> <span class="l2">더 좋은 장비 ${n}개</span><span class="l2"><b>자동 장착</b></span>`}
@@ -10863,7 +10869,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1354';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1355';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11914,7 +11920,7 @@ Object.assign(ICO,{"u_elixir":"<svg viewBox=\"-8 -8 144 144\" xmlns=\"http://www
 ICO.belt_eva=ICO.belt;
 ICO.belt_def=ICO.belt.replace(/113/g,'113d').replace('fill="url(#le113d)"','fill="url(#st113d)"').replace(/#ffe2b0/g,'#e6edf5').replace(/#2a160a/g,'#1a202c').replace(/url\(#go113d\)/g,'url(#sv113d)').replace('fill="#e0a060"','fill="#9aa8b8"').replace('</svg>','<path d="M22 53V77M38 57V80M92 57V80M108 53V77" stroke="#0b0c10" stroke-width="1.6" opacity=".4"/></svg>');
 ICO.belt_es=ICO.belt.replace(/113/g,'113c').replace('fill="url(#le113c)"','fill="url(#cl113c)"').replace(/#ffe2b0/g,'#c8d4ff').replace(/#2a160a/g,'#9ad0ff').replace('fill="#e0a060"','fill="#6a7ed0"').replace('fill="url(#gr113c)"','fill="url(#gb113c)"').replace('stroke="#5a0a10"','stroke="#0a3a4a"');
-const icoC={};function ico(k,c){if(!ICO[k])return '';return `<img class="ico ${c||''}" alt="" draggable="false" src="${icoC[k]||(icoC[k]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ICO[k]))}">`}
+const icoC={};/* v1351: 아이콘 SVG를 매번 문서에 박지 않고 blob 주소 하나로 재사용 (가방 HTML 330KB → 대폭 감소) */const icoUrl=svg=>{try{return URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))}catch(_){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}};function ico(k,c){if(!ICO[k])return '';return `<img class="ico ${c||''}" alt="" draggable="false" src="${icoC[k]||(icoC[k]=icoUrl(ICO[k]))}">`}
 ICO.tome="<svg viewBox=\"-8 -8 144 144\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"tmL\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5a4030\"/><stop offset=\".55\" stop-color=\"#2e1f16\"/><stop offset=\"1\" stop-color=\"#150d08\"/></linearGradient><linearGradient id=\"tmG\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f2d88a\"/><stop offset=\".5\" stop-color=\"#b8924e\"/><stop offset=\"1\" stop-color=\"#6a4a1e\"/></linearGradient><linearGradient id=\"tmP\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#d9cdb0\"/><stop offset=\"1\" stop-color=\"#8f8468\"/></linearGradient><radialGradient id=\"tmJ\" cx=\".4\" cy=\".35\"><stop offset=\"0\" stop-color=\"#e8fffc\"/><stop offset=\".4\" stop-color=\"#5ad1c8\"/><stop offset=\"1\" stop-color=\"#0a3a40\"/></radialGradient><filter id=\"tmB\" x=\"-30%\" y=\"-30%\" width=\"160%\" height=\"160%\"><feGaussianBlur stdDeviation=\"3.5\"/></filter></defs>\n<ellipse cx=\"64\" cy=\"112\" rx=\"42\" ry=\"7\" fill=\"#000\" opacity=\".5\" filter=\"url(#tmB)\"/>\n<g transform=\"rotate(-8 64 64)\">\n<rect x=\"30\" y=\"14\" width=\"72\" height=\"96\" rx=\"6\" fill=\"#0c0705\"/>\n<rect x=\"34\" y=\"106\" width=\"64\" height=\"4\" rx=\"2\" fill=\"url(#tmP)\"/><rect x=\"34\" y=\"102\" width=\"64\" height=\"4\" rx=\"2\" fill=\"#bfb396\"/>\n<rect x=\"26\" y=\"10\" width=\"72\" height=\"96\" rx=\"6\" fill=\"url(#tmL)\" stroke=\"#0a0604\" stroke-width=\"2\"/>\n<rect x=\"26\" y=\"10\" width=\"11\" height=\"96\" rx=\"4\" fill=\"#1a110a\"/><path d=\"M37 10v96\" stroke=\"url(#tmG)\" stroke-width=\"2\"/>\n<g fill=\"url(#tmG)\"><rect x=\"26\" y=\"22\" width=\"11\" height=\"3\"/><rect x=\"26\" y=\"50\" width=\"11\" height=\"3\"/><rect x=\"26\" y=\"78\" width=\"11\" height=\"3\"/><rect x=\"26\" y=\"94\" width=\"11\" height=\"3\"/></g>\n<rect x=\"45\" y=\"18\" width=\"46\" height=\"80\" rx=\"3\" fill=\"none\" stroke=\"url(#tmG)\" stroke-width=\"2.2\"/>\n<rect x=\"49\" y=\"22\" width=\"38\" height=\"72\" rx=\"2\" fill=\"none\" stroke=\"#b8924e\" stroke-opacity=\".5\" stroke-width=\"1\"/>\n<g fill=\"url(#tmG)\"><path d=\"M45 18l9 0-9 9z\"/><path d=\"M91 18l-9 0 9 9z\"/><path d=\"M45 98l9 0-9-9z\"/><path d=\"M91 98l-9 0 9-9z\"/></g>\n<path d=\"M68 32v52M54 50h28\" stroke=\"url(#tmG)\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M68 32v52M54 50h28\" stroke=\"#fff3c0\" stroke-opacity=\".45\" stroke-width=\"1.4\" stroke-linecap=\"round\"/>\n<circle cx=\"68\" cy=\"50\" r=\"7\" fill=\"url(#tmJ)\" stroke=\"#3a2810\" stroke-width=\"1.5\"/><circle cx=\"66\" cy=\"48\" r=\"2\" fill=\"#fff\" opacity=\".8\"/>\n<path d=\"M60 62l8 6 8-6\" stroke=\"url(#tmG)\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" opacity=\".8\"/>\n</g></svg>";/* v1050: 사제 무기(성서) 아이콘 */
 let RKV=null;/* v1179: 랭킹에서 남의 장비를 볼 때 {cls} — 직업 의존 표시(무기 아이콘·효과 없음·착용 불가)를 그 사람 기준으로 */
 const icoSlot=(s,it)=>it&&it.bt&&ICO[kSlot(s)+'_'+it.bt]?kSlot(s)+'_'+it.bt/* v639: 방어구는 기본옵 종류별 아이콘 — 판금(방어)·가죽(회피)·천(쉴드) */:s==='weapon'?({warrior:'sword',archer:'bow',mage:'staff',priest:'tome'}[RKV?RKV.cls:S&&S.cls]||'sword'):s==='ring2'?'ring':s;
