@@ -2227,7 +2227,7 @@ const patFor=t=>t%5===0?'field':'route';/* v1042: 위험도 5·10·15·20…은 
 /* v1049: 포탈 — 새로 도전하면 쉼터 화로 둘레에 포탈 6개. 입장할 때마다 1개 소모, 죽거나 마을로 돌아와도 쓴 포탈은 사라짐. 6개를 다 쓰고도 못 깨면 그 도전은 끝(입장료를 다시 내고 새로 열어야 함) */
 const PZ_N=6,ptOn=()=>NS()&&S.ch>=NCH&&!S.demo,ptLeft=t=>S.pt&&S.pt.t===t?S.pt.left:null,ptOut=t=>ptOn()&&!!S.pt&&S.pt.t===t&&S.pt.left<=0,ptStart=t=>{if(ptOn()){S.pt={t,left:PZ_N,d:0};S.vfree=null}},ptUse=t=>{if(!ptOn())return true;if(S.vfree&&S.vfree.t===t&&Date.now()-S.vfree.at<6e5){S.vfree=null;save();return true}/* v1258: 업데이트 강제 새로고침으로 끊긴 판은 다시 들어가도 도전 횟수 차감 없음 */if(!S.pt||S.pt.t!==t)S.pt={t,left:PZ_N,d:0};if(S.pt.left<=0)return false;S.pt.left--;save();return true};
 function townEnter(t,noAsk,cont){if(ptBusy)return;if(TALK){afterTalk(()=>townEnter(t,noAsk,cont));return}/* v1086 */if(S.ch>=NCH&&tierMovable(t)){if(S.test&&t>S.maxTier)S.maxTier=t;const patCh=(S.rtRun?'route':'field')!==patFor(t)||ptOut(t)/* v991: 패턴을 바꿨으면 새 판으로 입장 · v1049: 포탈을 다 썼으면 다시 열기 */,run=()=>{if(t!==S.tier||S.runClr||S.egFresh||patCh){if(!runPay(t)){if(S.egFresh&&(S.tierKills||0)>0)S.egFresh=0;return}ptStart(t);S.tier=t;S.tierKills=0;S.egSp=0;S.egK=0;S.runClr=0;S.egFresh=0;S.fld=null;save();closeStage();/* v1062: 새 도전 — 화로 둘레 포탈 6개가 차례로 켜진 뒤 입장 */if(!noAsk&&inTown&&ptOn()&&ptM.length){ptGo(true,()=>leaveTown(true));return}}closeStage();if(!noAsk&&inTown&&ptOn()&&ptM.length&&S.pt&&S.pt.t===t&&S.pt.left>0){ptGo(false,()=>leaveTown(true));return}leaveTown(true)};if(egRun()&&!patCh&&!noAsk){const yes=()=>{closeStage();if(inTown&&ptOn()&&ptM.length&&S.pt&&S.pt.t===t&&S.pt.left>0)ptGo(false,()=>leaveTown(true));else leaveTown(true)};if(cont)yes();else egRunAsk(yes,()=>{egDrop();renderStage();entPop(t)})}else run()}}
-function runPay(t){S.altB=null;S.rtRun=patFor(t)==='route'?1:0;/* v907: 이번 판의 패턴(섬멸 · 돌파) */if(!mutOpen()){S.mutRun={};return true}S.mutRun={...(S.mut||{})};const p=mutPts(S.mutRun),n=Object.keys(S.mutRun).filter(k=>S.mutRun[k]).length;S.mut={};/* v1176: 굴린 변이는 이번 입장에만 — 다음 입장은 다시 비어 있음 */if(p)toast('몬스터 변이',`${n}줄 · 보상 ×${mutRw(p).toFixed(2)}`);acctSave&&acctSave();save();return true}
+function runPay(t){S.altB=null;S.altP=null;S.rtRun=patFor(t)==='route'?1:0;/* v907: 이번 판의 패턴(섬멸 · 돌파) */if(!mutOpen()){S.mutRun={};return true}S.mutRun={...(S.mut||{})};const p=mutPts(S.mutRun),n=Object.keys(S.mutRun).filter(k=>S.mutRun[k]).length;S.mut={};/* v1176: 굴린 변이는 이번 입장에만 — 다음 입장은 다시 비어 있음 */if(p)toast('몬스터 변이',`${n}줄 · 보상 ×${mutRw(p).toFixed(2)}`);acctSave&&acctSave();save();return true}
 const tkFor=t=>t>=16?2000:t>=11?1500:RT_KILLS/* v971: 위험도 1~10 900마리 · 11~15 1,500마리 · 16~20 2,000마리 */ /* v856: 1,000 → 1,500마리 · v930: 섬멸·돌파 모두 900마리 */,RT_KILLS=900,/* v628: 위험도마다 1,000마리 고정 — 다 잡으면 관문 보스, 쓰러뜨리면 클리어 *//* v627: 다음 위험도까지 처치 수 — 1~4 1,000 · 5~9 1,500 · 10~14 2,000 · 15~19 3,000 (위험도보다 변이로 보상을 키우는 구조) *//* v277: 위험도 상승에 필요한 처치 수 — 50부터 400 · 70부터 700 · 80부터 900(그 아래 300) *//* v109: 위험도당 200마리 — 정확히 200마리까지만 생성 / v235: 300마리 */EG_BOSS_KILLS=70,B=38,ALTAR={x:0,z:-30},BAG=70,bagCap=()=>NS()?(S&&S.test?1000/* v1131: 테스트 캐릭터 1,000칸 */:300+100*Math.min(BAG_N,S&&S.bagX||0)):BAG,BAG_N=7,BAG_UP=[5e6,6e7,1e9,5e9,2e10,5e10,1e12]/* v1237: 가방 확장 7번(300 → 1,000칸) — 500만 · 6천만 · 10억 · 50억 · 200억 · 500억 · 1조 */ /* v867: 가방 확장 — 골드로 100칸씩 3번(200 → 500칸): 50만 · 600만 · 1억 */;/* v495: 테스트 캐릭터 가방 200칸 *//* ALTAR은 맵마다 바뀜 (스토리: 길 끝) */
 /* ---------- equipment ---------- */
 const RAR=[{n:'일반',c:'#c8c4bc',o:[0,0],hex:0xc8c4bc},{n:'마법',c:'#6a9aff',o:[1,2],hex:0x6a9aff},{n:'희귀',c:'#f0d040',o:[3,3],hex:0xf0d040},{n:'전설',c:'#ff8a3a',o:[4,4],hex:0xff8a3a}];
@@ -5575,7 +5575,7 @@ function stRetry(){S.phase=0;S.kills=0;S.fld=null;S.duel=null;fldHold=false;/* v
 /* v838: 엔드게임 — 진행 중인 사냥터가 있으면 마을에서 다시 나갈 때 이어할지 묻는다 */
 const egRun=()=>!!(S&&S.ch>=NCH&&!S.runClr&&!S.egFresh&&(S.tierKills||0)>0&&!S.duel);
 function ptClear(){/* v1186: 새로 입장 상태가 되면 마을의 포탈이 모두 꺼짐 */if(!ptM.length||!inTown)return;const now=performance.now()/1000;let k=0;for(let i=ptM.length-1;i>=0;i--){const p=ptM[i];if(p.st==='off')continue;p.st='out';p.fo=0;p.t0=now+k*.06;k++}S.ptShow=0}
-function egDrop(){S.altB=null;bloodClr();ptClear();S.fld=null;S.tierKills=0;S.egSp=0;S.egK=0;S.egFresh=1;save()}
+function egDrop(){S.altB=null;S.altP=null;bloodClr();ptClear();S.fld=null;S.tierKills=0;S.egSp=0;S.egK=0;S.egFresh=1;save()}
 function egRunAsk(yes,no){const B='color:var(--ink)',pts=mutPts(S.mutRun||{}),n=Math.min(S.tierKills||0,tkFor(S.tier)),on=ptOn()&&ptLeft(S.tier)!=null,L=on?ptLeft(S.tier):0;
   /* v1090: 이어서 하기 / 새로 시작 — 버튼에 무엇이 일어나는지 적고, 새로 시작은 한 번 더 확인 */
   const fresh=()=>{askConfirm('정말 새로 시작할까요?',`<b style="${B}">위험도 ${S.tier} · ${EGMAPS[egMapFor(S.tier)].n}</b><br>처치 ${n.toLocaleString('ko-KR')} / ${tkFor(S.tier).toLocaleString('ko-KR')} 진행도가 <b style="${B}">사라집니다.</b><br>위험도와 변이를 새로 골라 입장하며${on?` 도전 횟수는 <b style="${B}">${PZ_N} / ${PZ_N}</b>으로 새로 시작합니다.`:'.'}${mutOpen()?'<br>변이는 새로 굴려야 합니다.':''}`,'새로 시작',no,'돌아가기',()=>egRunAsk(yes,no));cfOut=true};
@@ -8483,9 +8483,9 @@ function capAdd(k,n,nm){if(!n||n<=0)return;const o=S[k]||0;if(S.test){S[k]=o+n;r
 function essAdd(n){capAdd('ess',n,'잿불 정수')}
 const RR_MAX=CUR_MAX,RR_TIER=40;function rrAdd(n){capAdd('rr',n,'윤회의 불씨')}
 const rollN=x=>Math.floor(x)+(Math.random()<x%1?1:0);
-function dropEss(e){if(S.ch<NCH){/* v1013: 1~10장 광휘의 파편 — 모든 장 동일, 위험도 1 드롭 확률(정수 기대값 × 위험도 1 보정 1.0) */const n0=rollN((e.final||e.gate?5:[.015,.12,.5,3][e.rank])*.3);if(n0>0)lumiAdd(uqOn('greed')?rollN(n0*nsGain('gLumi')):n0);return}altKill(e);/* v209: 잿불 정수는 엔드게임(위험도 모드)에서만 */const tb=S.ch>=NCH?1+.03*Math.min(oT(S.tier),30):1;/* v131: 위험도 30부터 정수 드롭 고정 */
+function dropEss(e){if(S.ch<NCH){/* v1013: 1~10장 광휘의 파편 — 모든 장 동일, 위험도 1 드롭 확률(정수 기대값 × 위험도 1 보정 1.0) */const n0=rollN((e.final||e.gate?5:[.015,.12,.5,3][e.rank])*.3);if(n0>0)lumiAdd(uqOn('greed')?rollN(n0*nsGain('gLumi')):n0);return}altKill(e);altGate(e);/* v209: 잿불 정수는 엔드게임(위험도 모드)에서만 */const tb=S.ch>=NCH?1+.03*Math.min(oT(S.tier),30):1;/* v131: 위험도 30부터 정수 드롭 고정 */
   /* v35: 드롭량 70% 감소 (기대 개수 ×0.3, 소수점은 확률로) */
-  const ex=(e.final||e.gate?.75:[.015,.06,.225,.75][e.rank])*tb*.1125*mutM()/* v1203: 전 재화(정수·파편·불씨·인장) 드랍량 ×1.25 — .09→.1125 */ /* v1174: 정수·파편·불씨·인장 등급 배율(일반 대비) — 레어 ×4 · 유니크 ×15 · 보스(고유)·관문·최종 보스 ×50 */,RR_K=RR_P/* v1161: 정수 기대량 × RR_P 고정 */,n=rollN(ex*essM());for(let i=0,m=rollN(ex*essM()*nsGain('gEss'));i<m;i++)dropEssAt(e.pos,1);/* v520: 정수 획득량 옵션 */
+  const ex=(e.final||e.gate?.75:[.015,.06,.225,.75][e.rank])*tb*.1125*mutM()*altGateK(e)/* v1203: 전 재화(정수·파편·불씨·인장) 드랍량 ×1.25 — .09→.1125 */ /* v1174: 정수·파편·불씨·인장 등급 배율(일반 대비) — 레어 ×4 · 유니크 ×15 · 보스(고유)·관문·최종 보스 ×50 */,RR_K=RR_P/* v1161: 정수 기대량 × RR_P 고정 */,n=rollN(ex*essM());for(let i=0,m=rollN(ex*essM()*nsGain('gEss'));i<m;i++)dropEssAt(e.pos,1);/* v520: 정수 획득량 옵션 */
   /* v508: 광휘의 파편(외형 재화) — 잿불 정수와 같은 확률로 같이 떨어짐, 소지 한도 1000 */
   if(n>0)lumiAdd(uqOn('greed')?rollN(n*nsGain('gLumi')):n);
   /* v520: 윤회의 불씨(옵션 리롤 화폐) — 위험도 40부터, 정수와 같은 확률 · 윤회의 불씨 획득량 옵션 적용 */
@@ -10554,7 +10554,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1282';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1283';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11249,30 +11249,32 @@ function altBuild(x,z){const g=new THREE.Group(),st=SM({color:0x2a2036,roughness
   const c=new THREE.Mesh(new THREE.CylinderGeometry(.55,.8,1.1,6),st);c.position.y=1.05;g.add(c);
   const o=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),em);o.position.y=2.0;g.add(o);
   g.position.set(x,0,z);egAdd(g);const gl=egGlow(x,2.0,z,6,0xb060ff,.85);return [g,gl,o]}
-const ALT_BN={seal:'성역의 인장',rr:'윤회의 불씨',ess:'잿불 정수'},ALT_PR=[.012,.028]/* 처치 시 드랍 확률 1.2~2.8% — 재화 종류와 무관하게 동일 */,ALT_W={ess:40,gold:30,rr:25,seal:5}/* 축복이 뜰 확률(%) — 인장은 드물게, 정수는 자주 */,ALT_GOLD=.5;
+const ALT_BN={seal:'성역의 인장',rr:'윤회의 불씨',ess:'잿불 정수'},ALT_PR=[.012,.028]/* 처치 시 드랍 확률 1.2~2.8% — 재화 종류와 무관하게 동일 */,ALT_W={ess:30,gold:25,rr:20,seal:5,gq:10,gr:10}/* 축복이 뜰 확률(%) — 인장은 드물게, 정수는 자주 */,ALT_GOLD=.5,ALT_P=.2/* 입장(새 판)마다 제단이 나올 확률 · 나오면 1~3개 */,ALT_Q=400/* 관문 보스 재화 드랍량 ×400 */,ALT_RR=.3,ALT_RS=.02/* 관문 보스 희귀도: 불씨 +30%p · 인장 +2%p 추가 확률 */;
 const altBoon=()=>S.altB&&S.altB.t===S.tier&&mutZone()?S.altB:null,altGoldK=()=>{const b=altBoon();return b&&b.g?1+b.g:1};
-function altBoonTxt(o){return o.k==='gold'?`골드 획득량 +${Math.round(ALT_GOLD*100)}%`:`처치 시 ${(o.p*100).toFixed(1)}% 확률로 ${ALT_BN[o.k]} 1개 드랍`}
-function altRollBoon(){let r=Math.random()*100,k='ess';for(const q in ALT_W){if((r-=ALT_W[q])<0){k=q;break}}return k==='gold'?{k}:{k,p:Math.round(rand(ALT_PR[0],ALT_PR[1])*1000)/1000}}
-function altKill(e){const b=altBoon();if(!b||!b.b||e.rift)return;for(const o of b.b){if(o.k==='gold'||Math.random()>=o.p)continue;if(o.k==='seal')dropSeal(e.pos,1);else if(o.k==='rr')rrAdd(1);else essAdd(1)}}
+function altBoonTxt(o){if(o.k==='gq')return `관문 보스 재화 드랍량 ×${ALT_Q}`;if(o.k==='gr')return `관문 보스 처치 시 불씨 +${Math.round(ALT_RR*100)}%p · 인장 +${Math.round(ALT_RS*100)}%p 추가 확률`;return o.k==='gold'?`골드 획득량 +${Math.round(ALT_GOLD*100)}%`:`처치 시 ${(o.p*100).toFixed(1)}% 확률로 ${ALT_BN[o.k]} 1개 드랍`}
+function altRollBoon(){let r=Math.random()*100,k='ess';for(const q in ALT_W){if((r-=ALT_W[q])<0){k=q;break}}return k==='gold'||k==='gq'||k==='gr'?{k}:{k,p:Math.round(rand(ALT_PR[0],ALT_PR[1])*1000)/1000}}
+const altGateK=e=>{const b=altBoon();return e&&e.gate&&b&&b.q?b.q:1};/* 관문 보스 재화 드랍량 배율 */
+function altGate(e){const b=altBoon();if(!b||!b.r||!e||!e.gate)return;if(Math.random()<ALT_RR*b.r)rrAdd(1);if(Math.random()<ALT_RS*b.r)dropSeal(e.pos,1)}/* 관문 보스 희귀도: 기존 드랍과 별개로 한 번씩 더 굴림 */
+function altKill(e){const b=altBoon();if(!b||!b.b||e.rift)return;for(const o of b.b){if(!(o.k in ALT_BN)||Math.random()>=o.p)continue;if(o.k==='seal')dropSeal(e.pos,1);else if(o.k==='rr')rrAdd(1);else essAdd(1)}}
 function altAsk(){const B='color:var(--ink)';
   askConfirm('저주받은 제단',`<b style="${B}">손을 얹으면 이번 판이 끝날 때까지 저주와 축복이 함께 붙습니다.</b><br><span style="color:#ff9a8a">저주</span><br>${ALT.cs.map(k=>`· ${MUT[k].n} — ${MUT[k].d}`).join('<br>')}<br><span style="color:#9ae0a0">축복</span><br>· <b style="${B}">${altBoonTxt(ALT.bn)}</b>`,'저주를 받는다',altTake,'무시한다',()=>{})}
-function altTake(){if(!ALT||!ALT.cs)return;if(!S.mutRun)S.mutRun={};const nm=ALT.cs.map(k=>MUT[k].n),A=(S.altB&&S.altB.t===S.tier)?S.altB:(S.altB={t:S.tier,c:[],b:[],g:0});for(const k of ALT.cs){S.mutRun[k]=1;if(!A.c.includes(k))A.c.push(k)}const o=ALT.bn,m=o.k!=='gold'&&A.b.find(x=>x.k===o.k);if(o.k==='gold')A.g=(A.g||0)+ALT_GOLD;if(m)m.p=Math.round((m.p+o.p)*1000)/1000;else A.b.push({...o});ALT.i++;altHide();save();try{hud()}catch(_){}toast('저주와 축복을 받았다',nm.join(' · ')+' → '+altBoonTxt(o),'#c080ff')}
+function altTake(){if(!ALT||!ALT.cs)return;if(!S.mutRun)S.mutRun={};const nm=ALT.cs.map(k=>MUT[k].n),A=(S.altB&&S.altB.t===S.tier)?S.altB:(S.altB={t:S.tier,c:[],b:[],g:0});for(const k of ALT.cs){S.mutRun[k]=1;if(!A.c.includes(k))A.c.push(k)}const o=ALT.bn,m=(o.k in ALT_BN)&&A.b.find(x=>x.k===o.k);if(o.k==='gold')A.g=(A.g||0)+ALT_GOLD;else if(o.k==='gq')A.q=(A.q||0)+ALT_Q;else if(o.k==='gr')A.r=(A.r||0)+1;if(m)m.p=Math.round((m.p+o.p)*1000)/1000;else if(o.k in ALT_BN)A.b.push({...o});if(S.altP)S.altP.i++;altHide();save();try{hud()}catch(_){}toast('저주와 축복을 받았다',nm.join(' · ')+' → '+altBoonTxt(o),'#c080ff')}
 function altTick(dt){
   if(!ALT_ON()){if(ALT)altOff();return}
   const tk=S.tierKills||0,need=tkFor(S.tier);
-  if(!ALT||ALT.tier!==S.tier||tk<ALT.lastK){if(tk<=3)S.altB=null;altOff();const n=Math.random()<.5?1:2,f=n===1?[rand(.25,.7)]:[rand(.15,.4),rand(.55,.85)];ALT={tier:S.tier,th:f.map(x=>Math.round(x*need)).filter(x=>x>tk),i:0,lastK:tk,ms:[],on:false,away:false,t:0,life:0,cs:null}}
-  ALT.lastK=tk;
+  if(!S.altP||S.altP.t!==S.tier){/* 새 판 입장 — 제단이 나올지(20%) · 몇 개(1~3)인지 한 번만 정해 저장 */const n=Math.random()<ALT_P?1+Math.floor(Math.random()*3):0;S.altP={t:S.tier,th:Array.from({length:n},(_,i)=>Math.round(need*(i+rand(.1,.9))/n)),i:0};save()}
+  if(!ALT)ALT={ms:[],on:false,away:false,t:0,life:0,cs:null,bn:null};const PL=S.altP;
   if(!ALT.on){
-    if(ALT.i>=ALT.th.length||tk<ALT.th[ALT.i])return;
+    if(PL.i>=PL.th.length||tk<PL.th[PL.i])return;
     ALT.t-=dt;if(ALT.t>0)return;ALT.t=.5;
-    const keys=Object.keys(MUT).filter(k=>!(S.mutRun&&S.mutRun[k]));if(keys.length<2){ALT.i++;return}
+    const keys=Object.keys(MUT).filter(k=>!(S.mutRun&&S.mutRun[k]));if(keys.length<2){PL.i++;return}
     const c=enemies.filter(e=>!e.boss&&!e.gate&&!e.dead&&e.hp>0&&e.pos).map(e=>({e,d:Math.hypot(e.pos.x-P.pos.x,e.pos.z-P.pos.z)})).filter(o=>o.d>6&&o.d<16);
     if(!c.length)return;const q=c[Math.floor(Math.random()*c.length)].e;
     for(let i=keys.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]]}
     ALT.cs=keys.slice(0,Math.random()<.5?1:2);ALT.bn=altRollBoon();ALT.x=q.pos.x;ALT.z=q.pos.z;ALT.ms=altBuild(ALT.x,ALT.z);ALT.on=true;ALT.away=false;ALT.life=90;
     toast('저주받은 제단이 나타났다','가까이 가면 저주를 받고 보상을 올릴 수 있습니다','#c080ff');return}
   ALT.life-=dt;const o=ALT.ms[2],gl=ALT.ms[1];if(o){o.position.y=2.0+Math.sin(time*2.2)*.15}if(gl)gl.material.opacity=.6+Math.sin(time*3)*.2;
-  if(ALT.life<=0){altHide();ALT.i++;toast('제단이 사라졌다','','#a090b8');return}
+  if(ALT.life<=0){altHide();PL.i++;save();toast('제단이 사라졌다','','#a090b8');return}
   const d=Math.hypot(P.pos.x-ALT.x,P.pos.z-ALT.z);if(d>5.5)ALT.away=false;
   if(d<2.6&&!ALT.away&&$('notice').hidden){ALT.away=true;altAsk()}}
 function stcTick(dt){const T=STC;T.t+=dt;const rise=.55,stY=z=>z>-STORY_L+1.5?0:Math.min(16,Math.ceil(-STORY_L+1.5-z+.001))*rise;let q;
