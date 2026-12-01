@@ -9163,6 +9163,13 @@ const crackTex=(()=>{const c=mkCv(256),g=c.getContext('2d');g.lineCap='round';g.
   const walk=(x,y,a,len,w,d)=>{g.lineWidth=w;g.shadowBlur=w*3;g.beginPath();g.moveTo(x,y);for(let i=0;i<len;i++){a+=rand(-.5,.5);x+=Math.cos(a)*7;y+=Math.sin(a)*7;g.lineTo(x,y);if(d<2&&Math.random()<.12){g.stroke();walk(x,y,a+rand(-1,1),len*.5,w*.6,d+1);g.lineWidth=w;g.shadowBlur=w*3;g.beginPath();g.moveTo(x,y)}}g.stroke()};
   for(let i=0;i<7;i++)walk(128,128,i/7*6.28+rand(-.3,.3),rand(10,16),4,0);
   const q=g.createRadialGradient(128,128,0,128,128,40);q.addColorStop(0,'rgba(255,255,255,.9)');q.addColorStop(1,'rgba(255,255,255,0)');g.shadowBlur=0;g.fillStyle=q;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(c)})();
+/* v1370: 도적 전용 바닥 자국 — 번지는 그림자 웅덩이(잉크) · 교차 칼자국 */
+const inkTex=(()=>{const c=mkCv(256),g=c.getContext('2d');const bl=(x,y,r,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(255,255,255,${a})`);q.addColorStop(.7,`rgba(255,255,255,${a*.8})`);q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,6.29);g.fill()};
+  bl(128,128,78,1);for(let i=0;i<14;i++){const a=Math.random()*6.28,d=rand(40,70);bl(128+Math.cos(a)*d,128+Math.sin(a)*d,rand(18,34),.9)}
+  for(let i=0;i<22;i++){const a=Math.random()*6.28,d=rand(80,118);bl(128+Math.cos(a)*d,128+Math.sin(a)*d,rand(3,9),.85)}return new THREE.CanvasTexture(c)})();
+const clawTex=(()=>{const c=mkCv(256),g=c.getContext('2d');g.fillStyle='#fff';g.shadowColor='#fff';
+  const cut=(a,off,L,w)=>{g.save();g.translate(128,128);g.rotate(a);g.translate(0,off);g.shadowBlur=10;g.beginPath();g.moveTo(-L,0);g.quadraticCurveTo(0,-w*2.2,L,0);g.quadraticCurveTo(0,-w*.6,-L,0);g.fill();g.restore()};
+  cut(.62,-6,112,9);cut(.62,16,92,6);cut(-.62,4,108,8);cut(-.62,-18,80,5);return new THREE.CanvasTexture(c)})();
 const frostTex=(()=>{const c=mkCv(256),g=c.getContext('2d');g.lineCap='round';g.strokeStyle='rgba(255,255,255,.9)';
   const fern=(x,y,a,len,w,d)=>{g.lineWidth=w;g.beginPath();g.moveTo(x,y);const ex=x+Math.cos(a)*len,ey=y+Math.sin(a)*len;g.lineTo(ex,ey);g.stroke();if(d<3)for(let t=.3;t<1;t+=.22){const bx=x+Math.cos(a)*len*t,by=y+Math.sin(a)*len*t;fern(bx,by,a+.7,len*.35*(1.1-t),w*.6,d+1);fern(bx,by,a-.7,len*.35*(1.1-t),w*.6,d+1)}};
   for(let i=0;i<8;i++)fern(128,128,i/8*6.28,rand(80,110),3,0);
@@ -10474,7 +10481,7 @@ function shadowPick(from,last,rng){let best=null,bd=1e9,any=0;for(const e of ene
 function shadowBurst(c,R,hit){const p={x:c.x,z:c.z};flash(p,0x9a5aff,2.2);
   emit(PADD,{x:p.x,y:.9,z:p.z,life:.22,s0:R*1.1,s1:R*1.9,c0:0xe8d0ff,c1:0x6a2ad0,a:.9,tex:1});
   emit(PADD,{x:p.x,y:.5,z:p.z,life:.35,s0:R*.8,s1:R*2.4,c0:0x8a4aff,c1:0x1a0838,a:.6,tex:1});
-  decalFx(p,crackTex,0x7a3ae0,R*.75,1.4,.85,true);
+  groundFx(p,inkTex,0x10061c,R*.3,R*1.05,1.6,.85,false,.045);later(.04,()=>decalFx(p,clawTex,0xc8a0ff,R*.55,.9,1,true));
   spray(PNRM,p,22,{sp:[R*2.2,R*3.6],up:[.2,1.4],y:[.2,.7],life:[.55,.95],s0:[1.2,2],s1:[2.6,3.6],c0:0x2a1440,c1:0x07040c,a:.75,drag:3.2,rv:1.5,tex:2,r0:.4});
   spray(PADD,p,16,{sp:[R*1.8,R*3],up:[.1,.8],y:[.3,.8],life:[.35,.6],s0:[1,1.6],s1:[.2,.4],c0:0xb27aff,c1:0x3a1080,a:.7,drag:3,rv:1,tex:0,r0:.3});
   streaks(p,18,{sp:[R*3,R*5],up:[0,1.2],y:[.2,.9],life:[.18,.32],w:.07,len:1.4,c0:0xf0e0ff,c1:0x6a2ad0,drag:4});
@@ -10929,7 +10936,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1369';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1370';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
