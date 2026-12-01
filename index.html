@@ -2583,7 +2583,7 @@ function dpsWith(it){const sig=EQS.map(k=>S.eq[k]?S.eq[k].name+S.eq[k].base:'-')
 const _pwM=new Map();
 /* v1197: 옵션 수치(윤회로 다시 뽑아도 id는 그대로)까지 키에 넣어 낡은 비교값이 남지 않게 */const pwIt=it=>it?it.id+'~'+it.tier+(it.bs?'~'+it.bs:'')+'~'+(it.lines?it.lines.map(l=>l.k+':'+l.v+(l.t?'/'+l.t:'')).join(','):it.opts?it.opts.map(o=>o.k+':'+o.v).join(','):''):'-';
 function pwSig(){return EQS.map(k=>pwIt(S.eq[k])).join(',')+'|'+S.lv+'|'+EQS.map(enhL).join(',')+'|'+C().skills[0]+'|'+JSON.stringify(S.sk||{})+'|'+JSON.stringify(S.aura||{})+JSON.stringify(S.auraOn||{})}
-function pwParts(){let d=0;try{d=skillDps(C().skills[0]).main}catch(_){}const hp=heroMax(),D=nsDef(),sh=D.es>0?hp*D.es/(1-D.es):0,dr=NS()?Math.min(.4,(gear().dr||0)/100):0;return {d:Math.max(1,d),e:(hp+sh)/Math.max(.01,1-(D.def+D.eva))/(1-dr)/* v903: 피해 감소 */}}
+function pwParts(){let d=0;try{d=skillDps(C().skills[0]).main}catch(_){}const hp=heroMax(),D=nsDef(),sh=D.es>0?hp*D.es/(1-D.es):0,dr=NS()?Math.min(.4,(gear().dr||0)/100):0;return {d:Math.max(1,d),e:(hp+sh)/Math.max(1e-6,1-(D.def+D.eva))/(1-dr)/* v903: 피해 감소 */}}
 function pwWith(k,it){const key=pwSig()+'#'+k+'='+pwIt(it);let v=_pwM.get(key);if(v)return v;const old=S.eq[k];S.eq[k]=it;try{v=pwParts()}finally{S.eq[k]=old}if(_pwM.size>4000)_pwM.clear();_pwM.set(key,v);return v}
 const pwNow=()=>pwWith(EQS[0],S.eq[EQS[0]]),pwV=x=>x.d*x.e;
 /* 이 아이템을 낄 때 가장 이득인 칸과 전투력 변화율 (반지는 두 칸 중 나은 쪽) */
@@ -10579,7 +10579,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1300';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1301';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11568,7 +11568,7 @@ $('statSheet').addEventListener('click',e=>{
 });
 $('stat').addEventListener('click',e=>{if(e.target.id==='stat')closeStat()});
 /* v586 새 시즌 상태창 — DPS·EHP 카드 / 공격·이동 / 자원 / 방어(방어력·회피·에너지 쉴드 → EHP) */
-function nsRenderStat(){const g=gear(),am=k=>1+(auraOn(k)?.03*auraL(k):0)+(g[k+'p']||0)/100,raw={def:g.def*am('def'),eva:g.eva*am('eva'),es:g.es*am('es')},D=nsDef(),sh=nsShieldMax(),red=Math.min(.95,D.def+D.eva),ehp=(P.mhp+sh)/(1-red);
+function nsRenderStat(){const g=gear(),am=k=>1+(auraOn(k)?.03*auraL(k):0)+(g[k+'p']||0)/100,raw={def:g.def*am('def'),eva:g.eva*am('eva'),es:g.es*am('es')},D=nsDef(),sh=nsShieldMax(),dr=Math.min(.4,(g.dr||0)/100),ehp=(P.mhp+sh)/Math.max(1e-6,1-(D.def+D.eva))/(1-dr);/* v1301: 95% 상한 제거(실제 방어 곡선엔 99% 상한이 없음) · 피해 감소 포함 — 옵션 조율 EHP와 같은 식 */
   const n=v=>Math.round(v).toLocaleString('ko-KR'),pc=(v,d=1)=>(+v).toFixed(d)+'%',sp=v=>(v>=0?'+':'')+(+v).toFixed(1)+'%',nk=S.nick||'',cn=CLS[S.cls]?CLS[S.cls].en:'';
   const rg=v=>v<10?v.toFixed(1):n(v),esP=D.es>0?D.es/(1-D.es):0;
   $('statSheet').innerHTML=`<div class="nst"><div class="nhd"><div class="nid"><span class="lvt"><small>LV</small>${S.lv}</span><i></i><span class="cl">${cn}</span><b>${nk.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')}</b></div><button class="nx" id="sClose" aria-label="닫기">✕</button></div>
