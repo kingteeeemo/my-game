@@ -9431,9 +9431,9 @@ function pgRingTick(dt){for(let i=PGR.length-1;i>=0;i--){const g=PGR[i];g.t+=dt;
 /* v1364: 초신성 — 더 크고 진하고 복잡하게. ① 수축 ② 본 폭발: 금빛 핵 + 큰 성운 구름(주황·자홍·보라·청록) + 나선 팔 3갈래 + 위아래 제트 + 사방 불티 ③ 0.05~0.3초 사이 주변 곳곳에서 작은 2차 폭발 6번(각자 성운·불티·불덩이) ④ 천천히 떠오르는 잔불. 가운데 캐릭터를 덮는 큰 빛은 두지 않음 */
 const PG_NEB=[[0xffb050,0xc02a10],[0xff5a9a,0x6a1060],[0xb070ff,0x30106a],[0xff8a30,0x8a2008],[0x5ad8ff,0x10306a]];
 function pgSub(X,Z,s,ci){const c=PG_NEB[ci%PG_NEB.length];
-  for(let i=0;i<10;i++){const th=Math.random()*6.283,v=rnd(1.5,3.5)*s;emit(PADD,{x:X,y:rnd(.5,1.4),z:Z,vx:Math.cos(th)*v,vy:rnd(-.3,1.2)*s,vz:Math.sin(th)*v,life:rnd(.4,.65),s0:.4*s,s1:rnd(1.6,2.4)*s,c0:c[0],c1:c[1],a:.5,drag:.86})}
-  for(let i=0;i<18;i++){const th=Math.random()*6.283,ph=rnd(-.2,1.2),v=rnd(5,10)*s;emit(PADD,{x:X,y:1,z:Z,vx:Math.cos(th)*Math.cos(ph)*v,vy:Math.sin(ph)*v*.7,vz:Math.sin(th)*Math.cos(ph)*v,life:rnd(.25,.45),s0:rnd(.08,.13),s1:.02,c0:c[0],c1:0x6a1004,a:.9,drag:.87,grav:-8})}
-  try{chBall(X,Z,.15*s,.9*s,.55,ci%2===0)}catch(_){}}
+  for(let i=0;i<6;i++){const th=Math.random()*6.283,v=rnd(1.5,3.5)*s;emit(PADD,{x:X,y:rnd(.5,1.4),z:Z,vx:Math.cos(th)*v,vy:rnd(-.3,1.2)*s,vz:Math.sin(th)*v,life:rnd(.4,.65),s0:.4*s,s1:rnd(1.6,2.4)*s,c0:c[0],c1:c[1],a:.5,drag:.86})}
+  for(let i=0;i<10;i++){const th=Math.random()*6.283,ph=rnd(-.2,1.2),v=rnd(5,10)*s;emit(PADD,{x:X,y:1,z:Z,vx:Math.cos(th)*Math.cos(ph)*v,vy:Math.sin(ph)*v*.7,vz:Math.sin(th)*Math.cos(ph)*v,life:rnd(.25,.45),s0:rnd(.08,.13),s1:.02,c0:c[0],c1:0x6a1004,a:.9,drag:.87,grav:-8})}
+  if(ci%3===0)try{chBall(X,Z,.15*s,.9*s,.55,ci%2===0)}catch(_){}else try{chDisc(X,Z,1.3*s,.4,ci%2===0)}catch(_){}}
 function pgPulseFx(r){const x=P.pos.x,z=P.pos.z;
   for(let i=0;i<50;i++){const a=Math.random()*6.283,d=r*rnd(.8,1.25),y=rnd(.3,2.8);emit(PADD,{x:x+Math.cos(a)*d,y,z:z+Math.sin(a)*d,vx:-Math.cos(a)*d*9,vy:(1.1-y)*9,vz:-Math.sin(a)*d*9,life:.11,s0:.12,s1:.28,c0:0xb070ff,c1:0xffc070,a:.85,drag:1})}
   later(.1,()=>{if(!P.purgeOn)return;const X=P.pos.x,Z=P.pos.z,R=r*1.35;try{SFX.p('pnova',{v:.9})}catch(_){}
@@ -9447,7 +9447,7 @@ function pgPulseFx(r){const x=P.pos.x,z=P.pos.z;
     for(let i=0;i<26;i++){const up=i%2===0;emit(PADD,{x:X+rnd(-.3,.3),y:1.2,z:Z+rnd(-.3,.3),vx:rnd(-1,1),vy:(up?1:.35)*rnd(9,17),vz:rnd(-1,1),life:rnd(.35,.6),s0:rnd(.25,.45),s1:.05,c0:up?0xc8a0ff:0x7ae8ff,c1:0x2a1060,a:.8,drag:.9})}
     for(let i=0;i<130;i++){const th=Math.random()*6.283,ph=rnd(-.2,1.3),v=rnd(R*2.6,R*5);
       emit(PADD,{x:X,y:1,z:Z,vx:Math.cos(th)*Math.cos(ph)*v,vy:Math.sin(ph)*v*.75,vz:Math.sin(th)*Math.cos(ph)*v,life:rnd(.3,.6),s0:rnd(.08,.15),s1:.02,c0:[0xffc070,0xe090ff,0x8ae0ff][i%3],c1:0x8a2004,a:.9,drag:.88,grav:-6})}
-    for(let k=0;k<6;k++){const a=Math.random()*6.283,d=R*rnd(.45,1),dl=.05+k*.05;later(dl,()=>{if(!P.purgeOn)return;pgSub(P.pos.x+Math.cos(a)*d,P.pos.z+Math.sin(a)*d,rnd(.8,1.25),k)})}
+    for(let k=0;k<25;k++){const a=Math.random()*6.283,d=R*rnd(.3,1.1),dl=.04+k*.026;later(dl,()=>{if(!P.purgeOn)return;pgSub(P.pos.x+Math.cos(a)*d,P.pos.z+Math.sin(a)*d,rnd(.7,1.15),k)})}/* v1366: 2차 폭발 25번 연달아(약 0.7초) */
     later(.2,()=>{const X2=P.pos.x,Z2=P.pos.z;for(let i=0;i<30;i++){const a=Math.random()*6.283,d=R*rnd(.2,1.1);emit(PADD,{x:X2+Math.cos(a)*d,y:rnd(.3,1.5),z:Z2+Math.sin(a)*d,vx:rnd(-.4,.4),vy:rnd(.8,2),vz:rnd(-.4,.4),life:rnd(.7,1.1),s0:rnd(.1,.18),s1:.02,c0:[0xffd080,0xff80c0,0x9ae8ff][i%3],c1:0x4a1008,a:.75,drag:.96})}});
     for(let i=0;i<18;i++){const a=Math.random()*6.283,d=R*rnd(.4,1);emit(PNRM,{x:X+Math.cos(a)*d,y:.3,z:Z+Math.sin(a)*d,vx:Math.cos(a)*3,vy:rnd(.3,1.2),vz:Math.sin(a)*3,life:rnd(.6,.9),s0:1.2,s1:2.8,c0:0x5a4048,c1:0x1c1a18,a:.35,drag:2,tex:2})}})}
 function purgeNova(r,iv){if(!pgNova)pgBuild();const q=Math.max(.35,Math.min(1,(iv||2)/1.5));/* v985: 파동 소리 삭제 */const N=pgNova;N.t=0;N.r=r;N.x=P.pos.x;N.z=P.pos.z;N.dur=Math.min(.6,(iv||2)*.95);/* v956: 파동이 잦을수록 이펙트를 짧고 가볍게 */
@@ -10908,7 +10908,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1366';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1367';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
