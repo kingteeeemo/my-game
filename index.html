@@ -4284,7 +4284,7 @@ function addProp(x,z,kind,rot,arg,noCol){
   if(cr&&!noCol)colliders.push({x,z,r:cr});scene.add(g);propMeshes.push(g);
 }
 function addDecal(x,z){const m=new THREE.Mesh(PG.decal,decalMats[Math.random()*3|0]);m.rotation.set(-Math.PI/2,0,rand(0,6));m.position.set(x,.025,z);m.scale.setScalar(rand(1.6,3.6));m.receiveShadow=true;scene.add(m);propMeshes.push(m)}
-function clearProps(){RTC=null;egLight(-1);if(typeof knArena==='function')knArena(false);if(typeof mwArena==='function')mwArena(false);if(typeof thArena==='function')thArena(false);for(const m of propMeshes)scene.remove(m);propMeshes.length=0;colliders.length=0;fires.length=0;for(const l of fireLights)l.intensity=0}
+function clearProps(){RTC=null;egLight(-1);if(typeof knArena==='function')knArena(false);if(typeof mwArena==='function')mwArena(false);if(typeof thArena==='function')thArena(false);VILL=[];for(const m of propMeshes)scene.remove(m);propMeshes.length=0;colliders.length=0;fires.length=0;for(const l of fireLights)l.intensity=0}
 function freeSpot(r,minC,cx=0,cz=0,avoid=8){for(let k=0;k<14;k++){const x=rand(-r,r)+cx,z=rand(-r,r)+cz;if(Math.hypot(x,z)<avoid||Math.hypot(x-ALTAR.x,z-ALTAR.z)<10)continue;if(colliders.every(c=>Math.hypot(c.x-x,c.z-z)>c.r+minC))return [x,z]}return null}
 const altarRing=new THREE.Mesh(new THREE.RingGeometry(3.2,3.6,48),new THREE.MeshBasicMaterial({color:0x8a5ad0,transparent:true,opacity:.7,side:THREE.DoubleSide}));
 altarRing.rotation.x=-Math.PI/2;altarRing.position.set(ALTAR.x,.04,ALTAR.z);scene.add(altarRing);
@@ -5424,6 +5424,37 @@ function lumChapel(x,z){lumGeo();const y=groundH(x,z)-.1,B=LMG.box,w=7.4,d=5.4,h
 function lumKeep(){const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(30,16,13),lumStone,0,8,0),mesh(new THREE.BoxGeometry(16,10,11),lumStoneD,0,21,0));for(const [dx,dz] of [[-16,-5.5],[16,-5.5],[-16,6],[16,6]])g.add(lumTowerG(dx,dz,3.2,24));g.add(lumTowerG(0,-1,4,38,1));g.add(lumTowerG(-9,0,2.6,30,2));g.add(lumTowerG(9,0,2.6,30,2));
   for(let i=-6;i<=6;i++)g.add(mesh(new THREE.BoxGeometry(1.5,1.5,1.5),lumStone,i*2.4,16.8,6.4));for(let i=-3;i<=3;i++)g.add(mesh(new THREE.BoxGeometry(2.2,4.2,.4),SM({color:0x24303c,roughness:.5,emissive:0xffcf70,emissiveIntensity:.5}),i*4.2,9,6.6));
   g.position.set(0,-5,-66);scene.add(g);propMeshes.push(g);}
+
+/* v1338: 마을 주민 — 기능 없는 주민들이 곳곳에 서서 이야기하거나 길을 오감(쉼터·루멘 중심가) */
+var VILL=[];const VGEO={};const vG=(k,f)=>VGEO[k]||(VGEO[k]=f());const VMAT={};const vM=c=>VMAT[c]||(VMAT[c]=SM({color:c}));
+function villMesh(lm,kid){const g=new THREE.Group(),b=new THREE.Group();g.add(b);g.userData.b=b;
+  const C=lm?[0x3a5a9a,0x9a3a3a,0x4a7a4a,0xc8b48a,0x7a4a8a,0x2f6a7a,0xb07a3a,0x6a6a72,0x8a2f4a,0xd0c8b0]:[0x4a4a50,0x5a5048,0x3e4248,0x55504a,0x4a443e,0x5c5a60];
+  const sk=[0xd8b090,0xc89a78,0xe6c4a4,0xa8785a,0xb88a66][Math.random()*5|0],cl=C[Math.random()*C.length|0],cl2=C[Math.random()*C.length|0];
+  const dress=Math.random()<.45;
+  b.add(dress?mesh(vG('dr',()=>new THREE.ConeGeometry(.5,1.35,10)),vM(cl),0,.68,0):mesh(vG('bd',()=>new THREE.CylinderGeometry(.3,.4,1.3,10)),vM(cl),0,.65,0));
+  b.add(mesh(vG('sh',()=>new THREE.CylinderGeometry(.34,.3,.42,10)),vM(cl2),0,1.2,0));
+  const hd=mesh(vG('hd',()=>new THREE.SphereGeometry(.25,12,10)),vM(sk),0,1.6,0);b.add(hd);
+  const r=Math.random();
+  if(r<.3)b.add(mesh(vG('hood',()=>new THREE.ConeGeometry(.32,.5,10)),vM(cl2),0,1.86,0));
+  else if(r<.55){b.add(mesh(vG('brim',()=>new THREE.CylinderGeometry(.42,.42,.05,14)),vM(lm?0xc8a860:0x4a4038),0,1.8,0),mesh(vG('crown',()=>new THREE.CylinderGeometry(.2,.24,.22,12)),vM(lm?0xc8a860:0x4a4038),0,1.92,0))}
+  else b.add(mesh(vG('hair',()=>new THREE.SphereGeometry(.27,12,8,0,Math.PI*2,0,Math.PI*.55)),vM([0x2a1a10,0x4a3020,0x8a6a40,0x1a1a1a,0xb0a090][Math.random()*5|0]),0,1.64,-.02));
+  if(Math.random()<.3){b.add(mesh(vG('bsk',()=>new THREE.CylinderGeometry(.2,.15,.22,8)),PM.wood,.38,.85,.12))}
+  else if(Math.random()<.2){b.add(mesh(vG('sack',()=>new THREE.SphereGeometry(.22,8,6)),vM(0x8a7a5a),-.12,1.25,-.32))}
+  b.children.forEach((c,i)=>{c.castShadow=i===0;c.receiveShadow=false});const k=kid?rand(.6,.7):rand(.9,1.05);g.scale.setScalar(k);return g}
+function villPlace(ok,tries){for(let i=0;i<(tries||80);i++){const x=rand(-34,34),z=rand(-40,38);if(!ok(x,z))continue;return [x,z]}return null}
+function villSpawn(lm){VILL=[];if(!TLY)return;const far=(x,z,d)=>{for(const n of NPCS)if(n.x!==undefined&&Math.hypot(n.x-x,n.z-z)<d)return false;for(const c of colliders)if(Math.hypot(c.x-x,c.z-z)<(c.r||.6)+1)return false;for(const v of VILL)if(Math.hypot(v.x-x,v.z-z)<1.6)return false;return true};
+  const inW=(x,z,m)=>refOut(x,z)<-(m||1.2),ok=(x,z)=>inW(x,z)&&far(x,z,3)&&Math.hypot(x-P.pos.x,z-P.pos.z)>3;
+  const add=(x,z,o)=>{const kid=Math.random()<.15,m=villMesh(lm,kid);m.position.set(x,groundH(x,z),z);m.rotation.y=o.ry!=null?o.ry:rand(0,6.28);scene.add(m);propMeshes.push(m);const v=Object.assign({m,x,z,ph:rand(0,6.28),wt:rand(0,3)},o);VILL.push(v);if(!o.walk)colliders.push({x,z,r:.45});return v};
+  const nG=lm?7:3,nS=lm?6:3,nW=lm?9:4;
+  for(let i=0;i<nG;i++){const q=villPlace((x,z)=>ok(x,z)&&ok(x+1.3,z)&&inW(x+1.3,z));if(!q)continue;const [x,z]=q;add(x,z,{ry:Math.PI/2,talk:1});add(x+1.3,z,{ry:-Math.PI/2,talk:1});if(Math.random()<.4&&ok(x+.65,z+1.1))add(x+.65,z+1.1,{ry:Math.PI,talk:1})}
+  for(let i=0;i<nS;i++){const q=villPlace(ok);if(q)add(q[0],q[1],{})}
+  for(let i=0;i<nW;i++){const a=villPlace(ok);if(!a)continue;let b=null;for(let t=0;t<60&&!b;t++){const ang=rand(0,6.28),d=rand(6,16),x=a[0]+Math.cos(ang)*d,z=a[1]+Math.sin(ang)*d;if(!inW(x,z,1.4))continue;let good=true;for(let s=1;s<8;s++){const f=s/8,px=a[0]+(x-a[0])*f,pz=a[1]+(z-a[1])*f;if(!inW(px,pz,1.2)){good=false;break}for(const c of colliders)if(Math.hypot(c.x-px,c.z-pz)<(c.r||.6)+.7){good=false;break}if(!good)break}if(good)b=[x,z]}
+    if(b)add(a[0],a[1],{walk:1,ax:a[0],az:a[1],bx:b[0],bz:b[1],to:1,sp:rand(1.1,1.6),wt:rand(0,4)})}}
+function villTick(dt,t){for(const v of VILL){const m=v.m,b=m.userData.b;
+    if(v.walk){if(v.wt>0){v.wt-=dt;b.position.y=0;b.rotation.z=0;continue}const tx=v.to?v.bx:v.ax,tz=v.to?v.bz:v.az,dx=tx-v.x,dz=tz-v.z,d=Math.hypot(dx,dz);
+      if(d<.2){v.to=1-v.to;v.wt=rand(1.5,5);continue}const st=Math.min(d,v.sp*dt);v.x+=dx/d*st;v.z+=dz/d*st;let ry=Math.atan2(dx,dz)-m.rotation.y;ry=Math.atan2(Math.sin(ry),Math.cos(ry));m.rotation.y+=ry*Math.min(1,dt*8);
+      m.position.set(v.x,groundH(v.x,v.z),v.z);v.ph+=dt*v.sp*6;b.position.y=Math.abs(Math.sin(v.ph))*.06;b.rotation.z=Math.sin(v.ph)*.05}
+    else{b.position.y=Math.sin(t*1.6+v.ph)*.015;b.rotation.x=v.talk?Math.sin(t*2.2+v.ph)*.04:0;b.rotation.z=Math.sin(t*.7+v.ph)*.02}}}
 function buildLumen(){clearProps();lumGeo();propTheme='lumen';mapKind='town';townSync();setGround(150,150,.72);crysKind='ice';refA={lava:[],shroom:[]};refStone.color.setHex(0xc2bcaa);egLight(5);const L=TLY;
   /* 중앙 광장 — 가운데 큰 분수, 남동쪽 금빛 화로(사냥터), 남서쪽 해방 기념비 */
   lumFountain(0,0,1.3);for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/8;if(i%2)lumBed(Math.cos(a)*10.4,Math.sin(a)*10.4,1.15);else lumBench(Math.cos(a)*6.3,Math.sin(a)*6.3,Math.atan2(Math.cos(a),Math.sin(a)))}
@@ -5465,6 +5496,7 @@ function buildLumen(){clearProps();lumGeo();propTheme='lumen';mapKind='town';tow
   lumHouses();lumWalls();{let n=0;for(let it=0;it<600&&n<34;it++){const x=rand(-70,70),z=rand(-62,66),dw=lumWallD(x,z);if(dw<4||dw>16||lumVisD(x,z)<3.5||z<-58)continue;lumTree(x,z,rand(1.2,1.9));n++}}
   LMB.flush();
   for(const n of NPCS){if(!npcOn(n))continue;const m=npcMesh(n);n.m=m;m.position.y=groundH(n.x,n.z);scene.add(m);propMeshes.push(m);colliders.push(n.id==='stash'&&NS()?{x:n.x,z:n.z,r:1.2}:n.id==='hearth'?{x:n.x,z:n.z,r:1.45}:{x:n.x,z:n.z,r:.6})}
+  villSpawn(true);
   if(refH){refH.lv=refLv()}
   altarRing.visible=altarLight.visible=false;arenaRing.visible=false;for(const l of arenaLights)l.visible=false;mapKind='town';ptDraw()}
 function buildRefuge(){clearProps();const LM=lumOn();propTheme=LM?'lumen':'refuge';mapKind='town';townSync();setGround(130,130,.72);crysKind='ice';const lv=refLv();refA={lava:[],shroom:[]};refStone.color.setHex(LM?0xc2bcaa:0x55576a);if(LM)egLight(5);const RSH=LM?(x,z,h,r)=>{if(r>1)lumTree(x,z,h*.32)}:refShroom,RMO=LM?()=>{}:refMoss;
@@ -5530,6 +5562,7 @@ function buildRefuge(){clearProps();const LM=lumOn();propTheme=LM?'lumen':'refug
   if(LM){for(const [x,z,r] of [[-7,-6.4,1.2],[7.6,-8,1.1],[-4.6,9.6,1],[4.6,9.6,1],[-12.5,-2.6,1],[12.4,5.6,1.1],[-8.4,7.4,.8]])lumBed(x,z,r);[[-5.6,8.2,0],[5.6,8.2,1],[-9.6,-9.2,2],[9.4,-10.4,0]].forEach(([x,z,c])=>lumFlag(x,z,c));for(const [x,z] of [[-10.5,5.5],[10.8,-3.2],[-2.4,12.6],[3,13],[-14,-5.5],[15,-8.2],[6,-22],[-6,-24.5]])lumBush(x,z,rand(1,1.5));for(const [x,z] of [[-9,11],[9.5,10.6],[-24.5,-4.4],[25,-8],[-16,10.5]])lumTree(x,z,rand(1.1,1.6))}
   for(const n of NPCS){if(!npcOn(n))continue;const m=npcMesh(n);n.m=m;m.position.y=groundH(n.x,n.z);scene.add(m);propMeshes.push(m);colliders.push(n.id==='stash'&&NS()?{x:n.x,z:n.z,r:1.2}:n.id==='hearth'?{x:n.x,z:n.z,r:1.45}:{x:n.x,z:n.z,r:.6})}
   if(refH){refH.lv=lv}
+  villSpawn(LM);
   for(let i=0;i<10&&!LM;i++){const t=rand(0,6.3),r=rand(2.5,8);addDecal(Math.cos(t)*r,-1.5+Math.sin(t)*r)}
   altarRing.visible=altarLight.visible=false;arenaRing.visible=false;for(const l of arenaLights)l.visible=false;mapKind='town';ptDraw()}
 /* v1049: 화로 둘레의 포탈 — 남은 개수만큼 */
@@ -5813,6 +5846,7 @@ function atmos(dt){atT+=dt;const t=atT,q=GQS[GUQ];
   sun.target.position.set(cx,0,cz);sun.position.set(cx+SUN_OFF.x,SUN_OFF.y,cz+SUN_OFF.z);
   heroLight.position.set(P.pos.x,4.2,P.pos.z+1.6);heroLight.intensity=1.15+Math.sin(t*9.1)*.08+Math.sin(t*23.7)*.05;
   if(knOn)knTick(dt,t);if(mwOn)mwTick(dt,t);if(thOn)thTick(dt,t);
+  if(VILL.length&&inTown)villTick(dt,t);
   for(const f of fires){const k=1+.14*Math.sin(t*13+f.ph)+.08*Math.sin(t*7.3+f.ph*2);f.a.scale.set(.95*k,1.5*k,1);f.b.scale.set(.5*k,.85*k,1)}
   fireT-=dt;if(fireT<=0||dt===0){fireT=.25;const near=fires.map(f=>[f,(f.x-camT.x)**2+(f.z-camT.z)**2]).sort((a,b)=>a[1]-b[1]);
     fireLights.forEach((l,i)=>{const n=near[i];l.userData.f=n&&n[1]<26*26?n[0]:null;if(l.userData.f)l.position.set(n[0].x,n[0].y,n[0].z)})}
@@ -10810,7 +10844,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1337';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1338';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
