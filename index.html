@@ -3558,7 +3558,7 @@ function spawnPt(){if(inArena())return {x:FB_START.x,z:FB_START.z};if(mapKind===
 function setGround(w,l,seg){groundHoleR=0;if(typeof mawPitClear==='function')mawPitClear();const g=new THREE.PlaneGeometry(w,l,Math.round(w/seg),Math.round(l/seg)),pa=g.attributes.position,story=pathMap();
   const col=new Float32Array(pa.count*3),hl=new Float32Array(pa.count),ht=HILL_TINT[Math.min(S.ch||0,LAST)],rf=mapKind==='town'&&inTown&&TLY;
   for(let i=0;i<pa.count;i++){let x=pa.getX(i),z=-pa.getY(i);if(RTC){const q0=W2L(x,z);x=q0.x;z=q0.z}const h=story?groundHL(x,z):rf?refHt(x,z):0;pa.setZ(i,h);let r=1,gg=1,b=1;
-    if(rf&&h>.05){const o=refOut(x,z);if(o>0){hl[i]=Math.min(1,o/2.2);const k=Math.min(1,o/3),l=1-Math.min(.5,h*.05),tn=TLY.tint;r=1-(1-tn[0]*l)*k;gg=1-(1-tn[1]*l)*k;b=1-(1-tn[2]*l)*k}}
+    if(rf&&h>.05){let o=refOut(x,z);if(TLY.vis){const vd=lumVisD(x,z);if(vd<o)o=Math.max(0,vd)}if(o>0){hl[i]=Math.min(1,o/2.2);const k=Math.min(1,o/3),l=1-Math.min(.5,h*.05),tn=TLY.tint;r=1-(1-tn[0]*l)*k;gg=1-(1-tn[1]*l)*k;b=1-(1-tn[2]*l)*k}}
     if(story){const o=sOutL(x,z);if(o>0){hl[i]=Math.min(1,o/2.2);const k=Math.min(1,o/5),l=.85+Math.min(.5,h*.035),q=.78+Math.min(.4,h*.03);/* v782: 언덕 색은 암반 텍스처가 맡고, 높을수록 조금 밝게만 */r=1+(q-1)*k;gg=r;b=r}
       else{const t=Math.max(0,1-Math.abs(x-pathC(z))/(pathW(z)*.45));const v=1+.22*t*t;r=v;gg=v*.97;b=v*.92}}
     col[i*3]=r;col[i*3+1]=gg;col[i*3+2]=b}
@@ -5261,7 +5261,10 @@ let TLY=null;
 function refPath(x,z){const H=TLY.hp;let b=1e9,h=0;for(let i=0;i<H.length-1;i++){const [ax,az,ah]=H[i],[bx,bz,bh]=H[i+1],vx=bx-ax,vz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*vx+(z-az)*vz)/(vx*vx+vz*vz))),d=Math.hypot(x-ax-vx*t,z-az-vz*t);if(d<b){b=d;h=ah+(bh-ah)*t}}return [b,h]}
 function refOut(x,z){const L=TLY;let d=1e9;for(const [cx,cz,r] of L.c)d=Math.min(d,Math.hypot(x-cx,z-cz)-r);for(const [ax,az,bx,bz,r] of L.k)d=Math.min(d,segD(x,z,ax,az,bx,bz)-r);d=Math.min(d,refPath(x,z)[0]-L.hr,Math.hypot(x-L.t.x,z-L.t.z)-L.t.r);return d}
 const sst=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
-function refHt(x,z){const L=TLY,T=L.t,[pd,ph]=refPath(x,z),dT=Math.hypot(x-T.x,z-T.z);
+/* v1317: 눈으로만 이어지는 길(성문 너머) — 걸을 수는 없지만 땅은 평평하고 포장 */
+const lumVisD=(x,z)=>{let d=1e9;for(const [ax,az,bx,bz,r] of TLY.vis)d=Math.min(d,segD(x,z,ax,az,bx,bz)-r);return d};
+function refHt(x,z){const L=TLY;if(L.vis){const vd=lumVisD(x,z);if(vd<=0)return 0;if(vd<14)return refHt0(x,z)*sst(0,14,vd)}return refHt0(x,z)}
+function refHt0(x,z){const L=TLY,T=L.t,[pd,ph]=refPath(x,z),dT=Math.hypot(x-T.x,z-T.z);
   if(pd<=L.hr)return ph;if(dT<=T.r)return T.h;
   const d=refOut(x,z);if(d<=0)return 0;
   const n=Math.sin(x*.7+z*.3)*Math.sin(z*.55-x*.4),cap=L.cap[0]-(L.cap[0]-L.cap[1])*Math.max(0,Math.min(1,(z-2)/8)),sl=L.sl;let h=Math.min(cap,d*sl[0]+d*d*sl[1])*(.85+.15*n)+(d>.8?n*sl[2]:0);if(L.wall){const dw=lumWallD(x,z),cd=Math.abs(z-L.canal.z);h=Math.min(.26,d*.45);if(cd<L.canal.w+.3&&dw<-.6){const cn=-Math.min(1.5,d*1.7)*sst(L.canal.w+.3,L.canal.w-.5,cd);if(cn<-.02)return cn}if(dw>1.6)h=Math.max(h,Math.min(7.5,(dw-1.6)*.75)*(.85+.15*n))}
@@ -5270,7 +5273,7 @@ function refHt(x,z){const L=TLY,T=L.t,[pd,ph]=refPath(x,z),dT=Math.hypot(x-T.x,z
 function refPush(p,r){for(let it=0;it<2;it++){const d=refOut(p.x,p.z)+r*.6;if(d<=0)return;const e=.05,gx=(refOut(p.x+e,p.z)-refOut(p.x-e,p.z))/(2*e),gz=(refOut(p.x,p.z+e)-refOut(p.x,p.z-e))/(2*e),gl=Math.hypot(gx,gz)||1;p.x-=gx/gl*d;p.z-=gz/gl*d}}
 const REFL={c:REFW.c,k:REFW.k,hp:REFHP,hr:REFHR,t:REFT,hill:REFHILL,cap:[10,2],sl:[1.4,.3,.35],tint:[.72,.78,.92]};
 /* v1304: 루멘 중심가 — 쉼터보다 넓은 지형(원·캡슐 반경을 키움), 바깥은 낮은 초록 언덕 */
-const LUML=Object.assign({},REFL,{c:[[0,0,13],[-31,0,9.5],[31,0,9],[0,34,7],[0,-38,7],[-20,-22,6.5]],k:[[0,-13,0,-34,3.8],[-22,0,22,0,3.4],[0,13,0,29,3.8],[-8,-8,-17,-17,2.6],[-30,17.2,30,17.2,2.3],[-31,8,-30,17.2,2.4],[31,8,30,17.2,2.4]],hp:[[8,-8,0],[13,-12.5,.9],[18,-17,1.8],[22.5,-21,2.6],[27,-25,3.2]],hr:1.7,t:{x:30,z:-28.5,r:5,h:3.3},hill:{x:22,z:-24,r:9,h:4},cap:[7,2],sl:[.75,.12,.3],tint:[.74,.9,.64],R:32,wall:{hx:50,z0:-46.6,z1:41.4,r:16},canal:{z:22,w:2.5}});
+const LUML=Object.assign({},REFL,{c:[[0,0,13],[-31,0,9.5],[31,0,9],[0,34,7],[0,-38,7],[-20,-22,6.5]],k:[[0,-13,0,-34,3.8],[-22,0,22,0,3.4],[0,13,0,29,3.8],[-8,-8,-17,-17,2.6],[-30,17.2,30,17.2,2.3],[-31,8,-30,17.2,2.4],[31,8,30,17.2,2.4]],hp:[[8,-8,0],[13,-12.5,.9],[18,-17,1.8],[22.5,-21,2.6],[27,-25,3.2]],hr:1.7,t:{x:30,z:-28.5,r:5,h:3.3},hill:{x:22,z:-24,r:9,h:4},cap:[7,2],sl:[.75,.12,.3],tint:[.74,.9,.64],R:32,wall:{hx:50,z0:-46.6,z1:41.4,r:16},canal:{z:22,w:2.5},vis:[[0,-42,0,-60,3.8],[0,38,0,64,3.8]]});
 /* 세렌 마을(스토리): 남쪽 입구 → 우물 광장 → 북쪽으로 굽은 큰길 끝 장터(조율사). 서쪽 큰 잿빛 나무 아래 약초 선반(포션 상인), 동쪽 굴뚝 연기 나는 대장간(대장장이),
    북동 언덕은 돌아 올라가는 길 끝 작은 사당(재단사), 입구 옆 헛간(창고). 바깥은 낮은 풀 언덕 */
 const STL={c:[[0,3,8.5],[0,17,4.5],[-17,5,6.5],[17,0,6.5],[-3,-17,5.5],[-11,17,4.2]],k:[[0,10,0,15,3],[-7,4,-11.5,5,2.8],[7,2,11.5,1,2.8],[-1,-4,-3,-12,3],[-3,16.5,-7.5,17,2.4]],
@@ -5315,7 +5318,7 @@ const lumStone=SM({color:0xd2cbb8,roughness:.9,map:stoneTex,bumpMap:stoneTex,bum
 function lumTowerG(x,z,r,h,ci){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(r*.92,r*1.08,h,12),lumStone,0,h/2,0),mesh(new THREE.CylinderGeometry(r*1.18,r*1.18,.5,12),lumStoneD,0,h,0),mesh(new THREE.ConeGeometry(r*1.3,r*2.2,12),lumRoof[ci||0],0,h+r*1.1,0));g.position.set(x,0,z);return g}
 /* v1305: 루멘 중심가 — 쉼터와 다른 새 지형. 십자 대로: 가운데 중앙 광장(금빛 화로) · 북쪽 대로 끝 성문+성채(창고) · 서쪽 시장 광장(약초꾼·환전상) · 동쪽 대장간 거리(대장장이) ·
    남쪽 분수 광장+남문 · 북서 정원(재단사, 연못) · 남동 과수원 · 북동 언덕 위 마법 탑(조율사) — 광장 둘레엔 집이 빙 둘러 서고, 바깥은 성벽 */
-const LUMP={hearth:[7.6,6.8],shop:[-33,-3],xchg:[-26,6.5],smith:[31,3],gear:[30,-28.5],heir:[-23.5,-24.5],stash:[0,-41]};
+const LUMP={hearth:[7.6,6.8],shop:[-33,-3],xchg:[-26,6.5],smith:[31,3],gear:[30,-28.5],heir:[-23.5,-24.5],stash:[-4.6,37.2]};
 const lumPlaster=[0xe8dcc0,0xdcc8b0,0xe4d0c8,0xcfd8d0].map(c=>SM({color:c,roughness:.95})),lumTimber=SM({color:0x4a3626,roughness:1}),lumRoofM=[0x566274,0x44608a,0x5b6779,0x4d5a70].map(c=>SM({color:c,roughness:.8})),lumWinM=new THREE.MeshBasicMaterial({color:0xffd98a}),lumWater=new THREE.MeshStandardMaterial({color:0x4a8ab8,roughness:.1,metalness:.2,transparent:true,opacity:.85});
 const lumAwn=[0x2f5fa8,0xb8483c,0xd8a838].map(c=>SM({color:c,roughness:.9}));
 function lumStall(x,z,yaw,ci){const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(2.6,.95,1.1),PM.wood,0,.48,0));for(const sx of [-1.2,1.2])for(const sz of [-.5,.5])g.add(mesh(new THREE.CylinderGeometry(.05,.05,2.5,5),PM.wood,sx,1.25,sz));
@@ -5358,7 +5361,7 @@ function lumHouses(){const L=TLY,NP=NPCS.filter(npcOn),cs=[],pl=[];let s=7341;co
   for(const [,x,z] of cs){const o=refOut(x,z),e=.3,gx=refOut(x+e,z)-refOut(x-e,z),gz=refOut(x,z+e)-refOut(x,z-e),gl=Math.hypot(gx,gz)||1,ux=-gx/gl,uz=-gz/gl,south=uz<-.4;
     const w=4.4+R()*2.4,d=3.9+R()*1.2,sd=(R()*1e6)|0,side=!south&&uz<.45,need=(south?4.3:side?2.6:1.25)+d/2;if(o<need)continue;
     const low=south&&o<need+4.5,h=low?2.9+R()*.4:south?Math.min(5.4,3.6+(o-need)*.25):side?4+R()*1.2:4.7+R()*1.9,rad=Math.hypot(w,d)*.44+.25;
-    if(Math.abs(x)<9.5&&(z>35||z<-39))continue;if(refHt(x,z)>.5||Math.hypot(x-L.hill.x,z-L.hill.z)<L.hill.r+1.5||Math.abs(z-L.canal.z)<L.canal.w+rad+.6)continue;if(Math.hypot(x+19,z+8.4)<rad+5.2)continue;if(lumWallD(x,z)>-rad-1.6)continue;
+    if(Math.abs(x)<9.5&&(z>35||z<-39))continue;if(refHt(x,z)>.5||Math.hypot(x-L.hill.x,z-L.hill.z)<L.hill.r+1.5||Math.abs(z-L.canal.z)<L.canal.w+rad+.6)continue;if(Math.hypot(x+19,z+8.4)<rad+5.2||lumVisD(x,z)<rad+1.2)continue;if(lumWallD(x,z)>-rad-1.6)continue;
     if(NP.some(q=>Math.hypot(q.x-x,q.z-z)<rad+2.2))continue;if(pl.some(q=>Math.hypot(q[0]-x,q[1]-z)<rad+q[2]))continue;if(pre.some(q=>Math.hypot(q.x-x,q.z-z)<rad+q.r))continue;
     const yaw=Math.atan2(ux,uz),cy=Math.cos(yaw),sy=Math.sin(yaw);let ok=true;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const lx=a*w/2,lz=b*d/2;if(refOut(x+lx*cy+lz*sy,z-lx*sy+lz*cy)<1.1){ok=false;break}}if(!ok)continue;
     pl.push([x,z,rad]);lumHouse(x,z,yaw,w,d,h,sd,low)}
@@ -5380,7 +5383,7 @@ function lumStrip(ax,az,bx,bz,wd,col,op){const len=Math.hypot(bx-ax,bz-az),m=new
 function lumGate(gx,gz,rot){lumTower(gx-6,gz,2.7,12.5,0,0);lumTower(gx+6,gz,2.7,12.5,0,0);const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(10,3.2,2.8),lumStone,0,8.9,0),mesh(new THREE.BoxGeometry(2.4,7.4,2.8),lumStone,-4.4,3.7,0),mesh(new THREE.BoxGeometry(2.4,7.4,2.8),lumStone,4.4,3.7,0),mesh(new THREE.BoxGeometry(10.4,.4,3.2),lumStoneD,0,10.6,0));
   const ar=mesh(new THREE.CylinderGeometry(3.2,3.2,2.8,18,1,false,0,Math.PI),lumStoneD,0,7.3,0);ar.rotation.set(Math.PI/2,0,Math.PI/2);ar.rotation.order='ZXY';g.add(ar);for(let i=-4;i<=4;i++)for(const sz of [-1.35,1.35])if(i%2===0)g.add(mesh(new THREE.BoxGeometry(.8,.8,.45),lumStone,i*1.1,11.2,sz));
   for(const sx of [-2.2,2.2]){const f=new THREE.Mesh(new THREE.PlaneGeometry(1.1,3),lumBanner[0]);f.position.set(sx*1.9,7.2,1.46);g.add(f);const f2=f.clone();f2.position.z=-1.46;g.add(f2)}
-  g.position.set(gx,0,gz);g.rotation.y=rot||0;scene.add(g);propMeshes.push(g);lumFlag(gx-3.4,gz+(rot?-4:4),0);lumFlag(gx+3.4,gz+(rot?-4:4),1)}
+  g.position.set(gx,0,gz);g.rotation.y=rot||0;scene.add(g);propMeshes.push(g);lumFlag(gx-4.5,gz+(rot?-4:4),0);lumFlag(gx+4.3,gz+(rot?-4:4),1)}
 /* 성벽 — 도시 전체를 두르는 둥근 사각형 한 바퀴(성문 자리는 비움) + 일정 간격 흉벽 탑 */
 function lumWalls(){lumGeo();const W=TLY.wall,cz=(W.z0+W.z1)/2,hz=(W.z1-W.z0)/2,hx=W.hx,r=W.r,pts=[],st=3.1,line=(ax,az,bx,bz)=>{const len=Math.hypot(bx-ax,bz-az),n=Math.round(len/st);for(let i=0;i<n;i++){const t=(i+.5)/n;pts.push([ax+(bx-ax)*t,az+(bz-az)*t,Math.atan2(-(bz-az),bx-ax)])}},arc=(cx,cz2,a0)=>{const n=Math.round(r*Math.PI/2/st);for(let i=0;i<n;i++){const a=a0+(i+.5)/n*Math.PI/2;pts.push([cx+Math.cos(a)*r,cz2+Math.sin(a)*r,-a-Math.PI/2])}};
   line(-(hx-r),W.z0,hx-r,W.z0);arc(hx-r,W.z0+r,-Math.PI/2);line(hx,W.z0+r,hx,W.z1-r);arc(hx-r,W.z1-r,0);line(hx-r,W.z1,-(hx-r),W.z1);arc(-(hx-r),W.z1-r,Math.PI/2);line(-hx,W.z1-r,-hx,W.z0+r);arc(-(hx-r),W.z0+r,Math.PI);
@@ -5420,10 +5423,12 @@ function buildLumen(){clearProps();lumGeo();propTheme='lumen';mapKind='town';tow
     const wr=new THREE.Group();wr.add(mesh(new THREE.BoxGeometry(2.4,.1,.3),PM.wood,0,1.5,0),mesh(new THREE.BoxGeometry(2.4,.1,.3),PM.wood,0,.4,0));for(const sx of [-1.1,1.1])wr.add(mesh(new THREE.BoxGeometry(.1,1.8,.1),PM.wood,sx,.9,0));for(let i=0;i<4;i++){const b=mesh(new THREE.BoxGeometry(.07,1.1,.03),PM.iron,-.8+i*.55,1,.15);b.rotation.z=i%2?.12:-.12;wr.add(b)}refAdd(wr,27.6,-5.8,-.5,.8);
     for(const [x,z] of [[36.4,3.4],[26,-1.8]]){const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(.8,.7,.8),PM.wood,0,.35,0));refAdd(g,x,z,rand(0,3),.6)}}
   /* 운하 · 다리 · 강변길, 남문 광장(우물 · 꽃밭) */
-  lumCanal();lumWell(0,34.4);for(const [x,z] of [[-4.6,37.2],[4.6,37.2],[-5,31],[5,31]])lumBed(x,z,1);for(const x of [-24,-12,12,24])lumBench(x,15.4,0);for(const [x,z] of [[-21,27.4],[-9.5,27],[10,27.2],[16,28.6],[22,27],[-15,29.4],[27.5,29]])lumTree(x,z,rand(1,1.4));lumChapel(-18.6,-8.4);
+  lumCanal();lumWell(4.8,37);for(const [x,z] of [[-5.4,31],[5.4,31]])lumBed(x,z,1);for(const [x,z] of [[-7,38.2],[-6.8,35.8],[-2.6,38.8]]){const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(.8,.7,.8),PM.wood,0,.35,0),mesh(new THREE.BoxGeometry(.6,.5,.6),PM.wood,.1,.95,.1));refAdd(g,x,z,rand(0,3),.7)}addProp(-2.2,32,'brazier');addProp(2.2,32,'brazier');for(const x of [-24,-12,12,24])lumBench(x,15.4,0);for(const [x,z] of [[-21,27.4],[-9.5,27],[10,27.2],[16,28.6],[22,27],[-15,29.4],[27.5,29]])lumTree(x,z,rand(1,1.4));lumChapel(-18.6,-8.4);
   lumGate(0,41.4,0);
   /* 북쪽: 성문 · 창고 · 성채 */
-  lumGate(0,-46.6,Math.PI);addProp(-4.4,-36,'brazier');addProp(4.4,-36,'brazier');for(const [x,z] of [[-2.6,-39.8],[2.6,-40],[3.4,-38.6]]){const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(.8,.7,.8),PM.wood,0,.35,0),mesh(new THREE.BoxGeometry(.6,.5,.6),PM.wood,.1,.95,.1));refAdd(g,x,z,rand(0,3),.7)}lumKeep();
+  lumGate(0,-46.6,Math.PI);addProp(-4.4,-36,'brazier');addProp(4.4,-36,'brazier');for(const [x,z] of [[-4.8,-41.2],[4.8,-41.2]])lumBed(x,z,.9);lumKeep();
+  /* 성문 너머로 이어지는 길(보이기만 하고 들어갈 수는 없음) — 길 가장자리 띠 · 가로등 · 깃발 */
+  for(const [ax,az,bx,bz,r] of L.vis){const len=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/len,nz=(bx-ax)/len;for(const sd of [-1,1])lumStrip(ax+nx*sd*(r-1.1),az+nz*sd*(r-1.1),bx+nx*sd*(r-1.1),bz+nz*sd*(r-1.1),.34,0xf4ead2,.36);for(let t=8;t<len-1;t+=6)for(const sd of [-1,1]){const x=ax+(bx-ax)*t/len+nx*sd*(r+.4),z=az+(bz-az)*t/len+nz*sd*(r+.4);if(t>len-8&&az<0)lumFlag(x,z,0);else lumLamp(x,z)}}
   /* 북서 정원 — 연못 · 꽃밭 · 나무 · 재단사 */
   lumPond(-19,-20.4,2.8);for(const [x,z,r] of [[-23.4,-20,.9],[-15.6,-24,.9],[-18,-26,.8]])lumBed(x,z,r);for(const [x,z] of [[-25,-18.6],[-14.6,-19],[-16,-26.4],[-24.6,-27],[-12.8,-23.4]])lumTree(x,z,rand(1.1,1.5));
   {const cl=new THREE.Group();for(const sx of [-1.6,1.6])cl.add(mesh(new THREE.CylinderGeometry(.05,.05,2.2,6),PM.wood,sx,1.1,0));cl.add(mesh(new THREE.BoxGeometry(3.2,.03,.03),PM.wood,0,2.1,0));for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.PlaneGeometry(.55,rand(.8,1.2)),refMat.cloth[i]);c.position.set(-1.1+i*.72,1.55,0);c.rotation.y=rand(-.2,.2);cl.add(c)}refAdd(cl,-26.6,-23,.3,0)}
@@ -5441,7 +5446,7 @@ function buildLumen(){clearProps();lumGeo();propTheme='lumen';mapKind='town';tow
   lumStall(11,-4.2,-1.25,1);lumStall(-11,-4.2,1.25,2);for(const [x,z,c] of [[-4.8,-11.6,0],[4.8,-11.6,1],[-4.8,11.6,1],[4.8,11.6,0],[-11.8,4.4,2],[11.8,4.4,2]])lumFlag(x,z,c);
   for(const z of [-18,-26])for(const sx of [-1,1])lumFlag(sx*4.4,z,z<-20?0:1);for(const z of [27])for(const sx of [-1,1])lumFlag(sx*4.4,z,2);
   /* 집 · 성벽 · 성 밖 나무 */
-  lumHouses();lumWalls();{let n=0;for(let it=0;it<600&&n<34;it++){const x=rand(-70,70),z=rand(-62,66),dw=lumWallD(x,z);if(dw<4||dw>16||(Math.abs(x)<10&&z>40)||z<-58)continue;lumTree(x,z,rand(1.2,1.9));n++}}
+  lumHouses();lumWalls();{let n=0;for(let it=0;it<600&&n<34;it++){const x=rand(-70,70),z=rand(-62,66),dw=lumWallD(x,z);if(dw<4||dw>16||lumVisD(x,z)<3.5||z<-58)continue;lumTree(x,z,rand(1.2,1.9));n++}}
   LMB.flush();
   for(const n of NPCS){if(!npcOn(n))continue;const m=npcMesh(n);n.m=m;m.position.y=groundH(n.x,n.z);scene.add(m);propMeshes.push(m);colliders.push(n.id==='stash'&&NS()?{x:n.x,z:n.z,r:1.2}:n.id==='hearth'?{x:n.x,z:n.z,r:1.45}:{x:n.x,z:n.z,r:.6})}
   if(refH){refH.lv=refLv()}
@@ -10732,7 +10737,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1316';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1317';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
