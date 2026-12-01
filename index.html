@@ -2862,7 +2862,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x0f1014);
 scene.fog=new THREE.Fog(0x0f1014,20,48);
-const camera=new THREE.PerspectiveCamera(45,1,.1,120);
+const camera=new THREE.PerspectiveCamera(45,1,.1,170);
 const CAM_OFF=new THREE.Vector3(0,17,12);
 /* v134: 카메라 확대·축소 (설정) — +30% 확대(거리 0.7배) ~ −30% 축소(거리 1.3배) */
 /* v729: 효과음(SFX) — sfx/*.mp3 · 웹 오디오. 첫 터치에서 잠금 해제(iOS) 후 전부 미리 불러옴(약 340KB) */
@@ -2932,7 +2932,7 @@ const CZ_MIN=-15,CZ_MAX=45;let CAM_Z=0,CAM_LOCK=false;try{const v=localStorage.g
 const CZE=()=>(typeof S!=='undefined'&&S&&S.demo)?0:CAM_Z;/* v963: 주력 스킬 시연(캐릭터 만들기)은 저장된 확대·축소와 상관없이 항상 기본 시점 */
 const camT01=()=>CZE()>0?CZE()/CZ_MAX:0;
 const camK=()=>CZE()<=0?1.15-CZE()/100:1.15-.6*camT01();
-const camFK=()=>Math.max(1.15,camK());/* 안개는 기본 거리보다 가까워지지 않게 — 낮은 시점에서 먼 곳이 뿌옇게 막히지 않도록 */
+const camFK=()=>Math.max(1.15,camK())*(inTown&&propTheme==='lumen'?2.2:1);/* v1316: 루멘 중심가는 맑은 낮이라 안개를 멀리(북쪽 성채·성문이 하얗게 비쳐 보이던 문제) *//* 안개는 기본 거리보다 가까워지지 않게 — 낮은 시점에서 먼 곳이 뿌옇게 막히지 않도록 */
 const CAM_A0=Math.atan2(17,12),CAM_A1=.36;const camA=()=>{const t=camT01();return CAM_A0-(CAM_A0-CAM_A1)*Math.pow(t,1.15)};
 function camSet(z,save=true){if(S&&S.demo)return false;z=Math.max(CZ_MIN,Math.min(CZ_MAX,z));if(z===CAM_Z)return false;CAM_Z=z;if(save)try{localStorage.setItem('camZ3',String(Math.round(CAM_Z)))}catch(_){}try{resize();frameCam(1)}catch(_){}return true}
 /* 조명: 낮은 환경광 + 그림자를 드리우는 달빛 + 영웅의 횃불 + 가까운 화로 불빛(풀) + 스킬 섬광 */
@@ -10732,7 +10732,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1315';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1316';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13454,7 +13454,7 @@ function drgCam(dt){const C=DGCAM;
   if(b){const A=b.air;w=A.st==='roar'?(b.perch?(A.tk===2?1-Math.min(1,A.cr/C.ret):1):1-Math.min(1,A.t/C.ret)):1;w=w*w*(3-2*w)}/* v870: 아쉬카르는 첫 대면 대사가 끝난 뒤에 돌아감 */
   else if((kn=enemies.find(e=>e.duel&&!e.maw&&e.hp>0&&e.M&&e.M.sk&&e.introT!==undefined))){/* v551: 검귀 카이렌 — 등장하는 동안은 검귀만 정면에서 잡고, 칼을 다 뽑으면 캐릭터 등 뒤로 물러났다가 쿼터뷰로 */const E=BKC.introT/BKC.introK,K=C.kn,k=(kn.introT-(E+K.q0))/(K.q1-K.q0);if(k<1){b=kn;w=1-Math.max(0,k);w=w*w*(3-2*w)}}
   if(!b&&(mw=enemies.find(e=>e.maw&&e.hp>0&&e.introT!==undefined))){/* v575: 심연의 아귀 — 구멍을 내려다보다가, 솟구치면 물러나며 올려다보고 쿼터뷰로 */const k=(mw.introT-(MWI.up+MWI.roar*.55))/MWI.ret;if(k<1){b=mw;w=1-Math.max(0,k);w=w*w*(3-2*w)}else mw=null}
-  if(w!==dgCamW){dgCamW=w;scene.fog.near=20*camFK()*(1+w*C.fog);scene.fog.far=48*camFK()*(1+w*C.fog)}
+  if(w!==dgCamW||DGCAM.fk!==camFK()){dgCamW=w;DGCAM.fk=camFK();scene.fog.near=20*camFK()*(1+w*C.fog);scene.fog.far=48*camFK()*(1+w*C.fog)}
   if(w<=0){DGCAM.lk=0;if(DGCAM.f0){camera.fov=DGCAM.f0;DGCAM.f0=0;camera.updateProjectionMatrix()}return}
   let dx=P.pos.x-FB_POS.x,dz=P.pos.z-FB_POS.z;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;
   _dcP.set(P.pos.x+dx*C.back-dz*C.side,C.up,P.pos.z+dz*C.back+dx*C.side);
