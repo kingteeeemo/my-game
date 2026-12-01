@@ -9441,26 +9441,55 @@ function purgeDraw(on,r,dt){if(!on){if(pgG)pgG.visible=false;if(pgSeal)pgSeal.vi
 const pgCup=()=>cuOn('priest1')||cuOn('priest2')/* 맥동 성배 2종 — 효과 동일, 폭발 모양만 다름 */,PGS=[],PGF=[],PGX=[];let pgSigG=null,pgFeG=null;
 function pgSegGeo(segs,w){const p=[],idx=[];for(const [x1,z1,x2,z2] of segs){const dx=x2-x1,dz=z2-z1,l=Math.hypot(dx,dz)||1,nx=-dz/l*w/2,nz=dx/l*w/2,i=p.length/3;p.push(x1+nx,0,z1+nz,x1-nx,0,z1-nz,x2-nx,0,z2-nz,x2+nx,0,z2+nz);idx.push(i,i+1,i+2,i,i+2,i+3)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(idx);return g}
-function pgSigBuild(){const S6=[[],[],[],[],[],[]],add=(x1,z1,x2,z2)=>{const a=(Math.atan2((z1+z2)/2,(x1+x2)/2)+6.2832)%6.2832;S6[Math.floor(a/1.0472)%6].push([x1,z1,x2,z2])},
-    circ=(R,n)=>{for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832;add(Math.cos(a)*R,Math.sin(a)*R,Math.cos(b)*R,Math.sin(b)*R)}};
-  circ(1,72);circ(.9,64);circ(.5,40);circ(.2,20);
-  for(let t=0;t<2;t++)for(let i=0;i<3;i++){const a=t*1.0472+i*2.0944+1.5708,b=a+2.0944;add(Math.cos(a)*.9,Math.sin(a)*.9,Math.cos(b)*.9,Math.sin(b)*.9)}
-  for(let i=0;i<36;i++){const a=i/36*6.2832+.05,l=i%3===0?.08:.04;add(Math.cos(a)*(.9+.005),Math.sin(a)*(.9+.005),Math.cos(a)*(.9+l),Math.sin(a)*(.9+l))}
-  for(let i=0;i<12;i++){const a=i/12*6.2832,c=Math.cos(a),s=Math.sin(a);add(c*.53,s*.53,c*.86,s*.86)}
-  for(let i=0;i<6;i++){const a=i*1.0472+1.5708,cx=Math.cos(a)*.9,cz=Math.sin(a)*.9;for(let k=0;k<12;k++){const p=k/12*6.2832,q=(k+1)/12*6.2832;add(cx+Math.cos(p)*.075,cz+Math.sin(p)*.075,cx+Math.cos(q)*.075,cz+Math.sin(q)*.075)}}
-  pgSigG=S6.map(sg=>pgSegGeo(sg,.022))}
+/* v1375: 성문 마법진(사실적·복잡) — 바깥 이중 고리·눈금, 룬 글자 띠 24자, 겹친 육망성 2개(12각 별), 꼭짓점 원 6개, 안쪽 육각형·룬 띠 12자, 가운데 문양.
+   선은 심(금색)+번짐(주황 가산) 두 겹. 12방향×3층 = 36조각으로 나눠 두었다가 깨질 때 조각마다 따로 날아감 */
+function pgSigBuild(){let sd=7;const rnd1=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  const segs=[],add=(x1,z1,x2,z2,w)=>segs.push([x1,z1,x2,z2,w||.012]);
+  const circ=(R,n,w)=>{for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832;add(Math.cos(a)*R,Math.sin(a)*R,Math.cos(b)*R,Math.sin(b)*R,w)}};
+  const pol=(cx,cz,ang,u,v)=>{const ca=Math.cos(ang),sa=Math.sin(ang);return [cx+(-sa)*u+ca*v,cz+ca*u+sa*v]};
+  const glyph=(R,ang,sz)=>{const cx=Math.cos(ang)*R,cz=Math.sin(ang)*R,T=[[0,-.5,0,.5],[-.35,-.5,.35,.5],[.35,-.5,-.35,.5],[-.35,0,.35,0],[-.35,.5,.35,.5],[-.35,-.5,.35,-.5],[0,0,.35,.5],[0,0,-.35,-.5],[-.35,-.5,-.35,.5],[.35,-.5,.35,.5]];
+    const n=2+Math.floor(rnd1()*3);for(let k=0;k<n;k++){const t=T[Math.floor(rnd1()*T.length)],p=pol(cx,cz,ang,t[0]*sz,t[1]*sz),q=pol(cx,cz,ang,t[2]*sz,t[3]*sz);add(p[0],p[1],q[0],q[1],.008)}
+    if(rnd1()<.35){const p=pol(cx,cz,ang,0,.5*sz);for(let k=0;k<8;k++){const a1=k/8*6.2832,a2=(k+1)/8*6.2832,r0=sz*.16;add(p[0]+Math.cos(a1)*r0,p[1]+Math.sin(a1)*r0,p[0]+Math.cos(a2)*r0,p[1]+Math.sin(a2)*r0,.006)}}};
+  circ(1,120,.03);circ(.965,120,.01);circ(.9,112,.012);circ(.76,104,.012);circ(.74,104,.008);circ(.43,72,.012);circ(.36,64,.008);circ(.3,60,.01);circ(.18,40,.012);circ(.08,24,.01);
+  for(let i=0;i<96;i++){const a=i/96*6.2832,l=i%8===0?.045:i%2===0?.025:.014;add(Math.cos(a)*.965,Math.sin(a)*.965,Math.cos(a)*(.965-l),Math.sin(a)*(.965-l),.006)}
+  for(let i=0;i<24;i++)glyph(.83,i/24*6.2832+.13,.075);
+  for(let i=0;i<12;i++)glyph(.33,i/12*6.2832+.26,.045);
+  for(const off of [0,.5236])for(let t=0;t<2;t++)for(let i=0;i<3;i++){const a=off+t*1.0472+i*2.0944+1.5708,b=a+2.0944;add(Math.cos(a)*.74,Math.sin(a)*.74,Math.cos(b)*.74,Math.sin(b)*.74,off?.008:.016)}
+  for(let i=0;i<6;i++){const a=i*1.0472+1.5708,b=a+1.0472;add(Math.cos(a)*.43,Math.sin(a)*.43,Math.cos(b)*.43,Math.sin(b)*.43,.01)}
+  for(let i=0;i<6;i++){const a=i*1.0472+1.5708,cx=Math.cos(a)*.74,cz=Math.sin(a)*.74;for(const rr of [.075,.05])for(let k=0;k<16;k++){const p=k/16*6.2832,q=(k+1)/16*6.2832;add(cx+Math.cos(p)*rr,cz+Math.sin(p)*rr,cx+Math.cos(q)*rr,cz+Math.sin(q)*rr,rr>.06?.01:.006)}
+    add(cx-.03,cz,cx+.03,cz,.006);add(cx,cz-.03,cx,cz+.03,.006)}
+  for(let i=0;i<12;i++){const a=i/12*6.2832,c=Math.cos(a),sn=Math.sin(a);add(c*.18,sn*.18,c*(i%2?.26:.3),sn*(i%2?.26:.3),.008)}
+  for(let i=0;i<3;i++){const a=i*2.0944+1.5708,b=a+2.0944;add(Math.cos(a)*.16,Math.sin(a)*.16,Math.cos(b)*.16,Math.sin(b)*.16,.008)}
+  const cells=[];for(let i=0;i<36;i++)cells.push([]);
+  for(const g of segs){const mx=(g[0]+g[2])/2,mz=(g[1]+g[3])/2,ra=Math.hypot(mx,mz),an=(Math.atan2(mz,mx)+6.2832)%6.2832,band=ra<.4?0:ra<.8?1:2;cells[band*12+Math.floor(an/.5236)%12].push(g)}
+  pgSigG=cells.filter(c=>c.length).map(c=>{let sx=0,sz=0;for(const g of c){sx+=g[0]+g[2];sz+=g[1]+g[3]}sx/=c.length*2;sz/=c.length*2;const sh=c.map(g=>[g[0]-sx,g[1]-sz,g[2]-sx,g[3]-sz,g[4]]);
+    const mk=k=>{const p=[],idx=[];for(const [x1,z1,x2,z2,w0] of sh){const w=w0*k,dx=x2-x1,dz=z2-z1,l=Math.hypot(dx,dz)||1,nx=-dz/l*w/2,nz=dx/l*w/2,i=p.length/3;p.push(x1+nx,0,z1+nz,x1-nx,0,z1-nz,x2-nx,0,z2-nz,x2+nx,0,z2+nz);idx.push(i,i+1,i+2,i,i+2,i+3)}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setIndex(idx);return G};
+    return {core:mk(1),glow:mk(5),cx:sx,cz:sz,band:Math.hypot(sx,sz)<.4?0:Math.hypot(sx,sz)<.8?1:2}})}
+let pgDomeG=null,pgDomeM=null;const PGW=[];
+function pgDome(x,z,r,dl,op){if(!pgDomeG){pgDomeG=new THREE.SphereGeometry(1,48,16,0,6.2832,0,Math.PI/2);pgDomeM=new THREE.ShaderMaterial({uniforms:{op:{value:1},c:{value:new THREE.Color(0xffc060)}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+    vertexShader:'varying vec3 vN,vV;varying float vY;void main(){vY=position.y;vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:'uniform float op;uniform vec3 c;varying vec3 vN,vV;varying float vY;void main(){float f=1.-abs(dot(normalize(vN),normalize(vV)));float rim=pow(f,3.)*1.4+.05;float base=smoothstep(.0,.25,1.-vY)*.6+.4;gl_FragColor=vec4(c*rim*base*op,rim*op);}'})}
+  const m=new THREE.Mesh(pgDomeG,pgDomeM.clone());m.position.set(x,.02,z);m.scale.set(.2,.15,.2);m.visible=false;scene.add(m);PGW.push({m,t:-(dl||0),r,op:op||1})}
 function pgFeBuild(){const s=new THREE.Shape();s.moveTo(0,-.5);s.quadraticCurveTo(.2,-.15,.13,.3);s.quadraticCurveTo(.06,.5,0,.55);s.quadraticCurveTo(-.09,.35,-.14,.1);s.quadraticCurveTo(-.17,-.2,0,-.5);pgFeG=new THREE.ShapeGeometry(s,6)}
-function pgSigil(x,z,r){if(!pgSigG)pgSigBuild();const g=new THREE.Group();g.position.set(x,.06,z);const ms=[];
-  for(let i=0;i<6;i++){const m=new THREE.Mesh(pgSigG[i],new THREE.MeshBasicMaterial({color:i%2?0xe8b24a:0xf0c860,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));g.add(m);ms.push(m)}
-  g.scale.setScalar(r*.6);g.rotation.y=Math.random()*6.28;scene.add(g);PGS.push({g,ms,r,t:0,v:ms.map((_,i)=>{const a=-(i+.5)*1.0472;return [Math.cos(a),Math.sin(a),rnd(-2.5,2.5)]})})}
+function pgSigil(x,z,r){if(!pgSigG)pgSigBuild();const g=new THREE.Group();g.position.set(x,.06,z);g.rotation.y=Math.random()*6.28;const cs=[];
+  for(const c of pgSigG){const gl=new THREE.Mesh(c.glow,new THREE.MeshBasicMaterial({color:0xff9030,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide})),co=new THREE.Mesh(c.core,new THREE.MeshBasicMaterial({color:0xffe09a,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+    const h=new THREE.Group();h.position.set(c.cx,0,c.cz);gl.position.y=-.002;h.add(gl,co);g.add(h);const d=Math.hypot(c.cx,c.cz)||1;
+    cs.push({h,gl,co,band:c.band,dl:(2-c.band)*.05+Math.random()*.03,v:[c.cx/d*rnd(1.2,2.4),rnd(1.4,3),c.cz/d*rnd(1.2,2.4)],w:[rnd(-9,9),rnd(-6,6),rnd(-9,9)]})}
+  g.scale.setScalar(r*.92);scene.add(g);PGS.push({g,cs,r,t:0,sh:false})}
 function pgFeather(x,z){if(!pgFeG)pgFeBuild();for(let i=0;i<28;i++){const m=new THREE.Mesh(pgFeG,new THREE.MeshBasicMaterial({color:i%3?0xfff6e0:0xf2c862,transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide}));
     const a=Math.random()*6.283,sp=rnd(5,10),sc=rnd(1.1,1.7);m.position.set(x,rnd(.8,1.6),z);m.scale.setScalar(sc);m.rotation.set(Math.random()*6.28,Math.random()*6.28,Math.random()*6.28);scene.add(m);
     PGF.push({m,t:0,life:rnd(1,1.5),v:[Math.cos(a)*sp,rnd(3,7),Math.sin(a)*sp],w:[rnd(-6,6),rnd(-8,8),rnd(-6,6)],ph:Math.random()*6.28})}}
 function pgFxTick(dt){
-  for(let i=PGS.length-1;i>=0;i--){const o=PGS[i];o.t+=dt;const t=o.t,S=o.r;
-    if(t<.18){const k=t/.18,e=1-Math.pow(1-k,3);o.g.scale.setScalar(S*(.6+.45*e));o.g.rotation.y+=dt*6*(1-k);for(const m of o.ms)m.material.opacity=.95*e}
-    else if(t<.32){o.g.scale.setScalar(S*1.05);for(const m of o.ms)m.material.opacity=.95}
-    else{const k=Math.min(1,(t-.32)/.45);o.ms.forEach((m,j)=>{const v=o.v[j];m.position.set(v[0]*k*.6,k*k*-.2+k*.5,v[1]*k*.6);m.rotation.set(v[2]*k*.4,v[2]*k,0);m.material.opacity=.95*(1-k)});if(k>=1){scene.remove(o.g);o.ms.forEach(m=>m.material.dispose());PGS.splice(i,1)}}}
+  for(let i=PGS.length-1;i>=0;i--){const o=PGS[i];o.t+=dt;const t=o.t,R=o.r;
+    if(t<.4){const k=Math.min(1,t/.24),e=1-Math.pow(1-k,3);o.g.scale.setScalar(R*(.92+.08*e));o.g.rotation.y+=dt*3*(1-k);const ch=t>.24?.5+.5*Math.sin((t-.24)*60):0;
+      for(const c of o.cs){const q=Math.max(0,Math.min(1,(t-c.dl)/.1));c.co.material.opacity=.95*q;c.gl.material.opacity=(.22+.25*ch)*q}}
+    else{if(!o.sh){o.sh=true;const X=o.g.position.x,Z=o.g.position.z;pgDome(X,Z,R*1.45,0,1);pgDome(X,Z,R*1.1,.07,.55);shake=Math.max(shake,.12);hitStop=Math.max(hitStop,.04);
+        for(const c of o.cs){const wp=c.h.getWorldPosition(new THREE.Vector3());for(let k=0;k<3;k++)emit(PADD,{x:wp.x,y:.15,z:wp.z,vx:c.v[0]*R*rnd(.8,1.6),vy:rnd(1,4),vz:c.v[2]*R*rnd(.8,1.6),life:rnd(.3,.55),s0:rnd(.05,.09),s1:.015,c0:0xffe0a0,c1:0xa04008,a:.9,drag:.88,grav:-10})}}
+      const k=Math.min(1,(t-.4)/.55),u=t-.4;
+      for(const c of o.cs){const v=c.v,h=c.h;h.position.x+=v[0]*dt*1.6;h.position.z+=v[2]*dt*1.6;v[1]-=9*dt;h.position.y=Math.max(0,h.position.y+v[1]*dt*.5);h.rotation.x+=c.w[0]*dt;h.rotation.y+=c.w[1]*dt;h.rotation.z+=c.w[2]*dt;
+        c.co.material.opacity=.95*(1-k)*(1-k*.4);c.gl.material.opacity=.45*Math.max(0,1-u/.18)}
+      if(k>=1){scene.remove(o.g);for(const c of o.cs){c.co.material.dispose();c.gl.material.dispose()}PGS.splice(i,1)}}}
+  for(let i=PGW.length-1;i>=0;i--){const w=PGW[i];w.t+=dt;if(w.t<0)continue;w.m.visible=true;const k=Math.min(1,w.t/.5),e=1-Math.pow(1-k,2.6);w.m.scale.set(.2+w.r*e,(.15+w.r*e)*.62,.2+w.r*e);w.m.material.uniforms.op.value=w.op*Math.pow(1-k,1.6);if(k>=1){scene.remove(w.m);w.m.material.dispose();PGW.splice(i,1)}}
   for(let i=PGF.length-1;i>=0;i--){const f=PGF[i];f.t+=dt;const m=f.m,v=f.v,dr=Math.pow(.12,dt);v[0]*=dr;v[2]*=dr;v[1]=v[1]*Math.pow(.3,dt)-3.2*dt;
     m.position.x+=v[0]*dt+Math.sin(f.t*7+f.ph)*dt*.8;m.position.y=Math.max(.05,m.position.y+v[1]*dt);m.position.z+=v[2]*dt;m.rotation.x+=f.w[0]*dt;m.rotation.y+=f.w[1]*dt;m.rotation.z+=f.w[2]*dt;const dw=Math.pow(.4,dt);f.w[0]*=dw;f.w[2]*=dw;
     const k=f.t/f.life;m.material.opacity=.95*(k<.65?1:1-(k-.65)/.35);if(k>=1){scene.remove(m);m.material.dispose();PGF.splice(i,1)}}}
@@ -9492,12 +9521,7 @@ function pgBoomAt(x,z,s,dk){try{chBall(x,z,.25*s,1.7*s,.85,!dk)}catch(_){}
   for(let i=0;i<22;i++){const th=Math.random()*6.283,ph=rnd(.1,1.2),v=rnd(5,11)*s;emit(PADD,{x,y:1,z,vx:Math.cos(th)*Math.cos(ph)*v,vy:Math.sin(ph)*v,vz:Math.sin(th)*Math.cos(ph)*v,life:rnd(.4,.8),s0:rnd(.05,.09),s1:.015,c0:SP[0],c1:SP[1],a:.95,drag:.9,grav:-16})}
   for(let i=0;i<9;i++){const a=i/9*6.283+rnd(-.2,.2);emit(PNRM,{x:x+Math.cos(a)*.4,y:.25,z:z+Math.sin(a)*.4,vx:Math.cos(a)*rnd(5,8)*s,vy:rnd(.1,.5),vz:Math.sin(a)*rnd(5,8)*s,life:rnd(.5,.8),s0:.6*s,s1:1.8*s,c0:dk?0x2a2030:0x6a5a48,c1:0x1c1a18,a:.4,drag:3.5,tex:2})}
   for(let i=0;i<6;i++)emit(PADD,{x:x+rnd(-.6,.6)*s,y:rnd(.4,1.2),z:z+rnd(-.6,.6)*s,vx:rnd(-.3,.3),vy:rnd(.6,1.4),vz:rnd(-.3,.3),life:rnd(1,1.6),s0:rnd(.05,.08),s1:.01,c0:SP[0],c1:SP[1],a:.8,drag:.97})}
-function pgPulseFx(r){const x=P.pos.x,z=P.pos.z,dk=cuOn('priest2');try{SFX.p('cboom',{v:.8})}catch(_){}
-  shake=Math.max(shake,.1);hitStop=Math.max(hitStop,.03);
-  const T=enemies.filter(e=>e.hp>0&&!e.air&&Math.hypot(e.pos.x-x,e.pos.z-z)<=r+e.r*.5).sort((a,b)=>Math.hypot(a.pos.x-x,a.pos.z-z)-Math.hypot(b.pos.x-x,b.pos.z-z)).slice(0,7).map(e=>[e.pos.x,e.pos.z,Math.max(.8,Math.min(1.6,(e.r||.55)/.55))]);
-  if(!T.length)for(let i=0;i<3;i++){const a=Math.random()*6.283,d=r*rnd(.45,.8);T.push([x+Math.cos(a)*d,z+Math.sin(a)*d,1])}
-  T.forEach((p,i)=>i?later(i*.035,()=>pgBoomAt(p[0],p[1],p[2],dk)):pgBoomAt(p[0],p[1],p[2],dk));
-  for(let i=0;i<16;i++){const a=i/16*6.283;emit(PNRM,{x:x+Math.cos(a)*.6,y:.2,z:z+Math.sin(a)*.6,vx:Math.cos(a)*r*1.6,vy:rnd(.1,.4),vz:Math.sin(a)*r*1.6,life:rnd(.5,.7),s0:.7,s1:2,c0:dk?0x2a2030:0x6a5a48,c1:0x1c1a18,a:.3,drag:3,tex:2})}}
+function pgPulseFx(r){const x=P.pos.x,z=P.pos.z;try{SFX.p('pnova',{v:.7})}catch(_){}pgSigil(x,z,r)}/* v1375: 금색 성문 마법진이 그려졌다가 산산조각 + 반구 파동 */
 function purgeNova(r,iv){if(!pgNova)pgBuild();const q=Math.max(.35,Math.min(1,(iv||2)/1.5));/* v985: 파동 소리 삭제 */const N=pgNova;N.t=0;N.r=r;N.x=P.pos.x;N.z=P.pos.z;N.dur=Math.min(.6,(iv||2)*.95);/* v956: 파동이 잦을수록 이펙트를 짧고 가볍게 */
   flash({x:P.pos.x,z:P.pos.z},0xffe0a0,q>.6?1.4:.9);
   for(let i=0;i<60*q;i++){const a=Math.random()*6.28,v=rnd(r*1.2,r*2.2);emit(PADD,{x:P.pos.x+Math.cos(a)*.6,y:rnd(.2,1.2),z:P.pos.z+Math.sin(a)*.6,vx:Math.cos(a)*v,vy:rnd(.3,2.5),vz:Math.sin(a)*v,life:rnd(.35,.6),s0:rnd(.1,.22),s1:.02,c0:0xffffff,c1:0xffb040,a:.95,drag:.9})}
@@ -9512,8 +9536,8 @@ function nsPurgeTick(dt){const id=S&&S.cls?C().skills[0]:null;if(!id||!SK[id]||S
   pgPrev=held;if(inTown||P.hp<=0||knAppr)P.purgeOn=false;
   if(P.purgeOn&&!pgWasOn&&P.inv>0&&P.inv<=5)P.inv=0;pgWasOn=!!P.purgeOn;/* v1274: 정화의 빛을 켜는 순간 무적(맵 입장·재개 직후 등) 해제 — 무적인 채로 오라로 몬스터를 태우지 못하게. 로딩·연출의 큰 값(99)은 건드리지 않음 */
   const b1=$('bS1');if(b1)b1.classList.toggle('auraon',!!P.purgeOn&&!S.autoSkSet);
-  if(!P.purgeOn||paused()){purgeDraw(P.purgeOn&&!inTown,st.r,0);if((PGS.length||PGF.length)&&!paused())pgFxTick(dt);if(PGX.length&&!paused())pgXTick(dt);return true}
-  purgeDraw(true,st.r,dt);if(PGS.length||PGF.length)pgFxTick(dt);if(PGX.length)pgXTick(dt);P.pgT=Math.max(-.05,(P.pgT||0)-dt);P.pgNv=(P.pgNv||0)-dt;
+  if(!P.purgeOn||paused()){purgeDraw(P.purgeOn&&!inTown,st.r,0);if((PGS.length||PGF.length||PGW.length)&&!paused())pgFxTick(dt);if(PGX.length&&!paused())pgXTick(dt);return true}
+  purgeDraw(true,st.r,dt);if(PGS.length||PGF.length||PGW.length)pgFxTick(dt);if(PGX.length)pgXTick(dt);P.pgT=Math.max(-.05,(P.pgT||0)-dt);P.pgNv=(P.pgNv||0)-dt;
   const h=1-hasteP()*gl(id,'haste');
   if(!(S.test&&S.testMp)){/* v949: 켜 둔 동안 시간에 따라 마나 소모 — 회전 베기와 같은 초당 소모(mpCost ÷ 타격 간격) */const use=mpCost(id)/Math.max(.2,st.cd)*dt;/* v978: 다른 직업과 같게 — 1회 마나 ÷ 쿨타임 (전에는 회전 베기 타격 간격으로 나눠 약 1.4배 빨랐음) */
     if(P.mp<use){toast('마나가 부족합니다','정화의 빛가 꺼졌습니다');P.purgeOn=false;purgeDraw(false);return true}P.mp-=use}
@@ -10988,7 +11012,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1376';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1377';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -12109,11 +12133,11 @@ function etcPop(){const e=etcSel!=null?etcList()[etcSel]:null;if(!e){etcSel=null
   return `<div class="iv2dim"><div class="iv2pop"><button class="pclose" id="iPopX" aria-label="닫기">✕</button><span class="pico etcpic" style="--rc:${e.c}">${pic}</span><div class="ivcmp one"><div class="ivc ns3 sel" style="--tc:${e.c}"><span class="k">${sub}</span><b class="ivn" style="color:${e.c}">${e.n}</b><span class="ivs">${e.xp?'':'기타 아이템'}</span>${rows}</div></div>${act}</div></div>`}
 /* v936: 고유 장비 칸 — 테스트 캐릭터는 목록에서 골라 장착·해제, 일반 캐릭터는 장착한 고유 장비 정보만 */
 /* v1265: 직업 고유 아이템 칸 — 직업마다 하나씩, 장착하면 그 직업만 효과 (S.cu). 무사: 삼연매화 검집 = 검기가 3연속, 한 번 피해 1/3 (총 피해는 같음) */
-const CUQ={priest2:{cls:'priest',n:'일식의 성배',ic:'u_priest2',c:'#c890ff',tag:'전설 · 사제 전용',d:'맥동하는 성배와 효과는 같고 폭발 모양만 다릅니다. 1초마다 발밑이 검은 태양처럼 어두워졌다가 금빛 불꽃 혀가 뻗고, 보라·금빛 수정 파편이 산산이 튀어 나갑니다. 한 번에 주는 피해는 4배·총 피해량(DPS)은 그대로, 정화의 불씨 폭발은 최대 10%·범위 1.5배'},priest1:{cls:'priest',n:'맥동하는 성배',ic:'u_priest1',c:'#ffe08a',tag:'전설 · 사제 전용',d:'정화의 빛이 0.25초마다 잘게 때리는 대신 1초마다 한꺼번에 터집니다. 한 번에 주는 피해는 4배지만 총 피해량(DPS)은 그대로. 정화의 불씨 폭발은 피해가 최대 10%로 줄고 범위가 1.5배로 넓어져 팡팡팡 터지는 재미용 장비'},musa3:{cls:'musa',n:'삼연매화 검집',ic:'u_musa3',c:'#ffb59a',tag:'전설 · 무사 전용',d:'매화참을 한 번 쓸 때마다 검기가 3번 연달아 나갑니다. 한 번에 주는 피해는 1/3로 줄지만 3번 맞으니 총 피해량(DPS)은 그대로 — 타수와 연출만 늘어나는 재미용 장비'}};
+const CUQ={priest1:{cls:'priest',n:'맥동하는 성배',ic:'u_priest1',c:'#ffe08a',tag:'전설 · 사제 전용',d:'정화의 빛이 0.25초마다 잘게 때리는 대신 1초마다 한꺼번에 터집니다. 한 번에 주는 피해는 4배지만 총 피해량(DPS)은 그대로. 정화의 불씨 폭발은 피해가 최대 10%로 줄고 범위가 1.5배로 넓어져 팡팡팡 터지는 재미용 장비'},musa3:{cls:'musa',n:'삼연매화 검집',ic:'u_musa3',c:'#ffb59a',tag:'전설 · 무사 전용',d:'매화참을 한 번 쓸 때마다 검기가 3번 연달아 나갑니다. 한 번에 주는 피해는 1/3로 줄지만 3번 맞으니 총 피해량(DPS)은 그대로 — 타수와 연출만 늘어나는 재미용 장비'}};
 const CU_ON=true;/* v1349: 일반 유저에게 공개(무사 삼연매화 검집부터) · v1266: 직업 고유 아이템 비공개 스위치 — false면 칸은 잠금으로 보이고 효과도 없음 · v1267: 재료 제작으로 공개 */
-const cuEn=()=>CU_ON||!!(S&&S.test)/* 일반 유저에게는 비공개 · 테스트 캐릭터만 사용 */,cuAll=()=>cuEn()?Object.keys(CUQ).filter(k=>CUQ[k].cls===S.cls):[],cuOwn=k=>!!(S&&(S.test||(S.cuo&&S.cuo[k]))),cuList=()=>cuAll().filter(cuOwn),cuOn=k=>!!(cuEn()&&S&&S.cu===k&&CUQ[k]&&CUQ[k].cls===S.cls&&cuOwn(k));
+const cuMig=()=>{if(S&&S.cuo&&S.cuo.priest2){S.cuo.priest1=1;delete S.cuo.priest2}if(S&&S.cu==='priest2')S.cu='priest1'}/* v1375: 일식의 성배 폐지 → 맥동하는 성배로 */,cuEn=()=>CU_ON||!!(S&&S.test)/* 일반 유저에게는 비공개 · 테스트 캐릭터만 사용 */,cuAll=()=>(cuMig(),cuEn())?Object.keys(CUQ).filter(k=>CUQ[k].cls===S.cls):[],cuOwn=k=>!!(S&&(S.test||(S.cuo&&S.cuo[k]))),cuList=()=>cuAll().filter(cuOwn),cuOn=k=>!!(cuEn()&&S&&S.cu===k&&CUQ[k]&&CUQ[k].cls===S.cls&&cuOwn(k));
 /* v1267: 직업 고유 아이템 제작 — 재료는 우버 이상 보스 클리어 때 확정 드랍(우버 1 · 1격 2 · 2격 3 · 3격 5), 검귀(k)·아귀(m) 재료를 각각 모아 대장장이 ‘고유 제작’에서 골드와 함께 제작. 수치는 여기서만 고치면 됨 */
-const CM_N={u:1,g1:1,g2:1,g3:1},FM_NM={priest:'해방의 핵',warrior:'해방의 핵',archer:'해방의 핵',mage:'해방의 핵',musa:'해방의 핵',rogue:'해방의 핵'},CM_NM={k:'카이렌의 불꽃',m:'심연의 빛',get f(){return FM_NM[S&&S.cls]||'아쉬카르의 룬 조각'}},CM_C={k:'#ff9a3a',m:'#5ad8e8',f:'#d6a8ff'},CM_D=m=>m==='f'?'최종 보스 재료 — 대장장이 ‘고유 제작’에서 직업 고유 아이템 재료로 씁니다':'아쉬카르 재대결 입장 재료 — 카이렌의 불꽃과 심연의 빛을 하나씩 모아 도전합니다 (우버 이상 처치 시 100% 1개)',CU_REC={priest2:{k:12,m:12,f:5,g:1e10},priest1:{k:12,m:12,f:5,g:1e10},musa3:{k:12,m:12,f:5,g:1e10}};/* v1278: 재료 = 우버 이상 보스 각 1개(100%) + 최종 보스 재대결 클리어마다 직업 고유 재료 1개(5번 필요) */
+const CM_N={u:1,g1:1,g2:1,g3:1},FM_NM={priest:'해방의 핵',warrior:'해방의 핵',archer:'해방의 핵',mage:'해방의 핵',musa:'해방의 핵',rogue:'해방의 핵'},CM_NM={k:'카이렌의 불꽃',m:'심연의 빛',get f(){return FM_NM[S&&S.cls]||'아쉬카르의 룬 조각'}},CM_C={k:'#ff9a3a',m:'#5ad8e8',f:'#d6a8ff'},CM_D=m=>m==='f'?'최종 보스 재료 — 대장장이 ‘고유 제작’에서 직업 고유 아이템 재료로 씁니다':'아쉬카르 재대결 입장 재료 — 카이렌의 불꽃과 심연의 빛을 하나씩 모아 도전합니다 (우버 이상 처치 시 100% 1개)',CU_REC={priest1:{k:12,m:12,f:5,g:1e10},musa3:{k:12,m:12,f:5,g:1e10}};/* v1278: 재료 = 우버 이상 보스 각 1개(100%) + 최종 보스 재대결 클리어마다 직업 고유 재료 1개(5번 필요) */
 let cmIN=0;const cmIc=m=>{const i='cm'+(++cmIN),a=m==='k'?['#fff0b0','#ff9a3a','#7a1808']:m==='f'?['#f4e4ff','#b078f0','#3a1468']:['#d8fbff','#4ac8e0','#10405a'];return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a[0]}"/><stop offset=".5" stop-color="${a[1]}"/><stop offset="1" stop-color="${a[2]}"/></linearGradient></defs><path d="M32 5 50 24 44 52 32 60 20 52 14 24z" fill="url(#${i})" stroke="#1a0a06" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 5 38 26 32 60 26 26z" fill="#fff" opacity=".28"/><path d="M14 24h36" stroke="#fff" stroke-width="1.6" opacity=".4"/>${m==='k'?'<path d="M27 30l5 8 5-8" fill="none" stroke="#ffe8a0" stroke-width="2.2" stroke-linecap="round"/>':m==='f'?'<path d="M32 28v16M26 34l6-6 6 6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>':'<circle cx="32" cy="36" r="5" fill="none" stroke="#e8ffff" stroke-width="2.2"/>'}</svg>`};
 function cuCraft(k){const u=CUQ[k],r=CU_REC[k];if(!cuEn()||!u||!r||u.cls!==S.cls||(S.cuo&&S.cuo[k]))return;const t=S.test,M=S.cmat||{};if(!t&&((M.k||0)<r.k||(M.m||0)<r.m||(M.f||0)<(r.f||0))){toast('재료 부족','검귀·아귀·최종 보스 재료를 더 모아 오세요');return}if(!t&&(S.gold||0)<r.g){toast('골드 부족',`제작에는 ${bsGT(r.g)} 골드가 필요합니다`);return}
   if(!t){S.cmat=M;M.k-=r.k;M.m-=r.m;M.f=(M.f||0)-(r.f||0);S.gold-=r.g}(S.cuo=S.cuo||{})[k]=1;S.cu=k;try{refreshMax()}catch(_){}save();toast('제작 완료',`${u.n} — 직업 고유 칸에 장착했습니다`);renderSmith()}
