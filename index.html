@@ -9425,33 +9425,39 @@ function purgeDraw(on,r,dt){if(!on){if(pgG)pgG.visible=false;if(pgSeal)pgSeal.vi
     N.g.position.set(N.x,.02,N.z);N.sh.scale.set(R,R,1);N.nw.scale.set(R,.4+2*f,R);
     N.sh.material.uniforms.k.value=1.3*f;N.sh.material.uniforms.w.value=.12+.35*k;N.nw.material.uniforms.k.value=1.5*f*f;
     for(const m of [N.sh,N.nw]){m.material.uniforms.t.value=u.t;m.material.uniforms.cir.value=R*6}}else N.g.visible=false}
-/* v1362: 맥동하는 성배 — 밝기는 낮게, 대신 "확 터지는" 손맛: 순간 멈칫(히트스톱)·강한 흔들림, 빠르게 퍼지는 주황 충격파 고리 2겹, 바깥으로 튀는 불티·잔해, 바닥 흙먼지, 8갈래 빛줄기 */
-const PGR=[];let pgRingGeo=null;
-function pgRing(x,z,r,dur,col,op,w){if(!pgRingGeo)pgRingGeo=new THREE.RingGeometry(.86,1,64);const m=new THREE.Mesh(pgRingGeo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
-  m.rotation.x=-Math.PI/2;m.position.set(x,.08,z);m.scale.setScalar(.3);scene.add(m);PGR.push({m,t:0,dur,r,op,w:w||1})}
-function pgRingTick(dt){for(let i=PGR.length-1;i>=0;i--){const g=PGR[i];g.t+=dt;const k=Math.min(1,g.t/g.dur),e=1-Math.pow(1-k,3);g.m.scale.setScalar(.3+g.r*e);g.m.material.opacity=g.op*(1-k)*(1-k);if(k>=1){scene.remove(g.m);g.m.material.dispose();PGR.splice(i,1)}}}
-/* v1364: 초신성 — 더 크고 진하고 복잡하게. ① 수축 ② 본 폭발: 금빛 핵 + 큰 성운 구름(주황·자홍·보라·청록) + 나선 팔 3갈래 + 위아래 제트 + 사방 불티 ③ 0.05~0.3초 사이 주변 곳곳에서 작은 2차 폭발 6번(각자 성운·불티·불덩이) ④ 천천히 떠오르는 잔불. 가운데 캐릭터를 덮는 큰 빛은 두지 않음 */
-const PG_NEB=[[0xffb050,0xc02a10],[0xff5a9a,0x6a1060],[0xb070ff,0x30106a],[0xff8a30,0x8a2008],[0x5ad8ff,0x10306a]];
-function pgSub(X,Z,s,ci){const c=PG_NEB[ci%PG_NEB.length];
-  for(let i=0;i<6;i++){const th=Math.random()*6.283,v=rnd(1.5,3.5)*s;emit(PADD,{x:X,y:rnd(.5,1.4),z:Z,vx:Math.cos(th)*v,vy:rnd(-.3,1.2)*s,vz:Math.sin(th)*v,life:rnd(.4,.65),s0:.4*s,s1:rnd(1.6,2.4)*s,c0:c[0],c1:c[1],a:.5,drag:.86})}
-  for(let i=0;i<10;i++){const th=Math.random()*6.283,ph=rnd(-.2,1.2),v=rnd(5,10)*s;emit(PADD,{x:X,y:1,z:Z,vx:Math.cos(th)*Math.cos(ph)*v,vy:Math.sin(ph)*v*.7,vz:Math.sin(th)*Math.cos(ph)*v,life:rnd(.25,.45),s0:rnd(.08,.13),s1:.02,c0:c[0],c1:0x6a1004,a:.9,drag:.87,grav:-8})}
-  if(ci%3===0)try{chBall(X,Z,.15*s,.9*s,.55,ci%2===0)}catch(_){}else try{chDisc(X,Z,1.3*s,.4,ci%2===0)}catch(_){}}
-function pgPulseFx(r){const x=P.pos.x,z=P.pos.z;
-  for(let i=0;i<50;i++){const a=Math.random()*6.283,d=r*rnd(.8,1.25),y=rnd(.3,2.8);emit(PADD,{x:x+Math.cos(a)*d,y,z:z+Math.sin(a)*d,vx:-Math.cos(a)*d*9,vy:(1.1-y)*9,vz:-Math.sin(a)*d*9,life:.11,s0:.12,s1:.28,c0:0xb070ff,c1:0xffc070,a:.85,drag:1})}
-  later(.1,()=>{if(!P.purgeOn)return;const X=P.pos.x,Z=P.pos.z,R=r*1.35;try{SFX.p('pnova',{v:.9})}catch(_){}
-    hitStop=Math.max(hitStop,.06);shake=Math.max(shake,.2);flash({x:X,z:Z},0xff7a40,1.1);
-    try{chDisc(X,Z,R*.9,.55,true);chDisc(X,Z,R*.55,.45,false)}catch(_){}
-    emit(PADD,{x:X,y:1.1,z:Z,life:.25,s0:1.4,s1:4,c0:0xffc070,c1:0xff4a20,a:.65});
-    for(let i=0;i<56;i++){const th=Math.random()*6.283,ph=rnd(-.15,1.1),v=rnd(R*1.1,R*2.3),c=PG_NEB[i%PG_NEB.length];
-      emit(PADD,{x:X,y:1,z:Z,vx:Math.cos(th)*Math.cos(ph)*v,vy:Math.sin(ph)*v*.55,vz:Math.sin(th)*Math.cos(ph)*v,life:rnd(.65,1),s0:.7,s1:rnd(3.6,5.4),c0:c[0],c1:c[1],a:.55,drag:.86})}
-    const rot=Math.random()*6.283;for(let arm=0;arm<3;arm++)for(let j=0;j<16;j++){const t=j/16,a=rot+arm*2.094+t*2.6,v=R*(1.2+t*3.2),tg=R*2.2;
-      emit(PADD,{x:X,y:.6,z:Z,vx:Math.cos(a)*v-Math.sin(a)*tg,vy:rnd(.2,.8),vz:Math.sin(a)*v+Math.cos(a)*tg,life:.4+t*.3,s0:.5-t*.25,s1:.06,c0:arm===0?0xffd070:arm===1?0xff6ab0:0x8ae0ff,c1:0x40104a,a:.85,drag:.84})}
-    for(let i=0;i<26;i++){const up=i%2===0;emit(PADD,{x:X+rnd(-.3,.3),y:1.2,z:Z+rnd(-.3,.3),vx:rnd(-1,1),vy:(up?1:.35)*rnd(9,17),vz:rnd(-1,1),life:rnd(.35,.6),s0:rnd(.25,.45),s1:.05,c0:up?0xc8a0ff:0x7ae8ff,c1:0x2a1060,a:.8,drag:.9})}
-    for(let i=0;i<130;i++){const th=Math.random()*6.283,ph=rnd(-.2,1.3),v=rnd(R*2.6,R*5);
-      emit(PADD,{x:X,y:1,z:Z,vx:Math.cos(th)*Math.cos(ph)*v,vy:Math.sin(ph)*v*.75,vz:Math.sin(th)*Math.cos(ph)*v,life:rnd(.3,.6),s0:rnd(.08,.15),s1:.02,c0:[0xffc070,0xe090ff,0x8ae0ff][i%3],c1:0x8a2004,a:.9,drag:.88,grav:-6})}
-    for(let k=0;k<25;k++){const a=Math.random()*6.283,d=R*rnd(.3,1.1),dl=.04+k*.026;later(dl,()=>{if(!P.purgeOn)return;pgSub(P.pos.x+Math.cos(a)*d,P.pos.z+Math.sin(a)*d,rnd(.7,1.15),k)})}/* v1366: 2차 폭발 25번 연달아(약 0.7초) */
-    later(.2,()=>{const X2=P.pos.x,Z2=P.pos.z;for(let i=0;i<30;i++){const a=Math.random()*6.283,d=R*rnd(.2,1.1);emit(PADD,{x:X2+Math.cos(a)*d,y:rnd(.3,1.5),z:Z2+Math.sin(a)*d,vx:rnd(-.4,.4),vy:rnd(.8,2),vz:rnd(-.4,.4),life:rnd(.7,1.1),s0:rnd(.1,.18),s1:.02,c0:[0xffd080,0xff80c0,0x9ae8ff][i%3],c1:0x4a1008,a:.75,drag:.96})}});
-    for(let i=0;i<18;i++){const a=Math.random()*6.283,d=R*rnd(.4,1);emit(PNRM,{x:X+Math.cos(a)*d,y:.3,z:Z+Math.sin(a)*d,vx:Math.cos(a)*3,vy:rnd(.3,1.2),vz:Math.sin(a)*3,life:rnd(.6,.9),s0:1.2,s1:2.8,c0:0x5a4048,c1:0x1c1a18,a:.35,drag:2,tex:2})}})}
+/* v1368: 맥동하는 성배 — 발광(겹치면 하얗게 되는 빛) 대신 실제 모양으로 화려하게.
+   ① 성문 마법진: 바닥에 금색 선(동심원·육망성·룬 눈금·꼭짓점 원)이 0.18초 만에 돌며 그려지고, 잠깐 머문 뒤 6조각으로 깨져 바깥·위로 흩어짐
+   ② 빛의 깃털: 흰·금색 깃털 28장이 사방으로 터져 나가 빙글빙글 돌며 천천히 떨어짐 */
+const PGS=[],PGF=[];let pgSigG=null,pgFeG=null;
+function pgSegGeo(segs,w){const p=[],idx=[];for(const [x1,z1,x2,z2] of segs){const dx=x2-x1,dz=z2-z1,l=Math.hypot(dx,dz)||1,nx=-dz/l*w/2,nz=dx/l*w/2,i=p.length/3;p.push(x1+nx,0,z1+nz,x1-nx,0,z1-nz,x2-nx,0,z2-nz,x2+nx,0,z2+nz);idx.push(i,i+1,i+2,i,i+2,i+3)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(idx);return g}
+function pgSigBuild(){const S6=[[],[],[],[],[],[]],add=(x1,z1,x2,z2)=>{const a=(Math.atan2((z1+z2)/2,(x1+x2)/2)+6.2832)%6.2832;S6[Math.floor(a/1.0472)%6].push([x1,z1,x2,z2])},
+    circ=(R,n)=>{for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832;add(Math.cos(a)*R,Math.sin(a)*R,Math.cos(b)*R,Math.sin(b)*R)}};
+  circ(1,72);circ(.9,64);circ(.5,40);circ(.2,20);
+  for(let t=0;t<2;t++)for(let i=0;i<3;i++){const a=t*1.0472+i*2.0944+1.5708,b=a+2.0944;add(Math.cos(a)*.9,Math.sin(a)*.9,Math.cos(b)*.9,Math.sin(b)*.9)}
+  for(let i=0;i<36;i++){const a=i/36*6.2832+.05,l=i%3===0?.08:.04;add(Math.cos(a)*(.9+.005),Math.sin(a)*(.9+.005),Math.cos(a)*(.9+l),Math.sin(a)*(.9+l))}
+  for(let i=0;i<12;i++){const a=i/12*6.2832,c=Math.cos(a),s=Math.sin(a);add(c*.53,s*.53,c*.86,s*.86)}
+  for(let i=0;i<6;i++){const a=i*1.0472+1.5708,cx=Math.cos(a)*.9,cz=Math.sin(a)*.9;for(let k=0;k<12;k++){const p=k/12*6.2832,q=(k+1)/12*6.2832;add(cx+Math.cos(p)*.075,cz+Math.sin(p)*.075,cx+Math.cos(q)*.075,cz+Math.sin(q)*.075)}}
+  pgSigG=S6.map(sg=>pgSegGeo(sg,.022))}
+function pgFeBuild(){const s=new THREE.Shape();s.moveTo(0,-.5);s.quadraticCurveTo(.2,-.15,.13,.3);s.quadraticCurveTo(.06,.5,0,.55);s.quadraticCurveTo(-.09,.35,-.14,.1);s.quadraticCurveTo(-.17,-.2,0,-.5);pgFeG=new THREE.ShapeGeometry(s,6)}
+function pgSigil(x,z,r){if(!pgSigG)pgSigBuild();const g=new THREE.Group();g.position.set(x,.06,z);const ms=[];
+  for(let i=0;i<6;i++){const m=new THREE.Mesh(pgSigG[i],new THREE.MeshBasicMaterial({color:i%2?0xe8b24a:0xf0c860,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));g.add(m);ms.push(m)}
+  g.scale.setScalar(r*.6);g.rotation.y=Math.random()*6.28;scene.add(g);PGS.push({g,ms,r,t:0,v:ms.map((_,i)=>{const a=-(i+.5)*1.0472;return [Math.cos(a),Math.sin(a),rnd(-2.5,2.5)]})})}
+function pgFeather(x,z){if(!pgFeG)pgFeBuild();for(let i=0;i<28;i++){const m=new THREE.Mesh(pgFeG,new THREE.MeshBasicMaterial({color:i%3?0xfff6e0:0xf2c862,transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide}));
+    const a=Math.random()*6.283,sp=rnd(5,10),sc=rnd(1.1,1.7);m.position.set(x,rnd(.8,1.6),z);m.scale.setScalar(sc);m.rotation.set(Math.random()*6.28,Math.random()*6.28,Math.random()*6.28);scene.add(m);
+    PGF.push({m,t:0,life:rnd(1,1.5),v:[Math.cos(a)*sp,rnd(3,7),Math.sin(a)*sp],w:[rnd(-6,6),rnd(-8,8),rnd(-6,6)],ph:Math.random()*6.28})}}
+function pgFxTick(dt){
+  for(let i=PGS.length-1;i>=0;i--){const o=PGS[i];o.t+=dt;const t=o.t,S=o.r;
+    if(t<.18){const k=t/.18,e=1-Math.pow(1-k,3);o.g.scale.setScalar(S*(.6+.45*e));o.g.rotation.y+=dt*6*(1-k);for(const m of o.ms)m.material.opacity=.95*e}
+    else if(t<.32){o.g.scale.setScalar(S*1.05);for(const m of o.ms)m.material.opacity=.95}
+    else{const k=Math.min(1,(t-.32)/.45);o.ms.forEach((m,j)=>{const v=o.v[j];m.position.set(v[0]*k*.6,k*k*-.2+k*.5,v[1]*k*.6);m.rotation.set(v[2]*k*.4,v[2]*k,0);m.material.opacity=.95*(1-k)});if(k>=1){scene.remove(o.g);o.ms.forEach(m=>m.material.dispose());PGS.splice(i,1)}}}
+  for(let i=PGF.length-1;i>=0;i--){const f=PGF[i];f.t+=dt;const m=f.m,v=f.v,dr=Math.pow(.12,dt);v[0]*=dr;v[2]*=dr;v[1]=v[1]*Math.pow(.3,dt)-3.2*dt;
+    m.position.x+=v[0]*dt+Math.sin(f.t*7+f.ph)*dt*.8;m.position.y=Math.max(.05,m.position.y+v[1]*dt);m.position.z+=v[2]*dt;m.rotation.x+=f.w[0]*dt;m.rotation.y+=f.w[1]*dt;m.rotation.z+=f.w[2]*dt;const dw=Math.pow(.4,dt);f.w[0]*=dw;f.w[2]*=dw;
+    const k=f.t/f.life;m.material.opacity=.95*(k<.65?1:1-(k-.65)/.35);if(k>=1){scene.remove(m);m.material.dispose();PGF.splice(i,1)}}}
+function pgPulseFx(r){const x=P.pos.x,z=P.pos.z;try{SFX.p('pnova',{v:.7})}catch(_){}
+  hitStop=Math.max(hitStop,.04);shake=Math.max(shake,.12);
+  pgSigil(x,z,r);pgFeather(x,z);
+  for(let i=0;i<24;i++){const a=Math.random()*6.283,v=rnd(r*1.5,r*3);emit(PADD,{x,y:1,z,vx:Math.cos(a)*v,vy:rnd(1,4),vz:Math.sin(a)*v,life:rnd(.25,.45),s0:rnd(.06,.11),s1:.02,c0:0xffd890,c1:0x8a4a08,a:.7,drag:.88,grav:-6})}}
 function purgeNova(r,iv){if(!pgNova)pgBuild();const q=Math.max(.35,Math.min(1,(iv||2)/1.5));/* v985: 파동 소리 삭제 */const N=pgNova;N.t=0;N.r=r;N.x=P.pos.x;N.z=P.pos.z;N.dur=Math.min(.6,(iv||2)*.95);/* v956: 파동이 잦을수록 이펙트를 짧고 가볍게 */
   flash({x:P.pos.x,z:P.pos.z},0xffe0a0,q>.6?1.4:.9);
   for(let i=0;i<60*q;i++){const a=Math.random()*6.28,v=rnd(r*1.2,r*2.2);emit(PADD,{x:P.pos.x+Math.cos(a)*.6,y:rnd(.2,1.2),z:P.pos.z+Math.sin(a)*.6,vx:Math.cos(a)*v,vy:rnd(.3,2.5),vz:Math.sin(a)*v,life:rnd(.35,.6),s0:rnd(.1,.22),s1:.02,c0:0xffffff,c1:0xffb040,a:.95,drag:.9})}
@@ -9466,8 +9472,8 @@ function nsPurgeTick(dt){const id=S&&S.cls?C().skills[0]:null;if(!id||!SK[id]||S
   pgPrev=held;if(inTown||P.hp<=0||knAppr)P.purgeOn=false;
   if(P.purgeOn&&!pgWasOn&&P.inv>0&&P.inv<=5)P.inv=0;pgWasOn=!!P.purgeOn;/* v1274: 정화의 빛을 켜는 순간 무적(맵 입장·재개 직후 등) 해제 — 무적인 채로 오라로 몬스터를 태우지 못하게. 로딩·연출의 큰 값(99)은 건드리지 않음 */
   const b1=$('bS1');if(b1)b1.classList.toggle('auraon',!!P.purgeOn&&!S.autoSkSet);
-  if(!P.purgeOn||paused()){purgeDraw(P.purgeOn&&!inTown,st.r,0);if(PGR.length&&!paused())pgRingTick(dt);return true}
-  purgeDraw(true,st.r,dt);if(PGR.length)pgRingTick(dt);P.pgT=Math.max(-.05,(P.pgT||0)-dt);P.pgNv=(P.pgNv||0)-dt;
+  if(!P.purgeOn||paused()){purgeDraw(P.purgeOn&&!inTown,st.r,0);if((PGS.length||PGF.length)&&!paused())pgFxTick(dt);return true}
+  purgeDraw(true,st.r,dt);if(PGS.length||PGF.length)pgFxTick(dt);P.pgT=Math.max(-.05,(P.pgT||0)-dt);P.pgNv=(P.pgNv||0)-dt;
   const h=1-hasteP()*gl(id,'haste');
   if(!(S.test&&S.testMp)){/* v949: 켜 둔 동안 시간에 따라 마나 소모 — 회전 베기와 같은 초당 소모(mpCost ÷ 타격 간격) */const use=mpCost(id)/Math.max(.2,st.cd)*dt;/* v978: 다른 직업과 같게 — 1회 마나 ÷ 쿨타임 (전에는 회전 베기 타격 간격으로 나눠 약 1.4배 빨랐음) */
     if(P.mp<use){toast('마나가 부족합니다','정화의 빛가 꺼졌습니다');P.purgeOn=false;purgeDraw(false);return true}P.mp-=use}
@@ -10911,7 +10917,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1368';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1369';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
