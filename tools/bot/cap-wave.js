@@ -19,8 +19,8 @@ const rs=m=>require.resolve(m,{paths:[__dirname]});
   await p.evaluate(()=>{window.requestAnimationFrame=()=>0});
   await p.addScriptTag({content:fs.readFileSync(path.join(__dirname,'bot-page.js'),'utf8')});
   const info=await p.evaluate(async pal=>{try{
-    BOT.setup({cls:'musa',main:'wave',ch:7,lv:30,tier:5,enh:4,q:.5,skill:'good'});BOT.on=false;
-    S.lumi=5000;if(pal==='blue'){window._b=lookBuy('ssk_wave_blue');S.slook='ssk_wave_blue'}try{if(!window.__v){}nsSheet();nsKind='look';LKCAT='skill';if(!/void/.test(location.hash))renderLooks();window._h=($('nsBody')||{}).innerHTML||''}catch(e){window._h='ERR'+e}{const st=document.createElement('style');st.textContent='.scrim,#cl{display:none!important}';document.head.appendChild(st);for(const e of document.querySelectorAll('.scrim'))e.hidden=true;const el=document.getElementById('clRetry');if(el&&el.closest('.scrim,div'))el.closest('.scrim,div').remove()}
+    BOT.setup({cls:'musa',main:'wave',ch:7,lv:30,tier:5,enh:4,q:.5,skill:'good'});BOT.on=false;if(window.__burst!==0){S.sk.wave=S.sk.wave||{};S.sk.wave.wburst=5}
+    S.lumi=5000;if(pal!=='red'){window._b=lookBuy('ssk_wave_'+pal);S.slook='ssk_wave_'+pal}try{if(!window.__v){}nsSheet();nsKind='look';LKCAT='skill';if(!/void/.test(location.hash))renderLooks();window._h=($('nsBody')||{}).innerHTML||''}catch(e){window._h='ERR'+e}{const st=document.createElement('style');st.textContent='.scrim,#cl{display:none!important}';document.head.appendChild(st);for(const e of document.querySelectorAll('.scrim'))e.hidden=true;const el=document.getElementById('clRetry');if(el&&el.closest('.scrim,div'))el.closest('.scrim,div').remove()}
     for(const id of ['guide','notice','bossAsk','resume','title','slots','classSel','nick','cine'])if($(id))$(id).hidden=true;
     return {ok:1,skills:Object.keys(S.sk||{}).join(','),pos:[P.pos.x,P.pos.z]}}catch(e){return {err:String(e.stack||e).slice(0,500)}}},pal);
   console.log(JSON.stringify(info));
