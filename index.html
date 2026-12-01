@@ -9010,13 +9010,12 @@ function dropItem(p,boss,rar,_m){if(!_m&&NS()&&S.ch>=NCH&&rar!==undefined&&!S.du
    자동으로 팔고 새 장비를 받음 */
 /* v131: 잠근 아이템은 자동 판매하지 않음. 가방이 잠근 아이템으로 가득 차면 새 아이템을 대신 판매 */
 const T_OK=c=>(S.test&&TCUR())||(S.gold||0)>=c;/* v867: 골드 충분한지 (테스트 재화 무한이면 항상) */
-function makeRoom(){if(S.inv.length<bagCap())return true;const ul=S.inv.filter(x=>!x.lock);if(!ul.length)return false;const ups=new Set(upgrades()),c=ul.filter(x=>!ups.has(x)),pool=c.length?c:ul;
+function makeRoom(){if(S.inv.length<bagCap())return true;const ul=S.inv.filter(x=>!x.lock);if(!ul.length)return false;const ups=new Set(_upV||[])/* v1356: 가방이 꽉 찼을 때 드랍마다 자동 장착 전체 계산(수백 ms)을 돌리던 것이 사냥 중 1초 멈춤의 원인 — 직전 계산 결과로 대체 */,c=ul.filter(x=>!ups.has(x)),pool=c.length?c:ul;
   let w=pool[0];for(const x of pool)if(x.rar<w.rar||(x.rar===w.rar&&score(x)<score(w)))w=x;
   S.gold+=sellPrice(w);jwFree([w]);S.inv.splice(S.inv.indexOf(w),1);return true}
 function addItem(it){
   if(!makeRoom()){S.gold+=sellPrice(it);feed(`가방이 잠근 아이템으로 가득 차 ${it.name}을(를) 판매했습니다`,'#ffb070');return}
   S.inv.push(it);
-  const cur=eqCur(it),better=isBetter(it,cur);
   /* v450: 습득 장비 이름 피드 제거 */
   /* v96: 획득 시 화면 중앙 문구 없음 */
   save();refreshUpBtn();
@@ -10869,7 +10868,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1355';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1356';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
