@@ -10791,10 +10791,10 @@ if(TELE_URL){setInterval(()=>{tele('hb');teleFlush()},60000);document.addEventLi
    어느 세션이 올리든 커밋 메시지만 「vNNN: …」로 시작하면 자동으로 잡힘. 3분마다 + 앱으로 돌아올 때 확인(GitHub 무인증 한도 시간당 60회 안) */
 let verNote=null,verLast=0,verSeen=0;
 function verApply(){try{if(!inTown&&ptOn()&&S.pt)S.vfree={t:S.tier,at:Date.now()}}catch(e){}try{save()}catch(e){}location.replace(location.pathname+'?u='+Date.now())}
-function verShow(vn,msgs){if(verNote&&verNote.v>=vn)return;if(verNote){clearInterval(verNote.t);verNote.d.remove()}const d=document.createElement('div');d.id='verBox';let n=10;
-  d.innerHTML=`<b>새 버전 v${vn} 업데이트</b><span class="vc">저장 후 <em>${n}</em>초 뒤 자동으로 다시 시작합니다</span><button>지금 적용</button>`;
-  document.body.appendChild(d);d.querySelector('button').onclick=verApply;
-  const t=setInterval(()=>{n--;const e=d.querySelector('em');if(e)e.textContent=Math.max(0,n);if(n<=0){clearInterval(t);verApply()}},1000);verNote={v:vn,d,t}}/* v1255: 새 버전이 확인되면 10초 카운트다운 뒤 강제로 새로고침(저장 후) */
+function verShow(vn,msgs){if(verNote&&verNote.v>=vn)return;if(verNote)verNote.d.remove();const d=document.createElement('div');d.id='verBox';
+  d.innerHTML=`<b>새 버전 v${vn} 업데이트</b><span class="vc">적용하면 저장 후 다시 시작합니다</span><button class="va">적용하기</button><button class="vl" style="background:#3a3a46;color:#d8d0c0">나중에</button>`;
+  document.body.appendChild(d);d.querySelector('.va').onclick=verApply;d.querySelector('.vl').onclick=()=>d.remove();/* v1333: 자동 새로고침 없음 — 같은 버전은 다시 띄우지 않고, 더 높은 버전이 나오면 다시 띄움 */
+  verNote={v:vn,d}}
 let verTag='';
 async function verCheck(){const now=Date.now();if(now-verLast<15000)return;verLast=now;const cur=+APP_VER.slice(1);
   try{/* 같은 주소를 조건부로 요청 — 바뀌지 않았으면 서버가 304로 가볍게 답함. 바뀌었을 때만 내용을 읽어 버전 확인 */
