@@ -2211,9 +2211,9 @@ const GEAR_NERF=.7/* v1229: 엔드게임 장비 드랍 전체 −30% */,NS_ITEM_
 const D_SM=(v,i,A)=>i>=10&&i<=12?Math.round(A[9]*Math.pow(A[13]/A[9],(i-9)/4)):v,/* v1068: 위험도 11~13은 10과 14 사이를 고른 배율로 이어 줌 */D_CV=(v1,k1,v20)=>{const v10=v1*Math.pow(k1,9),k2=Math.pow(v20/v10,1/10);return Array.from({length:20},(_,i)=>Math.round(i<=9?v1*Math.pow(k1,i):v10*Math.pow(k2,i-9)))},/* v1059: 위험도 1→10은 단계당 k1배, 10→20은 위험도 20 값이 그대로 남도록 나머지 배율 */
   D_GH=Array.from({length:20},(_,i)=>i<=9?Math.round(3000*Math.pow(1.5,i)):Math.round(3000*Math.pow(1.5,9)*Math.pow(1.4,i-9)))/* v1173: 위험도 1→10 체력 단계당 ×1.5 · 10→20 ×1.4 (위험도 1 = 3,000) */,/* 체력: 1→10 ×1.5, 10→20 약 ×1.23 (위험도 20 = 814,536 그대로) */
   D_BR=Array.from({length:20},(_,i)=>i<=9?Math.round(191*Math.pow(1.38,i)):Math.round(191*Math.pow(1.38,9)*Math.pow(1.1,i-9)));/* v1172: 위험도 1→10 피해 단계당 ×1.38 · 10→20 ×1.1 (위험도 1 = 191) *//* 피해: 1→10 ×1.45, 10→20 약 ×1.19 (위험도 20 = 34,940 그대로) */
-const INF_LOCK=true;/* v1231: 4부(위험도 21+) 임시 잠금 — 풀려면 false */
+const INF_LOCK=true,infLk=q=>INF_LOCK&&!(q&&(q.test||q.rmClr));/* v1303: 아쉬카르를 해방한 캐릭터는 4부(위험도 21+) 개방 *//* v1231: 4부(위험도 21+) 임시 잠금 — 풀려면 false */
 const dI=d=>Math.min(D_MAX,Math.max(1,Math.round(d)))-1;
-/* v1135: 위험도 21+ (4부 · 끝없는 추락, v1137: 일반 모드 포함) — 위험도 20 값에서 단계마다 체력·골드 ×1.228 · 유니크 브루트 1타 피해 ×1.178 */
+/* v1135: 위험도 21+ (4부 · 끝없는 도전, v1137: 일반 모드 포함) — 위험도 20 값에서 단계마다 체력·골드 ×1.228 · 유니크 브루트 1타 피해 ×1.178 */
 const DX_H=1.45/* v1148: 위험도 21+ 체력 단계당 ×1.45 (피해는 ×1.35 그대로) */,DX_B=1.35,DX_R=1.228/* v1144: 위험도 21+ 단계마다 체력·피해 ×1.35 (보상은 ×1.228 그대로) *//* v1136: 위험도 10→20 구간에서 단계마다 올라가던 비율(체력 약 ×1.228 · 피해 약 ×1.178) 그대로 */,dXs=d=>Math.max(0,Math.round(d)-D_MAX),dRw=d=>Math.pow(DX_R,dXs(d))/* 골드 보상도 체력과 같은 비율 */,dGH=d=>D_GH[dI(d)]*Math.pow(DX_H,dXs(d)),dBR=d=>D_BR[dI(d)]*Math.pow(DX_B,dXs(d));
 /* v624 변이 (위험도 20 전용) — 입장 전 켜고 끔. 보상 배율 = 1 + 점수 합 ÷ 100 */
 const MUT={hp:{n:'강인함',d:'몬스터 체력 +150%',s:'체력 +150%',p:25},dmg:{n:'흉포함',d:'몬스터 피해 +100%',s:'피해 +100%',p:25},spd:{n:'신속',d:'몬스터 이동·공격 속도 +40%',s:'속도 +40%',p:25},def:{n:'방어 약화',d:'방어력·회피·에너지 쉴드 −50%',s:'방어 −50%',p:30},
@@ -2646,7 +2646,7 @@ function reconcile(s){jwPurge(s);if(s&&s.lvConv&&!s.lvConv.free2){s.lvConv.free2
   for(const k of v)for(const g in (s.sk[k]||{}))if(s.sk[k][g]>GMAX){s.skp[k]=(s.skp[k]||0)+s.sk[k][g]-GMAX;s.sk[k][g]=GMAX}
   if(s.egK===undefined)s.egK=0;
   if(s.maxTier===undefined){s.maxTier=s.tier||0;s.gates=[];for(let t=5;t<(s.tier||0);t+=5)s.gates.push(t)}
-  if(!s.inf21&&(s.maxTier>D_MAX||s.tier>D_MAX)){s.maxTier=Math.min(D_MAX,s.maxTier||0);s.tier=Math.min(D_MAX,s.tier||0);s.gates=(s.gates||[]).filter(t=>t<s.maxTier)}if(!s.inf21)s.inf21=1;if(INF_LOCK&&!s.test&&s.tier>D_MAX)s.tier=D_MAX;/* v1231: 4부 잠금 중엔 위험도 20까지만 *//* v621: 옛 위험도(최대 100+)는 20으로 — v1135: 위험도 21+가 생겼으니 이 보정은 한 번만 */
+  if(!s.inf21&&(s.maxTier>D_MAX||s.tier>D_MAX)){s.maxTier=Math.min(D_MAX,s.maxTier||0);s.tier=Math.min(D_MAX,s.tier||0);s.gates=(s.gates||[]).filter(t=>t<s.maxTier)}if(!s.inf21)s.inf21=1;if(infLk(s)&&s.tier>D_MAX)s.tier=D_MAX;/* v1231: 4부 잠금 중엔 위험도 20까지만 *//* v621: 옛 위험도(최대 100+)는 20으로 — v1135: 위험도 21+가 생겼으니 이 보정은 한 번만 */
   if(s.pots)for(const k of ['hp','mp']){if(!s.pots[k])s.pots[k]={};for(const z of ['s','m','l','x'])if(!(s.pots[k][z]>=0))s.pots[k][z]=0}/* v131 물약 크기 추가 */
   if(s.autoTier===undefined)s.autoTier=true;if(s.autoGem==='g:burn')s.autoGem='g:vortex';if(!s.sk2)s.sk2={};if(!(s.ess>=0))s.ess=0;if(!s.gates)s.gates=[];if(!s.enh)s.enh={};if(s.autoGem===undefined||s.autoGem==='seq')s.autoGem=s.autoGem?'bal':null;
   /* v40: 1차 강화 3종으로 축소(관통·폭발(법사)·소용돌이 삭제 → 위에서 포인트 반환), 2차 강화 단계 축소 → 넘친 정수 반환 */
@@ -2898,9 +2898,9 @@ const SFX=(()=>{
     act++;src.onended=()=>{act--;try{src.disconnect();g.disconnect()}catch(e){}};
     return{stop(f){try{const c=ctx.currentTime;g.gain.cancelScheduledValues(c);g.gain.setValueAtTime(g.gain.value,c);g.gain.linearRampToValueAtTime(0,c+(f||.06));src.stop(c+(f||.06)+.02)}catch(e){}}}}
   /* v744: 배경음(BGM) — 긴 곡이라 미리 풀지 않고 오디오 요소로 흘려 재생(메모리 절약), 곡이 바뀌면 서서히 교차 */
-  const BGMF={title:'bgm/title.mp3',seren:'bgm/seren.mp3',refuge:'bgm/village.mp3',hunt1:'bgm/hunt1.mp3?v=949',hunt2:'bgm/hunt2.mp3',ashkar:'bgm/ashkar.mp3',hunt3:'bgm/hunt3.mp3',hunt4:'bgm/hunt4.mp3',hunt5:'bgm/hunt5.mp3',hunt6:'bgm/hunt6.mp3',kairen:'bgm/kairen.mp3?v=1',maw:'bgm/maw.mp3?v=2'};const BGML={kairen:.6,maw:.65,hunt1:.95,hunt2:.8,hunt3:.8,hunt4:.69,hunt5:.78,hunt6:.6,ashkar:.9};/* v948: D·E·F 곡은 원래 소리가 더 커서 기존 사냥터 곡과 비슷하게 맞춤 *//* v848: 곡별 음량 배율 — 사냥터 곡 -20% */let bgmVol=50,bgmM=null,bgmWant=null,bgmCur=null;const bgmT={};
+  const BGMF={title:'bgm/title.mp3',seren:'bgm/seren.mp3',refuge:'bgm/village.mp3',lumen:'bgm/lumen.mp3',hunt1:'bgm/hunt1.mp3?v=949',hunt2:'bgm/hunt2.mp3',ashkar:'bgm/ashkar.mp3',hunt3:'bgm/hunt3.mp3',hunt4:'bgm/hunt4.mp3',hunt5:'bgm/hunt5.mp3',hunt6:'bgm/hunt6.mp3',kairen:'bgm/kairen.mp3?v=1',maw:'bgm/maw.mp3?v=2'};const BGML={kairen:.6,maw:.65,hunt1:.95,hunt2:.8,hunt3:.8,hunt4:.69,hunt5:.78,hunt6:.6,ashkar:.9};/* v948: D·E·F 곡은 원래 소리가 더 커서 기존 사냥터 곡과 비슷하게 맞춤 *//* v848: 곡별 음량 배율 — 사냥터 곡 -20% */let bgmVol=50,bgmM=null,bgmWant=null,bgmCur=null;const bgmT={};
   try{const v=localStorage.getItem('bgmVol');if(v!==null&&v!==''&&!isNaN(+v))bgmVol=Math.max(0,Math.min(100,+v))}catch(e){}
-  function bgmPre(n){if(bgmT[n]||!BGMF[n])return bgmT[n];const el=new Audio();el.loop=true;el.preload='auto';el.src=BGMF[n];try{el.load()}catch(e){}return bgmT[n]={el,g:null,off:0}}
+  function bgmPre(n){if(bgmT[n]||!BGMF[n])return bgmT[n];const el=new Audio();if(n==='lumen')el.onerror=()=>{if(el._fb)return;el._fb=1;el.src='bgm/seren.mp3';try{el.load();if(bgmCur==='lumen')el.play().catch(()=>{})}catch(e){}};/* v1303: 루멘 중심가 곡 bgm/lumen.mp3 — 파일이 없으면 세렌 마을 곡으로 대신 */el.loop=true;el.preload='auto';el.src=BGMF[n];try{el.load()}catch(e){}return bgmT[n]={el,g:null,off:0}}
   function bgmTrack(n){const t=bgmPre(n);if(!t.g){t.g=ctx.createGain();t.g.gain.value=0;try{ctx.createMediaElementSource(t.el).connect(t.g)}catch(e){}t.g.connect(bgmM)}return t}
   function bgmSync(){if(!ctx||!ready||!bgmM)return;if(bgmWant===bgmCur)return;const c=ctx.currentTime;
     if(bgmCur&&bgmT[bgmCur]){const t=bgmT[bgmCur];t.g.gain.cancelScheduledValues(c);t.g.gain.setValueAtTime(t.g.gain.value,c);const fo=bgmWant?(bgmCur==='title'?.6:1.2):(bgmFast?(window.BGMSLOW||.12):bgmCur==='hunt6'&&window.BGMHUNTHOLD?5:(bgmCur==='kairen'||bgmCur==='maw')?1.5:bgmCur==='ashkar'&&window.ASHBGMOFF===3?(window.ASHBGMFO||3.5):bgmCur==='title'?1.5:.35);/* v816: 로딩 화면 등으로 곡이 없어질 땐 빠르게 */t.g.gain.linearRampToValueAtTime(0,c+fo);clearTimeout(t.off);t.off=setTimeout(()=>{try{t.el.pause();t.el.currentTime=0}catch(e){}},fo*1000+100)}/* 떠났다 돌아오면 처음부터 */
@@ -3343,7 +3343,7 @@ const groundMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,me
 /* v782: 길 밖 비탈·벽(스토리 장 언덕·성 안 벽, 쉼터 동굴 벽)이 바닥과 같은 타일이라 구분이 안 되던 것 → 바닥 판 정점마다 aHill(0=걷는 땅, 1=언덕·벽)을 넣고,
    언덕 쪽은 장마다 다른 '암반' 텍스처(무늬·요철도 그것으로)로 바꾸고, 경계에 어두운 테두리 띠 + 바닥 발광은 끔 */
 const HU={hillMap:{value:null},hillBump:{value:null},hillRep:{value:.55}};
-const HILLC={c0:[64,70,58],c1:[60,62,74],c2:[52,58,44],c3:[64,74,92],c4:[58,46,42],c5:[104,78,54],c6:[66,60,84],c7:[44,40,52],c8:[46,40,44],c9:[52,36,32],refuge:[30,32,42]};
+const HILLC={c0:[64,70,58],c1:[60,62,74],c2:[52,58,44],c3:[64,74,92],c4:[58,46,42],c5:[104,78,54],c6:[66,60,84],c7:[44,40,52],c8:[46,40,44],c9:[52,36,32],refuge:[30,32,42],lumen:[128,160,98]};
 groundMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,HU);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aHill;varying float vHill;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHill=aHill;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vHill;uniform sampler2D hillMap,hillBump;uniform float hillRep;')
@@ -3365,7 +3365,7 @@ const EGMAPS=[
 /* 지역 순서: 한 사이클(5개) 안에서는 겹치지 않게 무작위, 사이클이 끝나면 다시 무작위 (이전 지역 바로 반복 금지). 첫 지역은 1번 */
 /* v756: 「추락자의 길」 — 위험도마다 장소 이름(아래에서 위로, 왕좌를 향해). 위험도 20이 끝 */
 const TPN=[,'떨어진 자리','빛 조각의 굴','오벨리스크 숲','갈라진 오르막','첫 무덤 언덕','버려진 야영지','꺾인 칼의 들','찢긴 깃발 고개','검귀의 길목','서리 내린 문','잠든 기사들의 회랑','얼음 석상 광장','무너진 영묘','아귀의 굴','뿌리의 입구','녹은 쇠의 강','불타는 뿌리 숲','심장 아래 분지','왕좌의 그림자','신전의 문'];
-const tpn=t=>t>20?'끝없는 추락':TPN[Math.min(20,Math.max(1,t|0))]||'';
+const tpn=t=>t>20?'끝없는 도전':TPN[Math.min(20,Math.max(1,t|0))]||'';
 const MAP_EVERY=10;
 function egMapFor(t){return dBand(t);/* v621: 지역은 구간마다 고정 — 심연 · 황무지 · 서리 무덤 · 용암 분지 · 공허 신전 */if(!S.egMaps||!S.egMaps.length)S.egMaps=[0];const blk=Math.max(0,Math.floor((Math.max(1,t)-1)/MAP_EVERY));/* v392: 지역(맵)은 위험도 10단계마다 바뀜 */
   while(S.egMaps.length<=blk){const i=S.egMaps.length,cs=i-i%5,used=S.egMaps.slice(cs,i);let pool=[0,1,2,3,4].filter(x=>!used.includes(x));if(i%5===0)pool=pool.filter(x=>x!==S.egMaps[i-1]);S.egMaps.push(pool[Math.random()*pool.length|0])}
@@ -3377,8 +3377,8 @@ let groundGlow=false,propTheme='',inTown=false;
 const TOWN={n:'세렌 마을',ground:[74,62,50],fog:0x16110d,sty:{s:'flag',rough:.85},pt:'ash',shop:'포션 상인 로웬',gear:'무기상 카엘',smith:'대장장이 브론',heir:'전승사 세라',stash:'창고',mor:'대마법사 모르딘'},TOWN_R=17;
 /* v676: 마을을 둘로 — 스토리(1~7장) = 세렌 마을, 아쉬카르에게 떨어진 뒤(S.ch>=NCH) = 추락자의 쉼터(성역 아래 동굴). 스토리를 마치면 세렌 마을로는 돌아가지 않음 */
 const TOWN0=Object.assign({key:'town'},TOWN,{sty:{s:'dirt',st:.42,rough:.9},gate:'문지기 오스릭'}),REF={key:'refuge',n:'추락자의 쉼터',ground:[42,44,54],fog:0x07080e,sty:{s:'rock',rough:.95},pt:'ash',shop:'약초꾼 미라',gear:'조율사 오린',smith:'외팔 대장장이 둔',heir:'재단사 이네',stash:'창고',hearth:'쉼터지기 하란',xchg:'환전상 벨로'};
-const refOn=()=>!!S&&S.ch>=NCH;
-function townSync(){const r=refOn();Object.assign(TOWN,r?REF:TOWN0);TLY=r?REFL:STL;for(const n of NPCS){if(n.tx===undefined){n.tx=n.x;n.tz=n.z}const q=(r?REFP:STP)[n.id];n.x=q?q[0]:n.tx;n.z=q?q[1]:n.tz}}
+const refOn=()=>!!S&&S.ch>=NCH,LUM=Object.assign({},REF,{key:'lumen',n:'루멘 중심가',ground:[132,124,106],fog:0xb4cfe8,sty:{s:'flag',rough:.8},pt:'petal'}),lumOn=()=>!!S&&S.ch>=NCH&&!!S.rmClr;/* v1303: 아쉬카르 해방 후 — 재가 걷힌 루멘 중심가(쉼터와 같은 지형·NPC·화로, 분위기만 밝게) */
+function townSync(){const r=refOn(),lm=lumOn();Object.assign(TOWN,r?(lm?LUM:REF):TOWN0);TLY=r?REFL:STL;if(r){REFL.cap=lm?[6,2]:[10,2];REFL.sl=lm?[.75,.12,.3]:[1.4,.3,.35];REFL.tint=lm?[.74,.9,.64]:[.72,.78,.92]}for(const n of NPCS){if(n.tx===undefined){n.tx=n.x;n.tz=n.z}const q=(r?REFP:STP)[n.id];n.x=q?q[0]:n.tx;n.z=q?q[1]:n.tz}}
 function applyTheme(){
   const th=curTheme(),d=th.d,gs=groundSet(th.key,d);
   {const hc=HILLC[th.key];const hs=hc?groundSet('hill_'+th.key,{ground:hc,sty:{s:'rock',rough:.95}}):gs;HU.hillMap.value=hs.map;HU.hillBump.value=hs.bump||gs.bump}
@@ -4282,7 +4282,7 @@ function pickW(o){let t=0;for(const k in o)t+=o[k];let r=Math.random()*t;for(con
 let egSave=null;const EGG={};
 function egLight(m){if(m<0){if(egSave){hemi.color.setHex(egSave.c);hemi.groundColor.setHex(egSave.g);hemi.intensity=egSave.i;sun.color.setHex(egSave.sc);sun.intensity=egSave.si;egSave=null}return}
   if(!egSave)egSave={c:hemi.color.getHex(),g:hemi.groundColor.getHex(),i:hemi.intensity,sc:sun.color.getHex(),si:sun.intensity};
-  const L=[[0x6a9ab0,0x0a1c22,.74,0x9ad8e8,.48],[0xb08a6a,0x3a1a0c,.82,0xf0b888,.62],[0x9ab8d8,0x2a3848,.66,0xd0e6ff,.52],[0x8a5a48,0x6a2006,.62,0xffa070,.42],[0x8a7ab8,0x221a3a,.62,0xe0d0ff,.48]][m];
+  const L=[[0x6a9ab0,0x0a1c22,.74,0x9ad8e8,.48],[0xb08a6a,0x3a1a0c,.82,0xf0b888,.62],[0x9ab8d8,0x2a3848,.66,0xd0e6ff,.52],[0x8a5a48,0x6a2006,.62,0xffa070,.42],[0x8a7ab8,0x221a3a,.62,0xe0d0ff,.48],[0xf2ead8,0x7a6e58,.72,0xffeccc,.5]][m];
   hemi.color.setHex(L[0]);hemi.groundColor.setHex(L[1]);hemi.intensity=L[2];sun.color.setHex(L[3]);sun.intensity=L[4]}
 function egCv(w,h,f){const c=mkCv(w);c.height=h;const g=c.getContext('2d');f(g,w,h);const t=new THREE.CanvasTexture(c);return t}
 function egMerge(parts){/* [[geo, x,y,z, rx,ry,rz, sx,sy,sz]] → 한 덩어리 */let n=0;const G=parts.map(p=>{const g=p[0].index?p[0].toNonIndexed():p[0].clone(),o=new THREE.Object3D();o.position.set(p[1]||0,p[2]||0,p[3]||0);o.rotation.set(p[4]||0,p[5]||0,p[6]||0);o.scale.set(p[7]||1,p[8]||p[7]||1,p[9]||p[7]||1);o.updateMatrix();g.applyMatrix4(o.matrix);n+=g.attributes.position.count;return g});
@@ -5061,14 +5061,14 @@ const RM_FLEE=[['아쉬카르','…크윽. 필멸자의 칼날이 내 살을 가
 /* v1272: 2막 — 절벽에 걸친 자세를 풀고 사족보행 용으로(기존 용 보스 걷기·돌진·숨결 AI) */
 /* v1279: 재대결 총 피통 — 깎아야 할 양(1→40% + 회복 후 50→5% = 1.05×최대체력)이 우버 검귀 1격 체력의 1.3배가 되게 */let RM_WGOT=null;const RM_WG=.15,RM_PET=.15,RM_C=.7,RM_TIGHT=.4,RM_HP=1.3/1.05,/* 사이페 C: 70% · 한 구역이 터지고 다음 구역이 터지기까지의 틈을 원래(0.8초)의 40%로 */RMDS=1.44,RMCZ=1.17;/* 섬 카메라 거리 배수 */function rmGround(e){const o=e.rO||{};e.perch=0;e.air=null;e.fw=null;e.pk=0;e.itl=null;e.a2=null;e.chg=null;e.brW=0;e.brT=0;e.weakT=0;e.holdT=0;e.g.rotation.set(0,0,0);e.M.root.position.set(0,0,0);e.M.root.rotation.set(0,0,0);e.g.children.forEach(c=>{c.visible=true});const sc=(o.sc||e.g.scale.x)*RMDS;e.g.scale.setScalar(sc);e.r=(o.r||e.r)*RMDS;e.h=(o.h||e.h)*RMDS;e.spd=o.spd||e.spd||3;if(S.rmAct===2&&!e.rage){e.rage=true;e.spd*=1.3}/* v1278: 2막은 시작부터 격노 */e.pos.set(0,0,ASH.pz+3.5);e.g.position.copy(e.pos);e.aggro=true;e.ip=2/* 공중 사이 페이즈(70%·35%) 없이 지상전 */}
 function rmIsle(){FLY.rmCb=null;const e=enemies.find(q=>q.final);if(!e||!S.rmF||e.rIs)return;e.rIs=1;e.rFl=0;ISLE=1;isleApply(1);ashSetup(e,0);e.rf=1;e.hp=Math.min(e.mhp,e.hp+e.mhp*.1)/* v1278: 섬에 오면 체력 10% 회복 → 50% */;rmGround(e);ashRune(.9);P.pos.set(0,0,THR.gz-1.5);hero.position.copy(P.pos);camT.set(P.pos.x,0,P.pos.z);thGateSet(2);e.aggro=true;P.inv=Math.max(P.inv,2);save();toast('용의 섬','이마의 룬이 번뜩인다 — 끝을 내라')}
-function rmEnd(e){if(e.rEnd)return;e.rEnd=1;e.chg=null;e.brW=0;e.brT=0;e.pat=1e9;e.holdT=0;ashPilDrop(e);e.pil=null;ashItlDrop();e.itl=null;e.aggro=false;P.inv=99;shake=Math.max(shake,.7);ashRune(1);S.rmClr=(S.rmClr||0)+1;S.cmat=S.cmat||{};S.cmat.f=(S.cmat.f||0)+1;/* v1278: 직업 고유 재료 1개 100% */RM_WGOT=null;{S.bcos=S.bcos||{};const cand=[];if(!lookOwn('wings_lava'))cand.push(['wings_lava',RM_WG,'l']);if(!S.bcos.pet_as)cand.push(['pet_as',RM_PET,'b']);let rv=Math.random();for(const c of cand){if(rv<c[1]){if(c[2]==='b')S.bcos[c[0]]=1;else(S.lkOwn=S.lkOwn||{})[c[0]]=1;RM_WGOT=c[0];break}rv-=c[1]}}/* v1299: 외형 한 번에 하나 — 용사냥꾼 날개 15% · 작은 아쉬카르 15% (미보유일 때만) */save();
+function rmEnd(e){if(e.rEnd)return;e.rEnd=1;e.chg=null;e.brW=0;e.brT=0;e.pat=1e9;e.holdT=0;ashPilDrop(e);e.pil=null;ashItlDrop();e.itl=null;e.aggro=false;P.inv=99;shake=Math.max(shake,.7);ashRune(1);S.rmClr=(S.rmClr||0)+1;if((S.maxTier||0)<D_MAX+1)S.maxTier=D_MAX+1;/* v1303: 해방하면 위험도 21(4부) 개방 */S.cmat=S.cmat||{};S.cmat.f=(S.cmat.f||0)+1;/* v1278: 직업 고유 재료 1개 100% */RM_WGOT=null;{S.bcos=S.bcos||{};const cand=[];if(!lookOwn('wings_lava'))cand.push(['wings_lava',RM_WG,'l']);if(!S.bcos.pet_as)cand.push(['pet_as',RM_PET,'b']);let rv=Math.random();for(const c of cand){if(rv<c[1]){if(c[2]==='b')S.bcos[c[0]]=1;else(S.lkOwn=S.lkOwn||{})[c[0]]=1;RM_WGOT=c[0];break}rv-=c[1]}}/* v1299: 외형 한 번에 하나 — 용사냥꾼 날개 15% · 작은 아쉬카르 15% (미보유일 때만) */save();
   /* v1281: 룬이 깨지는 영상(cine/ashkar_rune.mp4)을 넣으면 그 영상 뒤에 대사 · 파일이 없으면 게임 안 연출 뒤에 대사 */
   later(.8,()=>{const talkGo=()=>{talk(RM_LINES,rmEpi);if(TALK)TALK.pz=1};cineVideo('cine/ashkar_rune.mp4',()=>{ashRune(0);later(.6,talkGo)},()=>{ashRune(.5);toast('조종 룬이 부서진다','이마의 룬이 산산이 흩어졌다');later(1.4,()=>ashRune(0));later(2.6,talkGo)})})}
 const RM_LINES=[['???','이마의 룬이 산산이 흩어지자 용의 눈동자에 맑은 금빛이 돌아왔다. 섬을 덮던 불길이 천천히 가라앉는다.'],['아쉬카르','…머릿속이 조용하군. 오랫동안 들리던 속삭임이 사라졌다.'],['아쉬카르','필멸자여, 그 성역을 태운 건 내 불이었다. 부정하지 않겠다. 하지만 내 의지로 쥔 불은 아니었다.'],['아쉬카르','모르딘이라 했던가. 그자가 내 이마에 룬을 새기고, 성역의 깊은 곳에 잠든 힘을 꺼내려 나를 열쇠처럼 썼다.'],['아쉬카르','사슬을 끊은 건 너다. 내 목숨은 거두지 않았으니, 이 빚은 반드시 갚겠다.'],['아쉬카르','모르딘은 아직 멈추지 않았다. 성역의 힘이 그의 손에 닿기 전에 막아야 한다.'],['???','아쉬카르가 날개를 펴자 섬의 안개가 걷혔다. 바다 너머, 루멘하르 쪽 하늘이 희미하게 붉었다.']];
 function rmEpi(){if(S.rmEpi&&!S.test)return showRmClear();S.rmEpi=1;save();storySlides('rmep',showRmClear)}
 function showRmClear(){const f=S.cmat&&S.cmat.f||0;rcInfos=[{ic:cmIc('f'),c:CM_C.f,nm:CM_NM.f,n:1,d:`최종 보스 재료 — 보유 ${f}개 · 대장장이 ‘고유 제작’에서 직업 고유 아이템 재료로 씁니다 (제작에 5개 필요)`}];if(RM_WGOT)rcInfos.push(rwInfo({t:'cos',k:RM_WGOT}));
   const tiles=rcInfos.map((x,k)=>`<button class="rct${k===0?' on':''}" data-rc="${k}" style="--c:${x.c}"><span class="rci">${x.ic}<b>${x.n}</b></span><small>${x.nm}</small></button>`).join(''),x0=rcInfos[0];
-  $('clearSheet').innerHTML=`<div class="rwc"><div class="rc-mid"><div class="tt">최종 결전 · 용의 섬</div><h1>아쉬카르 해방</h1><div class="rc-sub">조종 룬이 부서졌다</div>
+  $('clearSheet').innerHTML=`<div class="rwc"><div class="rc-mid"><div class="tt">최종 결전 · 용의 섬</div><h1>아쉬카르 해방</h1><div class="rc-sub">조종 룬이 부서졌다</div>${S.rmClr===1?'<div class="rc-sub" style="color:#ffd27a">재가 걷힌다 · 마을이 루멘 중심가로 옮겨 갑니다 · 위험도 21 개방</div>':''}
   <div class="lab">획득 보상</div><div class="rc-grid">${tiles}</div>
   <div class="rcinfo" id="rcInfo"><b style="color:${x0.c}">${x0.nm}</b><br>${x0.d}</div></div>
   <div class="rc-bot"><button class="rter" id="rmDone">마을로 돌아가기</button></div></div>`;$('clear').hidden=false;releaseAll()}
@@ -5297,28 +5297,38 @@ function propSwap(g,name,sc,keep){propModel(name,m=>{if(!g.parent)return;for(con
 function refTree(x,z){/* 꼭대기의 말라 죽은 큰 나무 — 가지가 비틀려 뻗음 */const g=new THREE.Group();const tr=mesh(new THREE.CylinderGeometry(.32,.55,4.2,8),refMat.bark,0,2.1,0);tr.rotation.z=.08;g.add(tr);
   for(const [a,y,l,t] of [[.4,3.4,2.4,.9],[2.4,3.8,2,.75],[4.2,3.1,2.2,1],[5.4,3.9,1.6,.6],[1.3,2.6,1.4,1.1]]){const b=mesh(new THREE.CylinderGeometry(.05,.14,l,6),refMat.bark,0,0,0),q=new THREE.Group();b.position.y=l/2;q.add(b);q.position.y=y;q.rotation.set(0,a,t);g.add(q)}
   for(const a of [0,2.1,4.2]){const r=mesh(new THREE.CylinderGeometry(.06,.2,1.4,6),refMat.bark,Math.cos(a)*.6,.25,Math.sin(a)*.6);r.rotation.set(Math.sin(a)*1.1,0,-Math.cos(a)*1.1);g.add(r)}propSwap(g,'tree_dead_large',1.1);return refAdd(g,x,z,rand(0,6),.7)}
-function buildRefuge(){clearProps();propTheme='refuge';mapKind='town';townSync();setGround(130,130,.72);crysKind='ice';const lv=refLv();refA={lava:[],shroom:[]};
+/* v1303: 루멘 중심가 장식 — 나무·덤불·꽃밭·깃발 */
+const lumLeaf=[0x4f8a3c,0x62a048,0x3f7a34,0x78b055].map(c=>SM({color:c,roughness:.9})),lumFl=[0xf08aa8,0xffd24a,0xffffff,0xe85a4a,0xb48aff].map(c=>new THREE.MeshBasicMaterial({color:c})),lumBanner=[0xc84a3a,0x3a6ab0,0xe0b040].map(c=>SM({color:c,roughness:.9,side:THREE.DoubleSide}));
+function lumTree(x,z,k){k=k||1;const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.16*k,.26*k,2.2*k,7),PM.wood,0,1.1*k,0));
+  for(const [dx,dy,dz,r,i] of [[0,2.7,0,1.25,0],[.7,2.3,.3,.9,1],[-.6,2.4,-.4,.95,2],[.1,3.4,-.1,.8,3]])g.add(mesh(new THREE.SphereGeometry(r*k,10,8),lumLeaf[i],dx*k,dy*k,dz*k));
+  return refAdd(g,x,z,rand(0,6),.45*k)}
+function lumBush(x,z,k){k=k||1;const g=new THREE.Group();for(const [dx,dz,r,i] of [[0,0,.5,0],[.4,.15,.36,1],[-.35,.2,.32,2]])g.add(mesh(new THREE.SphereGeometry(r*k,8,6),lumLeaf[i],dx*k,r*k*.7,dz*k));
+  for(let i=0;i<5;i++){const a=rand(0,6.3),q=rand(.1,.45)*k;g.add(mesh(new THREE.SphereGeometry(.06*k,5,4),lumFl[i%5],Math.cos(a)*q,rand(.3,.6)*k,Math.sin(a)*q))}return refAdd(g,x,z,rand(0,6),.35*k)}
+function lumBed(x,z,r){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(r,r*1.08,.28,14),PM.stone,0,.14,0),mesh(new THREE.CylinderGeometry(r*.92,r*.92,.3,14),SM({color:0x4a3524,roughness:1}),0,.15,0));
+  for(let i=0;i<Math.round(r*14);i++){const a=rand(0,6.3),q=Math.sqrt(Math.random())*r*.85,h=rand(.28,.5);g.add(mesh(new THREE.CylinderGeometry(.015,.015,h,4),lumLeaf[2],Math.cos(a)*q,.3+h/2,Math.sin(a)*q),mesh(new THREE.SphereGeometry(.09,6,5),lumFl[i%5],Math.cos(a)*q,.32+h,Math.sin(a)*q))}return refAdd(g,x,z,0,r*.95)}
+function lumFlag(x,z,ci){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.05,.07,3.4,6),PM.wood,0,1.7,0));const f=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.5),lumBanner[ci%3]);f.position.set(.55,2.5,0);g.add(f);return refAdd(g,x,z,0,.3)}
+function buildRefuge(){clearProps();const LM=lumOn();propTheme=LM?'lumen':'refuge';mapKind='town';townSync();setGround(130,130,.72);crysKind='ice';const lv=refLv();refA={lava:[],shroom:[]};refStone.color.setHex(LM?0xc2bcaa:0x55576a);if(LM)egLight(5);const RSH=LM?(x,z,h,r)=>{if(r>1)lumTree(x,z,h*.32)}:refShroom,RMO=LM?()=>{}:refMoss;
   /* 남쪽: 떨어진 자리 — 천장 틈 빛기둥, 돌무더기 */
-  {const sh=new THREE.Mesh(new THREE.CylinderGeometry(1.2,2.6,150,24,1,true),new THREE.MeshBasicMaterial({map:refShaftTex,color:0xfff0c8,transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));sh.position.set(0,75,14.6);/* v1043: 카메라를 최대로 멀리해도 위가 끊기지 않게 150m */scene.add(sh);propMeshes.push(sh);refPool(0,14.6,4,0xfff0c8,.28);
-    for(const [x,z,s] of [[-4.2,16.4,.9],[4.4,16.8,.8],[-2.8,18.6,.6],[3.2,13,.45],[-5.2,12.4,.5],[5.6,11.2,.55],[1.4,19.2,.7],[-6.4,15,.7],[6.8,14.6,.6]])refRock(x,z,s);}
+  {const sh=LM?null:new THREE.Mesh(new THREE.CylinderGeometry(1.2,2.6,150,24,1,true),new THREE.MeshBasicMaterial({map:refShaftTex,color:0xfff0c8,transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));if(sh){sh.position.set(0,75,14.6);/* v1043: 카메라를 최대로 멀리해도 위가 끊기지 않게 150m */scene.add(sh);propMeshes.push(sh);refPool(0,14.6,4,0xfff0c8,.28)}
+    for(const [x,z,s] of [[-4.2,16.4,.9],[4.4,16.8,.8],[-2.8,18.6,.6],[3.2,13,.45],[-5.2,12.4,.5],[5.6,11.2,.55],[1.4,19.2,.7],[-6.4,15,.7],[6.8,14.6,.6]])LM?lumBush(x,z,s*1.5):refRock(x,z,s);}
   /* 가운데 광장: 금빛 화로 · 통나무 의자 · 깔개 · 짐 */
   for(const [x,z,ry] of [[-3.6,-2.4,.4],[3.6,-2.2,-.5],[2.6,1.6,.9]]){const g=new THREE.Group(),l=mesh(new THREE.CylinderGeometry(.28,.3,1.8,8),PM.wood,0,.28,0);l.rotation.z=Math.PI/2;g.add(l);refAdd(g,x,z,ry,.6)}
   for(const [x,z,ry] of [[-6.4,3.4,.3],[6.6,3.8,-.4],[-7.6,-3,1.2]]){const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(.9,.08,1.8),refMat.fur,0,.04,0),mesh(new THREE.CylinderGeometry(.18,.18,.9,8),refMat.cloth[0],0,.18,-.8));g.children[1].rotation.z=Math.PI/2;refAdd(g,x,z,ry,0)}
   for(const [x,z] of [[7.4,-4.6],[-3.6,6.8],[8.2,1.2]]){const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(.8,.7,.8),PM.wood,0,.35,0),mesh(new THREE.BoxGeometry(.6,.5,.6),PM.wood,.1,.95,.1));refAdd(g,x,z,rand(0,3),.7)}
   refPool(0,-1.5,4.4,0xffc860,.32);
   /* 서쪽 빛버섯 숲 — 약초꾼 미라 */
-  refShroom(-21.4,3.2,5.6,2.5,.06);refShroom(-16.2,-.8,3.8,1.6,-.1);refShroom(-23,8.6,4.2,1.8,.12);refShroom(-16.4,8.4,2.8,1.2,-.06);refShroom(-24,-1.8,3.4,1.5,.1);refShroom(-19.4,-3.2,2.4,1,-.12);
-  for(let i=0;i<22;i++){const a=rand(0,6.3),q=rand(3,7.6);refShroom(-19+Math.cos(a)*q,3+Math.sin(a)*q,rand(.35,.95),rand(.18,.4),rand(-.2,.2))}
-  refPool(-19.4,3.4,8.5,0x4ae0ff,.22);
-  for(let i=0;i<16;i++){const a=rand(0,6.3),q=Math.sqrt(Math.random())*7.5;refMoss(-19+Math.cos(a)*q,3+Math.sin(a)*q,rand(1.6,3.4),rand(.2,.34))}
-  for(const [x,z,r] of [[-12.6,2.2,1.6],[-10.4,1.2,1.1],[-14.4,-2.6,1.4],[-23.6,-4.6,1.8],[-22.4,10.4,1.5]])refMoss(x,z,r,.17);
+  RSH(-21.4,3.2,5.6,2.5,.06);RSH(-16.2,-.8,3.8,1.6,-.1);RSH(-23,8.6,4.2,1.8,.12);RSH(-16.4,8.4,2.8,1.2,-.06);RSH(-24,-1.8,3.4,1.5,.1);RSH(-19.4,-3.2,2.4,1,-.12);
+  for(let i=0;i<22;i++){const a=rand(0,6.3),q=rand(3,7.6);if(LM&&i%3===0)lumBush(-19+Math.cos(a)*q,3+Math.sin(a)*q,rand(.8,1.3));RSH(-19+Math.cos(a)*q,3+Math.sin(a)*q,rand(.35,.95),rand(.18,.4),rand(-.2,.2))}
+  if(!LM)refPool(-19.4,3.4,8.5,0x4ae0ff,.22);
+  for(let i=0;i<16;i++){const a=rand(0,6.3),q=Math.sqrt(Math.random())*7.5;RMO(-19+Math.cos(a)*q,3+Math.sin(a)*q,rand(1.6,3.4),rand(.2,.34))}
+  for(const [x,z,r] of [[-12.6,2.2,1.6],[-10.4,1.2,1.1],[-14.4,-2.6,1.4],[-23.6,-4.6,1.8],[-22.4,10.4,1.5]])RMO(x,z,r,.17);
   {const g=new THREE.Group();for(const sx of [-.9,.9])g.add(mesh(new THREE.BoxGeometry(.1,1.8,.1),PM.wood,sx,.9,0));g.add(mesh(new THREE.BoxGeometry(2,.08,.08),PM.wood,0,1.75,0));for(let i=0;i<5;i++)g.add(mesh(new THREE.ConeGeometry(.12,.45,6),refMat.cloth[3],-.7+i*.35,1.45,0));
     g.add(mesh(new THREE.BoxGeometry(1.3,.7,.6),PM.wood,0,.35,.7),mesh(new THREE.CylinderGeometry(.16,.12,.2,10),PM.stone,-.3,.8,.7));refAdd(g,-22,5.8,.9,.9)}
   /* 동쪽 대장간 — 벽을 타고 흐르는 용암 줄기 · 화덕 · 모루 · 물통 · 무기 걸이 */
-  {const LV=[[28,-11],[26.2,-8.6],[24.8,-6.8],[23.6,-5.2],[22.4,-4]],lm=new THREE.MeshBasicMaterial({map:refLavaTex});refA.lava.push(refLavaTex);
+  {const LV=LM?[[28,-11]]:[[28,-11],[26.2,-8.6],[24.8,-6.8],[23.6,-5.2],[22.4,-4]],lm=new THREE.MeshBasicMaterial({map:refLavaTex});refA.lava.push(refLavaTex);
     for(let i=0;i<LV.length-1;i++){const [x0,z0]=LV[i],[x1,z1]=LV[i+1],h0=groundH(x0,z0)+.12,h1=groundH(x1,z1)+.12,L=Math.hypot(x1-x0,z1-z0,h1-h0),sg=new THREE.Mesh(new THREE.BoxGeometry(1-i*.05,.08,L+.15),lm),g=new THREE.Group();sg.rotation.x=Math.atan2(h0-h1,Math.hypot(x1-x0,z1-z0));g.add(sg);g.position.set((x0+x1)/2,(h0+h1)/2,(z0+z1)/2);g.rotation.y=Math.atan2(x1-x0,z1-z0);scene.add(g);propMeshes.push(g)}
-    const pl=new THREE.Mesh(new THREE.CircleGeometry(1.7,20),lm);pl.rotation.x=-Math.PI/2;pl.position.set(21.6,groundH(21.6,-3.4)+.08,-3.4);scene.add(pl);propMeshes.push(pl);colliders.push({x:21.6,z:-3.4,r:1.8});
-    refPool(21.4,-3.2,5,0xff6a1a,.45);fires.push({x:21.6,z:-3.4,y:1.2,a:new THREE.Object3D(),b:new THREE.Object3D(),ph:1,l:null});
+    const pl=new THREE.Mesh(new THREE.CircleGeometry(1.7,20),lm);pl.visible=!LM;pl.rotation.x=-Math.PI/2;pl.position.set(21.6,groundH(21.6,-3.4)+.08,-3.4);scene.add(pl);propMeshes.push(pl);colliders.push({x:21.6,z:-3.4,r:1.8});
+    refPool(21.4,-3.2,5,0xff6a1a,LM?.1:.45);fires.push({x:21.6,z:-3.4,y:1.2,a:new THREE.Object3D(),b:new THREE.Object3D(),ph:1,l:null});
     const f=new THREE.Group();f.add(mesh(new THREE.BoxGeometry(2.2,1.6,1.8),PM.stone,0,.8,0),mesh(new THREE.BoxGeometry(2.5,.25,2.1),PM.pillar,0,1.7,0),mesh(new THREE.CylinderGeometry(.42,.55,3.4,10),PM.stone,.4,3.4,.2));
     const mo=new THREE.Mesh(new THREE.PlaneGeometry(1,.7),refMat.glow);mo.position.set(0,.6,-.91);mo.rotation.y=Math.PI;f.add(mo);refAdd(f,19.2,-2.2,Math.PI/2,1.4);
     fires.push({x:19.2,z:-2.2,y:1.4,a:new THREE.Object3D(),b:new THREE.Object3D(),ph:3,l:null});refPool(18,-2.2,2.8,0xff7a2a,.4);
@@ -5335,7 +5345,7 @@ function buildRefuge(){clearProps();propTheme='refuge';mapKind='town';townSync()
     const T=REFT;for(let i=0;i<18;i++){const a=i/18*Math.PI*2,x=T.x+Math.cos(a)*(T.r+.5),z=T.z+Math.sin(a)*(T.r+.5);if(refOut(x,z)<.3)continue;refRock(x,z,rand(.6,1.1),rand(.8,1.3))}
     const wb=new THREE.Group();wb.add(mesh(new THREE.BoxGeometry(1.8,.12,.9),PM.wood,0,.95,0));for(const [px,pz] of [[-.8,-.35],[.8,-.35],[-.8,.35],[.8,.35]])wb.add(mesh(new THREE.BoxGeometry(.1,.95,.1),PM.wood,px,.47,pz));
     for(let i=0;i<4;i++){const c=mesh(PG.crys,PM.ice,-.6+i*.4,1.05,rand(-.2,.2)),h=rand(.3,.6);c.scale.set(.14,h,.14);wb.add(c)}wb.add(mesh(new THREE.TorusGeometry(.22,.04,6,14),PM.iron,.5,1.1,.2));refAdd(wb,14.2,-14.8,-.4,1);
-    refTree(-6.2,-18.8);for(const [x,z] of [[-12.8,-18],[-7.4,-23],[-11.6,-22.8]])addProp(x,z,'crystal');refPool(-9.6,-20,4.6,0x6ab8ff,.2);
+    LM?lumTree(-6.2,-18.8,1.7):refTree(-6.2,-18.8);for(const [x,z] of [[-12.8,-18],[-7.4,-23],[-11.6,-22.8]])LM?lumTree(x,z,1.1):addProp(x,z,'crystal');if(!LM)refPool(-9.6,-20,4.6,0x6ab8ff,.2);
     for(const [x,z] of [[-13.4,-15.2],[-23,-17.6],[-19.8,-8.6]])addProp(x,z,'pillar')/* v681: 언덕길 위가 아니라 길 바깥 언덕 비탈에 */}
   /* 북동 천막촌 — 재단사 이네 */
   {for(const [x,z,ry,m] of [[15.6,-17.6,-.3,refCloth],[8.4,-18.6,.2,refMat.red],[16.8,-12,-1.1,refMat.blue],[9,-11.8,.6,refCloth]]){const g=new THREE.Group(),t=mesh(PG.tent,m,0,1.1,0);t.rotation.y=Math.PI/4;g.add(t,mesh(PG.leg,PM.wood,0,1.6,0));refAdd(g,x,z,ry,1.4)}
@@ -5351,15 +5361,16 @@ function buildRefuge(){clearProps();propTheme='refuge';mapKind='town';townSync()
     for(const [x,z,s] of [[3.2,-16.8,.7],[1.8,-15.6,.45],[-2.2,-23.8,.8],[2.6,-23.6,.6],[-3.4,-13,.5]])refRock(x,z,s);
     for(const [x,z] of [[-2.2,-21.6],[2.4,-21.8],[3,-20.4]]){const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(.8,.7,.8),PM.wood,0,.35,0),mesh(new THREE.BoxGeometry(.6,.5,.6),PM.wood,.1,.95,.1));refAdd(g,x,z,rand(0,3),.7)}}
   /* 벽 비탈에 바위 — 바닥 무늬가 비탈에 늘어져 보이지 않게 */
-  {let n=0;for(let it=0;it<600&&n<60;it++){const c=REFW.c[it%REFW.c.length],a=rand(0,6.3),q=c[2]+rand(.5,2.8),x=c[0]+Math.cos(a)*q,z=c[1]+Math.sin(a)*q,o=refOut(x,z);if(o<.35||o>3)continue;const sm=z>8;refRock(x,z,sm?rand(.4,.75):rand(.7,1.35),sm?rand(.45,.7):rand(.7,1.2));n++}}
+  {let n=0;for(let it=0;it<600&&n<60;it++){const c=REFW.c[it%REFW.c.length],a=rand(0,6.3),q=c[2]+rand(.5,2.8),x=c[0]+Math.cos(a)*q,z=c[1]+Math.sin(a)*q,o=refOut(x,z);if(o<.35||o>3)continue;if(LM){if(n%3===0)lumTree(x,z,rand(.9,1.5));n++;continue}const sm=z>8;refRock(x,z,sm?rand(.4,.75):rand(.7,1.35),sm?rand(.45,.7):rand(.7,1.2));n++}}
   /* 벽에 박힌 푸른 수정 */
-  for(const [x,z] of [[-27,-3],[-24,12.6],[24.6,6.4],[4,-25.6],[-5.6,-25],[19,-21],[-26,4],[26,-6]])addProp(x,z,'crystal');
+  for(const [x,z] of [[-27,-3],[-24,12.6],[24.6,6.4],[4,-25.6],[-5.6,-25],[19,-21],[-26,4],[26,-6]])LM?lumTree(x,z,1.5):addProp(x,z,'crystal');
   /* 길가 등불 — 이야기 단계마다 2개씩 더 켜짐 */
-  const LP=[[-2.2,8.4],[2.2,8.4],[-8.4,3],[8.6,1.4],[-3.4,-7.2],[3.6,-7.6],[-13.6,0],[13.2,-3.4],[0,-13],[7.6,-9.8],[-12.6,-12.6],[-17.2,-17.8]],on=Math.min(LP.length,2+lv*2);
+  const LP=[[-2.2,8.4],[2.2,8.4],[-8.4,3],[8.6,1.4],[-3.4,-7.2],[3.6,-7.6],[-13.6,0],[13.2,-3.4],[0,-13],[7.6,-9.8],[-12.6,-12.6],[-17.2,-17.8]],on=LM?LP.length:Math.min(LP.length,2+lv*2);
   LP.forEach(([x,z],i)=>{const g=new THREE.Group(),lit=i<on;g.add(mesh(new THREE.CylinderGeometry(.07,.09,1.7,6),PM.iron,0,.85,0),mesh(new THREE.BoxGeometry(.32,.38,.32),lit?refLampOn:refLampOff,0,1.85,0),mesh(new THREE.ConeGeometry(.28,.2,4),PM.iron,0,2.14,0));const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:refGlowTex,color:0xffc860,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,opacity:lit?.85:0}));gl.scale.setScalar(1.1);gl.visible=false;g.add(gl);propModel('post_lantern',m=>{if(!g.parent)return;for(const c of g.children)c.visible=c===gl;/* v684: 등불은 기둥 위 — 높이 2.5m로 맞추고 빛은 등 안쪽 높이에 */const b=new THREE.Box3().setFromObject(m),k=2.5/Math.max(.1,b.max.y-b.min.y);m.scale.setScalar(k);m.position.y=-b.min.y*k;g.add(m);const lb=new THREE.Box3();m.updateMatrixWorld(true);let ly=1.9,lx=0,lz=0;m.traverse(o=>{if(o.isMesh&&/_lantern$/i.test(o.name)){lb.setFromObject(o);const c=lb.getCenter(new THREE.Vector3());g.worldToLocal(c);ly=c.y;lx=c.x;lz=c.z}});gl.position.set(lx,ly,lz)});refAdd(g,x,z,rand(0,6),.3);if(lit)refPool(x,z,1.6,0xffd27a,.22)});
+  if(LM){for(const [x,z,r] of [[-7,-6.4,1.2],[7.6,-8,1.1],[-4.6,9.6,1],[4.6,9.6,1],[-12.5,-2.6,1],[12.4,5.6,1.1],[-8.4,7.4,.8]])lumBed(x,z,r);[[-5.6,8.2,0],[5.6,8.2,1],[-9.6,-9.2,2],[9.4,-10.4,0]].forEach(([x,z,c])=>lumFlag(x,z,c));for(const [x,z] of [[-10.5,5.5],[10.8,-3.2],[-2.4,12.6],[3,13],[-14,-5.5],[15,-8.2],[6,-22],[-6,-24.5]])lumBush(x,z,rand(1,1.5));for(const [x,z] of [[-9,11],[9.5,10.6],[-24.5,-4.4],[25,-8],[-16,10.5]])lumTree(x,z,rand(1.1,1.6))}
   for(const n of NPCS){if(!npcOn(n))continue;const m=npcMesh(n);n.m=m;m.position.y=groundH(n.x,n.z);scene.add(m);propMeshes.push(m);colliders.push(n.id==='stash'&&NS()?{x:n.x,z:n.z,r:1.2}:n.id==='hearth'?{x:n.x,z:n.z,r:1.45}:{x:n.x,z:n.z,r:.6})}
   if(refH){refH.lv=lv}
-  for(let i=0;i<10;i++){const t=rand(0,6.3),r=rand(2.5,8);addDecal(Math.cos(t)*r,-1.5+Math.sin(t)*r)}
+  for(let i=0;i<10&&!LM;i++){const t=rand(0,6.3),r=rand(2.5,8);addDecal(Math.cos(t)*r,-1.5+Math.sin(t)*r)}
   altarRing.visible=altarLight.visible=false;arenaRing.visible=false;for(const l of arenaLights)l.visible=false;mapKind='town';ptDraw()}
 /* v1049: 화로 둘레의 포탈 — 남은 개수만큼 */
 let ptM=[];
@@ -5418,6 +5429,7 @@ function ptAnim(){if(!ptM.length||!inTown)return;const t=performance.now()/1000;
 /* v676: 쉼터 이야기 — 위험도 구간을 넘을 때마다 쉼터로 돌아오면 하란(또는 화로의 목소리)이 한 장면씩 들려줌. 몇 개를 넘었는지가 화로 크기·등불 수 */
 const HR='쉼터지기 하란',VO='???';
 const REF_IN=[[HR,'…깨어났군. 위에서 떨어진 자는 많았지만, 금빛을 두르고 내려온 자는 처음이다.'],[HR,'여긴 추락자의 쉼터. 아쉬카르에게 떨어진 자들이 모여 사는 곳이지.'],[HR,'땅 위로 돌아가는 길은 없다. 위 사람들은 우리가 모두 불에 타 죽은 줄 알 거다. 길은 오직 위로, 저 왕좌로만 나 있지.'],[HR,'네가 두르고 온 금빛이 저 화로에 옮겨 붙었다. 이 밑바닥에서 꺼지지 않은 유일한 불씨다.'],[HR,'다시 올라갈 생각이라면 화로 앞에 서라. 가장 밑바닥, 추락의 심연부터다.'],[HR,'…아니, 그 전에 언덕 위 조율사 오린부터 찾아가라. 여기선 장비를 손보지 않고는 한 걸음도 못 오른다.']];
+const LUM_IN=[[HR,'…하늘이 이렇게 푸를 줄은 몰랐군. 재가 걷히고 나니 이 마을도 제 이름을 되찾았다. 루멘 중심가다.'],[HR,'용이 풀려났다는 소문이 대륙 끝까지 번졌지. 사람들이 하나둘 돌아오고 있어.'],[HR,'금빛 화로는 여기 광장 한가운데로 옮겨 놨다. 이제 그 불은 숨을 곳이 아니라, 나서는 자의 표식이야.'],[HR,'…위험도는 스물을 넘어 계속된다. 끝이 없는 길이지. 어디까지 닿을 수 있는지 보여 줘.']];
 const REF_ALT=[[HR,'또 한 명이 내려왔군. 금빛 화로가 너를 알아보는 걸 보니, 먼저 온 녀석과 같은 길을 걷게 될 모양이야.'],[HR,'여긴 추락자의 쉼터. 올라갈 생각이라면 화로 앞에 서라.'],[HR,'장비 손보는 법을 모르면 언덕 위 조율사 오린부터 찾아가고.']];
 const PT_TUT=[[HR,'{~화로~} 둘레에 문이 보이나? 위험도로 이어지는 {{포탈}}이다.'],[HR,'위험도에 새로 도전하면 {{6번의 도전 횟수}}가 주어진다. 그래서 포탈이 {{6개}} 생기지.'],[HR,'들어갈 때마다 포탈이 하나씩 꺼지고, {!도전 횟수가 1 차감!}된다. 쓰러져서 다시 도전해도 마찬가지다.'],[HR,'{{6번}}을 다 쓰고도 {~관문 보스~}를 꺾지 못하면 그 도전은 끝이다. {!입장료를 다시 내고!} 새로 열어야 하지.'],[HR,'남은 횟수는 사냥터를 고를 때 {{도전 횟수}}로 보인다. 아껴 써라.']];
 const REF_LORE=[
@@ -5429,6 +5441,7 @@ const REF_LORE=[
 const refLv=()=>REF_LORE.filter(b=>b.ok()).length;
 function refLore(force){if(!refOn()||!inTown||ptBusy||ldBusy||(!force&&(S.test||S.demo))||talkOn())return;S.lore=S.lore||{};const L=S.lore;
   if(!L.a){L.a=1;const got=REF_LORE.filter(b=>b.ok());got.forEach((b,i)=>{if(i<got.length-1)L[b.k]=1});save();talk(S.skipStart?REF_ALT:REF_IN,()=>refLore(force));return}
+  if(lumOn()&&!L.lum){L.lum=1;save();talk(LUM_IN,()=>refLore(force));return}
   if(!L.pt&&ptOn()){L.pt=1;save();ptDemo(1);talk(PT_TUT,()=>ptDemo(0));return}
   {const b=egFinNext();if(b){egFinPlay(b,()=>refLore(force));return}}/* v1094: 우버 검귀·아귀 처치 → 불씨·빛 슬라이드, 둘 다면 신전의 가호 *//* v1088: 도전 횟수(포탈) 안내 — 엔드게임 처음 */
   const b=REF_LORE.find(b=>b.ok()&&!L[b.k]);if(b){L[b.k]=1;save();talk(b.l)}}
@@ -5630,10 +5643,10 @@ ptGeo.setAttribute('position',new THREE.BufferAttribute(ptPos,3));ptGeo.setAttri
 const dotTex=(()=>{const c=mkCv(32),g=c.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.5)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})();
 const motes=new THREE.Points(ptGeo,new THREE.PointsMaterial({size:.17,map:dotTex,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));motes.frustumCulled=false;scene.add(motes);
 let ptKind='';
-function seedMote(i,anyY){const j=i*3,k=ptKind,ash=(k==='ash'&&Math.random()<.75)||(k==='ember'&&Math.random()<.3),fall=k==='snow'||ash;
+function seedMote(i,anyY){const j=i*3,k=ptKind,ash=(k==='ash'&&Math.random()<.75)||(k==='ember'&&Math.random()<.3),fall=k==='snow'||ash||k==='petal';
   ptPos[j]=camT.x+rand(-17,17);ptPos[j+2]=camT.z+rand(-16,12);ptPos[j+1]=anyY?rand(0,7):fall?7:rand(0,.6);
-  ptV[j]=rand(-.3,.3);ptV[j+2]=rand(-.3,.3);ptV[j+1]=k==='snow'?-rand(.6,1.2):ash?-rand(.15,.4):rand(.5,1.4);
-  const c=k==='snow'?[.75,.85,1]:k==='deep'?[.25,.7,.9]:k==='void'?[.55,.3,.95]:ash?[.32,.3,.3]:[1,.45,.12];ptCol[j]=c[0];ptCol[j+1]=c[1];ptCol[j+2]=c[2]}
+  ptV[j]=rand(-.3,.3);ptV[j+2]=rand(-.3,.3);ptV[j+1]=k==='snow'?-rand(.6,1.2):k==='petal'?-rand(.1,.3):ash?-rand(.15,.4):rand(.5,1.4);
+  const c=k==='snow'?[.75,.85,1]:k==='deep'?[.25,.7,.9]:k==='void'?[.55,.3,.95]:k==='petal'?[1,.93,.72]:ash?[.32,.3,.3]:[1,.45,.12];ptCol[j]=c[0];ptCol[j+1]=c[1];ptCol[j+2]=c[2]}
 let fireT=0,atT=0;
 function atmos(dt){atT+=dt;const t=atT,q=GQS[GUQ];
   const sn=44/(q.sh||1024),cx=Math.round(camT.x/sn)*sn,cz=Math.round(camT.z/sn)*sn;
@@ -7778,7 +7791,7 @@ function lockWin(b,m){S.bclr=S.bclr||{};S.bclr[bkKey(b,m)]=1;
   acctSave()}
 const egCleared=()=>(S.egSp||0)>=tkFor(S.tier)&&!enemies.some(x=>!x.boss&&!x.rift&&x.hp>0),gatePending=()=>S.ch>=NCH&&!S.runClr&&(S.tierKills>=tkFor(S.tier)||egCleared());/* v856: 1,500마리를 다 생성했고 남은 몹이 없으면 처치 수가 모자라도 관문 보스 */
 /* v409: 캐릭터별 클리어 최대 위험도(S.clr) — 클리어 이후엔 clr-3 미만으로 내려갈 수 없음(위로는 자유). 미클리어 캐릭터·테스트는 제한 없음 */
-const tierMin=()=>1,/* v621: 낮은 위험도 이동 제한 해제 */tierMovable=t=>!(INF_LOCK&&!S.test&&t>D_MAX)&&(t<=(S.maxTier||0)||(S.test&&t>=1))&&t>=tierMin();
+const tierMin=()=>1,/* v621: 낮은 위험도 이동 제한 해제 */tierMovable=t=>!(infLk(S)&&t>D_MAX)&&(t<=(S.maxTier||0)||(S.test&&t>=1))&&t>=tierMin();
 function tierCheck(){if(S.ch<NCH||S.runClr||(S.tierKills<tkFor(S.tier)&&!egCleared()))return;S.tierKills=tkFor(S.tier);if(!S.test&&S.tier>(S.clr||0))S.clr=S.tier;if(!enemies.some(x=>x.gate))spawnGate()}/* v628: 한 판 = 1,000마리 + 관문 보스 (자동 상승 없음) */
 const TEST_TOP=D_MAX;/* v403: 테스트 캐릭터는 해금 없이 위험도 140까지 이동 가능 */
 function setTier(t,auto){bloodClr();const m0=egMapFor(S.tier),m1=egMapFor(t);S.tier=t;S.rtRun=patFor(t)==='route'?1:0;S.tierKills=0;S.egSp=0;S.egK=0;S.runClr=0;save();if(S.test){riftClear();riftNow=1}/* v403: 테스트 캐릭터는 위험도에 들어가면 바로 균열 시작 */
@@ -7795,7 +7808,7 @@ function spawnGate(){const rt=mapKind==='route',a=rand(0,Math.PI*2),x=rt?ALTAR.x
 function gateClear(e){const t=e.gate;if(S.runClr)return;S.runClr=1;if(!S.test){const mp=mutPts(S.mutRun||{});if(mp>0&&mp*t>(S.mutBest||0)*(S.mutBestT||0)){S.mutBest=mp;S.mutBestT=t}}/* v1138·v1139: 랭킹용 — 변이 점수 = 변이 선택 점수 × 위험도, 클리어한 것 중 가장 큰 조합 */const first=!(S.gates||[]).includes(t);if(first)S.gates=(S.gates||[]).concat(t);
   for(let i=0;i<(first?2:1);i++)dropItem(e.pos,true,3);dropGold(e.pos,goldOf(e)*2);tele('gate',{g:t});
   let fb=null,fn=0;if(t>=10){fb=t>=15&&Math.random()<.5?'maw':'knight';S.frag=S.frag||{};S.frag[fragK(fb)]=(S.frag[fragK(fb)]||0)+1;fn=S.frag[fragK(fb)];feed(`${fragNm(fb)} +1 (${fn}개)`,fb==='maw'?'#b890ff':'#ffb050')}/* v1145: 보스 조각 — 위험도 10부터 검귀 조각, 15부터 아귀 조각도(검귀·아귀 반반) */
-  let msg='';if(t>=D_MAX){if(!S.d20){S.d20=1;msg='최고 위험도를 처음 돌파했습니다.'}if(INF_LOCK&&!S.test)msg=(msg?msg+' ':'')+'4부 · 끝없는 추락은 준비 중입니다.';else if(S.maxTier<t+1){S.maxTier=t+1;msg=(msg?msg+' ':'')+`위험도 ${t+1}이(가) 열렸습니다.`}}/* v1137: 일반 모드도 · v1135: 위험도 20 이후는 끝없이 — 관문 보스를 넘을 때마다 다음 위험도 열림 */
+  let msg='';if(t>=D_MAX){if(!S.d20){S.d20=1;msg='최고 위험도를 처음 돌파했습니다.'}if(infLk(S))msg=(msg?msg+' ':'')+'4부 · 끝없는 도전은 준비 중입니다.';else if(S.maxTier<t+1){S.maxTier=t+1;msg=(msg?msg+' ':'')+`위험도 ${t+1}이(가) 열렸습니다.`}}/* v1137: 일반 모드도 · v1135: 위험도 20 이후는 끝없이 — 관문 보스를 넘을 때마다 다음 위험도 열림 */
   else if(lockNeed(t)){S.maxTier=Math.max(S.maxTier,t);msg=`위험도 ${t+1}은(는) <b style="color:${BLK[t].m==='u'?'#c890ff':'#ffd24a'}">${blkName(BLK[t])}</b>를 처치하면 열립니다.`}
   else if(S.maxTier<t+1){S.maxTier=t+1;msg=`위험도 ${t+1}이(가) 열렸습니다.`}
   save();later(1.6,()=>{if(S.ch>=NCH&&!inTown&&S.tier===t&&!ptDy)gateBanner(t,msg,fb,fn,first)/* v1207: 쓰러짐 배너가 떠 있으면 겹쳐 띄우지 않음 */})}/* v628: 클리어하면 재도전(처음부터 다시, 보상 다시) 또는 마을로 이동 */
@@ -10580,7 +10593,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1302';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1303';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11045,7 +11058,7 @@ STSL.gate20={tag:'Lumenhar · 불의 뿌리의 끝',bgm:'refuge',sc:[
     {img:'prolog/p5.webp',alt:'prolog/p5.webp',f:[.5,.5],fy:.5,z:[1.02,1.1],fx:'ash2',c:['불의 뿌리의 끝.\n신전의 문이 열린다.']},
     {img:'prolog/p7.webp',alt:'prolog/p7.webp',f:[.4,.5],fy:.5,z:[1.02,1.1],fx:'ash2',c:['그러나 문 앞에,\n불에 삼켜진 검이 서 있다.']}]};
 /* v1302: 아쉬카르 해방 에필로그 — 룬이 부서진 뒤 대사가 끝나면(첫 해방 때만) 슬라이드 5장 → 보상 화면. 그림 story/rmep_1~5.webp 가 없으면 alt(프롤로그 그림)로 대신 */
-STSL.rmep={tag:'Lumenhar · Epilogue',bgm:'refuge',sc:[
+STSL.rmep={tag:'Lumenhar · Epilogue',bgm:'lumen',sc:[
     {img:'story/rmep_1.webp',alt:'prolog/p4.webp',f:[.5,.5],fy:.5,z:[1.02,1.1],fx:'mote',c:['섬을 덮던 불길이 잦아들고,\n구름 사이로 오랜만의 햇빛이 내려앉았다.','조종 룬이 사라진 용의 눈에\n비로소 맑은 금빛이 돌아와 있었다.']},
     {img:'story/rmep_2.webp',alt:'prolog/p8.webp',f:[.45,.55],fy:.5,z:[1.02,1.1],fx:'mote',c:['아쉬카르가 고개를 숙였다.\n필멸자에게 처음 허락한 인사였다.','「타라. 바다는 내가 건넌다.\n모르딘이 성역에 닿기 전에.」']},
     {img:'story/rmep_3.webp',alt:'prolog/p5.webp',f:[.3,.64],fy:.5,z:[1.02,1.1],fx:'mote',c:['용의 날개 아래로 바다가 흘러간다.','부서진 배의 조각이 떠 있는 해안, 그리고 그 너머로 —\n재에 덮였던 땅, 루멘하르.']},
@@ -11133,15 +11146,15 @@ function showLoading(cb,msg,o){o=o||{};try{SFX.stopLoot()}catch(e){}const L=$('l
   L.classList.remove('lind');L.classList.remove('lon');L.style.setProperty('--d',Math.round(Math.max(200,T-250)/36)+'ms');void L.offsetWidth;L.classList.add('lon');/* v973: 룬 글자가 막대와 같은 속도로 차례로 켜짐 */L.hidden=false;try{window._bgmChk&&_bgmChk()}catch(e){}bar.style.transition='none';bar.style.transform='scaleX(0)';void bar.offsetWidth;bar.style.transition=`transform ${T-100}ms cubic-bezier(.3,.6,.4,1)`;bar.style.transform='scaleX(1)';
   setTimeout(()=>{try{cb()}finally{setTimeout(()=>{L.style.opacity='0';setTimeout(()=>{L.hidden=true;L.style.opacity=''},400)},150)}},T)}
 (function(){const L=document.getElementById('loadScr');if(!L)return;for(let i=0;i<22;i++){const d=document.createElement('i');d.className='lsp';const z=1+Math.random()*2.6;d.style.cssText=`left:${8+Math.random()*84}%;width:${z}px;height:${z}px;animation-duration:${5+Math.random()*6}s;animation-delay:${-Math.random()*8}s`;L.appendChild(d)}})();
-const TOWN_DESC={town:'무너진 도시들의 피난민이 모인 대륙 외곽의 마을',refuge:'금빛 화로의 불씨가 지키는 성역 아래 동굴'};
+const TOWN_DESC={town:'무너진 도시들의 피난민이 모인 대륙 외곽의 마을',refuge:'금빛 화로의 불씨가 지키는 성역 아래 동굴',lumen:'재가 걷힌 하늘 아래, 금빛 화로가 선 루멘의 중심가'};
 const willTown=d=>!!(d&&d.cls&&!d.tutor&&!d.test&&!d.demo&&!(d.ch===0&&!d.vil&&!d.skipStart)&&!(d.ch<NCH&&d.phase===2)&&!(d.ch===LAST&&d.phase===4)&&!(d.fld&&d.fld.bf));
 let noML=false;
 /* v852: 마을에 도착한 순간 남은 몹·대기 중인 소환·무리를 모두 지움(로딩 중 스토리 사건이 몹을 불러 마을에 남던 문제) */
 function townClean(){clearPools();for(const e of [...enemies])dropEnemy(e);packQ=[];timers.length=0}
 function townLoad(fn,after){if(TALK){afterTalk(()=>townLoad(fn,after));return}/* v1086 */ /* v810: 마을로 갈 때는 항상 마을 로딩 화면(이름+설명) */
   if(ldBusy||noML){fn();after&&after();return}
-  ldBusy=true;window.BGMNOKEEP=1;try{SFX.stopLoot()}catch(e){}/* v865: 마을 로딩은 이전 곡을 바로 끔 */P.inv=99;P.mv=null;P.cast=null;const rf=refOn();
-  showLoading(()=>{try{fn()}finally{P.inv=1.5;ldBusy=false}if(after)setTimeout(after,450)},null,{title:TOWN.n,sub:rf?TOWN_DESC.refuge:TOWN_DESC.town,T:1300})}
+  ldBusy=true;window.BGMNOKEEP=1;try{SFX.stopLoot()}catch(e){}/* v865: 마을 로딩은 이전 곡을 바로 끔 */P.inv=99;P.mv=null;P.cast=null;const rf=refOn();townSync();
+  showLoading(()=>{try{fn()}finally{P.inv=1.5;ldBusy=false}if(after)setTimeout(after,450)},null,{title:TOWN.n,sub:rf?(lumOn()?TOWN_DESC.lumen:TOWN_DESC.refuge):TOWN_DESC.town,T:1300})}
 
 /* ================= level-up choice ================= */
 let offer=null,lvlSkill=null;
@@ -11967,15 +11980,15 @@ const SEAL_PL={9:'무너진 파수 성채',14:'검은 물',19:'왕좌 바로 아
 /* v1067: 사냥터(위험도 선택) 지도도 엔드게임 지도 그림(EGWM 3장) 위에 — 1부/2부/3부 탭, 단계 인장·관문 보스 마름모를 눌러 고름 */
 let stPg=null;
 const STCROP=[[140,980],[260,940],[160,960]];
-/* v1135: 4부 · 끝없는 추락 — 위험도 21부터 끝없이. 예전 위험도 창처럼 가운데 큰 숫자 + 좌우 화살표 */
+/* v1135: 4부 · 끝없는 도전 — 위험도 21부터 끝없이. 예전 위험도 창처럼 가운데 큰 숫자 + 좌우 화살표 */
 const stInfMax=()=>S.test?9999:Math.max(D_MAX+1,S.maxTier||0);
 function stInfHtml(tabs){const t=Math.max(D_MAX+1,stSel),mx=stInfMax(),open=S.test||t<=(S.maxTier||0),cur=S.ch>=NCH&&t===S.tier,f=v=>v>=100?Math.round(v).toLocaleString('ko-KR'):v.toFixed(1),hx=Math.pow(DX_H,dXs(t)),dx=Math.pow(DX_B,dXs(t));
-  return `<div class="stmap2">${tabs}<div class="stmw stinf"><div class="stbox"><button class="starw" data-ss="${t-1}" aria-label="이전 위험도" ${t<=D_MAX+1?'disabled':''}>‹</button><div class="stbig"><small>끝없는 추락${cur?' · 현재':''}</small><b>${t}</b><span>${EGMAPS[egMapFor(t)].n} · 최고 ${dTop(t)}티어</span></div><button class="starw" data-ss="${t+1}" aria-label="다음 위험도" ${t>=mx?'disabled':''}>›</button></div>
+  return `<div class="stmap2">${tabs}<div class="stmw stinf"><div class="stbox"><button class="starw" data-ss="${t-1}" aria-label="이전 위험도" ${t<=D_MAX+1?'disabled':''}>‹</button><div class="stbig"><small>끝없는 도전${cur?' · 현재':''}</small><b>${t}</b><span>${EGMAPS[egMapFor(t)].n} · 최고 ${dTop(t)}티어</span></div><button class="starw" data-ss="${t+1}" aria-label="다음 위험도" ${t>=mx?'disabled':''}>›</button></div>
    <div class="stinfo"><div><span>몬스터 체력</span><b>×${f(hx)}</b></div><div><span>몬스터 피해</span><b>×${f(dx)}</b></div></div>
    <div class="stjmp"><button data-ss="${Math.max(D_MAX+1,t-5)}" ${t<=D_MAX+1?'disabled':''}>−5</button><button data-ss="${Math.max(D_MAX+1,Math.min(mx,S.maxTier||0))}" ${t===Math.max(D_MAX+1,Math.min(mx,S.maxTier||0))?'disabled':''}>최고 위험도</button><button data-ss="${Math.min(mx,t+5)}" ${t>=mx?'disabled':''}>+5</button></div>
    </div></div>`}
-function stMapHtml2(){const wide=matchMedia('(orientation:landscape),(min-width:760px)').matches,K=wide?1.6:2.1,sc=(x,y,h)=>`<g transform="translate(${x} ${y}) scale(${K}) translate(${-x} ${-y})">${h}</g>`,mx=+(S.maxTier||0)||1,G=S.gates||[],TT=S.test?Math.max(mx,TEST_TOP||0):mx,pg=stPg==null?(stSel>D_MAX&&!stSeal&&!(INF_LOCK&&!S.test)?3:egPageOf(stSeal||Math.min(stSel,INF_LOCK&&!S.test?D_MAX:1e9))):stPg,M=EGWM[Math.min(2,pg)],lk=TT<M.lock,P=M.P,INK='#9e2a26';
-  const l4=!S.test&&(INF_LOCK||mx<=D_MAX),tabs=`<div class="stpgs">${EGWM.map((m,i)=>`<button data-stpg="${i}" class="${i===pg?'on':''}${TT<m.lock?' lk':''}">${TT<m.lock?LKI()+' ':''}${m.n}</button>`).join('')}<button data-stpg="3" class="${pg===3?'on':''}${l4?' lk':''}">${l4?LKI()+' ':''}4부 · 끝없는 추락</button></div>`;
+function stMapHtml2(){const wide=matchMedia('(orientation:landscape),(min-width:760px)').matches,K=wide?1.6:2.1,sc=(x,y,h)=>`<g transform="translate(${x} ${y}) scale(${K}) translate(${-x} ${-y})">${h}</g>`,mx=+(S.maxTier||0)||1,G=S.gates||[],TT=S.test?Math.max(mx,TEST_TOP||0):mx,pg=stPg==null?(stSel>D_MAX&&!stSeal&&!infLk(S)?3:egPageOf(stSeal||Math.min(stSel,infLk(S)?D_MAX:1e9))):stPg,M=EGWM[Math.min(2,pg)],lk=TT<M.lock,P=M.P,INK='#9e2a26';
+  const l4=!S.test&&(infLk(S)||mx<=D_MAX),tabs=`<div class="stpgs">${EGWM.map((m,i)=>`<button data-stpg="${i}" class="${i===pg?'on':''}${TT<m.lock?' lk':''}">${TT<m.lock?LKI()+' ':''}${m.n}</button>`).join('')}<button data-stpg="3" class="${pg===3?'on':''}${l4?' lk':''}">${l4?LKI()+' ':''}4부 · 끝없는 도전</button></div>`;
   if(pg===3)return stInfHtml(tabs);
   let g=`<image href="${M.img}" x="0" y="0" width="1200" height="896" preserveAspectRatio="xMidYMid slice"${lk?' filter="url(#stLk)"':''}/><rect width="1200" height="896" fill="#000" opacity="${lk?.62:.1}"/>`,lines='',nodes='';
   if(lk){const pv=EGWM[pg-1];nodes=`<text x="600" y="440" text-anchor="middle" font-family="${WMF}" font-size="40" font-weight="700" fill="#efe1c8">아직 닿지 못한 길</text><text x="600" y="490" text-anchor="middle" font-family="${WMF}" font-size="26" fill="#cbbfa8">${pv.boss} 처치 시 열립니다</text>`}
@@ -12076,7 +12089,7 @@ function mutPopR(top){const o=$('mutPop');if(!o)return;const sc=o.querySelector(
   const l=o.querySelector('.mpl');if(l)l.scrollTop=y}
 function mutPopClose(){const o=$('mutPop');if(o){o.hidden=true;o.innerHTML=''}try{const e=$('entPop');if(e&&!e.hidden)entPopR();else renderStage()}catch(e){}}
 function mutUI(){return mutCard(S.tier)}
-$('stageSheet').addEventListener('click',e=>{const pgb=e.target.closest('[data-stpg]');if(pgb){if(+pgb.dataset.stpg===3&&INF_LOCK&&!S.test){toast('4부 · 끝없는 추락','준비 중입니다');return}stPg=+pgb.dataset.stpg;stSeal=0;if(stPg===3){if(stSel<=D_MAX)stSel=S.tier>D_MAX?S.tier:Math.max(D_MAX+1,Math.min(stInfMax(),S.maxTier||0))}else if(stSel>D_MAX)stSel=D_MAX;renderStage();return}const mg=e.target.closest('[data-mapss],[data-mapseal]');if(mg){if(mg.dataset.mapseal){stSeal=+mg.dataset.mapseal}else{stSeal=0;stSel=+mg.dataset.mapss}renderStage();return}/* v897 */const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.mutopen){mutPop();return}if(b.id==='sealGo'){const o=BLK[stSeal];if(o){closeStage();duelEnter(o.m,o.b)}return}
+$('stageSheet').addEventListener('click',e=>{const pgb=e.target.closest('[data-stpg]');if(pgb){if(+pgb.dataset.stpg===3&&infLk(S)){toast('4부 · 끝없는 도전','준비 중입니다');return}stPg=+pgb.dataset.stpg;stSeal=0;if(stPg===3){if(stSel<=D_MAX)stSel=S.tier>D_MAX?S.tier:Math.max(D_MAX+1,Math.min(stInfMax(),S.maxTier||0))}else if(stSel>D_MAX)stSel=D_MAX;renderStage();return}const mg=e.target.closest('[data-mapss],[data-mapseal]');if(mg){if(mg.dataset.mapseal){stSeal=+mg.dataset.mapseal}else{stSeal=0;stSel=+mg.dataset.mapss}renderStage();return}/* v897 */const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.mutopen){mutPop();return}if(b.id==='sealGo'){const o=BLK[stSeal];if(o){closeStage();duelEnter(o.m,o.b)}return}
   if(b.dataset.pat){S.egPat=b.dataset.pat;save();const y=$('stageSheet').scrollTop;renderStage();$('stageSheet').scrollTop=y;if(!inTown&&S.ch>=NCH&&!S.runClr&&(S.rtRun?'route':'field')!==b.dataset.pat)toast('다음 입장부터 적용됩니다','지금 판은 그대로 진행됩니다');return}/* v907 */
   if(b.dataset.ss){const q=+b.dataset.ss;if(q>=1&&(q<=D_MAX||q<=stInfMax())){stSel=q;renderStage()}return}
   if(b.id==='stClose'){closeStage();return}
@@ -12829,7 +12842,7 @@ $('nickSheet').addEventListener('click',e=>{const b=e.target.closest('button');i
 $('slotSheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='slClose'){closeSlots();return}
   if(b.id==='slTitle'){if(curSlot!==null&&S&&S.cls)save();$('slots').hidden=true;$('title').hidden=false;return}
-  if(b.dataset.play!==undefined){const i=+b.dataset.play,d=readSlot(i);if(!d)return showSlots(true);const go=()=>{curSlot=i;S=d;acctApply(S);if(willTown(d)){const rf=d.ch>=NCH;window.BGMNOKEEP=1;/* v821: 기존 캐릭터 접속 로딩은 오프닝 곡을 빠르게 끊음 */showLoading(()=>{$('slots').hidden=true;noML=true;try{enterGame()}finally{noML=false}},null,{title:rf?REF.n:TOWN0.n,sub:rf?TOWN_DESC.refuge:TOWN_DESC.town,T:1300});return}$('slots').hidden=true;enterGame()};if(d.nick){go();return}askNick({title:'닉네임을 정해 주세요',init:'',cancel:'돌아가기',ok:n=>{d.nick=n;try{localStorage.setItem(slotKey(i),JSON.stringify(d))}catch(err){}go()}});return}/* v265: 닉네임이 없는 기존 슬롯은 접속할 때 정하게 함 */
+  if(b.dataset.play!==undefined){const i=+b.dataset.play,d=readSlot(i);if(!d)return showSlots(true);const go=()=>{curSlot=i;S=d;acctApply(S);if(willTown(d)){const rf=d.ch>=NCH;window.BGMNOKEEP=1;/* v821: 기존 캐릭터 접속 로딩은 오프닝 곡을 빠르게 끊음 */showLoading(()=>{$('slots').hidden=true;noML=true;try{enterGame()}finally{noML=false}},null,{title:rf?(d.rmClr?LUM.n:REF.n):TOWN0.n,sub:rf?(d.rmClr?TOWN_DESC.lumen:TOWN_DESC.refuge):TOWN_DESC.town,T:1300});return}$('slots').hidden=true;enterGame()};if(d.nick){go();return}askNick({title:'닉네임을 정해 주세요',init:'',cancel:'돌아가기',ok:n=>{d.nick=n;try{localStorage.setItem(slotKey(i),JSON.stringify(d))}catch(err){}go()}});return}/* v265: 닉네임이 없는 기존 슬롯은 접속할 때 정하게 함 */
   if(b.dataset.new!==undefined){const i=+b.dataset.new;pendNick='';curSlot=i;S=fresh();for(const e of [...enemies])dropEnemy(e);$('slots').hidden=true;showClassSel();return}/* v328: 직업(·주력 스킬)을 먼저 고르고 마지막에 닉네임 */
   if(b.dataset.del!==undefined){const i=+b.dataset.del;
     if(slotArm.i===i&&Date.now()-slotArm.t<3000){try{const dd=JSON.parse(localStorage.getItem(slotKey(i))||'null');if(dd&&dd.rkId)rkDrop(dd.rkId)}catch(err){}/* v1138: 삭제한 캐릭터는 랭킹에서도 지움 */try{localStorage.removeItem(slotKey(i))}catch(err){}if(curSlot===i){curSlot=null;S=fresh()}slotArm={i:-1,t:0};
@@ -13467,7 +13480,7 @@ document.querySelectorAll('#camLk button').forEach(b=>b.addEventListener('click'
     if(camSet(CAM_Z+(e.deltaY>0?-5:5)))try{camSegUI()}catch(_){}},{passive:true});
 })();
 
-{let bgmLdPrev=false,bgmLdKeep=false,bgmLdHold=null,bgmLastW=null,bgmTitleAt=0;const chk=()=>{try{const on=window.BGMHOLD||['title','slots','classSel','skillSel','prolog'].some(id=>$(id)&&!$(id).hidden&&!(id==='prolog'&&PRO.story))/* v946: 장 이야기 슬라이드는 오프닝 곡이 아니라 원래 사냥터 곡 유지 */;const mb=$('muteBtn');if(mb)mb.hidden=!on;const fb=$('fsTitle');if(fb)fb.hidden=!on;const LS=$('loadScr'),ld=ldBusy||(LS&&!LS.hidden);/* v816: 로딩 중엔 곡을 끊고 로딩이 끝난 뒤 다음 곡 시작 — 이전·다음 곡이 겹쳐 들리지 않게 */if(ld&&!bgmLdPrev)bgmLdKeep=!window.BGMNOKEEP&&(bgmLastW==='title'||!!on||performance.now()-bgmTitleAt<2500);if(!ld){window.BGMNOKEEP=0;window.BGMSLOW=0}/* v820: 게임시작→슬롯→직업→닉네임→프롤로그 사이 화면 전환 틈에도 오프닝 곡 유지 *//* v817: 메인 화면에서 시작한 로딩(게임시작→슬롯→접속)은 오프닝 곡을 끝까지 유지 */if(ld&&!bgmLdPrev)bgmLdHold=window.BGMHUNTHOLD&&bgmLastW==='hunt6'?'hunt6':null;/* v871: 최종 결전 로딩은 10장 곡을 끊지 않고 계단 오르는 동안 서서히 줄임 */bgmLdPrev=ld;const bw=$('cineV')?null/* v1060: 영상 컷신 동안 배경음 끔(영상 소리만) */:ld?(bgmLdKeep?'title':bgmLdHold):(PRO.on&&PRO.story&&PRO.bgm)?PRO.bgm:on?'title':(inTown&&mapKind==='town')?(TOWN.key==='refuge'?'refuge':'seren'):(!inTown&&mapKind==='arena'&&S&&S.duel&&!S.duel.dummy)?(S.duel.fail||S.duel.won?null:S.duel.b==='maw'?'maw':'kairen')/* v1091: 검귀 카이렌 — 결투장에 들어서 다리를 걸어가는 연출부터 전투 내내 · 승리·패배 연출이 시작되면 서서히 줄임 */:(thOn&&!inTown&&mapKind==='arena'&&!S.duel)?(window.ASHBGMOFF===2||window.ASHBGMOFF===3||!window.ASHBGMGO?null:window.ASHBGMOFF?'title':'ashkar'):(!inTown&&(mapKind==='field'||mapKind==='route')&&S&&!S.demo&&!S.duel&&S.ch>=NCH)?['hunt5','hunt1','hunt2','hunt4','hunt3'][egMapFor(Math.max(1,S.tier||1))]/* v951: 엔드게임 — 추락의 바닥=E(7장) · 꺾인 칼의 황야=A(1·2장) · 얼어붙은 기사단 묘역=B(3·4장) · 불의 뿌리=D(5장) · 잠든 빛의 신전=C(8·9장) */:(!inTown&&mapKind==='story'&&S&&!S.demo&&S.ch>=0&&S.ch<NCH)?['hunt1','hunt1','hunt2','hunt2','hunt4','hunt5','hunt5','hunt3','hunt3','hunt6'][S.ch]:null;/* v948: 1·2장 A · 3·4장 B · 5장 D · 6·7장 E · 8·9장 C · 10장 F */bgmLastW=bw;if(bw==='title')bgmTitleAt=performance.now();SFX.bgm(bw,ld&&!bw)/* v765: 마을 BGM — 세렌 마을·추락자의 쉼터 공용 */}catch(e){}};window._bgmChk=chk;setInterval(chk,250);addEventListener('click',chk);addEventListener('keyup',chk)}/* v749: 메뉴의 「처음 화면」처럼 누르는 순간 화면이 바뀌면 그 터치 안에서 바로 재생(폰 브라우저는 터치 밖의 재생 시작을 막음) *//* v744: 시작·슬롯·직업 선택 화면 = 오프닝 BGM */
+{let bgmLdPrev=false,bgmLdKeep=false,bgmLdHold=null,bgmLastW=null,bgmTitleAt=0;const chk=()=>{try{const on=window.BGMHOLD||['title','slots','classSel','skillSel','prolog'].some(id=>$(id)&&!$(id).hidden&&!(id==='prolog'&&PRO.story))/* v946: 장 이야기 슬라이드는 오프닝 곡이 아니라 원래 사냥터 곡 유지 */;const mb=$('muteBtn');if(mb)mb.hidden=!on;const fb=$('fsTitle');if(fb)fb.hidden=!on;const LS=$('loadScr'),ld=ldBusy||(LS&&!LS.hidden);/* v816: 로딩 중엔 곡을 끊고 로딩이 끝난 뒤 다음 곡 시작 — 이전·다음 곡이 겹쳐 들리지 않게 */if(ld&&!bgmLdPrev)bgmLdKeep=!window.BGMNOKEEP&&(bgmLastW==='title'||!!on||performance.now()-bgmTitleAt<2500);if(!ld){window.BGMNOKEEP=0;window.BGMSLOW=0}/* v820: 게임시작→슬롯→직업→닉네임→프롤로그 사이 화면 전환 틈에도 오프닝 곡 유지 *//* v817: 메인 화면에서 시작한 로딩(게임시작→슬롯→접속)은 오프닝 곡을 끝까지 유지 */if(ld&&!bgmLdPrev)bgmLdHold=window.BGMHUNTHOLD&&bgmLastW==='hunt6'?'hunt6':null;/* v871: 최종 결전 로딩은 10장 곡을 끊지 않고 계단 오르는 동안 서서히 줄임 */bgmLdPrev=ld;const bw=$('cineV')?null/* v1060: 영상 컷신 동안 배경음 끔(영상 소리만) */:ld?(bgmLdKeep?'title':bgmLdHold):(PRO.on&&PRO.story&&PRO.bgm)?PRO.bgm:on?'title':(inTown&&mapKind==='town')?(TOWN.key==='refuge'?'refuge':TOWN.key==='lumen'?'lumen':'seren'):(!inTown&&mapKind==='arena'&&S&&S.duel&&!S.duel.dummy)?(S.duel.fail||S.duel.won?null:S.duel.b==='maw'?'maw':'kairen')/* v1091: 검귀 카이렌 — 결투장에 들어서 다리를 걸어가는 연출부터 전투 내내 · 승리·패배 연출이 시작되면 서서히 줄임 */:(thOn&&!inTown&&mapKind==='arena'&&!S.duel)?(window.ASHBGMOFF===2||window.ASHBGMOFF===3||!window.ASHBGMGO?null:window.ASHBGMOFF?'title':'ashkar'):(!inTown&&(mapKind==='field'||mapKind==='route')&&S&&!S.demo&&!S.duel&&S.ch>=NCH)?['hunt5','hunt1','hunt2','hunt4','hunt3'][egMapFor(Math.max(1,S.tier||1))]/* v951: 엔드게임 — 추락의 바닥=E(7장) · 꺾인 칼의 황야=A(1·2장) · 얼어붙은 기사단 묘역=B(3·4장) · 불의 뿌리=D(5장) · 잠든 빛의 신전=C(8·9장) */:(!inTown&&mapKind==='story'&&S&&!S.demo&&S.ch>=0&&S.ch<NCH)?['hunt1','hunt1','hunt2','hunt2','hunt4','hunt5','hunt5','hunt3','hunt3','hunt6'][S.ch]:null;/* v948: 1·2장 A · 3·4장 B · 5장 D · 6·7장 E · 8·9장 C · 10장 F */bgmLastW=bw;if(bw==='title')bgmTitleAt=performance.now();SFX.bgm(bw,ld&&!bw)/* v765: 마을 BGM — 세렌 마을·추락자의 쉼터 공용 */}catch(e){}};window._bgmChk=chk;setInterval(chk,250);addEventListener('click',chk);addEventListener('keyup',chk)}/* v749: 메뉴의 「처음 화면」처럼 누르는 순간 화면이 바뀌면 그 터치 안에서 바로 재생(폰 브라우저는 터치 밖의 재생 시작을 막음) *//* v744: 시작·슬롯·직업 선택 화면 = 오프닝 BGM */
 {const mb=$('muteBtn'),sp=[...document.querySelectorAll('.sx-spk')],sh=()=>{mb.classList.toggle('muted',SFX.muted);sp.forEach(b=>b.classList.toggle('muted',b.dataset.k==='B'?SFX.mutedB:SFX.mutedS))};sh();addEventListener('sndmute',sh);mb.addEventListener('click',()=>{SFX.setMute(!SFX.muted)});sp.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.k==='B')SFX.setMuteB(!SFX.mutedB);else{SFX.setMuteS(!SFX.mutedS);if(!SFX.mutedS)try{SFX.p('dodge')}catch(_){}}}))}/* v1065: 설정 소리 막대 왼쪽 스피커 — 배경음·효과음 각각 음소거(×), 타이틀 버튼은 둘 다 *//* v769: 음소거 버튼(시작·슬롯·직업·스킬 선택 화면) */
 {const r=$('bgmVol'),o=$('bgmVolO');const sh=()=>{r.value=SFX.bgmVol;o.textContent=SFX.bgmVol+'%';rngPc(r)};sh();r.addEventListener('input',()=>{SFX.setBgmVol(+r.value);if(SFX.mutedB&&+r.value>0)SFX.setMuteB(false);sh()})}
 {const r=$('sfxVol'),o=$('sfxVolO');const sh=()=>{r.value=SFX.vol;o.textContent=SFX.vol+'%';rngPc(r)};sh();r.addEventListener('input',()=>{SFX.setVol(+r.value);if(SFX.mutedS&&+r.value>0)SFX.setMuteS(false);sh()});r.addEventListener('change',()=>SFX.p('dodge'))}
