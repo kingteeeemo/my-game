@@ -9011,13 +9011,15 @@ function nsPlan(){const con=EQCON[S.eqCon]?S.eqCon:null,keep=EQS.map(k=>[k,S.eq[
     const base=cands.find(c=>c.g),sets=cands.filter(c=>!c.g),bs=sets.reduce((a,c)=>!a||c.p>a.p?c:a,null);res=!base?bs:bs&&bs.p>base.p*1.001?bs:base}
   finally{put(Object.fromEntries(keep))}
   return res?res.m:null}
-function upgrades(){if(NS()){const m=nsPlan(),out=[];if(m)for(const k of EQS){const it=m[k];if(it&&it!==S.eq[k]&&S.inv.includes(it)){it._ek=k;out.push(it)}}return out}
+let _upK='',_upV=null;/* v1337: 자동 장착 계산(nsPlan)은 가방이 클수록 무거워 장비창·버튼 갱신마다 돌면 렉 — 장비·가방·스킬이 그대로면 결과 재사용 */
+function upgrades(){if(NS()){const key=pwSig()+'|'+(S.eqCon||'')+'|'+S.inv.map(x=>x.ns&&!x.uid?pwIt(x)+x.slot+(x.bt||'')+(x.wc||''):x.id+'u').join(',');if(key===_upK&&_upV){for(const it of _upV)it._ek=it._ek2;return _upV.slice()}const m=nsPlan(),out=[];if(m)for(const k of EQS){const it=m[k];if(it&&it!==S.eq[k]&&S.inv.includes(it)){it._ek=k;it._ek2=k;out.push(it)}}_upK=key;_upV=out;return out.slice()}
   const out=[],used=new Set();for(const k of EQS){const ks=kSlot(k);let best=null;for(const it of S.inv)if(it.slot===ks&&!used.has(it)&&isBetter(it,best||S.eq[k]))best=it;if(best){best._ek=k;used.add(best);out.push(best)}}return out}
 function equipBest(){const ups=upgrades();for(const it of ups){const i=S.inv.indexOf(it),k=it._ek||it.slot,old=S.eq[k];delete it._ek;S.eq[k]=it;if(old)S.inv[i]=old;else S.inv.splice(i,1)}
   if(ups.length){refreshMax();save();feed(`장비 ${ups.length}개 자동 장착`,'#7fe07a')}refreshUpBtn();return ups.length}/* v81: 화면 중앙 알림 없음 */
 let upSig='',upUntil=0,upTm=0;/* v126: 자동 장착 알림은 4초 후 사라짐 (장비창의 「자동 장착」으로 계속 가능) */
-function refreshUpBtn(){const ups=upgrades(),n=ups.length,b=$('autoEq');if(!n||S.hideUp){upSig='';b.hidden=true;return}/* v364: 장비창에서 숨김 */
-  const sig=ups.map(x=>x.id).join(',');if(sig!==upSig){upSig=sig;upUntil=Date.now()+4000;clearTimeout(upTm);upTm=setTimeout(refreshUpBtn,4050)}
+let _upDb=0;function refreshUpBtn(){if(_upDb)return;_upDb=setTimeout(()=>{_upDb=0;refreshUpBtnNow()},350)}/* v1337: 드랍이 연달아 들어와도 자동 장착 계산은 한 번만 */
+function refreshUpBtnNow(){const ups=upgrades(),n=ups.length,b=$('autoEq');if(!n||S.hideUp){upSig='';b.hidden=true;return}/* v364: 장비창에서 숨김 */
+  const sig=ups.map(x=>x.id).join(',');if(sig!==upSig){upSig=sig;upUntil=Date.now()+4000;clearTimeout(upTm);upTm=setTimeout(refreshUpBtnNow,4050)}
   b.hidden=Date.now()>upUntil;if(!b.hidden)b.innerHTML=`<span class="up">▲</span> <span class="l2">더 좋은 장비 ${n}개</span><span class="l2"><b>자동 장착</b></span>`}
 const feedEl=$('feed');
 function feed(t,c){const d=document.createElement('div');d.textContent=t;d.style.color=c;feedEl.prepend(d);while(feedEl.children.length>4)feedEl.lastChild.remove();setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),600)},3500)}
