@@ -9470,15 +9470,15 @@ void main(){float x=vUv.x,y=vUv.y;float th=pow(sin(x*3.14159),.55);float c=.5+.1
  vec3 col=mix(uCol,uEdge,core)*st;float al=clamp((core*1.2+body)*uOp,0.,1.);gl_FragColor=vec4(col*al,al);}`;
 /* v645: 플레이어 검기 전용 셰이더(참고 영상) — 초승달: 바깥 날(앞쪽 가장자리)은 하얗게 달아오른 가는 선, 안쪽으로 갈수록 붉게 번지며 사라짐, 양 끝은 뾰족.
    uM=0 칼날, uM=1 빛 번짐(넓고 옅은 광채) */
-const WAVE2_FS=`uniform float uOp,uT,uM,uSw,uDir;uniform vec3 uCol,uEdge;varying vec2 vUv;
+const WAVE2_FS=`uniform float uOp,uT,uM,uSw,uDir,uDk;uniform vec3 uCol,uEdge;varying vec2 vUv;
 float h1(float n){return fract(sin(n)*43758.5453);}
 void main(){float x=vUv.x,y=vUv.y;float th=pow(max(0.,sin(x*3.14159)),.7);float rv=uDir>0.?1.-x:x;if(rv>uSw)discard;float hd=uSw<1.?exp(-pow((uSw-rv)/.12,2.))*1.5:0.;
  if(uM>.5){float d=abs(y-.6)/max(.05,.5*th+.12);float g=exp(-d*d*2.2)*th*1.5;gl_FragColor=vec4(uCol*g*uOp,g*uOp);return;}
  float k=y;float col_=floor(x*90.);float wl=h1(col_)*h1(col_+7.3);float wisp=step(.38-wl*.36,k)*(.55+.45*h1(col_+3.1));float solid=smoothstep(.3,.42,k);if(k<.4&&wisp<.01)discard;/* v645: 안쪽 가장자리 빗금 잔결 */
  float edge=exp(-pow((1.-k)/.09,2.));float body=mix(.3,1.,pow(k,1.2))*max(solid,wisp*.75);float tail=1.;
  float st=.88+.12*sin(x*14.+uT*30.);float br=step(.9,h1(floor(x*60.)+floor(uT*16.)))*k*.25;
- vec3 col=mix(uCol,uEdge,edge)+uEdge*br;float al=clamp((edge*2.2+body*st*1.25+br+hd)*tail*uOp,0.,1.);gl_FragColor=vec4(col*al,al);}`;
-function wave2Mat(col,edge,mode){return new THREE.ShaderMaterial({uniforms:{uOp:{value:1},uT:{value:0},uSw:{value:1},uDir:{value:1},uM:{value:mode||0},uCol:{value:new THREE.Color(col)},uEdge:{value:new THREE.Color(edge)}},vertexShader:SLASH_VS,fragmentShader:WAVE2_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending})}
+ vec3 col=mix(uCol,uEdge,edge)+uEdge*br;float al=clamp((edge*2.2+body*st*1.25+br+hd)*tail*uOp,0.,1.);if(uDk>.5){float e2=exp(-pow((1.-k)/.05,2.));col=mix(uCol,uEdge,e2);al=clamp((e2*2.+max(solid,wisp)*1.)*uOp,0.,1.);}gl_FragColor=vec4(col*al,al);}`;/* v1361: 흑염 — 칼날 몸은 불투명 검정, 붉은 테두리는 얇게 */
+function wave2Mat(col,edge,mode){return new THREE.ShaderMaterial({uniforms:{uOp:{value:1},uT:{value:0},uSw:{value:1},uDir:{value:1},uDk:{value:0},uM:{value:mode||0},uCol:{value:new THREE.Color(col)},uEdge:{value:new THREE.Color(edge)}},vertexShader:SLASH_VS,fragmentShader:WAVE2_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending})}
 /* 일자 균열 텍스처(가로로 긴 갈라짐 + 잔가지) — 검기가 바닥을 가른 자국 */
 const slitTex=(()=>{const c=mkCv(256),g=c.getContext('2d');g.lineCap='round';g.strokeStyle='#fff';g.shadowColor='#fff';
   const walk=(x,y,a,n,w,d)=>{g.lineWidth=w;g.shadowBlur=w*2;g.beginPath();g.moveTo(x,y);for(let i=0;i<n;i++){a+=rand(-.25,.25);x+=Math.cos(a)*6;y+=Math.sin(a)*6;g.lineTo(x,y);if(d<1&&Math.random()<.18){g.stroke();walk(x,y,a+rand(-1.1,1.1)*(Math.random()<.5?1:-1),n*.25,w*.45,d+1);g.lineWidth=w;g.shadowBlur=w*2;g.beginPath();g.moveTo(x,y)}}g.stroke()};
@@ -9539,7 +9539,7 @@ function shootWave(a,o){wvPal(S.slook&&slookOk(S.slook,S.cls)&&SLOOKS[S.slook].s
   const g=new THREE.Group(),geo=arcGeo(1,2,-1,1,SEG),geo2=arcGeo(1,2,-1,1,SEG);
   const geo3=arcGeo(1,2,-1,1,SEG);/* 빛 번짐 */
   const m1=new THREE.Mesh(geo,wave2Mat(WV_C.body,WV_C.edge||0xffffff)),m2=new THREE.Mesh(geo2,wave2Mat(WV_C.under,WV_C.pale));m2.visible=false;/* v650: 높이가 다른 겹이 끝에서 따로 보이던 줄 제거 — 칼날 하나 + 같은 자리의 빛 번짐 */
-  const m3=new THREE.Mesh(geo3,wave2Mat(WV_C.glow,WV_C.glow,1));if(WV_C.dark){const q=m1.material;q.blending=THREE.CustomBlending;q.blendSrc=THREE.OneFactor;q.blendDst=THREE.OneMinusSrcAlphaFactor;q.blendEquation=THREE.AddEquation;m1.renderOrder=6;m3.renderOrder=5}/* v1358: 흑염 — 검은 칼날(바탕을 가림) + 붉은 테두리·번짐 */m3.position.y=0;/* v645: 참고 영상 — 날카로운 흰 날 + 붉은 몸 + 큰 빛 번짐 */
+  const m3=new THREE.Mesh(geo3,wave2Mat(WV_C.glow,WV_C.glow,1));if(WV_C.dark){const q=m1.material;q.blending=THREE.CustomBlending;q.blendSrc=THREE.OneFactor;q.blendDst=THREE.OneMinusSrcAlphaFactor;q.blendEquation=THREE.AddEquation;q.uniforms.uDk.value=1;m1.renderOrder=6;m3.renderOrder=5}/* v1358: 흑염 — 검은 칼날(바탕을 가림) + 붉은 테두리·번짐 */m3.position.y=0;/* v645: 참고 영상 — 날카로운 흰 날 + 붉은 몸 + 큰 빛 번짐 */
   const gl_=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:WV_C.glow,transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending}));gl_.position.z=0;g.add(m1,m2,m3,gl_);p.m.add(g);
   for(const x of [m1,m2,m3])x.frustumCulled=false;/* 모양이 매 프레임 바뀌므로 */let trD=0;const trCx=p.ox,trCz=p.oz;
   const fill=sh=>{sh.asy=ASY;shN=sh;g.rotation.y=YAW*(sh.e||0);wvFillQ(geo,sh,1,1,0,SEG);wvFillQ(geo2,sh,.82,.85,-.05,SEG);wvFillQ(geo3,sh,1.02,1.12,.1,SEG);gl_.scale.set(.001,.001,1);/* 가운데 빛 덩어리 끔(오목한 안쪽을 채워서) */gl_.position.z=sh.zt+sh.so*.7;p.hr=sh.hw+sh.so};/* v645: 초승달 */fill(wvSwing(S0,0,0,H0));/* v656: 휘두른 방향대로 비스듬히(yaw) 날아가고 칼이 끝난 쪽이 두꺼움 */for(const x of [m1,m2,m3]){x.material.uniforms.uSw.value=0;x.material.uniforms.uDir.value=DIR}
@@ -10873,7 +10873,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1361';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1362';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
