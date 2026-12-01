@@ -9216,7 +9216,7 @@ const wvLen=L=>8.05+.595*L,/* v695: 사거리 8.05m(+15%) → 14m(10단계 그�
   wvFan=L=>({n:L>=4?5:L>=1?3:1,m:.5+.08*L,sp:.22+.03*L}),/* 부채 검기(5단계): 1단계 3갈래 → 4단계 5갈래 */wvBurst=L=>({r:(1.52+1.176*L)*1.3,/* v649: 범위 1.3배 · v664: 5단계로, 최종 반경 = 이전 최종(4.8m)의 2배 9.6m — 1단계 3.5m(이전과 같음) */m:.8+.18*L/* v664: 피해 배율은 최종 1.7 그대로 */});/* 검기 폭발(3단계): 사거리 끝에서 폭발 */
 /* v645: 검기 크기·퍼짐 — 검기는 시전자를 중심으로 한 부채꼴 호(초승달)로 날아감. 강화 진행도 k(0~1)가 오를수록 부채꼴 각도가 커지고, 날아가는 동안 더 벌어짐
    k = 0.3 × (참격 연장 + 연속 참격)/20 + 0.7 × 검기 확장/5 · 최대 강화(k=1): 발사 30° → 사거리 끝 50° (시전자 기준 부채꼴 각도) */
-const WV_SPD=20.8,/* v650: 검기 속도 16 → 20.8 (+30%) */WV_A0=[13.8,72],/* v695: 0단계 크기 +15% (최대는 그대로) *//* 발사 순간 부채꼴 각도(°) [k=0, k=1] */WV_A1=[23,120],/* v651: 검기 확장 최대 시 120° (v649 140°) */WV_TC=.72,WV_TP=.45,/* v649: 두께 = 가운데 ×.72(얇게), 끝으로 갈수록 천천히 줄어듦(가장자리 두껍게) *//* 사거리 끝 각도(°) */WV_B=[1.265,1.9],/* 검기 기본 두께(m) */WV_BD=.12,/* 멀어질수록 두꺼워짐(거리 1m당 +.12m) */WV_SO=.7,/* 초승달 바깥 곡선 휨 = 반폭 × .7 (Austin 스케치) */WV_CT=.22,/* 가운데 두께 = 반폭 × .22 */WV_D0=1.6,/* 호 중심을 시전 지점보다 이만큼 뒤에 둠(발사 순간 호 반지름) */
+const WV_SPD=27.04,/* v650: 검기 속도 16 → 20.8 (+30%) · v1353: 20.8 → 27.04 (+30%, 사거리는 그대로) */WV_A0=[13.8,72],/* v695: 0단계 크기 +15% (최대는 그대로) *//* 발사 순간 부채꼴 각도(°) [k=0, k=1] */WV_A1=[23,120],/* v651: 검기 확장 최대 시 120° (v649 140°) */WV_TC=.72,WV_TP=.45,/* v649: 두께 = 가운데 ×.72(얇게), 끝으로 갈수록 천천히 줄어듦(가장자리 두껍게) *//* 사거리 끝 각도(°) */WV_B=[1.265,1.9],/* 검기 기본 두께(m) */WV_BD=.12,/* 멀어질수록 두꺼워짐(거리 1m당 +.12m) */WV_SO=.7,/* 초승달 바깥 곡선 휨 = 반폭 × .7 (Austin 스케치) */WV_CT=.22,/* 가운데 두께 = 반폭 × .22 */WV_D0=1.6,/* 호 중심을 시전 지점보다 이만큼 뒤에 둠(발사 순간 호 반지름) */
   WV_C={body:0xe61833,core:0xffd4d6,pale:0xff6a6e,under:0x9a0a1a,under2:0xf04450,glow:0xf02a3c,trail:0xf03040,spark:0xff2a3a,petal:0xff9fb4,hit:0xff5a64,ring:0xff8890,wh:0xfff0f5}/* v657: 참고 이미지의 칼 색 — 진한 홍색(#e61833) + 흰빛 분홍 심지 */;/* 매화색(홍매 몸·연분홍·백매 심지) */
 /* v1234: 매화참 색 팔레트 — 기본(홍매) / 푸른색. wvPal(k)로 WV_C·꽃잎 색을 통째로 바꿈(외형 스킬 이펙트용) */
 const WV_PAL={red:Object.assign({},WV_C),blue:{body:0x1f6bff,core:0xdcecff,pale:0x6aaeff,under:0x0a2a9a,under2:0x4488f0,glow:0x2a8cf0,trail:0x3088f0,spark:0x2a9aff,petal:0x9fd0ff,hit:0x5aa8ff,ring:0x88c0ff,wh:0xf0f8ff}},WV_PET={red:[0xf0456f,0xff8ea6,0xd8244f,0xffc0cc,0xe8325e],blue:[0x4585f0,0x8ec0ff,0x2452d8,0xc0dcff,0x3278e8]};
@@ -9404,12 +9404,21 @@ function purgeDraw(on,r,dt){if(!on){if(pgG)pgG.visible=false;if(pgSeal)pgSeal.vi
   pgG.position.set(P.pos.x,.02,P.pos.z);pgG.scale.set(r,1,r);
   for(const m of [u.floor,...u.walls]){m.material.uniforms.t.value=u.t;m.material.uniforms.cir.value=r*6}
   u.walls.forEach((w,i)=>w.scale.y=w.userData.h*(1+.08*Math.sin(u.t*2.3+i*2)));
+  const cpx=cuOn('priest1');if(cpx){pgG.visible=false;pgSeal.visible=false}/* 맥동하는 성배: 오라 모양(바닥·벽·문양·테두리 불티)은 숨기고 폭발 이펙트만 */
   /* 테두리 불티: 가장자리에서 금빛 불씨가 피어오름 */
-  if(dt>0&&Math.random()<dt*Math.min(50,r*7)){const a=Math.random()*6.28;emit(PADD,{x:P.pos.x+Math.cos(a)*r,y:rnd(.1,.8),z:P.pos.z+Math.sin(a)*r,vx:rnd(-.4,.4),vy:rnd(1.4,3.2),vz:rnd(-.4,.4),life:rnd(.5,1),s0:rnd(.06,.14),s1:.02,c0:0xfff4c8,c1:0xff8a20,a:.9,drag:.95})}
+  if(!cpx&&dt>0&&Math.random()<dt*Math.min(50,r*7)){const a=Math.random()*6.28;emit(PADD,{x:P.pos.x+Math.cos(a)*r,y:rnd(.1,.8),z:P.pos.z+Math.sin(a)*r,vx:rnd(-.4,.4),vy:rnd(1.4,3.2),vz:rnd(-.4,.4),life:rnd(.5,1),s0:rnd(.06,.14),s1:.02,c0:0xfff4c8,c1:0xff8a20,a:.9,drag:.95})}
   const N=pgNova,ND=N.dur||.6;N.t+=dt;if(N.t<ND){N.g.visible=true;const k=N.t/ND,e=1-Math.pow(1-k,2.2),R=Math.max(.3,N.r*1.05*e),f=1-k;
     N.g.position.set(N.x,.02,N.z);N.sh.scale.set(R,R,1);N.nw.scale.set(R,.4+2*f,R);
     N.sh.material.uniforms.k.value=1.3*f;N.sh.material.uniforms.w.value=.12+.35*k;N.nw.material.uniforms.k.value=1.5*f*f;
     for(const m of [N.sh,N.nw]){m.material.uniforms.t.value=u.t;m.material.uniforms.cir.value=R*6}}else N.g.visible=false}
+/* v1351: 맥동하는 성배 — 1초 맥동 폭발 이펙트(오라 대신). 금빛 원반·불덩이·빛기둥 + 2겹 충격파 + 위로 솟는 불씨·바깥으로 튀는 파편 */
+function pgPulseFx(r){const x=P.pos.x,z=P.pos.z;purgeNova(r,1.5);try{SFX.p('pnova',{v:.7})}catch(_){}
+  flash({x,z},0xfff0b0,2.2);shake=Math.max(shake,.09);
+  try{chDisc(x,z,r*1.05,1,true);chBall(x,z,.4,Math.max(1.6,r*.55),1,true);chPillar(x,z,.9,9,1,true)}catch(_){}
+  for(let k=0;k<2;k++)later(.09+k*.11,()=>{if(!P.purgeOn)return;try{chDisc(P.pos.x,P.pos.z,r*(.75+.35*k),.7-.2*k,true)}catch(_){}});
+  for(let i=0;i<70;i++){const a=Math.random()*6.28,v=rnd(r*1.6,r*2.8);emit(PADD,{x:x+Math.cos(a)*.5,y:rnd(.3,1.4),z:z+Math.sin(a)*.5,vx:Math.cos(a)*v,vy:rnd(1,4),vz:Math.sin(a)*v,life:rnd(.35,.6),s0:rnd(.12,.26),s1:.02,c0:0xffffff,c1:0xffa830,a:1,drag:.88,grav:-4})}
+  for(let i=0;i<36;i++){const a=Math.random()*6.28,d=Math.random()*r;emit(PADD,{x:x+Math.cos(a)*d,y:.2,z:z+Math.sin(a)*d,vy:rnd(5,11),life:rnd(.5,.9),s0:rnd(.18,.3),s1:.03,c0:0xfff6d0,c1:0xff7a18,a:.95,drag:.92})}
+  for(let i=0;i<24;i++){const a=i/24*6.28;emit(PADD,{x:x+Math.cos(a)*r,y:.25,z:z+Math.sin(a)*r,vy:rnd(2.5,5),life:.55,s0:.5,s1:.06,c0:0xfffbe0,c1:0xffb040,a:.9,drag:.9})}}
 function purgeNova(r,iv){if(!pgNova)pgBuild();const q=Math.max(.35,Math.min(1,(iv||2)/1.5));/* v985: 파동 소리 삭제 */const N=pgNova;N.t=0;N.r=r;N.x=P.pos.x;N.z=P.pos.z;N.dur=Math.min(.6,(iv||2)*.95);/* v956: 파동이 잦을수록 이펙트를 짧고 가볍게 */
   flash({x:P.pos.x,z:P.pos.z},0xffe0a0,q>.6?1.4:.9);
   for(let i=0;i<60*q;i++){const a=Math.random()*6.28,v=rnd(r*1.2,r*2.2);emit(PADD,{x:P.pos.x+Math.cos(a)*.6,y:rnd(.2,1.2),z:P.pos.z+Math.sin(a)*.6,vx:Math.cos(a)*v,vy:rnd(.3,2.5),vz:Math.sin(a)*v,life:rnd(.35,.6),s0:rnd(.1,.22),s1:.02,c0:0xffffff,c1:0xffb040,a:.95,drag:.9})}
@@ -9431,7 +9440,7 @@ function nsPurgeTick(dt){const id=S&&S.cls?C().skills[0]:null;if(!id||!SK[id]||S
     if(P.mp<use){toast('마나가 부족합니다','정화의 빛가 꺼졌습니다');P.purgeOn=false;purgeDraw(false);return true}P.mp-=use}
   const cp=cuOn('priest1');/* 맥동하는 성배: 0.25초 × 4틱 → 1초에 한 번 4배 피해 (총 피해 동일) */
   if(P.pgT<=0){P.pgT+=PURGE_TK*(cp?4:1)*h/(1+gear().aspd/100);
-    const base=baseDmg()*st.dmg*(cp?4:1),q=(P.pgN=(P.pgN||0)+1)%2===0;if(cp)purgeNova(st.r,.45);
+    const base=baseDmg()*st.dmg*(cp?4:1),q=(P.pgN=(P.pgN||0)+1)%2===0;if(cp)pgPulseFx(st.r);
     for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(!e||!(e.hp>0))continue;if(Math.hypot(e.pos.x-P.pos.x,e.pos.z-P.pos.z)>st.r+e.r*.5)continue;
       if(!(e.pgS>time-(cp?1.45:.45)))e.pgIn=time;e.pgS=time;const fk=st.brand?1+st.brand*Math.min(1,(time-e.pgIn)/3):1;
       if(Math.random()<.22)popFx(e.pos.x,1+Math.random(),e.pos.z,.15,.6,.3,0xfff0b0,.8);hurt(e,base*fk,q,st.so);}
@@ -10854,7 +10863,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1352';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1353';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
