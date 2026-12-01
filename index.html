@@ -1449,7 +1449,7 @@ body.demo .hud,body.demo .pchint,body.demo .acts{visibility:hidden}
 /* v534: 모든 창을 화면 가운데에 · PC는 아이템 팝업 2배 */
 .scrim{align-items:center}.scrim>.sheet{border-radius:16px;border:1px solid var(--line);max-height:calc(100% - 20px)}
 .scrim>.sheet.dragok>.shead{cursor:grab}.scrim>.sheet.dragging>.shead{cursor:grabbing}
-@media (hover:hover) and (pointer:fine) and (min-width:900px){.iv2pop{zoom:2;width:min(360px,calc((100vw - 40px)/2));max-height:calc((100vh - 30px)/2)}}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){.iv2pop{zoom:1.35;width:min(445px,calc((100vw - 40px)/1.35));max-height:calc((100vh - 30px)/1.35)}/* v1339: PC 단일 팝업(장비·주얼·기타)은 장비 비교 팝업의 카드 1장 크기 */.iv2 .iv2pop:not(.cmp2) .ivc{padding:12px 13px;gap:3px}.iv2 .iv2pop:not(.cmp2) .ivc .ivs{margin-bottom:4px}.iv2 .iv2pop:not(.cmp2) .ivfx{padding:6px 10px;margin-top:2px}.iv2 .iv2pop:not(.cmp2) .ivo{padding:4px 7px}.iv2 .iv2pop:not(.cmp2) .ivcols{padding-top:6px}.iv2 .iv2pop:not(.cmp2){gap:6px}}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){.iv2 .iv2pop.cmp2{zoom:1.35;width:min(900px,calc((100vw - 40px)/1.35));max-height:calc((100vh - 30px)/1.35)}}
 .iv2.l .iv2pop.cmp2 .ivc{padding:12px 13px;gap:3px}.iv2.l .iv2pop.cmp2 .ivc .ivs{margin-bottom:4px}.iv2.l .iv2pop.cmp2 .ivfx{padding:6px 10px;margin-top:2px}.iv2.l .iv2pop.cmp2 .ivo{padding:4px 7px}.iv2.l .iv2pop.cmp2 .ivcols{padding-top:6px}.iv2.l .iv2pop.cmp2{gap:6px}
 
@@ -2760,7 +2760,7 @@ function lvConvert(s){const o=s.lv;let tot=Math.max(0,s.xp||0);for(let l=1;l<o;l
   if(s.clr>0)s.clr=0;if((s.tier||0)>T){s.tier=T;s.tierKills=0}
   s.lvConv={from:o,to:n,gr,er,eb,ea:{...s.enh},st:ex*STAT_PER_LV,dmg:[d0,d1],ess:[es0,s.ess],tier:[t0,T],v438:1}}
 const lvBase=lv=>lv<=30?10+3*lv:lv<=50?100*Math.pow(1.023,lv-30):100*Math.pow(1.023,20)*(lv<=70?Math.pow(1.01,lv-50):Math.pow(1.01,20)*(lv<=90?Math.pow(1.005,lv-70):Math.pow(1.005,20)*Math.pow(1.003,lv-90)));/* v68: 30lv 이후 레벨당 +2.3% 복리 · v260: 50lv 이후 +1% · 70lv 이후 +0.5% · 90lv 이후 +0.3% (복리) */
-const CURSE_FD=.8,curseOn=()=>!!(S.duel&&S.duel.uber&&!inTown),curseName=()=>S.duel&&S.duel.b==='maw'?'심연의 저주':'잿불의 저주';/* v227: 우버 결투 — 입장 시 저주 발동, 최종 피해 −20% */
+const CURSE_FD=.8,curseOn=()=>false/* v1342: 우버 입장 저주(최종 피해 −20%) 제거 */,curseName=()=>S.duel&&S.duel.b==='maw'?'심연의 저주':'잿불의 저주';/* v227: 우버 결투 — 입장 시 저주 발동, 최종 피해 −20% */
 const baseDmg=()=>{const g=gear();if(NS())return (lvBase(S.lv)+g.wd)*C().dmg*(1+.5*g.inc/100)*(1+.5*g.amp/100)*nsBloodMul()*(curseOn()&&!dpsRaw?CURSE_FD:1);return (lvBase(S.lv)+g.wdmg)*C().dmg*(1+g.dmgPct/100)*(1+g.fdmg/100)*(curseOn()&&!dpsRaw?CURSE_FD:1)};
 const heroMax=()=>NS()?(g=>Math.round((100+(S.lv-1)*7.5+g.hp)*(1+g.hpp/100)))(gear()):Math.round((100+(S.lv-1)*14)*C().hp*(1+.08/3*stN('str'))+gear().hp);
 const heroMp=()=>NS()?Math.round(60+(S.lv-1)*4.1+gear().mp):Math.round(((60+(S.lv-1)*2.5)*C().mpm+gear().mp)*(1+.08/3*stN('int')));
@@ -5072,7 +5072,7 @@ function flyCam(dt){const H=P.pos,T=FLY.t,R=FLYT,t4=R.rise+R.gather+R.spread+R.l
   const a=Math.min(1,Math.max(dt,.016)*(T<t4?2.4:4));FLY.cP.lerp(L,a);FLY.cL.lerp(Q,a);camera.position.copy(FLY.cP);if(shake>0){camera.position.x+=rand(-.1,.1);camera.position.y+=rand(-.08,.08)}camera.lookAt(FLY.cL);scene.fog.near=60;scene.fog.far=260}
 
 /* ===== v1269: 엔드게임 최종전 — 왕좌 재대결(1격 수준) → 40%에서 용이 섬으로 도주 → 추격 → 용의 섬(같은 체력·같은 난이도) → 5%에서 조종 룬이 부서져 해방 ===== */
-function rmEnter(){if(S.ch<NCH||S.duel)return;if(S.rmClr&&!S.test){const M=S.cmat=S.cmat||{};if((M.k||0)<1||(M.m||0)<1){toast('조각이 부족합니다','우버 이상 검귀·아귀를 쓰러뜨려 조각을 모으세요');return}M.k--;M.m--}/* v1307: 재도전은 검귀·아귀 조각 1개씩 소모(첫 도전은 무료) */closeAllSheets();inTown=false;$('npcAct').hidden=true;S.rmF=1;S.rmAct=1;ISLE=0;bossFailed.dragon=1;if(NS())nsPotInit(true);save();mapLoad('최종 결전','불타는 왕좌로 이동합니다',()=>{setMap(true);applyTheme();resetWorld()},()=>{window.ASHBGMGO=1;window.BGMHUNTHOLD=0;S.rmT0=time;toast('최종 결전','아쉬카르를 다시 마주한다')})}
+function rmEnter(){if(S.ch<NCH||S.duel)return;if(S.rmClr&&!S.test){const M=S.cmat=S.cmat||{};if((M.k||0)<1||(M.m||0)<1){toast('재료가 부족합니다','우버 이상 검귀·아귀를 쓰러뜨려 카이렌의 불꽃과 심연의 빛을 모으세요');return}M.k--;M.m--}/* v1307: 재도전은 검귀·아귀 조각 1개씩 소모(첫 도전은 무료) */closeAllSheets();inTown=false;$('npcAct').hidden=true;S.rmF=1;S.rmAct=1;ISLE=0;bossFailed.dragon=1;if(NS())nsPotInit(true);save();mapLoad('최종 결전','불타는 왕좌로 이동합니다',()=>{setMap(true);applyTheme();resetWorld()},()=>{window.ASHBGMGO=1;window.BGMHUNTHOLD=0;S.rmT0=time;toast('최종 결전','아쉬카르를 다시 마주한다')})}
 function rmLeave(){S.rmF=0;S.rmAct=0;ISLE=0;collectAll();bossAuto(false);save();mapLoad('엔드게임','사냥터로 이동합니다',()=>{setMap(true);applyTheme();resetWorld()},()=>{stageBanner();toast('엔드게임으로 돌아왔습니다',`위험도 ${S.tier}`)})}
 function rmFlee(e){if(e.rFl||e.rIs)return;e.rf=1;e.rFl=1;S.rmAct=2;e.chg=null;e.brW=0;e.brT=0;e.holdT=0;ashPilDrop(e);e.pil=null;ashItlDrop();P.inv=Math.max(P.inv,4);FLY.rmCb=rmIsle;e.aggro=false;e.pat=1e9;P.inv=99;releaseAll&&releaseAll();/* v1281: 날아가기 전 대사 → 추격 영상 */if(S.rmClr&&!S.test){rmIsle();return}/* v1320: 한 번 클리어한 뒤 파밍 재도전은 대사·추격 영상 건너뛰고 바로 섬으로 */talk(RM_FLEE,()=>{P.inv=Math.max(P.inv,4);chaseCine(rmIsle)});if(TALK)TALK.pz=1}
 const RM_FLEE=[['아쉬카르','…크윽. 필멸자의 칼날이 내 살을 가르다니.'],['아쉬카르','이마가… 타는 듯하다. 돌아가야 한다. 내 둥지로. 그곳에서… 다시…'],['???','용의 이마에서 보랏빛 룬이 불길하게 번뜩였다. 아쉬카르가 불길을 휘감고 날아오른다.'],['???','가호의 빛이 몸을 감싼다. 쫓아야 한다 — 놈의 고향 섬으로.']];
@@ -8849,8 +8849,8 @@ function jwcClick(b){const a=b.dataset.ns,T=TCUR();S.jwb=S.jwb||[];
   if(a==='jwt'){if(!S.test)return true;if(S.jwb.length<jwCap()){const n=jwMake(+b.dataset.t);S.jwb.push(n);jwcSel=n.id}save();renderJWC();return true}
   return false}
 /* v1319: 장비창 → 주얼 홈(옵션 조율 창을 홈 전용으로) */
-let rrSock=false;
-function openSock(it){openRR();rrSock=true;rrTab='jw';rrSel=it.id;rrLine=null;jwSel=null;jwDel=null;rrDrUp=false;renderRR()}
+let rrSock=false,rrSockInv=false;
+function openSock(it){const fi=invOpen;if(fi){if(rrOpen)nsClose();nsSheet();rrOpen=true;rrSock=true;nsKind=null;rrSel=null;rrLine=null;rrPrev=null;rrPw0=null;rrTab='rr';rrDrUp=true;$('nsBody')&&$('nsBody').replaceChildren();$('nsSheet').hidden=false;releaseAll()}else openRR();/* v1343: 장비창에서 연 주얼 홈은 장비창을 그대로 두고 위에 띄움 */rrSockInv=fi;rrSock=true;rrTab='jw';rrSel=it.id;rrLine=null;jwSel=null;jwDel=null;rrDrUp=false;renderRR()}
 function keepBeam(p){const u=p.m.userData,bm=u.bm;if(!bm)return;bm.position.set(p.m.position.x,11.5-.0,p.m.position.z);scene.add(bm);/* 그룹에서 분리 */const bms=u.bms;
   fx.push({m:bm,t:0,dur:5,keep:true,upd:k=>{const f=k<.75?1:(1-k)/.25,pl=.85+.15*Math.sin(k*40);for(const mt of bms)mt.opacity=mt.userData.o*f*pl},end:()=>{bm.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}})}
 /* ===== v398 잿불 균열 — 엔드게임 필드 돌발 이벤트 · v401: 성화 방어 방식으로 재구성 =====
@@ -9045,13 +9045,15 @@ function nsPlan(){const con=EQCON[S.eqCon]?S.eqCon:null,keep=EQS.map(k=>[k,S.eq[
     const base=cands.find(c=>c.g),sets=cands.filter(c=>!c.g),bs=sets.reduce((a,c)=>!a||c.p>a.p?c:a,null);res=!base?bs:bs&&bs.p>base.p*1.001?bs:base}
   finally{put(Object.fromEntries(keep))}
   return res?res.m:null}
-function upgrades(){if(NS()){const m=nsPlan(),out=[];if(m)for(const k of EQS){const it=m[k];if(it&&it!==S.eq[k]&&S.inv.includes(it)){it._ek=k;out.push(it)}}return out}
+let _upK='',_upV=null;/* v1337: 자동 장착 계산(nsPlan)은 가방이 클수록 무거워 장비창·버튼 갱신마다 돌면 렉 — 장비·가방·스킬이 그대로면 결과 재사용 */
+function upgrades(){if(NS()){const key=pwSig()+'|'+(S.eqCon||'')+'|'+S.inv.map(x=>x.ns&&!x.uid?pwIt(x)+x.slot+(x.bt||'')+(x.wc||''):x.id+'u').join(',');if(key===_upK&&_upV){for(const it of _upV)it._ek=it._ek2;return _upV.slice()}const m=nsPlan(),out=[];if(m)for(const k of EQS){const it=m[k];if(it&&it!==S.eq[k]&&S.inv.includes(it)){it._ek=k;it._ek2=k;out.push(it)}}_upK=key;_upV=out;return out.slice()}
   const out=[],used=new Set();for(const k of EQS){const ks=kSlot(k);let best=null;for(const it of S.inv)if(it.slot===ks&&!used.has(it)&&isBetter(it,best||S.eq[k]))best=it;if(best){best._ek=k;used.add(best);out.push(best)}}return out}
 function equipBest(){const ups=upgrades();for(const it of ups){const i=S.inv.indexOf(it),k=it._ek||it.slot,old=S.eq[k];delete it._ek;S.eq[k]=it;if(old)S.inv[i]=old;else S.inv.splice(i,1)}
   if(ups.length){refreshMax();save();feed(`장비 ${ups.length}개 자동 장착`,'#7fe07a')}refreshUpBtn();return ups.length}/* v81: 화면 중앙 알림 없음 */
 let upSig='',upUntil=0,upTm=0;/* v126: 자동 장착 알림은 4초 후 사라짐 (장비창의 「자동 장착」으로 계속 가능) */
-function refreshUpBtn(){const ups=upgrades(),n=ups.length,b=$('autoEq');if(!n||S.hideUp){upSig='';b.hidden=true;return}/* v364: 장비창에서 숨김 */
-  const sig=ups.map(x=>x.id).join(',');if(sig!==upSig){upSig=sig;upUntil=Date.now()+4000;clearTimeout(upTm);upTm=setTimeout(refreshUpBtn,4050)}
+let _upDb=0;function refreshUpBtn(){if(_upDb)return;_upDb=setTimeout(()=>{_upDb=0;refreshUpBtnNow()},350)}/* v1337: 드랍이 연달아 들어와도 자동 장착 계산은 한 번만 */
+function refreshUpBtnNow(){const ups=upgrades(),n=ups.length,b=$('autoEq');if(!n||S.hideUp){upSig='';b.hidden=true;return}/* v364: 장비창에서 숨김 */
+  const sig=ups.map(x=>x.id).join(',');if(sig!==upSig){upSig=sig;upUntil=Date.now()+4000;clearTimeout(upTm);upTm=setTimeout(refreshUpBtnNow,4050)}
   b.hidden=Date.now()>upUntil;if(!b.hidden)b.innerHTML=`<span class="up">▲</span> <span class="l2">더 좋은 장비 ${n}개</span><span class="l2"><b>자동 장착</b></span>`}
 const feedEl=$('feed');
 function feed(t,c){const d=document.createElement('div');d.textContent=t;d.style.color=c;feedEl.prepend(d);while(feedEl.children.length>4)feedEl.lastChild.remove();setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),600)},3500)}
@@ -9725,7 +9727,7 @@ function stashSave(){try{localStorage.setItem(STASH_KEY(),JSON.stringify(stashD)
 const stashCost=cap=>1e8*Math.pow(2,(cap-50)/5);
 function nsSheet(){{const o=document.getElementById('nsBody');if(o){o.classList.remove('dismode');o.classList.remove('stmode')}}let el=$('nsSheet');if(!el){el=document.createElement('div');el.className='scrim';el.id='nsSheet';el.hidden=true;el.innerHTML='<div class="sheet" id="nsBody"></div>';document.body.appendChild(el);
   el.addEventListener('click',e=>{if(e.target.id==='nsSheet'){/* v1196: 변환·합성 결과 창을 닫는 터치가 뒤로 새어 창 전체가 닫히지 않게 — 결과 창이 있거나 방금 닫았으면 바깥 터치 무시 */if(nsKind==='dis'&&(window.cvOv||disBusy||Date.now()-(window.cvT||0)<1200))return;nsClose()}const b=e.target.closest('button');if(b)nsClick(b)})}return el}
-function nsClose(){if(typeof disAbort==='function')disAbort();stashOpen=false;rrOpen=false;rrSock=false;nsKind=null;const el=$('nsSheet');if(el)el.hidden=true;const bd=$('nsBody');if(bd){bd.classList.remove('rrmode');bd.classList.remove('dismode');bd.classList.remove('stmode')}}
+function nsClose(){if(typeof disAbort==='function')disAbort();const bk=rrSock&&rrSockInv&&invOpen;rrSockInv=false;stashOpen=false;rrOpen=false;rrSock=false;nsKind=null;const el=$('nsSheet');if(el)el.hidden=true;const bd=$('nsBody');if(bd){bd.classList.remove('rrmode');bd.classList.remove('dismode');bd.classList.remove('stmode')}if(bk)try{renderInv()}catch(_){}}
 /* v639: 가방은 티어가 높은 순(1티어부터) → 부위 순 → 새로 얻은 순 */
 const invSort=a=>[...a].sort((x,y)=>((x.ns?x.tier:9)-(y.ns?y.tier:9))||(EQS.indexOf(x.slot)-EQS.indexOf(y.slot))||((y.id||0)-(x.id||0)));
 const nsTile=(it,sel,src)=>`<button class="tile${sel?' sel':''}" data-pick="${src},${it.id}" style="border-color:${it.ns?NT_C[it.tier]:RAR[it.rar].c};--tc:${it.ns?NT_C[it.tier]:RAR[it.rar].c}">${ico(icoSlot(it.slot,it))}${jwDots(it)}<small>${it.ns?it.tier+'티어':'iLv '+it.ilvl}</small></button>`;
@@ -9795,11 +9797,12 @@ function rrPw(it){if(EQS.some(k=>S.eq[k]===it))return pwParts();const ek=eqKey(i
 function rrPwHtml(it){let cur,base=null,lab='';try{cur=rrPw(it);if(rrPw0&&rrPw0.id===it.id){base=rrPw0;lab='직전 대비'}else if(!EQS.some(k=>S.eq[k]===it)){base=pwParts();lab='장착 중 대비'}}catch(_){return ''}
   const dl=(a,b)=>{if(!b)return '';const r=(a/b-1)*100;if(Math.abs(r)<.05)return '<i class="z">±0%</i>';return `<i class="${r>0?'u':'d'}">${r>0?'▲':'▼'}${Math.abs(r).toFixed(1)}%</i>`};
   return `<div class="rrpw"><div><small>DPS</small><b>${fmtG4(cur.d)}</b>${base?dl(cur.d,base.d):''}</div><div><small>EHP</small><b>${Math.round(cur.e).toLocaleString('ko-KR')}</b>${base?dl(cur.e,base.e):''}</div>${lab?`<em>${lab}</em>`:EQS.some(k=>S.eq[k]===it)?'<em>장착 중</em>':''}</div>`}
+const rrSide=()=>rrSock&&matchMedia('(orientation:landscape)').matches;/* v1343: 가로(PC)는 주얼 목록을 오른쪽 칸에 */
 function rrCard(it){const L=enhL(nsItSlot(it));
   return `<div class="rri"><span class="ii">${ico(icoSlot(it.slot,it))}</span><div><small>${SLOTEN[it.slot].toUpperCase()} · ${SLOTN[it.slot]}${L?` · 강화 +${L}`:''}</small><b>${it.name}</b><span>${it.tier}티어 · ${it.slot==='weapon'?wcN(it.wc):it.bt?NBT[it.bt]:SLOTN[it.slot]}</span></div>${rrPwHtml(it)}</div>
   ${rrSock?'':`<div class="rrseg">${[['rr','수치 조정'],['cv','옵션 변환'],['up','티어 승급']].map(([k,n])=>`<button class="${rrTab===k?'on':''}" data-rt="${k}">${n}</button>`).join('')}</div>`}
   <div class="rrsd">${rrTab==='rr'?'모든 줄의 수치를 각자 티어 범위 안에서 다시 뽑습니다':rrTab==='cv'?'바꿀 줄을 누르세요 · 티어는 그대로, 옵션 종류만 바뀜':rrTab==='jw'?'뚫린 홈에 주얼을 끼웁니다 · 홈 뚫기는 대장장이에게서':`올릴 줄을 누르세요 · 아이템 티어(${it.tier}티어)까지`}</div>
-  <div class="rrlines">${(()=>{if(rrTab==='jw')return jwRows(it);const ix=it.lines.map((l,i)=>[l,i]),g=f=>ix.filter(([l])=>f(l)).map(([l,i])=>rrRow(it,l,i,L)).join('');return g(l=>l.b)+`<div class="optsec a">기본 옵션</div>`+g(l=>!l.b&&l.o)+`<div class="optsec s">특수 옵션</div>`+g(l=>!l.b&&!l.o)})()}</div>${rrTab==='jw'?jwPick(it):''}`}
+  <div class="rrlines">${(()=>{if(rrTab==='jw')return jwRows(it);const ix=it.lines.map((l,i)=>[l,i]),g=f=>ix.filter(([l])=>f(l)).map(([l,i])=>rrRow(it,l,i,L)).join('');return g(l=>l.b)+`<div class="optsec a">기본 옵션</div>`+g(l=>!l.b&&l.o)+`<div class="optsec s">특수 옵션</div>`+g(l=>!l.b&&!l.o)})()}</div>${rrTab==='jw'&&!rrSide()?jwPick(it):''}`}
 /* v895: 장비 옵션표 — 부위마다 붙을 수 있는 옵션(NSLOT 기준, 티어 무관). 조율 중인 아이템의 부위 열과 가진 옵션을 강조 */
 const OPT_COLS=[['weapon','무기',0],['gloves','장갑',0],['amulet','목걸이',1],['ring','반지',1],['helm','투구',2],['armor','갑옷',2],['boots','신발',2],['belt','허리띠',2]],OPT_GC=['#c8605a','#a07ad0','#5a9ad8'],OPT_GN=['공격','장신구','방어'];
 const OPT_ROWS={o:[['inc'],['mdmg'],['pdmg'],['sdmg'],['cc'],['cdm'],['aspd'],['cspd'],['bcrit'],['cdr'],['defp','evap','esp','방어·회피·에너지 쉴드 증가'],['hp'],['dr']],
@@ -9838,16 +9841,16 @@ function renderRR(){const all=[...EQS.map(k=>S.eq[k]).filter(x=>x&&x.ns),...S.in
   const eqI=EQS.map(k=>S.eq[k]).filter(x=>x&&x.ns),bgI=invSort(S.inv.filter(x=>x.ns)),up=rrDrUp||!sel;
   const tl=(it,src)=>`<div class="rrt">${nsTile(it,it.id===rrSel,src)}<span>${SLOTN[it.slot]}${src==='e'&&enhL(nsItSlot(it))?` +${enhL(nsItSlot(it))}`:''}</span></div>`;
   const body=$('nsBody'),old=body.querySelector('.rrdl'),sc=old?old.scrollTop:0,wasUp=body.querySelector('.rrdr.up')!==null||(!old&&true);
-  let h=`<div class="shead"><div><h2>${rrSock?'주얼 홈':'옵션 조율'}</h2></div><div class="hdbtns">${sel&&!rrSock?'<button class="close" data-ns="optt">옵션표</button>':''}<button class="close" data-ns="close">닫기</button></div></div>
+  let h=`<div class="shead"><div><h2>${rrSock?'주얼 홈':'옵션 조율'}</h2></div><div class="hdbtns">${sel&&!rrSock?'<button class="close" data-ns="optt">옵션표</button>':''}<button class="close" data-ns="close">${rrSock?'‹ 뒤로 가기':'닫기'}</button></div></div>
   <div class="rrmain">${sel?`<div class="rrwrap2">${rrCard(sel)}</div>`:`<div class="rrempty"><span class="slotx"></span><p>${rrSock?'주얼을 끼울':'조율할'} 아이템을 ${matchMedia('(orientation:landscape)').matches?'오른쪽':'아래'}에서 고르세요<br><small>${rrSock?'홈 뚫기 · 주얼 끼우기':'수치 조정 · 옵션 변환 · 티어 승급'}</small></p></div>`}</div>
   ${sel?`<div class="rrfoot"><div class="rrbal">${rrSock?'':`<span>${ci('r')}<b>${T?'∞':fmtC(S.rr||0)}</b></span><span>${ci('s')}<b>${T?'∞':fmtC(S.seal||0)}</b></span>`}</div><div class="rrct">${ct}</div>${sel?(rrTab==='jw'?jwSplit(sel,btn):rrSplit(sel,btn)):btn}</div>`:''}
-  <div class="rrpk"></div>
+  ${rrSock?(rrSide()&&sel?`<div class="rrdr up"><div class="rrdl">${jwPick(sel)}</div></div>`:''):`<div class="rrpk"></div>
   <div class="rrdr${wasUp?' up':''}"><button class="rrdh" data-ns="drw"><i></i><span>${sel?(up?'아이템 선택 · 탭해서 닫기':`<b>${sel.name}</b> · 다른 아이템 고르기`):'아이템 선택'}</span></button>
     <div class="rrdl"><div class="tag">장착 중</div><div class="bag rrbag">${eqI.map(it=>tl(it,'e')).join('')}</div>
-    <div class="tag">가방 <em>${bgI.length}</em></div><div class="bag rrbag">${bgI.length?bgI.map(it=>tl(it,'b')).join(''):'<p class="rrnone">가방에 장비가 없습니다</p>'}</div></div></div>`;
+    <div class="tag">가방 <em>${bgI.length}</em></div><div class="bag rrbag">${bgI.length?bgI.map(it=>tl(it,'b')).join(''):'<p class="rrnone">가방에 장비가 없습니다</p>'}</div></div></div>`}`;
   const rk=`${rrSel}|${rrTab}|${rrSock?1:0}`,om=body.querySelector('.rrmain'),msc=om&&body.dataset.rrk===rk?om.scrollTop:0;/* v1334: 같은 아이템·탭에서 다시 그릴 땐 위로 튀지 않게 스크롤 위치 유지 */
-  body.classList.add('rrmode');body.innerHTML=h;body.dataset.rrk=rk;const nm=body.querySelector('.rrmain');if(nm&&msc)nm.scrollTop=msc;const dl=body.querySelector('.rrdl');dl.scrollTop=sc;
-  drFit(body);const dr=body.querySelector('.rrdr');if(wasUp!==up){void dr.offsetHeight;dr.classList.toggle('up',up)}}
+  body.classList.add('rrmode');body.innerHTML=h;body.dataset.rrk=rk;const nm=body.querySelector('.rrmain');if(nm&&msc)nm.scrollTop=msc;const dl=body.querySelector('.rrdl');if(dl)dl.scrollTop=sc;
+  drFit(body);const dr=body.querySelector('.rrdr');if(dr&&!rrSock&&wasUp!==up){void dr.offsetHeight;dr.classList.toggle('up',up)}}
 /* v508: 재단사 세라 — 외형 장비(능력치 없음). 재화 구매는 추후, 지금은 테스트 캐릭터에서 무료로 착용·해제 */
 let nsKind=null;
 /* 외형 미리보기 — 장비창 전용 공간에서 캐릭터 뒷모습 3/4 각도를 한 번에 그려 이미지로 저장(직업별 캐시). 날개 모양을 고쳐도 항상 최신 모습 */
@@ -10844,7 +10847,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1338';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1344';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11968,7 +11971,7 @@ const CUQ={musa3:{cls:'musa',n:'삼연매화 검집',ic:'u_musa3',c:'#ffb59a',ta
 const CU_ON=false;/* v1266: 직업 고유 아이템 비공개 스위치 — false면 칸은 잠금으로 보이고 효과도 없음 · v1267: 재료 제작으로 공개 */
 const cuAll=()=>CU_ON?Object.keys(CUQ).filter(k=>CUQ[k].cls===S.cls):[],cuOwn=k=>!!(S&&(S.test||(S.cuo&&S.cuo[k]))),cuList=()=>cuAll().filter(cuOwn),cuOn=k=>!!(CU_ON&&S&&S.cu===k&&CUQ[k]&&CUQ[k].cls===S.cls&&cuOwn(k));
 /* v1267: 직업 고유 아이템 제작 — 재료는 우버 이상 보스 클리어 때 확정 드랍(우버 1 · 1격 2 · 2격 3 · 3격 5), 검귀(k)·아귀(m) 재료를 각각 모아 대장장이 ‘고유 제작’에서 골드와 함께 제작. 수치는 여기서만 고치면 됨 */
-const CM_N={u:1,g1:1,g2:1,g3:1},FM_NM={warrior:'해방의 핵',archer:'해방의 핵',mage:'해방의 핵',musa:'해방의 핵'},CM_NM={k:'검귀의 불씨 조각',m:'아귀의 심연 조각',get f(){return FM_NM[S&&S.cls]||'아쉬카르의 룬 조각'}},CM_C={k:'#ff9a3a',m:'#5ad8e8',f:'#d6a8ff'},CM_D=m=>m==='f'?'최종 보스 재료 — 대장장이 ‘고유 제작’에서 직업 고유 아이템 재료로 씁니다':'아쉬카르 재대결 도전 조각 — 검귀·아귀 조각을 하나씩 모아 도전합니다 (우버 이상 처치 시 100% 1개)',CU_REC={musa3:{k:15,m:15,f:5,g:1e8}};/* v1278: 재료 = 우버 이상 보스 각 1개(100%) + 최종 보스 재대결 클리어마다 직업 고유 재료 1개(5번 필요) */
+const CM_N={u:1,g1:1,g2:1,g3:1},FM_NM={warrior:'해방의 핵',archer:'해방의 핵',mage:'해방의 핵',musa:'해방의 핵'},CM_NM={k:'카이렌의 불꽃',m:'심연의 빛',get f(){return FM_NM[S&&S.cls]||'아쉬카르의 룬 조각'}},CM_C={k:'#ff9a3a',m:'#5ad8e8',f:'#d6a8ff'},CM_D=m=>m==='f'?'최종 보스 재료 — 대장장이 ‘고유 제작’에서 직업 고유 아이템 재료로 씁니다':'아쉬카르 재대결 입장 재료 — 카이렌의 불꽃과 심연의 빛을 하나씩 모아 도전합니다 (우버 이상 처치 시 100% 1개)',CU_REC={musa3:{k:15,m:15,f:5,g:1e8}};/* v1278: 재료 = 우버 이상 보스 각 1개(100%) + 최종 보스 재대결 클리어마다 직업 고유 재료 1개(5번 필요) */
 let cmIN=0;const cmIc=m=>{const i='cm'+(++cmIN),a=m==='k'?['#fff0b0','#ff9a3a','#7a1808']:m==='f'?['#f4e4ff','#b078f0','#3a1468']:['#d8fbff','#4ac8e0','#10405a'];return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a[0]}"/><stop offset=".5" stop-color="${a[1]}"/><stop offset="1" stop-color="${a[2]}"/></linearGradient></defs><path d="M32 5 50 24 44 52 32 60 20 52 14 24z" fill="url(#${i})" stroke="#1a0a06" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 5 38 26 32 60 26 26z" fill="#fff" opacity=".28"/><path d="M14 24h36" stroke="#fff" stroke-width="1.6" opacity=".4"/>${m==='k'?'<path d="M27 30l5 8 5-8" fill="none" stroke="#ffe8a0" stroke-width="2.2" stroke-linecap="round"/>':m==='f'?'<path d="M32 28v16M26 34l6-6 6 6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>':'<circle cx="32" cy="36" r="5" fill="none" stroke="#e8ffff" stroke-width="2.2"/>'}</svg>`};
 function cuCraft(k){const u=CUQ[k],r=CU_REC[k];if(!CU_ON||!u||!r||u.cls!==S.cls||(S.cuo&&S.cuo[k]))return;const t=S.test,M=S.cmat||{};if(!t&&((M.k||0)<r.k||(M.m||0)<r.m||(M.f||0)<(r.f||0))){toast('재료 부족','검귀·아귀·최종 보스 재료를 더 모아 오세요');return}if(!t&&(S.gold||0)<r.g){toast('골드 부족',`제작에는 ${bsGT(r.g)} 골드가 필요합니다`);return}
   if(!t){S.cmat=M;M.k-=r.k;M.m-=r.m;M.f=(M.f||0)-(r.f||0);S.gold-=r.g}(S.cuo=S.cuo||{})[k]=1;S.cu=k;try{refreshMax()}catch(_){}save();toast('제작 완료',`${u.n} — 직업 고유 칸에 장착했습니다`);renderSmith()}
@@ -12022,7 +12025,7 @@ function renderInv(){/* v511: 새 장비창 UI는 일반 모드에도 적용 (�
       ${ddOpen===k?`<div class="iv2menu">${[[null,'전체'],...FG[k].map(s=>[s,SLOTN[s]])].map(([s,nm])=>`<button data-sub="${k},${s||''}" class="${on&&(invSub||null)===s?'on':''}">${nm}<i>${s?S.inv.filter(x=>x.slot===s).length:cnt(k)}</i></button>`).join('')}</div>`:''}</div>`};
   const tabs=`<div class="iv2tabs">${tab('weapon','무기')}${tab('armor','방어구',1)}${tab('acc','장신구',1)}${JW_ON&&NS()?tab('jw','주얼'):''}${tab('etc','기타')}<button id="iLockMode" class="lkm${lockMode?' on':''}">${LKI()}</button></div>`;
   let bag=`<div class="bag${lockMode?' lkmode':''}">`;
-  if(invFilter==='jw'){const L=jwSort(S.jwb||[]);for(const j of L){const c=NT_C[j.t];bag+=`<button class="iv2it" data-jwi="${j.id}"><span class="tile${invJw===j.id?' sel':''}" style="border-color:${c};--tc:${c}">${j.lock?`<span class="lk">${LKI()}</span>`:''}<span class="lv">${j.t}T</span><i class="jwg ivjwi" style="--jc:${c}"></i></span><span class="inm" style="color:${c}">${jwSumTxt(j)}</span></button>`}if(!L.length)bag+=`<div class="iv2empty">주얼이 없습니다 · 위험도 15부터 떨어집니다</div>`}
+  if(invFilter==='jw'){const L=jwSort(S.jwb||[]);for(const j of L){const c=NT_C[j.t];bag+=`<button class="iv2it" data-jwi="${j.id}"><span class="tile${invJw===j.id?' sel':''}" style="border-color:${c};--tc:${c}">${j.lock?`<span class="lk">${LKI()}</span>`:''}<span class="lv">${j.t}T</span><i class="jwg ivjwi" style="--jc:${c}"></i></span></button>`}if(!L.length)bag+=`<div class="iv2empty">주얼이 없습니다 · 위험도 15부터 떨어집니다</div>`}
   else if(invFilter==='etc'){const L=etcList();L.forEach((e,n)=>{bag+=e.xp?`<button class="iv2it" data-etc="${n}"><div class="tile etc etcn" style="border-color:${e.c}">${xpIco(e.xp,46)}${e.eq?'<small class="eqb">장착</small>':''}</div><span class="inm">${e.n}</span></button>`:e.pot?`<button class="iv2it" data-etc="${n}"><div class="tile etc ${e.pot==='hp'?'ph':'mpot'}" style="border-color:${e.c};--tc:${e.c}"><span class="pot2">${potFlask(1)}</span></div><span class="inm">${e.n}</span></button>`:`<button class="iv2it" data-etc="${n}"><div class="tile etc etcn">${e.h||ico(e.i)}<small>${e.kt!=null?e.kt:'×'+e.k}</small></div><span class="inm">${e.n}</span></button>`});if(!L.length)bag+=`<div class="iv2empty">기타 아이템이 없습니다</div>`}
   else{const shown=invSort(S.inv.filter(x=>FG[invFilter].includes(x.slot)&&subOk(x)));
     for(const it of shown){const up=isBetter(it,eqCur(it)),c=it.ns?NT_C[it.tier]:RAR[it.rar].c;
@@ -12400,7 +12403,7 @@ function openStage(){closeAllSheets();stageOpen=true;stSeal=0;stPg=null;stMapC=1
 function closeStage(){stageOpen=false;$('stage').hidden=true}
 $('stageChip').onclick=openStage;$('openBoss').onclick=openBoss;
 /* v318: 「보스」 창 — 왼쪽 검귀 카이렌 · 오른쪽 심연의 아귀 모델 → 일반/우버 → 보상 안내 → 입장 */
-let bossOpen=false,bossSel={b:'knight',m:null};const BOSS_IMG={};
+let bossRwAll=[],bossOpen=false,bossSel={b:'knight',m:null};const BOSS_IMG={};
 /* v539: 보스 모델은 게임에 들어온 뒤 한가할 때 미리 받아 둠 — 보스 창을 처음 열 때 그림이 늦게 뜨지 않게 */
 {const iv=setInterval(()=>{if(typeof S!=='undefined'&&S&&hero&&!S.demo){clearInterval(iv);setTimeout(()=>{try{bkLoad();mawLoad();if(S.ch===LAST)drgLoad()/* v544: 마지막 장이면 최종 보스 모델도 미리 */}catch(_){}},5000)}},1500)}
 function bossPortrait(kind,U){const key=kind+(U?'u':'n');if(BOSS_IMG[key])return BOSS_IMG[key];let url='';
@@ -12440,16 +12443,15 @@ function renderBoss(){const eg=S.ch>=NCH,bs=bossSel,mawOff=!!S.noMaw;if(!bs.b)bs
   const mx=Math.max(1,...hist),bars=[...Array(5)].map((_,i)=>{const v=hist[i-(5-hist.length)];return v==null?'<i style="height:8%;background:#2a2630"></i>':`<i style="height:${Math.max(10,v/mx*100)}%;background:#6a8a9a"></i>`}).join('');
   const span=BTHR(bk)[1]*2,gcol=best?BGC[best.g]:'#6a6470',last=hist[hist.length-1];
   const bsT=BST.find(x=>x[0]===bs.m);
-  const rws=[['30%',bsIc(bsT[3],isMaw?'m':'k'),bsT[3],`${isMaw?'아귀':'검귀'}의 단련석 · ${bsT[1]}`,`대장장이 ‘보스 강화’에서 ${isMaw?'무기·장신구':'방어구 5종'}에 박아 모든 능력치 +${bsT[2]}% (장비 1개에 1개)`],[(BCOS_P[U?'u':'n']*100)+'%',bsSpark('#ff9ae8'),'#ff9ae8','발밑 효과 · 동반','재단사의 외형 장비에서 착용 — 아직 없는 것 중 하나가 나옵니다'],...(U?[isMaw?[(WG_P.u*100)+'%',bsWing('#ff7a3a'),'#ff7a3a','용사냥꾼 날개','외형 날개 — 우버 아귀 처치 시 낮은 확률']:[(KSW_P.u*100)+'%',bsSword('#ffd24a'),'#ffd24a','카이렌의 대검','무기 외형 — 우버 검귀 처치 시 낮은 확률']]:[])];
+  const rws=[['30%',bsIc(bsT[3],isMaw?'m':'k'),bsT[3],`${isMaw?'아귀':'검귀'}의 단련석 · ${bsT[1]}`,`대장장이 ‘보스 강화’에서 ${isMaw?'무기·장신구':'방어구 5종'}에 박아 모든 능력치 +${bsT[2]}%`],[(BCOS_P[U?'u':'n']*100)+'%',bsSpark('#ff9ae8'),'#ff9ae8','발밑 효과 · 동반','재단사의 외형 장비에서 착용 — 아직 없는 것 중 하나가 나옵니다'],...(U?[isMaw?[(WG_P.u*100)+'%',bsWing('#ff7a3a'),'#ff7a3a','용사냥꾼 날개','외형 날개 — 우버 아귀 처치 시 낮은 확률']:[(KSW_P.u*100)+'%',bsSword('#ffd24a'),'#ffd24a','카이렌의 대검','무기 외형 — 우버 검귀 처치 시 낮은 확률']]:[])];
   const dis=!eg||S.duel||(isMaw&&mawOff)||uberLk(bs.m,isMaw)||(!S.test&&hv<cst),inDuel=S.duel&&S.duel.m===bs.m&&((S.duel.b==='maw')===isMaw);
   const test=(S.test?`<div class="cmp2 duelc" style="border-color:#5ad1c8"><div class="dt"><b>허수아비 (테스트)</b><small>우버 ${MAW.n} · 체력 우버의 5배 · 패턴 없음 · 보상 없음</small></div><button class="primary" data-duel="u" data-boss="maw" data-dummy="1" ${S.duel?'disabled':''}>${S.duel&&S.duel.dummy?'도전 중':'도전'}</button></div><div class="cmp2 duelc" style="border-color:#5ad1c8;margin-top:8px"><div class="dt"><b>${FINAL.boss} (테스트)</b><small>최종 보스 용 · 체력 우버 ${MAW.n}와 같음 · 등장 연출 포함 · 보상 없음</small></div><button class="primary" data-drg="1">${S.ch===LAST&&S.phase>=3&&!S.duel&&enemies.some(e=>e.final&&e.hp>0)?'다시 도전':'도전'}</button></div>`:'');/* v545: 테스트 — 최종 보스 바로 도전 */
   if(bs.b==='ash'){const M=S.cmat||{},ok=S.test||((M.k||0)>=1&&(M.m||0)>=1),ar=S.rmRec||0,ars=[['15%',bsWing('#ff7a3a'),'#ff7a3a','용사냥꾼 날개','외형 날개 — 아쉬카르 해방 시 낮은 확률 (미보유일 때)'],['15%',bsSpark('#ff9ae8'),'#ff9ae8','작은 아쉬카르','동반 펫 — 아쉬카르 해방 시 낮은 확률 (미보유일 때)'],['100%',cmIc('f'),'#b078f0','해방의 핵','직업 고유 재료 — 해방할 때마다 1개']];
     $('bossSheet').innerHTML=`<div class="shead"><div><h2>보스</h2></div><button class="close" id="bsClose">닫기</button></div>
-  <div class="bwrap"><div class="bleft"><div class="bxhero" style="--ac:#f3ead4;--bg:#4a2410"><div class="bxtop"><span></span><span style="color:#ffb050">검귀 조각 ${M.k||0}/1 · 아귀 조각 ${M.m||0}/1</span></div><div class="bximg" style="position:absolute;inset:0">${ASHPT.full?`<img src="${ASHPT.full}" alt="" style="max-height:none;height:100%;width:100%">`:''}</div><div class="bxbot" style="margin-top:auto"><div><small>불타는 왕좌 · 용의 섬</small><b>아쉬카르</b></div>${bxCircles('ash')}</div></div>
+  <div class="bwrap"><div class="bleft"><div class="bxhero" style="--ac:#f3ead4;--bg:#4a2410"><div class="bxtop"><span></span><span style="color:#ffb050">카이렌의 불꽃 ${M.k||0}/1 · 심연의 빛 ${M.m||0}/1</span></div><div class="bximg" style="position:absolute;inset:0">${ASHPT.full?`<img src="${ASHPT.full}" alt="" style="max-height:none;height:100%;width:100%">`:''}</div><div class="bxbot" style="margin-top:auto"><div><small>불타는 왕좌 · 용의 섬</small><b>아쉬카르</b></div>${bxCircles('ash')}</div></div>
     <div class="bxchips" style="grid-template-columns:1fr"><button class="bxchip on" data-noop="1"><span>일반</span><em style="color:${ar?'#cfc5b4':'#6a6470'}">${ar?ar.toFixed(1)+'s':'—'}</em></button></div></div>
   <div class="bright"><div class="bxrec"><div class="bxrow"><div class="bxbest"><small>최고 기록</small><b>${ar?ar.toFixed(1)+'<span>s</span>':'기록 없음'}</b><small style="color:${ar?'#cfc5b4':'#a89e8c'}">${ar?'':'첫 해방 시 기록 저장'}</small></div></div></div>
-    <div class="bxrw"><div class="bxrh"><b>보상 · 클리어당</b><button class="bxall" data-allrw="1">모든 보상 보기</button></div><div class="bxrl">${ars.map(r=>`<div class="bxrr"><span class="bxi">${r[1]}</span><span class="bxt"><b>${r[3]}</b><small>${r[4]}</small></span><em style="color:${r[2]}">${r[0]}</em></div>`).join('')}</div></div>
-    <small class="hint" style="text-align:center;margin:0">재도전마다 검귀·아귀 조각 1개씩 소모 (첫 도전 무료)</small>
+    <div class="bxrw"><div class="bxrh"><b>보상 · 클리어당</b><button class="bxall" data-allrw="1">모든 보상 보기</button></div><div class="bxrl">${(bossRwAll=ars,[ars[2]]).map(r=>`<div class="bxrr"><span class="bxi">${r[1]}</span><span class="bxt"><b>${r[3]}</b><small>${r[4]}</small></span><em style="color:${r[2]}">${r[0]}</em></div>`).join('')}</div></div>
     <button class="primary bxgo" data-rm="1" ${ok?'':'disabled'}>도전</button>${test}</div></div>`;return}
   $('bossSheet').innerHTML=`<div class="shead"><div><h2>보스</h2></div><button class="close" id="bsClose">닫기</button></div>
   <div class="bwrap"><div class="bleft">
@@ -12463,17 +12465,17 @@ function renderBoss(){const eg=S.ch>=NCH,bs=bossSel,mawOff=!!S.noMaw;if(!bs.b)bs
     <div class="bxrec"><div class="bxrow"><div class="bxbest"><small>최고 기록</small><b>${best?best.sec.toFixed(1)+'<span>s</span>':'기록 없음'}</b><small style="color:${best?'#cfc5b4':'#a89e8c'}">${best?(last!=null?`최근 ${last.toFixed(1)}초`:''):'첫 처치 시 기록 저장'}</small></div>
       <div class="bxhist" aria-label="최근 5회 기록">${bars}</div></div>
       </div>
-    <div class="bxrw"><div class="bxrh"><b>보상 · 클리어당</b><button class="bxall" data-allrw="1">모든 보상 보기</button></div><div class="bxrl">${rws.map(r=>`<div class="bxrr"><span class="bxi">${r[1]}</span><span class="bxt"><b>${r[3]}</b><small>${r[4]}</small></span><em style="color:${r[2]}">${r[0]}</em></div>`).join('')}</div></div>
-    ${U?'<p class="hint" style="color:#ff9ad0;margin:0">☠ 입장 시 저주 — 최종 피해 −20%</p>':''}${isMaw&&mawOff?'<small class="hint" style="color:#ff8a6a">만렙 150을 넘긴 세이브는 도전할 수 없습니다</small>':''}${!eg?'<small class="hint" style="color:#ff8a6a">엔드게임에서 입장할 수 있습니다</small>':''}
+    <div class="bxrw"><div class="bxrh"><b>보상 · 클리어당</b><button class="bxall" data-allrw="1">모든 보상 보기</button></div><div class="bxrl">${(bossRwAll=rws,rws.slice(0,1)).map(r=>`<div class="bxrr"><span class="bxi">${r[1]}</span><span class="bxt"><b>${r[3]}</b><small>${r[4]}</small></span><em style="color:${r[2]}">${r[0]}</em></div>`).join('')}</div></div>
+    ${isMaw&&mawOff?'<small class="hint" style="color:#ff8a6a">만렙 150을 넘긴 세이브는 도전할 수 없습니다</small>':''}${!eg?'<small class="hint" style="color:#ff8a6a">엔드게임에서 입장할 수 있습니다</small>':''}
     <button class="primary bxgo${U?' u':''}" data-enter="1" ${dis?'disabled':''}>${inDuel?'도전 중':uberLk(bs.m,isMaw)?uberLkTx(isMaw,bs.m):`${best?'기록 갱신 도전':'입장'}${cst?` · ${fragNm(bb)} ${cst}개`:' · 첫 처치 무료'}`}</button>
     ${cst?`<small class="hint" style="text-align:center;margin:0">관문 보스를 잡을 때마다 조각 1개 · 위험도 10부터 검귀 조각, 15부터 아귀 조각도(반반)</small>`:''}${test}
   </div></div>`}
-function bossAllRw(){const bs=bossSel,ash=bs.b==='ash',isMaw=bs.b==='maw',row=(ic,c,t,d,r)=>`<div class="bxrr"><span class="bxi">${ic}</span><span class="bxt"><b>${t}</b><small>${d}</small></span><em style="color:${c}">${r}</em></div>`,L=[];
-  if(ash){L.push(row(bsSpark('#7fe07a'),'#7fe07a','위험도 21 개방','첫 해방 시 4부 사냥터가 열립니다','최초 1회'))}
-  else{const n=CM_N[bs.m],m=isMaw?'m':'k';if(n)L.push(row(cmIc(m),CM_C[m],CM_NM[m]+' ×'+n,'아쉬카르 재대결 도전 조각 — 우버 이상 처치 시','100%'));
+function bossAllRw(){const bs=bossSel,ash=bs.b==='ash',isMaw=bs.b==='maw',row=(ic,c,t,d,r)=>`<div class="bxrr"><span class="bxi">${ic}</span><span class="bxt"><b>${t}</b><small>${d}</small></span><em style="color:${c}">${r}</em></div>`,L=bossRwAll.map(x=>row(x[1],x[2],x[3],x[4],x[0]));/* v1338: 모든 보상 = 메인 보상 포함 전부 */
+  if(ash){['k','m'].forEach(m=>L.push(row(cmIc(m),CM_C[m],(m==='k'?'카이렌의 불꽃':'심연의 빛')+' ×1','아쉬카르 도전 입장 재료 — 우버 이상 '+(m==='k'?'검귀':'아귀')+'를 처치해 얻습니다 (도전할 때마다 1개 소모)','입장')));L.push(row(bsSpark('#7fe07a'),'#7fe07a','위험도 21 개방','첫 해방 시 4부 사냥터가 열립니다','최초 1회'))}
+  else{const n=CM_N[bs.m],m=isMaw?'m':'k';if(n)L.push(row(cmIc(m),CM_C[m],(m==='k'?'카이렌의 불꽃':'심연의 빛')+' ×'+n,'아쉬카르 도전 입장 재료 — 우버 이상 처치 시','100%'));
     const T=BTITLE[(isMaw?'t_m':'t_k')+(bs.m==='n'?'n':'u')];if(T)L.push(row(bsSpark(T.c),T.c,'칭호 · '+T.n,T.how+' (재단사의 외형 장비 › 보스 전리품)','첫 처치'));
     ['t_s','t_sall','t_100'].forEach(k=>{const t=BTITLE[k];if(t)L.push(row(bsSpark(t.c),t.c,'칭호 · '+t.n,t.how,'조건'))})}
-  const el=document.createElement('div');el.className='optm';el.id='bxAllM';el.innerHTML=`<div class="optc"><div class="shead"><div><h2>모든 보상</h2></div><button class="close" id="bxAllX">닫기</button></div><small class="hint" style="margin:0">보상 목록에 표시되지 않는 나머지 보상입니다</small><div class="opscroll"><div class="bxrl">${L.join('')}</div></div></div>`;
+  const el=document.createElement('div');el.className='optm';el.id='bxAllM';el.innerHTML=`<div class="optc"><div class="shead"><div><h2>모든 보상</h2></div><button class="close" id="bxAllX">닫기</button></div><small class="hint" style="margin:0">이 보스를 클리어할 때 얻을 수 있는 모든 보상입니다</small><div class="opscroll"><div class="bxrl">${L.join('')}</div></div></div>`;
   el.addEventListener('click',e=>{if(e.target===el||e.target.id==='bxAllX')el.remove()});$('bossP').appendChild(el)}
 function openBoss(){closeAllSheets();bossOpen=true;renderBoss();$('bossP').hidden=false;releaseAll()}
 function closeBoss(){bossOpen=false;$('bossP').hidden=true}
