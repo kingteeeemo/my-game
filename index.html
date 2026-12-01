@@ -2726,9 +2726,9 @@ CLS.musa={base:'warrior',/* v722: 일반 모드 공개 */n:'무사',en:'Blade',d
 /* v882: 사제 — 테스트 전용. base:'mage' = 기본 공격·장비(지팡이·주문 피해·시전 속도)·모델은 마법사 것(모델은 임시) */
 CLS.priest={base:'mage',n:'사제',en:'Priest',d:'빛의 신을 섬기는 사제. 정화의 빛을 두르고 적 사이를 걸으며 주변의 적을 태웁니다.',opts:['purge'],get skills(){return [mainOf(this)]},basic:'bolt',bn:'마력탄',mpm:1.4,hp:.95,dmg:1.1,spd:6.2,body:0xe8dcc0,hood:0xd8c890,c:'#f0d070'};
 /* v1352: 도적(프로토타입, 테스트 전용) — 주력 스킬 「그림자 난무」: 누르고 있으면 가까운 적 사이를 점멸하며 연속으로 벤다. 모델은 전사 모델 임시 */
-SK.shadow={n:'그림자 난무',role:'다수 공격',tag:'blink',en:'Blink · Melee',kind:'shadow',gems:['sdn','srg','haste'],mp:12,dmg:.55,cd:1.1,hits:2,rng:12,desc:'가까운 적 사이를 그림자처럼 점멸하며 연속으로 벱니다. 적 한 마리를 베고 다음 적으로 순식간에 넘어가며, 난무하는 동안은 피해를 받지 않습니다. 점멸 한 번마다 베는 자리 주변 적도 함께 맞습니다.'};
-Object.assign(GEMS,{sdn:{n:'난무',t:'shadow',c:'#c8a8ff',d:L=>`점멸 횟수 +${Math.floor(L/2)}회 (총 ${2+Math.floor(L/2)}회)\n피해 +${4*L}%`},srg:{n:'그림자 보폭',t:'shadow',c:'#a8b8ff',d:L=>`점멸 간격 -${Math.round(L*3)}%`}});
-Object.assign(GEMS2,{sweb:{s:'shadow',n:'절단 궤적',c:'#f0e0ff',max:5,d:L=>{const x=shWeb(L);return `점멸이 끝나면 지나온 경로 위로 베기선이 차례로 그어지며 번쩍 터짐\n선 두께 ${x.w.toFixed(1)}m · 선 위 적 피해 ×${x.m.toFixed(2)}`}},ssplash:{s:'shadow',n:'그림자 파문',c:'#d8b8ff',max:5,d:L=>{const x=shSpl(L);return `점멸 벨 때마다 자리에서 어둠의 파문이 퍼져 주변 적까지 광역 피해\n반경 ${x.r.toFixed(1)}m (피해 ×${x.m.toFixed(2)})`}}});
+SK.shadow={n:'그림자 난무',role:'다수 공격',tag:'blink',en:'Blink · Melee',kind:'shadow',gems:['sdn','srg','haste'],mp:12,dmg:.55,cd:1.1,hits:2,rng:12,desc:'가까운 적에게 그림자처럼 점멸한 뒤, 그 자리에서 그림자 분신들이 주위를 둘러서서 차례로 중심을 향해 벱니다. 분신 한 번마다 주변의 적이 모두 맞고, 발동하는 동안은 피해를 받지 않습니다.'};
+Object.assign(GEMS,{sdn:{n:'분신 난무',t:'shadow',c:'#c8a8ff',d:L=>`분신 +${Math.floor(L/2)}체 (총 ${2+Math.floor(L/2)}체)\n피해 +${4*L}%`},srg:{n:'그림자 가속',t:'shadow',c:'#a8b8ff',d:L=>`분신 간격 -${Math.round(L*3)}%`}});
+Object.assign(GEMS2,{sweb:{s:'shadow',n:'절단 궤적',c:'#f0e0ff',max:5,d:L=>{const x=shWeb(L);return `점멸할 때와 분신이 벨 때마다 그 자리에 바로 베기선이 그어져 선 위의 적을 벰\n선 두께 ${x.w.toFixed(1)}m · 선 위 적 피해 ×${x.m.toFixed(2)}`}},ssplash:{s:'shadow',n:'그림자 파문',c:'#d8b8ff',max:5,d:L=>{const x=shSpl(L);return `분신이 벨 때마다 분신 자리에서 어둠의 파문이 퍼져 주변 적까지 광역 피해\n반경 ${x.r.toFixed(1)}m (피해 ×${x.m.toFixed(2)})`}}});
 const shWeb=L=>({w:1.4+.3*L,m:.4+.15*L});
 const shSpl=L=>({r:3+.7*L,m:.25+.1*L});
 CLS.rogue={base:'warrior',testOnly:true,n:'도적',en:'Rogue',d:'그림자 속을 달리는 암살자. 적 사이를 점멸하며 연속으로 베어 넘기는 그림자 난무로 싸웁니다.',opts:['shadow'],get skills(){return [mainOf(this)]},basic:'melee',bn:'단검 베기',mpm:.9,hp:.9,dmg:1.05,spd:6.9,body:0x2a2238,hood:0x14101c,c:'#a07aff'};
@@ -2842,7 +2842,7 @@ function skillStats(id){
   if(b.kind==='rain'){st.radius=rR(L('rarea'));st.dur=rDur(L('rarea'));const d=rDen(L('rdens'));st.rate=d.rate;st.zones=d.zones;st.rslow=L('rdens')>0;const e=g2('relem'),m=g2('meteor2');st.rel=e?relSt(e):null;st.met=0;st.spl=m?splSt(m):null;st.bolt=arEl()!=='fire'}
   if(b.kind==='chainl'){const c=cBnc(L('cbounce')),f=cFrk(L('cfork'));st.bn=c.n;st.bk=c.k;st.jr=c.jr;st.forks=f.n;st.csl=f.sl;const x=g2('cstorm'),o=g2('overl');st.cst=x?csSt(x):null;st.ovl=o?ovSt(o):null}
   if(b.kind==='wave'){const l=L('wlen'),e=L('wecho');st.len=wvLen(l);{const w=wvEcho(e);st.dmg*=(1+.05*l)*(1+.04*e)*(1+w.n*w.m)}st.wec={n:0,m:0};/* v648: 한 번 휘둘러 검기 하나 — 추가 검기 몫은 피해로 */const f=g2('wfan'),bu=g2('wburst');st.fan={n:1,m:1,sp:0};/* v645: 갈래 없음 — 하나의 파동 */st.burst=bu?wvBurst(bu):null;st.wk=wvProg(l,e,f);if(cuOn('musa3')){st.dmg/=3;st.rep=3}/* v1265: 삼연매화 검집 */}
-  if(b.kind==='shadow'){const l=L('sdn'),r=L('srg');st.hits=b.hits+Math.floor(l/2);st.dmg*=1+.04*l;st.rng=b.rng;st.step=.3*(1-.03*r);const sp=g2('ssplash');st.spl=sp?shSpl(sp):null;const wb=g2('sweb');st.web=wb?shWeb(wb):null}
+  if(b.kind==='shadow'){const l=L('sdn'),r=L('srg');st.hits=b.hits+Math.floor(l/2);st.dmg*=1+.04*l;st.rng=b.rng;st.step=.18*(1-.03*r);const sp=g2('ssplash');st.spl=sp?shSpl(sp):null;const wb=g2('sweb');st.web=wb?shWeb(wb):null}
   if(b.kind==='boom'){const r=L('brad'),q=g2('bret');st.r=bmRad(r);st.dmg*=bmDmg(r);st.ember=null;st.multi=bmMulti(g2('bmulti'));st.bspd=bmSpd(L('bacc'));st.ret=q?retSt(q):null}/* v719: 잔불 삭제 · 가속 화살 1차(10단계) · 2차 회귀 화살 */
   if(b.kind==='smite'){const r=L('srad'),a=L('sarc'),f=g2('sfield'),t=g2('stwin');st.r=smRad(r);st.dmg*=smDmg(r);st.arc=a?smArc(a):null;st.fld=f?smField(f):null;st.stw=t?smTwin(t):null}/* v757: 전사 「심판의 검」 (v760 이름 변경: 옛 천뢰검) */
   if(b.kind==='pillar'){const r=L('prad'),e=g2('pecho');st.r=plRad(r);st.dmg*=plDmg(r);st.pecho=e?plEcho(e):null;const c=g2('pchain');st.pch=c?plChain(c):null;st.twin=plTwin(L('ptwin'))}
@@ -10522,30 +10522,36 @@ function shadowBurst(c,R,hit){const p={x:c.x,z:c.z};flash(p,0x9a5aff,2.2);
   spray(PADD,p,8,{sp:[.5,1.5],up:[1.5,3],y:[.6,1.2],life:[.4,.6],s0:[.6,1],s1:[.1,.2],c0:0xd8b8ff,c1:0x4a1a9a,a:.9,rv:6,tex:3});
   later(.08,()=>{spray(PNRM,p,10,{sp:[.3,1.2],up:[1.2,2.4],y:[.4,1],life:[.8,1.2],s0:[1,1.6],s1:[2.2,3],c0:0x24123a,c1:0x05030a,a:.55,drag:1.5,rv:1,tex:2,r0:R*.5});hit&&hit()});
   shake=Math.max(shake,.18)}
-/* v1372: 절단 궤적 — 점멸이 끝나면 지나온 경로 위로 베기선이 차례로 그어지고 별 모양으로 번쩍 터짐 */
-function shadowWeb(path,w,dmg){const segD=(e,a,b)=>{const vx=b.x-a.x,vz=b.z-a.z,l2=vx*vx+vz*vz||1,t=Math.max(0,Math.min(1,((e.pos.x-a.x)*vx+(e.pos.z-a.z)*vz)/l2));return Math.hypot(e.pos.x-(a.x+vx*t),e.pos.z-(a.z+vz*t))};
-  for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];later((i-1)*.07,()=>{
-    const L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(6,Math.round(L*3.2)),ang=Math.atan2(b.x-a.x,b.z-a.z);
-    for(let k=0;k<=n;k++){const f=k/n,x=a.x+(b.x-a.x)*f,z=a.z+(b.z-a.z)*f;
-      emit(PADD,{x,y:.9,z,life:.38,s0:w*.9,s1:w*.2,c0:0xffffff,c1:0x8a4aff,a:.95,tex:1,del:f*.1});
-      if(k%2===0)emit(PADD,{x,y:.9,z,life:.5,s0:w*1.6,s1:w*.4,c0:0xb27aff,c1:0x2a1060,a:.55,tex:1,del:f*.1})}
-    for(let k=0;k<4;k++){const f=Math.random();streaks({x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f},3,{dir:ang+(Math.random()<.5?1.57:-1.57),cone:.35,sp:[5,10],up:[0,1],y:[.6,1.2],life:[.15,.3],w:.05,len:1.2,c0:0xffffff,c1:0x7a3ae0,drag:3})}
-    emit(PADD,{x:b.x,y:1,z:b.z,life:.4,s0:w*3,s1:w*.6,c0:0xffffff,c1:0x7a3ae0,a:.95,tex:1});streaks(b,10,{sp:[w*5,w*9],up:[0,.5],y:[.7,1.1],life:[.14,.28],w:.06,len:1.6,c0:0xffffff,c1:0x7a3ae0,drag:4});flash(b,0xa87aff,1.6);SFX.p('swing');
-    for(const e of enemies){if(!e||e.hp<=0)continue;if(segD(e,a,b)<w*.5+e.r*.6){hitSpark(e.pos,0xffffff,0xb08aff,2);hurt(e,dmg)}}
-    shake=Math.max(shake,.1)})}
-  const z=path[path.length-1];later((path.length-1)*.07+.05,()=>{flash(z,0xd8b8ff,2.6);for(const q of path){emit(PADD,{x:q.x,y:1,z:q.z,life:.5,s0:w*4,s1:w*.6,c0:0xffffff,c1:0x6a2ad0,a:.9,tex:1});streaks(q,8,{sp:[w*6,w*10],up:[0,.6],y:[.7,1.2],life:[.14,.3],w:.06,len:1.8,c0:0xf0e0ff,c1:0x6a2ad0,drag:4})}shake=Math.max(shake,.25)})}
-function shadowDance(st,base){const n=st.hits,gap=st.step||.3,T=n*gap+.1;P.shU=time+T;P.inv=Math.max(P.inv||0,T+.12);P.mv=null;P.swing=T;
-  let last=null;SFX.p('whirl');const path=[{x:P.pos.x,z:P.pos.z}];
-  if(st.web)later(n*gap+.05,()=>{if(path.length>1)shadowWeb(path,st.web.w,base*st.dmg*st.web.m)});
-  for(let i=0;i<n;i++)later(i*gap,()=>{if(P.hp<=0)return;const e=shadowPick(P.pos,last,st.rng);if(!e){P.shU=0;return}last=e;
-    const ax=P.pos.x,az=P.pos.z;let dx=e.pos.x-ax,dz=e.pos.z-az;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
-    const tx=e.pos.x+dx*(e.r+1.1),tz=e.pos.z+dz*(e.r+1.1);
-    for(let k=0;k<7;k++){const f=k/6;emit(PADD,{x:ax+(tx-ax)*f,y:.9+Math.random()*.5,z:az+(tz-az)*f,life:.3,s0:1.5,s1:.2,c0:0xc8a8ff,c1:0x2a1250,a:.85,tex:1})}
-    streaks({x:ax,z:az},8,{dir:Math.atan2(dx,dz),cone:.12,sp:[10,18],up:[0,.6],y:[.8,1.4],life:[.12,.24],w:.05,len:1.1,c0:0xe8d8ff,c1:0x5a2aa0,drag:3});
-    P.pos.x=tx;P.pos.z=tz;P.face=Math.atan2(dx,dz);path.push({x:tx,z:tz});
-    ringFx({x:tx,z:tz},2,0xb08aff,.28);hitSpark(e.pos,0xffffff,0xb08aff,3);SFX.p('swing');
-    aoe(e.pos,2.1,base*st.dmg,{spark:1,bm:st.bossK});
-    if(st.spl){const q=st.spl;later(.05,()=>shadowBurst({x:tx,z:tz},q.r,()=>aoe({x:tx,z:tz},q.r,base*st.dmg*q.m,{quiet:1})))}poseStart('slash',gap,{d:i%2?1:-1});shake=Math.max(shake,.12)})}
+/* v1376: 그림자 난무 개편 — 한 번만 점멸한 뒤 그 자리에서 분신들이 둘러서서 차례로 주변을 벤다. 절단 궤적은 점멸·분신 베기 때마다 그 자리에서 바로 선이 그어짐 */
+function shadowLine(a,b,w,dmg){const segD=(e)=>{const vx=b.x-a.x,vz=b.z-a.z,l2=vx*vx+vz*vz||1,t=Math.max(0,Math.min(1,((e.pos.x-a.x)*vx+(e.pos.z-a.z)*vz)/l2));return Math.hypot(e.pos.x-(a.x+vx*t),e.pos.z-(a.z+vz*t))};
+  const L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(6,Math.round(L*3.2)),ang=Math.atan2(b.x-a.x,b.z-a.z);
+  for(let k=0;k<=n;k++){const f=k/n,x=a.x+(b.x-a.x)*f,z=a.z+(b.z-a.z)*f;
+    emit(PADD,{x,y:.9,z,life:.38,s0:w*.9,s1:w*.2,c0:0xffffff,c1:0x8a4aff,a:.95,tex:1,del:f*.06});
+    if(k%2===0)emit(PADD,{x,y:.9,z,life:.5,s0:w*1.6,s1:w*.4,c0:0xb27aff,c1:0x2a1060,a:.55,tex:1,del:f*.06})}
+  streaks(b,8,{sp:[w*5,w*9],up:[0,.5],y:[.7,1.1],life:[.14,.28],w:.06,len:1.6,c0:0xffffff,c1:0x7a3ae0,drag:4});flash(b,0xa87aff,1.4);
+  for(const e of enemies){if(!e||e.hp<=0)continue;if(segD(e)<w*.5+e.r*.6){hitSpark(e.pos,0xffffff,0xb08aff,2);hurt(e,dmg)}}}
+function shadowDance(st,base){const n=st.hits,gap=st.step||.18,T=.16+n*gap+.25;
+  const e=shadowPick(P.pos,null,st.rng);if(!e){P.shU=0;return}
+  P.shU=time+T;P.inv=Math.max(P.inv||0,T+.1);P.mv=null;P.swing=T;SFX.p('whirl');
+  const ax=P.pos.x,az=P.pos.z;let dx=e.pos.x-ax,dz=e.pos.z-az;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
+  const tx=e.pos.x+dx*(e.r+1.1),tz=e.pos.z+dz*(e.r+1.1),dm=base*st.dmg;
+  for(let k=0;k<12;k++){const f=k/11;emit(PADD,{x:ax+(tx-ax)*f,y:.9+Math.random()*.5,z:az+(tz-az)*f,life:.4,s0:1.7,s1:.2,c0:0xc8a8ff,c1:0x2a1250,a:.9,tex:1})}
+  streaks({x:ax,z:az},10,{dir:Math.atan2(dx,dz),cone:.12,sp:[10,18],up:[0,.6],y:[.8,1.4],life:[.12,.24],w:.05,len:1.1,c0:0xe8d8ff,c1:0x5a2aa0,drag:3});
+  P.pos.x=tx;P.pos.z=tz;P.face=Math.atan2(dx,dz);
+  if(st.web)shadowLine({x:ax,z:az},{x:tx,z:tz},st.web.w,dm*st.web.m);
+  ringFx({x:tx,z:tz},2.2,0xb08aff,.3);hitSpark(e.pos,0xffffff,0xb08aff,3);SFX.p('swing');aoe(e.pos,2.1,dm,{spark:1});shake=Math.max(shake,.12);
+  const cx=tx,cz=tz,cr=3.2,off=Math.random()*6.28;
+  for(let i=0;i<n;i++)later(.16+i*gap,()=>{if(P.hp<=0)return;
+    const a=off+i*2.399,sx=Math.sin(a),sz=Math.cos(a),cp={x:cx+sx*cr,z:cz+sz*cr};
+    /* 분신: 어둠 기둥이 솟아 가운데를 향해 베고 사라짐 */
+    emit(PADD,{x:cp.x,y:1.1,z:cp.z,life:.3,s0:2.6,s1:.8,c0:0xe8d8ff,c1:0x5a2aa0,a:.85,tex:1});
+    spray(PNRM,cp,7,{sp:[.3,1],up:[1,3],y:[.2,1.6],life:[.5,.8],s0:[1,1.6],s1:[1.8,2.6],c0:0x2a1440,c1:0x07040c,a:.7,drag:2,rv:1,tex:2,r0:.5});
+    streaks(cp,8,{dir:Math.atan2(-sx,-sz),cone:.2,sp:[14,24],up:[0,.4],y:[.8,1.4],life:[.12,.22],w:.06,len:1.5,c0:0xffffff,c1:0x6a2ad0,drag:3});
+    ringFx({x:cx,z:cz},3.6,0xb08aff,.22);hitSpark({x:cx,z:cz},0xffffff,0xb08aff,3);SFX.p('swing');
+    aoe({x:cx,z:cz},3.6,dm,{spark:1});
+    if(st.web)shadowLine(cp,{x:cx-sx*cr,z:cz-sz*cr},st.web.w,dm*st.web.m);
+    if(st.spl){const q=st.spl;later(.05,()=>shadowBurst(cp,q.r,()=>aoe(cp,q.r,dm*q.m,{quiet:1})))}
+    P.face=Math.atan2(sx,sz);poseStart('slash',gap,{d:i%2?1:-1});shake=Math.max(shake,.1)})}
 function castFire(slot,id){
   const b=SK[id],st=skillStats(id),base=baseDmg();P.skSwing=true;
   if(b.kind==='shadow'){shadowDance(st,base);return}
@@ -10982,7 +10988,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1375';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1376';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11765,7 +11771,7 @@ function skillDps0(id){
   if(b.kind==='chainl'){const h0=base*st.dmg*crit,hit=h0*CH_HIT,stm=st.cst?h0*st.cst.m*1.5:0,ov=st.ovl?h0*st.ovl.m*(st.ovl.dur/.3)*.5:0;
     return {main:(hit+stm+ov)/cd,label:`번개 1발 기준 · 적이 하나면 ${st.forks}줄 모두 같은 적에게`,sub:`번개 ${st.forks}줄 · ${st.bn}번 튕김 · 1회 ${fmtN(hit)}${stm?' · 번개 폭풍':''}${ov?' · 과부하':''}`}}
   if(b.kind==='wave'){const hit=base*st.dmg*crit,ec=hit*st.wec.n*st.wec.m,bu=st.burst?hit*st.burst.m*.6:0;return {main:(hit+ec+bu)*(st.rep||1)/cd,label:'검기에 맞은 적 1명당',sub:`사거리 ${st.len.toFixed(1)}m · 1회 ${fmtN(hit)}${st.rep?' ×'+st.rep+'연속':''}${ec?' · 연속 참격':''}${bu?' · 끝 폭발':''}`}}
-  if(b.kind==='shadow'){const hit=base*st.dmg*crit*(1+(st.spl?st.spl.m*1.5:0)+(st.web?st.web.m*1.2:0)),act=st.hits*(st.step||.3)+.1;return {main:hit*st.hits/Math.max(cd,act),label:'난무에 맞은 적 1명 기준 (연속 점멸)',sub:`점멸 ${st.hits}회 · 사거리 ${st.rng.toFixed(1)}m · 1회 ${fmtN(hit)}${st.spl?' · 파문':''}${st.web?' · 절단 궤적':''}`}}
+  if(b.kind==='shadow'){const hit=base*st.dmg*crit*(1+(st.spl?st.spl.m*1.5:0)+(st.web?st.web.m*1.2:0)),act=.16+st.hits*(st.step||.18)+.25;return {main:hit*st.hits/Math.max(cd,act),label:'분신 베기에 맞은 적 1명 기준 (중심 근처)',sub:`분신 ${st.hits}체 · 사거리 ${st.rng.toFixed(1)}m · 1회 ${fmtN(hit)}${st.spl?' · 파문':''}${st.web?' · 절단 궤적':''}`}}
   if(b.kind==='boom'){const hit=base*st.dmg*st.multi.m*crit*BM_OV*4/* v675: 겹쳐 맞음 — 줄기 위 적 평균 약 4번 */,em=st.ret?hit*st.ret.m*st.ret.p:0/* v719: 회귀 화살 */,sh=0,ov=1+(st.multi.n-1)*.4;return {main:(hit+em+sh)*ov/cd,label:'폭발에 맞은 적 1명당',sub:`화살 ${st.multi.n}발 · 반경 ${st.r.toFixed(1)}m · 1회 ${fmtN(hit)}${em?' · 회귀':''}${sh?' · 파편':''}`}}
   if(b.kind==='smite'){const hit=base*st.dmg*crit,tw=st.stw?hit*st.stw.m*st.stw.n*.5:0,ar=st.arc?hit*st.arc.m*.5:0,fd=st.fld?hit*st.fld.m*Math.min(st.fld.dur,cd)/st.fld.iv*.6:0;return {main:(hit+tw+ar+fd)/cd,label:'검에 맞은 적 1명당',sub:`반경 ${st.r.toFixed(1)}m · 1회 ${fmtN(hit)}${tw?` · 검 ${1+st.stw.n}자루`:''}${ar?' · 갈래 번개':''}${fd?' · 잔향':''}`}}
   if(b.kind==='ray'){const h=1-hasteP()*gl(id,'haste'),iv=RAY_TK*h/(1+gear().aspd/100),hit=base*st.dmg*crit,fk=1+(st.focus||0);return {main:hit*fk/iv,label:'광선에 맞은 적 1명당 (누르고 있는 동안)',sub:`${iv.toFixed(2)}초마다 타격 · 타격당 ${fmtN(hit)} · 광선 ${st.beams}줄${st.focus?` · 집속 최대 ×${fk.toFixed(2)}`:''}`}}
