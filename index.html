@@ -1356,7 +1356,7 @@ button:focus-visible{outline:2px solid var(--gem);outline-offset:2px}
 .jwgrid .rrt span{font-size:9.5px;white-space:normal;text-align:center;line-height:1.2;min-height:2.4em}
 .jwsec{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 4px;font-weight:700;font-size:11px;color:#a89e8c}
 .jwfix{display:grid;grid-template-columns:1fr 1fr;gap:6px}.jwfix>div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 8px;border-radius:10px;background:#1a1a21;border:1px solid rgba(255,255,255,.09)}.jwfix small{font-weight:600;font-size:11px;color:#8a8577}.jwfix b{font-weight:800;font-size:15px;color:#e8dcc4}
-.jwl{position:relative}.jwl.x{color:#77736a}.jwdl.rolling{border-color:var(--jc);box-shadow:0 0 0 1px var(--jc),0 0 22px color-mix(in srgb,var(--jc) 40%,transparent)}
+.jwl{position:relative}.jwl.x{color:#77736a}.rrmode .jwdl{border-color:var(--jc);box-shadow:0 0 0 1px var(--jc)}.jwdl.rolling{border-color:var(--jc);box-shadow:0 0 0 1px var(--jc),0 0 22px color-mix(in srgb,var(--jc) 40%,transparent)}
 @keyframes jsw{0%{background-position:100% 0;opacity:1}75%{opacity:1}100%{background-position:0 0;opacity:0}}
 .jwl.land::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:6px;background:linear-gradient(100deg,transparent 35%,rgba(232,220,196,.45) 50%,transparent 65%) no-repeat;background-size:260% 100%;animation:jsw .5s ease-out both}
 .gmenu{display:flex;flex-direction:column;gap:8px;padding:6px 2px}.gmq{margin:0 0 4px;padding:14px;border-radius:12px;background:#1a1a21;border:1px solid rgba(255,255,255,.09);color:#e8dcc4;font-weight:600}
@@ -8794,11 +8794,15 @@ function renderJWC(){S.jwb=S.jwb||[];jwTestFill();const T=TCUR(),list=jwSort(S.j
   <div class="rrdr${jwcUp?' up':''}"><button class="rrdh" data-ns="jwdr"><i></i><span>${jwcUp?'주얼 선택 · 탭해서 닫기':j?`<b>${j.t}티어 주얼</b> · 다른 주얼 고르기`:'주얼 선택'}</span></button>
   <div class="rrdl"><div class="tag">주얼 가방 <em>${list.length} / ${jwCap()}</em></div><div class="bag rrbag jwgrid">${list.length?list.map(x=>jwTileH(x,x.id===jwcSel,`data-ns="jws" data-j="${x.id}"`)).join(''):'<p class="rrnone">주얼이 없습니다</p>'}</div></div></div>`;
   const nm=body.querySelector('.rrmain');if(nm)nm.scrollTop=sc;const nd=body.querySelector('.rrdl');if(nd)nd.scrollTop=dsc;drFit(body)}
+let jwcLT=0;/* v1327: 리롤은 화면 전체를 다시 그리지 않고 카드·타일·잔액만 바꿔서 깜빡임·렉 없앰 */
+function jwcFast(j){const body=$('nsBody');if(!body)return false;const cd=body.querySelector('.rrmain .jwdl'),tb=body.querySelector(`.rrbag [data-j="${j.id}"]`),bal=body.querySelector('.rrbal'),go=body.querySelector('[data-ns="jwr"]');if(!cd||!bal||!go)return false;
+  const T=TCUR(),c=JW_RR[j.t];cd.outerHTML=jwCardH(j,'가방',true);if(tb&&tb.parentNode)tb.parentNode.outerHTML=jwTileH(j,true,`data-ns="jws" data-j="${j.id}"`);
+  bal.innerHTML=`<span>${ci('r')}<b>${T?'∞':fmtC(S.rr||0)}</b></span><span>${ci('g')}<b>${T?'∞':fmtG(S.gold||0)}</b></span>`;go.disabled=!(T||(S.rr||0)>=c);return true}
 function jwcClick(b){const a=b.dataset.ns,T=TCUR();S.jwb=S.jwb||[];
   if(a==='jwdr'){jwcUp=!jwcUp;renderJWC();return true}
   if(a==='jws'){jwcSel=+b.dataset.j;jwcUp=false;jwcDel=null;renderJWC();return true}
   const j=S.jwb.find(x=>x.id===jwcSel);
-  if(a==='jwr'){if(!j)return true;const c=JW_RR[j.t];if(!T&&(S.rr||0)<c)return true;if(!T)S.rr-=c;jwReroll(j);jwcDel=null;jwcLand=j.id;save();hudMoney&&hudMoney();renderJWC();const id=j.id;setTimeout(()=>{if(jwcLand===id){jwcLand=null;if(nsKind==='jwc')renderJWC()}},700);return true}
+  if(a==='jwr'){if(!j)return true;const c=JW_RR[j.t];if(!T&&(S.rr||0)<c)return true;if(!T)S.rr-=c;jwReroll(j);const dWas=jwcDel;jwcDel=null;jwcLand=j.id;save();hudMoney&&hudMoney();if(dWas!=null||!jwcFast(j))renderJWC();const id=j.id;clearTimeout(jwcLT);jwcLT=setTimeout(()=>{if(jwcLand===id){jwcLand=null;const b=$('nsBody');if(nsKind==='jwc'&&b)b.querySelectorAll('.jwdl.rolling,.jwl.land').forEach(e=>e.classList.remove('rolling','land'))}},700);return true}
   if(a==='jwd'){if(!j)return true;if(jwcDel!==j.id){jwcDel=j.id;renderJWC();return true}S.jwb=S.jwb.filter(x=>x!==j);jwcDel=null;jwcSel=null;save();renderJWC();return true}
   if(a==='jwf'){const t=+b.dataset.t,pool=S.jwb.filter(x=>x.t===t).sort((x,y)=>x.id-y.id).slice(0,DIS_N);if(pool.length<DIS_N||t<2)return true;if(!T){if(S.gold<DIS_COST)return true;S.gold-=DIS_COST}S.jwb=S.jwb.filter(x=>!pool.includes(x));
     const ok=Math.random()<DIS_P[t];if(ok){const n=jwMake(t-1);S.jwb.push(n);jwcSel=n.id;jwcLand=n.id;try{SFX.p('enh_ok')}catch(_){}toast('합성 성공!',`${t-1}티어 주얼 · ${jwSumTxt(n)}`,NT_C[t-1]);setTimeout(()=>{if(jwcLand===n.id){jwcLand=null;if(nsKind==='jwc')renderJWC()}},700)}
@@ -10801,7 +10805,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1326';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1327';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
