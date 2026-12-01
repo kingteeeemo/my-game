@@ -2444,7 +2444,7 @@ function nsMakeItem(slot,tier,opt={}){tier=Math.max(1,Math.min(6,tier||6));const
   for(const k of xs){const t=lt();it.lines.push({k,o:0,t,v:nRoll(NSO[k].r[t-1],NSO[k].dp,q)})}
   it.name=nItemName(it);return it}
 /* 장비 합산 — 기본옵만 강화 반영. 직업 전용 옵션은 해당 직업만 */
-const NS_CDMG={warrior:'mdmg',archer:'pdmg',mage:'sdmg',musa:'mdmg',priest:'sdmg'};
+const NS_CDMG={warrior:'mdmg',archer:'pdmg',mage:'sdmg',musa:'mdmg',priest:'sdmg',rogue:'mdmg'};
 function nsGear(){const g={wd:0,def:0,eva:0,es:0,cc:0,cdm:0,aspd:0,cspd:0,inc:0,mdmg:0,pdmg:0,sdmg:0,amp:0,bcrit:0,cdr:0,hp:0,mp:0,hpp:0,defp:0,evap:0,esp:0,mspd:0,regen:0,mreg:0,mcr:0,res:0,bossd:0,area:0,killH:0,killM:0,esrc:0,projr:0,dr:0,gold:0,find:0};
   for(const k of EQS){const it=S.eq&&S.eq[k];if(!it||!it.ns)continue;if(it.slot==='weapon'&&it.wc&&it.wc!==bc(S.cls))continue;const L=enhL(k),bm=bsMul(k);for(const l of it.lines)if(l.k in g)g[l.k]+=l.v*nLineMul(l,L)*bm;jwAdd(g,it)}/* v1253: 보스 단련석 배율 */
   /* 공격/시전 속도: 마법사는 시전 속도, 전사·궁수는 공격 속도만 · 직업 피해(근접·투사체·주문)는 피해 증가와 같은 묶음 */
@@ -6932,7 +6932,7 @@ function skwGem(K,wr,k,boost){if(!K.gemM)return;const c=GEMC[wr]||GEMC[0],pl=1+.
   if(K.gemG.parent!==K.tip)K.tip.add(K.gemG);K.gemG.material.color.setHex(c);K.gemG.material.opacity=.35+.5*k;K.gemG.scale.setScalar((.25+1.1*k)*pl*(1+.6*boost))}
 /* v380: 궁수 활 — 마을에서 서 있을 때·직업 선택 초상화는 등에 멤(archer_bow_back, Spine2 아래). 그 외에는 왼손.
    손에 든 활: 쏘기·화살비·구르기·사망은 손을 그대로 따라가고(GLB에 맞춘 쏘는 방향), 평소(대기·달리기·피격)에는 세계 기준으로 세워 듦(활대 수직, 배가 앞쪽) — 둘 사이는 부드럽게 전환 */
-const SKA={col:1.6,tilt:.12,rate:12},PORT_S={warrior:1.48,mage:1.355,archer:1.415,musa:1.4,priest:1.549}/* v975: 사제 초상화 배율 1.355→1.64 — 모델 파일 원본이 작아 필드 S(2.057)에 맞춰 키움 */ /* v384: 직업 선택 초상화 배율 — 머리 꼭대기 높이 전사 > 마법사(-5%) > 궁수(마법사의 -5%) */,SKA_D=1.033;/* SKA_D: shot·sky 클립에서 완전히 당긴 시점(당기기 끝 = 놓기 시작) */
+const SKA={col:1.6,tilt:.12,rate:12},PORT_S={warrior:1.48,mage:1.355,archer:1.415,musa:1.4,priest:1.549,rogue:1.48}/* v975: 사제 초상화 배율 1.355→1.64 — 모델 파일 원본이 작아 필드 S(2.057)에 맞춰 키움 */ /* v384: 직업 선택 초상화 배율 — 머리 꼭대기 높이 전사 > 마법사(-5%) > 궁수(마법사의 -5%) */,SKA_D=1.033;/* SKA_D: shot·sky 클립에서 완전히 당긴 시점(당기기 끝 = 놓기 시작) */
 function skaBow(K,mode,dt){const sw=K.sw;if(!sw||!K.hand)return;if(K.wskM){/* v777: 외형 활을 등에 멜 때 자리(bk) — 시위 쪽으로 무게가 쏠린 활을 등 가운데로 */const b=WLOOKS[K.wsk]&&WLOOKS[K.wsk].bk;if(mode==='back'&&b)K.wskM.position.set(...b);else K.wskM.position.set(0,0,0)}
   if(mode==='back'&&K.bowBk){if(sw.parent!==K.bowBk){K.bowBk.add(sw);sw.quaternion.identity()}if(K.wskM)sw.position.set(0,(K.C&&K.C.bkUp)||0,0);else sw.position.set(-.037,.006,-.003);/* v1108: bkUp — 스킨별 외형 활 등 높이 *//* v1042: 기본 활도 등 가운데로(외형 활은 bk로 따로) */return}
   if(sw.parent!==K.hand){K.hand.add(sw);sw.position.copy(K.bowP0);sw.quaternion.copy(K.bowQ0);K.bowA=1}
@@ -12033,7 +12033,7 @@ const CUQ={priest1:{cls:'priest',n:'맥동하는 성배',ic:'u_priest1',c:'#ffe0
 const CU_ON=true;/* v1349: 일반 유저에게 공개(무사 삼연매화 검집부터) · v1266: 직업 고유 아이템 비공개 스위치 — false면 칸은 잠금으로 보이고 효과도 없음 · v1267: 재료 제작으로 공개 */
 const cuEn=()=>CU_ON||!!(S&&S.test)/* 일반 유저에게는 비공개 · 테스트 캐릭터만 사용 */,cuAll=()=>cuEn()?Object.keys(CUQ).filter(k=>CUQ[k].cls===S.cls):[],cuOwn=k=>!!(S&&(S.test||(S.cuo&&S.cuo[k]))),cuList=()=>cuAll().filter(cuOwn),cuOn=k=>!!(cuEn()&&S&&S.cu===k&&CUQ[k]&&CUQ[k].cls===S.cls&&cuOwn(k));
 /* v1267: 직업 고유 아이템 제작 — 재료는 우버 이상 보스 클리어 때 확정 드랍(우버 1 · 1격 2 · 2격 3 · 3격 5), 검귀(k)·아귀(m) 재료를 각각 모아 대장장이 ‘고유 제작’에서 골드와 함께 제작. 수치는 여기서만 고치면 됨 */
-const CM_N={u:1,g1:1,g2:1,g3:1},FM_NM={priest:'해방의 핵',warrior:'해방의 핵',archer:'해방의 핵',mage:'해방의 핵',musa:'해방의 핵'},CM_NM={k:'카이렌의 불꽃',m:'심연의 빛',get f(){return FM_NM[S&&S.cls]||'아쉬카르의 룬 조각'}},CM_C={k:'#ff9a3a',m:'#5ad8e8',f:'#d6a8ff'},CM_D=m=>m==='f'?'최종 보스 재료 — 대장장이 ‘고유 제작’에서 직업 고유 아이템 재료로 씁니다':'아쉬카르 재대결 입장 재료 — 카이렌의 불꽃과 심연의 빛을 하나씩 모아 도전합니다 (우버 이상 처치 시 100% 1개)',CU_REC={priest1:{k:12,m:12,f:5,g:1e10},musa3:{k:12,m:12,f:5,g:1e10}};/* v1278: 재료 = 우버 이상 보스 각 1개(100%) + 최종 보스 재대결 클리어마다 직업 고유 재료 1개(5번 필요) */
+const CM_N={u:1,g1:1,g2:1,g3:1},FM_NM={priest:'해방의 핵',warrior:'해방의 핵',archer:'해방의 핵',mage:'해방의 핵',musa:'해방의 핵',rogue:'해방의 핵'},CM_NM={k:'카이렌의 불꽃',m:'심연의 빛',get f(){return FM_NM[S&&S.cls]||'아쉬카르의 룬 조각'}},CM_C={k:'#ff9a3a',m:'#5ad8e8',f:'#d6a8ff'},CM_D=m=>m==='f'?'최종 보스 재료 — 대장장이 ‘고유 제작’에서 직업 고유 아이템 재료로 씁니다':'아쉬카르 재대결 입장 재료 — 카이렌의 불꽃과 심연의 빛을 하나씩 모아 도전합니다 (우버 이상 처치 시 100% 1개)',CU_REC={priest1:{k:12,m:12,f:5,g:1e10},musa3:{k:12,m:12,f:5,g:1e10}};/* v1278: 재료 = 우버 이상 보스 각 1개(100%) + 최종 보스 재대결 클리어마다 직업 고유 재료 1개(5번 필요) */
 let cmIN=0;const cmIc=m=>{const i='cm'+(++cmIN),a=m==='k'?['#fff0b0','#ff9a3a','#7a1808']:m==='f'?['#f4e4ff','#b078f0','#3a1468']:['#d8fbff','#4ac8e0','#10405a'];return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a[0]}"/><stop offset=".5" stop-color="${a[1]}"/><stop offset="1" stop-color="${a[2]}"/></linearGradient></defs><path d="M32 5 50 24 44 52 32 60 20 52 14 24z" fill="url(#${i})" stroke="#1a0a06" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 5 38 26 32 60 26 26z" fill="#fff" opacity=".28"/><path d="M14 24h36" stroke="#fff" stroke-width="1.6" opacity=".4"/>${m==='k'?'<path d="M27 30l5 8 5-8" fill="none" stroke="#ffe8a0" stroke-width="2.2" stroke-linecap="round"/>':m==='f'?'<path d="M32 28v16M26 34l6-6 6 6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>':'<circle cx="32" cy="36" r="5" fill="none" stroke="#e8ffff" stroke-width="2.2"/>'}</svg>`};
 function cuCraft(k){const u=CUQ[k],r=CU_REC[k];if(!cuEn()||!u||!r||u.cls!==S.cls||(S.cuo&&S.cuo[k]))return;const t=S.test,M=S.cmat||{};if(!t&&((M.k||0)<r.k||(M.m||0)<r.m||(M.f||0)<(r.f||0))){toast('재료 부족','검귀·아귀·최종 보스 재료를 더 모아 오세요');return}if(!t&&(S.gold||0)<r.g){toast('골드 부족',`제작에는 ${bsGT(r.g)} 골드가 필요합니다`);return}
   if(!t){S.cmat=M;M.k-=r.k;M.m-=r.m;M.f=(M.f||0)-(r.f||0);S.gold-=r.g}(S.cuo=S.cuo||{})[k]=1;S.cu=k;try{refreshMax()}catch(_){}save();toast('제작 완료',`${u.n} — 직업 고유 칸에 장착했습니다`);renderSmith()}
@@ -13282,7 +13282,7 @@ function pushOut(p,r){if(STC&&p===P.pos)return;
 }
 /* ================= 구르기 (v122) =================
    전사·궁수·마법사 공통. 선딜레이 없이 즉시, 쿨타임 2.5초(레벨·재사용 감소 무관), 구르는 동안 무적. */
-const MV={musa:{n:'구르기',c:0xff8a94},warrior:{n:'구르기',c:0xffc08a},archer:{n:'구르기',c:0xb8f07a},mage:{n:'구르기',c:0xa08aff},priest:{n:'구르기',c:0xffe08a}},MV_DIST=6,MV_GO=.4;
+const MV={musa:{n:'구르기',c:0xff8a94},warrior:{n:'구르기',c:0xffc08a},archer:{n:'구르기',c:0xb8f07a},mage:{n:'구르기',c:0xa08aff},priest:{n:'구르기',c:0xffe08a},rogue:{n:'구르기',c:0xb08aff}},MV_DIST=6,MV_GO=.4;
 const mvCd=()=>uqOn('shadow')?1.5:2.5;/* v967: 그림자 발걸음 충전 1.5초 */
 function moveDir(){let mx=input.x,mz=input.z;
   if(input.keys.KeyW||input.keys.ArrowUp)mz=-1;if(input.keys.KeyS||input.keys.ArrowDown)mz=1;
