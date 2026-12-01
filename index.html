@@ -6645,7 +6645,10 @@ const WLOOKS={wsk_knight:{n:'검귀 카이렌의 대검',cls:['warrior','musa'],
   /* v1036: 궁수 「서리달의 진혼곡」 — Meshy 모델(Frostmoon Requiem, 3.5만→1.6만 삼각형·텍스처 1k). 불사조 활과 같은 축·크기(높이 1.45, 쥐는 곳 = 원점, 시위 −x)로 미리 맞춤. 짙은 파란 보석만 발광 맵 */
   wsk_frost:{n:'서리달의 진혼곡',cls:['archer'],pr:1500,file:'models/frostmoon_bow.glb',node:'frostmoon_bow',rel:'sw',col:1.1,fb:1.309,pvB:1.091,bk:[.092,-.016,.007],/* v1042: 등에 멜 때 등 가운데로 *//* 필드·판매창 20% 더 밝게(v1039) · 장비창 10% 더(v1040: col 1.1, 필드·판매창은 그대로가 되게 fb·pvB를 나눔) */cn:'궁수'},
   wsk_phoenix:{n:'천상의 불사조 활',cls:['archer'],pr:1500,file:'models/phoenix_bow.glb',node:'phoenix_bow',rel:'sw',col:1.05,fb:1.2,bk:[.062,.024,-.009]/* v1042: 등 가운데로 다시 맞춤(전 .2는 오른쪽으로 치우침) */,cn:'궁수'}};
-const lookGet=k=>LOOKS[k]||WLOOKS[k]||BLOOKS[k];const blookOk=(k,cls)=>{const B=BLOOKS[k];return !!(B&&B.cls.includes(cls))};const lkImg=k=>LKIMG[k]||(BLOOKS[k]&&BLOOKS[k].img);
+/* v1234: 스킬 스킨(직업 전용 스킬 이펙트 색) — S.slook = 착용 중인 스킬 스킨 id. 매화참 → 푸른색 */
+const SLOOKS={ssk_wave_blue:{n:'청매참',cls:['musa'],cn:'무사',pr:2500,sk:'wave',pal:'blue',img:'models/skill_wave_blue.jpg'}};
+const slookOk=(k,cls)=>{const B=SLOOKS[k];return !!(B&&B.cls.includes(cls))};
+const lookGet=k=>LOOKS[k]||WLOOKS[k]||BLOOKS[k]||SLOOKS[k];const blookOk=(k,cls)=>{const B=BLOOKS[k];return !!(B&&B.cls.includes(cls))};const lkImg=k=>LKIMG[k]||(BLOOKS[k]&&BLOOKS[k].img)||(SLOOKS[k]&&SLOOKS[k].img);
 const wlookOk=(k,cls)=>{const W=WLOOKS[k];return !!(W&&W.cls.includes(cls))};
 const WSK={};/* v790: 전사 warrior.glb의 대검 노드(손 기준) — 다른 몸 스킨에서 무기 외형을 전사와 같은 방향으로 */const WSK_REF=new THREE.Matrix4().compose(new THREE.Vector3(0,.04085843,.00072696),new THREE.Quaternion(.91277843,.09348304,.29115931,-.27078166),new THREE.Vector3(1,1,1));const wskS=k=>WSK[k]||(WSK[k]={st:0,cb:[]});
 function wskLoad(k,cb){const Q=wskS(k),W=WLOOKS[k];if(Q.st===2){cb&&cb();return}if(cb)Q.cb.push(cb);if(Q.st||!THREE.GLTFLoader||!W)return;Q.st=1;
@@ -6663,7 +6666,7 @@ function wskSync(K){if(!K||K.st!==2||!K.sw||!K.swM)return;const want=S&&S.wlook&
   if(W.gem){K.gemM=mt;mt.emissive.setHex(0xffffff);K.swLift=null}
   else if(mt.emissiveMap&&mt.emissiveMap.image){try{const im=mt.emissiveMap.image,cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const g2=cv.getContext('2d');g2.drawImage(im,0,0);g2.globalCompositeOperation='lighten';const l=K.C.lift||135;g2.fillStyle=`rgb(${l},${l},${l})`;g2.fillRect(0,0,cv.width,cv.height);const t=new THREE.CanvasTexture(cv);t.flipY=mt.emissiveMap.flipY;t.encoding=mt.emissiveMap.encoding;K.swLift=t}catch(e){K.swLift=null}}else K.swLift=null;
   if(W.tip)K.tip.position.set(...W.tip);else K.tip.position.copy(K.tip0).multiplyScalar(W.L||1);K.wskM=m;K.wsk=want;if(hero&&skOf(hero)===K)skwGear()}
-const lookOwn=k=>!!(S&&((S.lkOwn&&S.lkOwn[k])||S.look===k||S.wlook===k||S.blook===k));/* 이미 착용 중이던 외형은 보유로 인정 */
+const lookOwn=k=>!!(S&&((S.lkOwn&&S.lkOwn[k])||S.look===k||S.wlook===k||S.blook===k||S.slook===k));/* 이미 착용 중이던 외형은 보유로 인정 */
 const lookCoin=()=>TCUR()?Infinity:(S.lumi||0);
 function lookBuy(k){const L=lookGet(k);if(!L||lookOwn(k)||L.boss)return false;const c=L.pr||0;if(lookCoin()<c){toast('재화 부족',`${LCUR} ${fmtG(c)}개가 필요합니다`);return false}
   if(!TCUR())S.lumi-=c;(S.lkOwn=S.lkOwn||{})[k]=1;save();toast('외형 구매',`${L.n}`,'#c890ff');return true}
@@ -9214,7 +9217,10 @@ const wvLen=L=>8.05+.595*L,/* v695: 사거리 8.05m(+15%) → 14m(10단계 그�
 /* v645: 검기 크기·퍼짐 — 검기는 시전자를 중심으로 한 부채꼴 호(초승달)로 날아감. 강화 진행도 k(0~1)가 오를수록 부채꼴 각도가 커지고, 날아가는 동안 더 벌어짐
    k = 0.3 × (참격 연장 + 연속 참격)/20 + 0.7 × 검기 확장/5 · 최대 강화(k=1): 발사 30° → 사거리 끝 50° (시전자 기준 부채꼴 각도) */
 const WV_SPD=20.8,/* v650: 검기 속도 16 → 20.8 (+30%) */WV_A0=[13.8,72],/* v695: 0단계 크기 +15% (최대는 그대로) *//* 발사 순간 부채꼴 각도(°) [k=0, k=1] */WV_A1=[23,120],/* v651: 검기 확장 최대 시 120° (v649 140°) */WV_TC=.72,WV_TP=.45,/* v649: 두께 = 가운데 ×.72(얇게), 끝으로 갈수록 천천히 줄어듦(가장자리 두껍게) *//* 사거리 끝 각도(°) */WV_B=[1.265,1.9],/* 검기 기본 두께(m) */WV_BD=.12,/* 멀어질수록 두꺼워짐(거리 1m당 +.12m) */WV_SO=.7,/* 초승달 바깥 곡선 휨 = 반폭 × .7 (Austin 스케치) */WV_CT=.22,/* 가운데 두께 = 반폭 × .22 */WV_D0=1.6,/* 호 중심을 시전 지점보다 이만큼 뒤에 둠(발사 순간 호 반지름) */
-  WV_C={body:0xe61833,core:0xffd4d6,pale:0xff6a6e,under:0x9a0a1a,under2:0xf04450,glow:0xf02a3c,trail:0xf03040,spark:0xff2a3a,petal:0xff9fb4,hit:0xff5a64,ring:0xff8890}/* v657: 참고 이미지의 칼 색 — 진한 홍색(#e61833) + 흰빛 분홍 심지 */;/* 매화색(홍매 몸·연분홍·백매 심지) */
+  WV_C={body:0xe61833,core:0xffd4d6,pale:0xff6a6e,under:0x9a0a1a,under2:0xf04450,glow:0xf02a3c,trail:0xf03040,spark:0xff2a3a,petal:0xff9fb4,hit:0xff5a64,ring:0xff8890,wh:0xfff0f5}/* v657: 참고 이미지의 칼 색 — 진한 홍색(#e61833) + 흰빛 분홍 심지 */;/* 매화색(홍매 몸·연분홍·백매 심지) */
+/* v1234: 매화참 색 팔레트 — 기본(홍매) / 푸른색. wvPal(k)로 WV_C·꽃잎 색을 통째로 바꿈(외형 스킬 이펙트용) */
+const WV_PAL={red:Object.assign({},WV_C),blue:{body:0x1f6bff,core:0xdcecff,pale:0x6aaeff,under:0x0a2a9a,under2:0x4488f0,glow:0x2a8cf0,trail:0x3088f0,spark:0x2a9aff,petal:0x9fd0ff,hit:0x5aa8ff,ring:0x88c0ff,wh:0xf0f8ff}},WV_PET={red:[0xf0456f,0xff8ea6,0xd8244f,0xffc0cc,0xe8325e],blue:[0x4585f0,0x8ec0ff,0x2452d8,0xc0dcff,0x3278e8]};
+function wvPal(k){k=WV_PAL[k]?k:'red';Object.assign(WV_C,WV_PAL[k]);if(typeof PETAL_C!=='undefined')for(let i=0;i<PETAL_C.length;i++)PETAL_C[i]=WV_PET[k][i]}
 const wvProg=(l,e,x)=>Math.min(1,.3*(l+e)/20+.7*x/g2Max('wfan')),/* v645: 크기는 추가 강화 「검기 확장」이 70%, 1차 강화(참격 연장·연속 참격)가 30% */
   wvShape=(k,u,d,as=1)=>{const lp=(a,b)=>a+(b-a)*k,sp=1-(1-u)*(1-u),d0=lp(WV_A0[0],WV_A0[1]),deg=(d0+(lp(WV_A1[0],WV_A1[1])-d0)*sp)*as,half=deg*Math.PI/360;
     const band=lp(WV_B[0],WV_B[1])+WV_BD*d,hw=d*Math.sin(half)*(NSX&&NSX.area||1)/* v1264: 효과 범위 → 검기 폭 */,so=hw*WV_SO+.35,si=Math.max(0,so-(hw*WV_CT+.35*(1+k)));/* v645: 두께는 초승달 폭에만 비례 */return {deg,half,R:d,band,off:-d,hw,so,si,zt:-(so+si)/2}};/* so·si: 바깥·안쪽 곡선이 앞으로 휜 정도, zt: 양 끝 위치(투사체 기준) *//* R: 호 반지름(=시전 중심에서의 거리), off: 투사체 위치 기준 호 중심 */
@@ -9507,7 +9513,7 @@ const pillarGeo=new THREE.CylinderGeometry(1,1,1,24,1,true);pillarGeo.translate(
 function pillarMat(col,core){return new THREE.ShaderMaterial({uniforms:{uT:{value:0},uOp:{value:0},uCol:{value:new THREE.Color(col)},uCore:{value:new THREE.Color(core)}},vertexShader:PILLAR_VS,fragmentShader:PILLAR_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending})}
 /* ---------- 전사: 검기 ---------- */
 let wvBigT=[];const wvBigOk=()=>{const t=performance.now();while(wvBigT.length&&wvBigT[0]<t-150)wvBigT.shift();if(wvBigT.length>=Math.round(14*QM()))return false;wvBigT.push(t);return true};/* v1271: 0.15초에 큰 타격 이펙트(칼질·고리·번쩍임) 개수 상한 */
-function shootWave(a,o){const DIR=o.dir||WV_SW.dir,ROLL=o.roll||0,YAW=o.yaw||0,ASY=-.45*DIR;const K=o.k||0,AS=o.as||1,L0=o.life,S0=wvShape(K,0,WV_D0,AS),SEG=48,tE=WV_SW.t+WV_SW.m,H0=Math.min(WV_SW.hw,Math.max(1.1,wvShape(K,Math.min(1,tE/L0),WV_D0+o.speed*tE,AS).hw));/* v645: 크기·퍼짐(wvShape) · 매화색(WV_C) */
+function shootWave(a,o){wvPal(S.slook&&slookOk(S.slook,S.cls)&&SLOOKS[S.slook].sk==='wave'?SLOOKS[S.slook].pal:'red');/* v1234: 스킬 스킨 */const DIR=o.dir||WV_SW.dir,ROLL=o.roll||0,YAW=o.yaw||0,ASY=-.45*DIR;const K=o.k||0,AS=o.as||1,L0=o.life,S0=wvShape(K,0,WV_D0,AS),SEG=48,tE=WV_SW.t+WV_SW.m,H0=Math.min(WV_SW.hw,Math.max(1.1,wvShape(K,Math.min(1,tE/L0),WV_D0+o.speed*tE,AS).hw));/* v645: 크기·퍼짐(wvShape) · 매화색(WV_C) */
   shoot(a,{size:1,coreS:.001,color:WV_C.body,speed:o.speed,life:o.life,dmg:o.dmg,pierce:999,hr:S0.hw+S0.band,nofx:true,thru:true,so:o.so});const p=projs[projs.length-1];p.m.position.y=1;p.m.geometry=NOGEO;p.m.remove(...p.m.children);
   const cx=p.ox-Math.sin(a)*WV_D0,cz=p.oz-Math.cos(a)*WV_D0;let shN=S0;/* 호 중심(시전자 쪽) */
   p.hitT=e=>{const pp=p.m.position,dx=e.pos.x-pp.x,dz=e.pos.z-pp.z,ay=a+YAW*(shN.e||0),ca=Math.cos(ay),sa=Math.sin(ay),lx=dx*ca-dz*sa,lz=dx*sa+dz*ca;if(Math.abs(lx)>shN.hw+e.r)return false;const f=Math.max(-1,Math.min(1,lx/shN.hw)),[zo,zi]=wvCres(shN,f);const tr=Math.hypot(pp.x-p.ox,pp.z-p.oz);return lz<zo+e.r&&(lz>zi-e.r||lz>-tr-.8-e.r)}/* 초승달 판정: 각도별 두께 · v801: 시전자와 검기 사이(초승달 안쪽 오목한 곳)에 있던 적도 지나가며 맞음 — 바짝 붙으면 빗나가던 문제 */
@@ -9527,7 +9533,7 @@ function shootWave(a,o){const DIR=o.dir||WV_SW.dir,ROLL=o.roll||0,YAW=o.yaw||0,A
       if(rb.h.length>=3){const paths=[{p:rb.h,w:.3,w1:.1},{p:rb.h2,w:.3,w1:.1}];if(!rb.m){rb.m=p.rbm=new THREE.Mesh(boltGeo(paths),rb.mat);rb.m.frustumCulled=false;scene.add(rb.m)}else if(rb.m.geometry.attributes.position.count!==rb.h.length*4){rb.m.geometry.dispose();rb.m.geometry=boltGeo(paths)}else boltGeo(paths,rb.m.geometry);rb.mat.uniforms.t.value=tt;rb.mat.uniforms.fade.value=Math.min(1,p.life/.2)}}
     const q=QM(),sz=sh.hw/1.2;
     {const dd=Math.hypot(pp.x-trCx,pp.z-trCz);if(dd-trD>1.2&&q>=.5){trD=dd;const n=Math.max(1,Math.round(sh.hw*2/2.4));for(let i=0;i<n;i++){const f=n>1?(i/(n-1)-.5)*1.6:0,[gx,gz]=wp(f*sh.hw,wvCres(sh,f)[0]);if(Math.random()<.7)wvPetals({x:gx,z:gz},3,.5,1.6,wvPF())}}}/* v651: 지나간 자리에 매화 꽃잎(결정 파편은 검기 폭발 때만) */if(Math.random()<dt*34*q){const f=rnd(-1,1),t=f*sh.half,[sx,sz_]=wp(f*sh.hw,wvCres(sh,f)[0]);streak({x:sx,y:1+rnd(-.2,.2),z:sz_,vx:-sy*rnd(3,6)+Math.sin(t+ry)*2,vy:rnd(0,1.5),vz:-cy*rnd(3,6)+Math.cos(t+ry)*2,life:rnd(.15,.3),w:.05,len:rnd(1,1.8),c0:0xffffff,c1:WV_C.spark,drag:2.5})}
-    if(Math.random()<dt*20*q){const f=rnd(-1,1),[bx,bz]=wp(f*sh.hw,wvCres(sh,f)[1]+rnd(-.3,.3));emit(PADD,{x:bx,y:.3,z:bz,vy:rnd(.5,1.5),life:rnd(.2,.4),s0:.5,s1:.1,c0:0xfff0f5,c1:WV_C.spark,a:.6,tex:1})}
+    if(Math.random()<dt*20*q){const f=rnd(-1,1),[bx,bz]=wp(f*sh.hw,wvCres(sh,f)[1]+rnd(-.3,.3));emit(PADD,{x:bx,y:.3,z:bz,vy:rnd(.5,1.5),life:rnd(.2,.4),s0:.5,s1:.1,c0:WV_C.wh,c1:WV_C.spark,a:.6,tex:1})}
     };
   let nHit=0;p.onHit=(e,pp)=>{const d=p.m.rotation.y,first=nHit++===0,big=nHit<=12&&wvBigOk();/* v652: 타격감 — 베인 자국·불티 폭발·밀려남·첫 타격 히트스톱 */
     hitSpark(e.pos,0xffffff,WV_C.hit,3);if(big){wvCuts(e,d);ringFx(e.pos,e.r*1.6,WV_C.ring,.2);flash(e.pos,WV_C.spark,1.4)}wvPetals(e.pos,3,.3,2,wvPF());
@@ -9878,19 +9884,19 @@ function lookShots(){if(!hero||!S.cls||S.demo)return;if(LKIMG._c!==S.cls)LKIMG={
   CWPV.value=1;if(u.bgU)u.bgU.lt.value=0;u.dk.visible=false;S.look=sl;S.wlook=swl;if(KW)wskSync(KW);camera.layers.mask=cm.m;camera.fov=cm.fov;camera.aspect=cm.asp;camera.position.copy(cm.p);camera.quaternion.copy(cm.q);if(fg){scene.fog.near=fg.n;scene.fog.far=fg.f}camera.updateProjectionMatrix();
   for(let i=0;i<14;i++)wingTick(.1)}
 /* v739: 외형 상인 — 먼저 분류(등 부착물 · 무기)를 고르고 들어가면 그 분류만. 무기는 모든 직업 것을 보여 주되 다른 직업 무기는 구매·착용 불가 */
-let LKCAT=null;const LKCATS={back:{n:'등 부착물',ks:()=>Object.keys(LOOKS)},weapon:{n:'무기',ks:()=>Object.keys(WLOOKS).sort((a,b)=>(!!WLOOKS[a].boss-!!WLOOKS[b].boss)||(wlookOk(b,S.cls)-wlookOk(a,S.cls)))}/* v1: 보스 보상(카이렌 대검)은 맨 뒤 */,body:{n:'캐릭터',ks:()=>Object.keys(BLOOKS).sort((a,b)=>blookOk(b,S.cls)-blookOk(a,S.cls))},boss:{n:'보스 전리품',ks:()=>[...Object.keys(BTITLE),...Object.keys(BFOOT),...Object.keys(BPET)]}};/* v886: 칭호·발밑 효과·작은 보스 동반 — 판매 없음, 보스로만 */
+let LKCAT=null;const LKCATS={back:{n:'등 부착물',ks:()=>Object.keys(LOOKS)},weapon:{n:'무기',ks:()=>Object.keys(WLOOKS).sort((a,b)=>(!!WLOOKS[a].boss-!!WLOOKS[b].boss)||(wlookOk(b,S.cls)-wlookOk(a,S.cls)))}/* v1: 보스 보상(카이렌 대검)은 맨 뒤 */,body:{n:'캐릭터',ks:()=>Object.keys(BLOOKS).sort((a,b)=>blookOk(b,S.cls)-blookOk(a,S.cls))},skill:{n:'스킬 이펙트',ks:()=>Object.keys(SLOOKS).sort((a,b)=>slookOk(b,S.cls)-slookOk(a,S.cls))},boss:{n:'보스 전리품',ks:()=>[...Object.keys(BTITLE),...Object.keys(BFOOT),...Object.keys(BPET)]}};/* v886: 칭호·발밑 효과·작은 보스 동반 — 판매 없음, 보스로만 */
 function renderLooks(){lookShots();
   const cur=TCUR()?'∞':fmtG(S.lumi||0)+' / '+fmtG(CUR_MAX);
   if(LKCAT==='dex')return renderDex();
   if(!LKCAT||!LKCATS[LKCAT]){let h=`<div class="shead"><div><h2>외형 장비</h2></div><button class="close" data-ns="close">닫기</button></div>
     <div class="lkcur">${ci('l')}<span>보유 ${LCUR}</span><b>${cur}</b></div><div class="lkcats">`;
-    for(const c in LKCATS){if(c==='boss')continue;const ks=LKCATS[c].ks(),on=c==='boss'?null:c==='back'?S.look:c==='body'?(S.blook&&blookOk(S.blook,S.cls)?S.blook:null):(S.wlook&&wlookOk(S.wlook,S.cls)?S.wlook:null),pk=on||ks.find(k=>lkImg(k));
+    for(const c in LKCATS){if(c==='boss')continue;const ks=LKCATS[c].ks(),on=c==='boss'?null:c==='back'?S.look:c==='skill'?(S.slook&&slookOk(S.slook,S.cls)?S.slook:null):c==='body'?(S.blook&&blookOk(S.blook,S.cls)?S.blook:null):(S.wlook&&wlookOk(S.wlook,S.cls)?S.wlook:null),pk=on||ks.find(k=>lkImg(k));
       h+=`<button class="lkcat" data-lkc="${c}" style="${pk&&lkImg(pk)?`background-image:url(${lkImg(pk)})`:''}"><b>${LKCATS[c].n}</b><i>${ks.length}종${on?' · '+lookGet(on).n+' 착용 중':''}</i></button>`}
     $('nsBody').innerHTML=h+'</div>';return}
   if(LKCAT==='boss'||LKCAT==='dex')return renderDex();
   let h=`<div class="shead"><div class="lkhd"><button class="lkbk" data-lkc="">‹</button><h2>${LKCATS[LKCAT].n}</h2></div><button class="close" data-ns="close">닫기</button></div>
   <div class="lkcur">${ci('l')}<span>보유 ${LCUR}</span><b>${cur}</b></div><div class="lkgrid">`;
-  for(const k of LKCATS[LKCAT].ks()){const L=lookGet(k),bp=!!BLOOKS[k],wp=!!WLOOKS[k]||bp,own=lookOwn(k),on=bp?S.blook===k:wp?S.wlook===k:S.look===k,ok=lookCoin()>=(L.pr||0),cl=bp?!blookOk(k,S.cls):wp&&!wlookOk(k,S.cls);
+  for(const k of LKCATS[LKCAT].ks()){const L=lookGet(k),bp=!!BLOOKS[k],sp=!!SLOOKS[k],wp=!!WLOOKS[k]||bp||sp,own=lookOwn(k),on=sp?S.slook===k:bp?S.blook===k:wp?S.wlook===k:S.look===k,ok=lookCoin()>=(L.pr||0),cl=sp?!slookOk(k,S.cls):bp?!blookOk(k,S.cls):wp&&!wlookOk(k,S.cls);
     h+=`<div class="lkc"><div class="lkimg${on?' on':''}" style="${lkImg(k)?`background-image:url(${lkImg(k)})`:''}"><span class="lkn">${L.n}</span>${on?'<span class="lkw">착용 중</span>':wp?`<span class="lkw" style="background:rgba(20,20,26,.8);color:#cfc5b4">${L.cn} 전용</span>`:''}</div>
       <div class="lkb"><div class="lkp${own?' own':''}">${own?'보유 중':L.boss?L.boss:`${ci('l')}${fmtG(L.pr||0)}`}</div>${own?`<button class="lkbuy w" data-lk="${on?'off':'on'},${k}" ${cl?'disabled':''}>${on?'해제':'착용'}</button>`:L.boss?`<button class="lkbuy x" disabled>도감에서 획득 가능</button>`:cl?`<button class="lkbuy x" disabled>${L.cn} 전용</button>`:`<button class="lkbuy" data-lk="buy,${k}" ${ok?'':'disabled'}>구매</button>`}</div></div>`}
   $('nsBody').innerHTML=h+'</div>'}
@@ -10347,7 +10353,7 @@ function nsClick(b){const a=b.dataset.ns;
   if(b.dataset.dxs!==undefined&&nsKind==='look'){DXSEL=b.dataset.dxs;renderDex();return}
   if(b.dataset.bc!==undefined&&nsKind==='look'){const [kd,k]=b.dataset.bc.split(',');S[kd]=k||null;save();renderLooks();return}
   if(b.dataset.lkc!==undefined&&nsKind==='look'){LKCAT=b.dataset.lkc||null;renderLooks();const bd=$('nsBody');if(bd)bd.scrollTop=0;return}
-  if(b.dataset.lk!==undefined&&nsKind==='look'){const [ac,k]=b.dataset.lk.split(',');if(BLOOKS[k]){if(!blookOk(k,S.cls)){renderLooks();return}if(ac==='buy'){if(lookBuy(k)){S.blook=k;save()}}else{S.blook=ac==='off'?null:k;save()}renderLooks();return}if(WLOOKS[k]){if(!wlookOk(k,S.cls)){renderLooks();return}if(ac==='buy'){if(lookBuy(k)&&wlookOk(k,S.cls)){S.wlook=k;save()}}else{S.wlook=ac==='off'?null:k;save()}renderLooks();return}if(ac==='buy'){if(lookBuy(k))lookSet(k)}else lookSet(ac==='off'?null:k);renderLooks();return}
+  if(b.dataset.lk!==undefined&&nsKind==='look'){const [ac,k]=b.dataset.lk.split(',');if(SLOOKS[k]){if(!slookOk(k,S.cls)){renderLooks();return}if(ac==='buy'){if(lookBuy(k)){S.slook=k;save()}}else{S.slook=ac==='off'?null:k;save()}renderLooks();return}if(BLOOKS[k]){if(!blookOk(k,S.cls)){renderLooks();return}if(ac==='buy'){if(lookBuy(k)){S.blook=k;save()}}else{S.blook=ac==='off'?null:k;save()}renderLooks();return}if(WLOOKS[k]){if(!wlookOk(k,S.cls)){renderLooks();return}if(ac==='buy'){if(lookBuy(k)&&wlookOk(k,S.cls)){S.wlook=k;save()}}else{S.wlook=ac==='off'?null:k;save()}renderLooks();return}if(ac==='buy'){if(lookBuy(k))lookSet(k)}else lookSet(ac==='off'?null:k);renderLooks();return}
   if(nsKind==='xchg'&&(b.dataset.xa||b.dataset.xb||b.dataset.xs)){xcClick(b);return}
   if(b.dataset.sttab&&stashOpen){stashTab=b.dataset.sttab;stashPicks=[];stashSide=null;renderStash();const sc=document.querySelector('.stscroll');if(sc)sc.scrollTop=0;return}
   if(b.dataset.sc&&stashOpen){const [d,k]=b.dataset.sc.split(',');stashCurMove(d,k);return}
@@ -10848,7 +10854,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1351';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1352';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11203,7 +11209,7 @@ function testSwitch(cls,main){if(!CLS[cls]||!CLS[cls].opts.includes(main)||!S.cl
     const pay=(g,a,b)=>{if(S.test)return;for(let i=a;i<b;i++){S.ess=(S.ess||0)+g2Cost(g,i);S.gold=(S.gold||0)+g2Gold(g,i)}};
     o2.forEach((g,i)=>{const L=lv2[g];if(!L)return;const t=n2[i];if(!t){pay(g,0,L);return}const v=Math.min(L,g2Max(t));S.sk2[t]=v;pay(g,v,L)})}
   S.cls=cls;S.main=main;if(S.autoGem&&S.autoGem.startsWith('g:'))S.autoGem='bal';if(!S.test&&S.autoGem)autoSpend(S.autoGem);
-  if(S.wlook&&!wlookOk(S.wlook,cls))S.wlook=null;if(S.blook&&!blookOk(S.blook,cls))S.blook=null;
+  if(S.wlook&&!wlookOk(S.wlook,cls))S.wlook=null;if(S.blook&&!blookOk(S.blook,cls))S.blook=null;if(S.slook&&!slookOk(S.slook,cls))S.slook=null;
   for(const k of EQS)if(S.eq[k]&&S.eq[k].slot==='weapon')convWeapon(S.eq[k],cls);
   wipeFx();input.held.s1=false;skwLoad&&(!SKN[cls]||!SKN[cls].st)&&skwLoad(cls);scene.remove(hero);hero=makeHero(cls);scene.add(hero);skwAttach(hero);applyGearLook();
   labelButtons();refreshMax();P.hp=P.mhp;P.mp=P.mmp;for(const k in P.cd)P.cd[k]=0;save();return true}
