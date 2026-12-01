@@ -61,7 +61,7 @@ body.invmode .hud,body.invmode .acts,body.invmode .pchint,body.invmode #topStack
 .iv2bag::-webkit-scrollbar{display:none}.iv2bag{padding:3px}.iv2.l .iv2tab button{padding:7px 9px}.iv2.l .iv2tab .dd{padding:7px 8px 7px 0}.iv2.l .iv2tabs{gap:5px}
 .iv2bag .bag.lkmode{outline:0}.iv2bag .bag{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 16px}/* v639: 칸 간격 2배 */
 .iv2it{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;border:0;background:transparent;padding:0;color:var(--ink);font:inherit}
-.iv2it .tile{width:90%}
+.iv2it .tile{width:90%}.ivjwp{max-height:92%;overflow-y:auto;width:min(460px,92%)}.ivjwp .jwdl{zoom:.72}.ivjwp .jwhint{font-size:12px;margin:8px 4px 0;color:#9a95a0}.iv2it .tile .ivjw{width:42%;height:42%;position:static}
 .iv2it .inm{font-size:10.5px;line-height:1.25;color:#d8d0c0;text-align:center;width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}
 .iv2it .tile .lv{position:absolute;left:3px;top:2px;font:800 9.5px var(--en);font-stretch:87%;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:0 4px}
 .iv2foot{flex:none;display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.iv2foot .cnt,.iv2foot button{white-space:nowrap}
@@ -8741,7 +8741,7 @@ function jwEff(){const sk={};let dr=1;for(const k of EQS){const it=S.eq&&S.eq[k]
 const jwDots=it=>it&&it.sk?`<span class="jwdots">${[0,1,2].slice(0,it.sk).map(i=>{const j=jwObj((it.jw||[])[i]);return j?`<i class="f" style="--jc:${NT_C[j.t]}"></i>`:'<i></i>'}).join('')}</span>`:'';
 function jwList(it){const n=it.sk||0;if(!n)return '';let h=`<li class="optsec j">주얼 홈 ${n} / ${JW_MAX}</li>`;for(let i=0;i<n;i++){const j=jwObj((it.jw||[])[i]);h+=j?`<li class="jwli"><i class="jwg" style="--jc:${NT_C[j.t]}"></i>${j.t}티어 주얼 <b>${jwSumTxt(j)}</b></li>${j.l.filter(l=>l.k!=='x').map(l=>`<li class="jwli s">· ${jwLN(l)} ${jwLV(l,j.t)}</li>`).join('')}`:`<li class="jwli e"><i class="jwg e"></i>빈 홈</li>`}return h}
 function jwFree(arr){/* 판매·분해로 장비가 사라질 때 박혀 있던 주얼은 가방으로 돌려받음 */S.jwb=S.jwb||[];for(const it of arr)if(it&&it.jw)for(const x of it.jw){const j=jwObj(x);if(j)S.jwb.push(j)}}
-function jwGet(w,n,jo){if(w==='bore'){capAdd('bore',n,'천공석');return true}S.jwb=S.jwb||[];if(S.jwb.length>=JW_BAG){toast('주얼 가방 가득 참',`${JW_BAG}개까지 가질 수 있어 주얼을 얻지 못했습니다`,'#ffb070');return false}S.jwb.push(jo);return true}
+function jwGet(w,n,jo){if(w==='bore'){capAdd('bore',n,'천공석');return true}S.jwb=S.jwb||[];if(S.jwb.length>=jwCap()){toast('주얼 가방 가득 참',`${jwCap()}개까지 가질 수 있어 주얼을 얻지 못했습니다`,'#ffb070');return false}S.jwb.push(jo);return true}
 function jwRoll(e,ex){if(!JW_ON||S.duel||(S.tier||0)<15)return;const q=rollN(ex*essM()*SEAL_P*nsGain('gSeal'));if(q>0)dropJw(e.pos,'bore',q)}/* 천공석 = 성역의 인장과 같은 확률 · 주얼은 dropItem(필드 장비 확률의 70%) */
 const jwBoreGeo=new THREE.OctahedronGeometry(.3),jwBoreMat=new THREE.MeshStandardMaterial({color:0x2c3a44,emissive:0x2a8ac8,emissiveIntensity:.8,roughness:.45,metalness:.5}),jwGemGeo=new THREE.OctahedronGeometry(.26,0);
 function dropJw(p,w,n,jo){const q=scatter(p),g=new THREE.Group(),bore=w==='bore',col=bore?0x7ad8ff:parseInt(NT_C[jo.t].slice(1),16);
@@ -8750,7 +8750,7 @@ function dropJw(p,w,n,jo){const q=scatter(p),g=new THREE.Group(),bore=w==='bore'
   const {bm,bms}=mkBeam(col);bm.position.y=11.5;g.add(bm);g.userData.bm=bm;g.userData.bms=bms;
   g.position.set(q.x,.2,q.z);scene.add(g);pickups.push({m:g,t:0,kind:'jw',w,n,jo});ringFx(q,2.2,col,.7);flash(q,col,2.5);feed(bore?'천공석이 떨어졌습니다!':`${jo.t}티어 주얼이 떨어졌습니다!`,bore?'#7ad8ff':NT_C[jo.t])}
 function jwFx(w,n,jo){SFX.pd('loot');const bore=w==='bore',el=document.createElement('div');el.className='pouchfx sealfx jwfx';
-  el.innerHTML=`${bore?`<svg class="sfi" viewBox="4 4 56 56" aria-hidden="true"><use href="#cuBR" width="64" height="64"/></svg>`:`<i class="jwbig" style="--jc:${NT_C[jo.t]}"></i>`}<small>${bore?'BORING STONE':'JEWEL'}</small><b>${bore?'천공석 획득!':`${jo.t}티어 주얼 획득!`}</b><span>${bore?`+${n}`:jwSumTxt(jo)}</span><em>${bore?`보유 ${fmtG(S.bore||0)}개`:`주얼 가방 ${(S.jwb||[]).length} / ${JW_BAG}`}</em>`;
+  el.innerHTML=`${bore?`<svg class="sfi" viewBox="4 4 56 56" aria-hidden="true"><use href="#cuBR" width="64" height="64"/></svg>`:`<i class="jwbig" style="--jc:${NT_C[jo.t]}"></i>`}<small>${bore?'BORING STONE':'JEWEL'}</small><b>${bore?'천공석 획득!':`${jo.t}티어 주얼 획득!`}</b><span>${bore?`+${n}`:jwSumTxt(jo)}</span><em>${bore?`보유 ${fmtG(S.bore||0)}개`:`주얼 가방 ${(S.jwb||[]).length} / ${jwCap()}`}</em>`;
   document.body.appendChild(el);setTimeout(()=>el.remove(),3200);shake=Math.max(shake,.15)}
 /* 주얼 탭(옵션 조율 창) */
 function jwFind(it,id){if(id==null)return null;const b=(S.jwb||[]).find(x=>x.id===id);if(b)return {j:b,bag:true};for(let i=0;i<(it.sk||0);i++){const x=jwObj((it.jw||[])[i]);if(x&&x.id===id)return {j:x,bag:false,i}}return null}
@@ -8762,11 +8762,12 @@ function jwRows(it){const sk=it.sk||0;return [0,1,2].map(i=>{const open=i<sk,j=o
 function jwFixH(t){return `<div class="jwsec"><span>고정 옵션</span></div><div class="jwfix"><div><small>생명력</small><b>+${JW_HP[t]}</b></div><div><small>마력</small><b>+${JW_MP[t]}</b></div></div>`}
 function jwLinesH(j,land){const m=mainOf(C());return j.l.map(l=>`<div class="jwl${l.k==='x'||l.k==='sk'&&l.s!==m?' x':''}${land?' land':''}"><span>${jwLN(l)}</span><b${land?' class="rvfx"':''}>${jwLV(l,j.t)}</b><small>${l.k==='sk'&&l.s!==m?'다른 스킬':j.t+'티어'}</small></div>`).join('')}
 function jwCardH(j,sub,land){return `<div class="jwdl${land?' rolling':''}" style="--jc:${NT_C[j.t]}"><div class="jwdh"><i class="jwg" style="--jc:${NT_C[j.t]}"></i><b>${j.t}티어 주얼</b><small>${sub}</small></div>${jwFixH(j.t)}<div class="jwsec"><span>랜덤 옵션 3줄</span></div>${jwLinesH(j,land)}</div>`}
+const jwCap=()=>NS()?bagCap():JW_BAG;/* v1324: 주얼 가방은 장비 가방과 칸이 따로 — 크기는 가방 확장과 함께 늘어남 */
 const jwTileH=(j,sel,ns)=>`<div class="rrt"><button class="tile jt${sel?' sel':''}" ${ns} style="border-color:${NT_C[j.t]};--tc:${NT_C[j.t]};--jc:${NT_C[j.t]}"><i class="jwg" style="--jc:${NT_C[j.t]}"></i><em>${j.t}T</em></button><span>${jwSumTxt(j)}</span></div>`;
 function jwPick(it){S.jwb=S.jwb||[];const f=jwFind(it,jwSel);let h='';
   h+=f?jwCardH(f.j,f.bag?'가방':`${f.i+1}번 홈에 끼움`):'<p class="jwhint">홈을 고르고, 아래 가방에서 끼울 주얼을 누르세요 · 옵션 리롤은 조율사의 「주얼 조율」에서</p>';
   const bag=jwSort(S.jwb);
-  h+=`<div class="tag">주얼 가방 <em>${bag.length} / ${JW_BAG}</em></div><div class="bag rrbag jwgrid">${bag.length?bag.map(j=>jwTileH(j,j.id===jwSel,`data-jj="${j.id}"`)).join(''):'<p class="rrnone">주얼이 없습니다 · 위험도 15부터 떨어집니다</p>'}</div>`;
+  h+=`<div class="tag">주얼 가방 <em>${bag.length} / ${jwCap()}</em></div><div class="bag rrbag jwgrid">${bag.length?bag.map(j=>jwTileH(j,j.id===jwSel,`data-jj="${j.id}"`)).join(''):'<p class="rrnone">주얼이 없습니다 · 위험도 15부터 떨어집니다</p>'}</div>`;
   if(S.test)h+=`<div class="jwtest"><small>테스트 주얼</small>${[1,2,3,4,5,6].map(t=>`<button class="ghost" data-ns="jtest" data-jt="${t}">${t}T</button>`).join('')}</div>`;
   return h}
 function jwSplit(it,btn){const sk=it.sk||0,on=rrLine!==null&&rrLine<sk,slotJ=on?jwObj((it.jw||[])[rrLine]):null,f=jwFind(it,jwSel),fromBag=f&&f.bag;
@@ -8790,7 +8791,7 @@ function renderJWC(){S.jwb=S.jwb||[];const T=TCUR(),list=jwSort(S.jwb);if(jwcSel
   <div class="rrsplit"><button class="rrgo" data-ns="jwr" ${can?'':'disabled'}>${ci('r')}<b>${j?c:'—'}</b>세 줄 리롤</button><button class="rrgo${j&&jwcDel===j.id?' warn':''}" data-ns="jwd" ${j?'':'disabled'}>${j&&jwcDel===j.id?'정말 버리기':'버리기'}</button></div></div>
   <div class="rrpk"></div>
   <div class="rrdr${jwcUp?' up':''}"><button class="rrdh" data-ns="jwdr"><i></i><span>${jwcUp?'주얼 선택 · 탭해서 닫기':j?`<b>${j.t}티어 주얼</b> · 다른 주얼 고르기`:'주얼 선택'}</span></button>
-  <div class="rrdl"><div class="tag">주얼 가방 <em>${list.length} / ${JW_BAG}</em></div><div class="bag rrbag jwgrid">${list.length?list.map(x=>jwTileH(x,x.id===jwcSel,`data-ns="jws" data-j="${x.id}"`)).join(''):'<p class="rrnone">주얼이 없습니다</p>'}</div></div></div>`;
+  <div class="rrdl"><div class="tag">주얼 가방 <em>${list.length} / ${jwCap()}</em></div><div class="bag rrbag jwgrid">${list.length?list.map(x=>jwTileH(x,x.id===jwcSel,`data-ns="jws" data-j="${x.id}"`)).join(''):'<p class="rrnone">주얼이 없습니다</p>'}</div></div></div>`;
   const nm=body.querySelector('.rrmain');if(nm)nm.scrollTop=sc;const nd=body.querySelector('.rrdl');if(nd)nd.scrollTop=dsc;drFit(body)}
 function jwcClick(b){const a=b.dataset.ns,T=TCUR();S.jwb=S.jwb||[];
   if(a==='jwdr'){jwcUp=!jwcUp;renderJWC();return true}
@@ -8802,7 +8803,7 @@ function jwcClick(b){const a=b.dataset.ns,T=TCUR();S.jwb=S.jwb||[];
     const ok=Math.random()<DIS_P[t];if(ok){const n=jwMake(t-1);S.jwb.push(n);jwcSel=n.id;jwcLand=n.id;try{SFX.p('enh_ok')}catch(_){}toast('합성 성공!',`${t-1}티어 주얼 · ${jwSumTxt(n)}`,NT_C[t-1]);setTimeout(()=>{if(jwcLand===n.id){jwcLand=null;if(nsKind==='jwc')renderJWC()}},700)}
     else{try{SFX.p('enh_fail')}catch(_){}toast('합성 실패',`${t}티어 주얼 ${DIS_N}개가 사라졌습니다`,'#ff9a7a')}
     jwcDel=null;save();hudMoney&&hudMoney();renderJWC();return true}
-  if(a==='jwt'){if(!S.test)return true;if(S.jwb.length<JW_BAG){const n=jwMake(+b.dataset.t);S.jwb.push(n);jwcSel=n.id}save();renderJWC();return true}
+  if(a==='jwt'){if(!S.test)return true;if(S.jwb.length<jwCap()){const n=jwMake(+b.dataset.t);S.jwb.push(n);jwcSel=n.id}save();renderJWC();return true}
   return false}
 /* v1319: 장비창 → 주얼 홈(옵션 조율 창을 홈 전용으로) */
 let rrSock=false;
@@ -10318,11 +10319,11 @@ function nsClick(b){const a=b.dataset.ns;
   if(a==='expand'&&stashOpen){const c=stashCost(stashD.cap);if(S.gold<c){toast('골드 부족',`${fmtG(c)}G가 필요합니다`);return}S.gold-=c;stashD.cap+=5;stashSave();save();renderStash();return}
   if((a==='bore'||a==='jput'||a==='jtake'||a==='jdel'||a==='jtest')&&rrOpen){if(rrSpin)return;const it=[...EQS.map(k=>S.eq[k]),...S.inv].find(x=>x&&x.id===rrSel);if(!it||!it.ns)return;const T=TCUR(),sk=it.sk||0;S.jwb=S.jwb||[];
     if(a==='bore'){if(sk>=JW_MAX||enhCineOn)return;const c=JW_COST[sk];if(!T&&(S.bore||0)<c)return;if(!T)S.bore-=c;const ok=Math.random()<JW_CH[sk];if(ok){it.sk=sk+1;it.jw=it.jw||[0,0,0];rrLine=sk}save();hudMoney&&hudMoney();enhCine(it.slot,1,ok,()=>renderRR(),false,false,{sm:'JEWEL SOCKET',b:`홈 ${sk+1}`,run:`${it.name} · 홈 뚫는 중…`,ok:'홈 뚫기 성공!',fail:`홈 뚫기 실패 · 천공석 ${c}개 소모`});return}
-    if(a==='jtest'){if(!S.test)return;if(S.jwb.length<JW_BAG)S.jwb.push(jwMake(+b.dataset.jt));save();renderRR();return}
+    if(a==='jtest'){if(!S.test)return;if(S.jwb.length<jwCap())S.jwb.push(jwMake(+b.dataset.jt));save();renderRR();return}
     const f=jwFind(it,jwSel);if(!f)return;const j=f.j;let pw0=null;try{pw0={id:it.id,...rrPw(it)}}catch(_){}
     if(a==='jdel'){if(!f.bag)return;if(jwDel!==j.id){jwDel=j.id;renderRR();return}S.jwb=S.jwb.filter(x=>x!==j);jwSel=null;jwDel=null}
     else if(a==='jput'){if(!f.bag||rrLine===null||rrLine>=sk)return;it.jw=it.jw||[0,0,0];const old=jwObj(it.jw[rrLine]);S.jwb=S.jwb.filter(x=>x!==j);if(old)S.jwb.push(old);it.jw[rrLine]=j}
-    else if(a==='jtake'){if(f.bag||S.jwb.length>=JW_BAG)return;it.jw[f.i]=0;S.jwb.push(j);jwSel=null}
+    else if(a==='jtake'){if(f.bag||S.jwb.length>=jwCap())return;it.jw[f.i]=0;S.jwb.push(j);jwSel=null}
     jwDel=null;if(pw0)rrPw0=pw0;refreshMax();save();hudMoney&&hudMoney();renderRR();return}
   if(b.dataset.jj!==undefined&&rrOpen){jwSel=+b.dataset.jj;jwDel=null;renderRR();return}
   if((a==='rr'||a==='conv'||a==='up')&&rrOpen){if(rrSpin)return;const it=[...EQS.map(k=>S.eq[k]),...S.inv].find(x=>x&&x.id===rrSel);if(!it)return;const T=TCUR(),snap=()=>({id:it.id,v:it.lines.map(l=>l.v),k:it.lines.map(l=>l.k),t:it.lines.map(l=>l.t)});let pw0=null;try{pw0={id:it.id,...rrPw(it)}}catch(_){}
@@ -10799,7 +10800,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1323';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1324';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11896,7 +11897,7 @@ function ivEq(kind){return `<div class="iveq ${kind}">${EQS.map(k=>{const it=S.e
   return `<button class="ivq${eqSel===k?' on':''}" data-eq="${k}" style="--rc:${c}">${ico(icoSlot(k,it),'eqi')}<span class="k">${kind==='list'?SLOTN[k]:SLOTEN[k]+(kind==='paper'?' · '+SLOTN[k]:'')}${L?` <b class="enh">+${L}</b>`:''}</span><b style="color:${c}">${it?it.name:'비어 있음'}</b><small>${it?(it.ns?`${it.tier}티어`:`${kind==='paper'?RAR[it.rar].n+' · ':''}iLv ${it.ilvl}`):''}${sp?' <i class="spt">★</i>':''}</small></button>`}).join('')}</div>`}
 /* v490: 잠금 아이콘 — 색 이모지 대신 흰색 선 아이콘 */
 const LKI=(o)=>`<svg class="lki" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="${o?'M8 10.5V7a4 4 0 0 1 7.6-1.7':'M8 10.5V7a4 4 0 0 1 8 0v3.5'}"/></svg>`;
-let invFilter='weapon',lockMode=false,invSub=null,ddOpen=null;/* v131 가방 종류별 보기 */
+let invJw=null,invFilter='weapon',lockMode=false,invSub=null,ddOpen=null;/* v131 가방 종류별 보기 */
 /* v367: 기타 — 각인의 서 · 상급 각인의 서 · 확정 강화 주문서 · 물약 (보유 수량 표시) */
 function etcList(){const o=[],sc=S.scrolls||[],a=sc.filter(x=>x.v<10).length,b=sc.length-a;
   if(NS()){const x=xpS();for(const id of XP_IDS)if(x.own[id]){const X=XPOT[id];o.push({n:`${X.n} 물약`,xp:id,c:X.c,eq:x.eq.includes(id)})}}/* v1044: 특수 물약은 기타 탭에서 눌러 장착·해제 */
@@ -11952,7 +11953,7 @@ function uqPicker(){const old=document.querySelector('.uqm');if(old)old.remove()
 function renderInv(){/* v511: 새 장비창 UI는 일반 모드에도 적용 (장비 시스템만 테스트 캐릭터 전용) */
   /* v484 장비창 개편 — 세로: 위 캐릭터·장착 칸 / 아래 가방, 가로·PC: 왼쪽 캐릭터·장착 칸 / 오른쪽 가방 */
   const sh=$('invSheet'),port=innerWidth<innerHeight;sh.className='sheet inv2';$('inv').classList.add('iv2on');$('inv').classList.remove('center');
-  if(!['weapon','armor','acc','etc'].includes(invFilter))invFilter='weapon';
+  if(!['weapon','armor','acc','etc',...(JW_ON&&NS()?['jw']:[])].includes(invFilter))invFilter='weapon';
   const sel=S.inv.find(x=>x.id===invSel),cur=sel?eqCur(sel):eqSel?S.eq[eqSel]:null,ups=upgrades();
   const slot=k=>{const it=S.eq[k],L=enhL(k),c=it?(it.ns?NT_C[it.tier]:RAR[it.rar].c):'',up=ups.some(x=>(x._ek||x.slot)===k);
     return `<button class="iv2slot${it?'':' empty'}${eqSel===k?' on':''}" data-eq="${k}" style="${c?'--rc:'+c:''}" aria-label="${SLOTN[k]}">${ico(icoSlot(k,it))}${L?`<span class="lv">+${L}</span>`:''}${bsDm(it)}${jwDots(it)}${it&&it.ns&&it.lines?`<span class="ln">${it.lines.filter(l=>!l.b).length}</span>`:''}${up?'<span class="up">▲</span>':''}</button>`};
@@ -11972,12 +11973,13 @@ function renderInv(){/* v511: 새 장비창 UI는 일반 모드에도 적용 (�
   /* 탭: 무기 · 방어구 ▾ · 장신구 ▾ · 기타 — 화살표는 부위 선택, 글씨는 전부 섞어서 */
   const FG={weapon:['weapon'],armor:['helm','armor','gloves','boots'],acc:['amulet','ring','belt']},cnt=k=>S.inv.filter(x=>FG[k].includes(x.slot)).length;
   const subOk=x=>!invSub||x.slot===invSub,subN=k=>k&&FG[invFilter]&&FG[invFilter].includes(k)?SLOTN[k]:'';
-  const tab=(k,t,dd)=>{const on=invFilter===k,n=k==='etc'?etcList().length:cnt(k);
+  const tab=(k,t,dd)=>{const on=invFilter===k,n=k==='etc'?etcList().length:k==='jw'?(S.jwb||[]).length:cnt(k);
     return `<div class="iv2tab${on?' on':''}"><button class="lb" data-if="${k}">${t}${on&&invSub&&dd?' · '+SLOTN[invSub]:''}<i>${n}</i></button>${dd?`<button class="dd" data-dd="${k}" aria-label="${t} 부위 고르기">▼</button>`:''}
       ${ddOpen===k?`<div class="iv2menu">${[[null,'전체'],...FG[k].map(s=>[s,SLOTN[s]])].map(([s,nm])=>`<button data-sub="${k},${s||''}" class="${on&&(invSub||null)===s?'on':''}">${nm}<i>${s?S.inv.filter(x=>x.slot===s).length:cnt(k)}</i></button>`).join('')}</div>`:''}</div>`};
-  const tabs=`<div class="iv2tabs">${tab('weapon','무기')}${tab('armor','방어구',1)}${tab('acc','장신구',1)}${tab('etc','기타')}<button id="iLockMode" class="lkm${lockMode?' on':''}">${LKI()}</button></div>`;
+  const tabs=`<div class="iv2tabs">${tab('weapon','무기')}${tab('armor','방어구',1)}${tab('acc','장신구',1)}${JW_ON&&NS()?tab('jw','주얼'):''}${tab('etc','기타')}<button id="iLockMode" class="lkm${lockMode?' on':''}">${LKI()}</button></div>`;
   let bag=`<div class="bag${lockMode?' lkmode':''}">`;
-  if(invFilter==='etc'){const L=etcList();L.forEach((e,n)=>{bag+=e.xp?`<button class="iv2it" data-etc="${n}"><div class="tile etc etcn" style="border-color:${e.c}">${xpIco(e.xp,46)}${e.eq?'<small class="eqb">장착</small>':''}</div><span class="inm">${e.n}</span></button>`:e.pot?`<button class="iv2it" data-etc="${n}"><div class="tile etc ${e.pot==='hp'?'ph':'mpot'}" style="border-color:${e.c};--tc:${e.c}"><span class="pot2">${potFlask(1)}</span></div><span class="inm">${e.n}</span></button>`:`<button class="iv2it" data-etc="${n}"><div class="tile etc etcn">${e.h||ico(e.i)}<small>${e.kt!=null?e.kt:'×'+e.k}</small></div><span class="inm">${e.n}</span></button>`});if(!L.length)bag+=`<div class="iv2empty">기타 아이템이 없습니다</div>`}
+  if(invFilter==='jw'){const L=jwSort(S.jwb||[]);for(const j of L){const c=NT_C[j.t];bag+=`<button class="iv2it" data-jwi="${j.id}"><span class="tile${invJw===j.id?' sel':''}" style="border-color:${c};--tc:${c}"><span class="lv">${j.t}T</span><i class="jwg ivjw" style="--jc:${c}"></i></span><span class="inm" style="color:${c}">${jwSumTxt(j)}</span></button>`}if(!L.length)bag+=`<div class="iv2empty">주얼이 없습니다 · 위험도 15부터 떨어집니다</div>`}
+  else if(invFilter==='etc'){const L=etcList();L.forEach((e,n)=>{bag+=e.xp?`<button class="iv2it" data-etc="${n}"><div class="tile etc etcn" style="border-color:${e.c}">${xpIco(e.xp,46)}${e.eq?'<small class="eqb">장착</small>':''}</div><span class="inm">${e.n}</span></button>`:e.pot?`<button class="iv2it" data-etc="${n}"><div class="tile etc ${e.pot==='hp'?'ph':'mpot'}" style="border-color:${e.c};--tc:${e.c}"><span class="pot2">${potFlask(1)}</span></div><span class="inm">${e.n}</span></button>`:`<button class="iv2it" data-etc="${n}"><div class="tile etc etcn">${e.h||ico(e.i)}<small>${e.kt!=null?e.kt:'×'+e.k}</small></div><span class="inm">${e.n}</span></button>`});if(!L.length)bag+=`<div class="iv2empty">기타 아이템이 없습니다</div>`}
   else{const shown=invSort(S.inv.filter(x=>FG[invFilter].includes(x.slot)&&subOk(x)));
     for(const it of shown){const up=isBetter(it,eqCur(it)),c=it.ns?NT_C[it.tier]:RAR[it.rar].c;
       bag+=`<button class="iv2it" data-i="${it.id}"><span class="tile${invSel===it.id?' sel':''}${it.lock?' locked':''}" style="border-color:${c};--tc:${c}">${up?'<span class="up">▲</span>':''}${spOf(it)?'<span class="spk">★</span>':''}${it.lock?'<span class="lk">'+LKI()+'</span>':''}${it.uid?'<span class="uq">?</span>':''}<span class="lv">${it.ns?it.tier+'T':it.ilvl}</span>${it.ns&&it.lines?'<span class="lv ln">'+it.lines.filter(l=>!l.b).length+'</span>':''}${ico(icoSlot(it.slot,it))}${jwDots(it)}</span><span class="inm" style="color:${c}">${it.name}</span></button>`}
@@ -11985,7 +11987,7 @@ function renderInv(){/* v511: 새 장비창 UI는 일반 모드에도 적용 (�
   bag+=`</div>`;
   const lowN=S.inv.filter(x=>x.rar<=1&&!x.lock),allN=S.inv.filter(x=>!x.lock);
   const bx=S.bagX||0,bup=NS()&&bx<BAG_N?`<button id="iBagUp">가방 확장</button>`:'';
-  const foot=`<div class="iv2foot"><span class="cnt">${S.inv.length} / ${bagCap()}</span><span class="r">${bup}${NS()?'<button id="iDis">정리 · 합성</button>':''}</span></div>`;
+  const foot=`<div class="iv2foot"><span class="cnt">${invFilter==='jw'?`${(S.jwb||[]).length} / ${jwCap()}`:`${S.inv.length} / ${bagCap()}`}</span><span class="r">${bup}${NS()?'<button id="iDis">정리 · 합성</button>':''}</span></div>`;
   const look=invFilter==='etc'?lookRow():'';
   const panel=`<div class="iv2panel">${port?'<button class="iv2grab" id="iGrab" aria-label="가방 넓히기/줄이기"></button>':''}${tabs}<div class="iv2bag">${bag}${look}</div>${foot}</div>`;
   /* 선택 팝업: 가방 아이템 = 현재 장착과 비교 + 장착·잠금·판매 / 장착 칸 = 장착 장비 정보 */
@@ -11997,6 +11999,7 @@ function renderInv(){/* v511: 새 장비창 UI는 일반 모드에도 적용 (�
   else if(sel)pop=`<div class="iv2dim"><div class="iv2pop"><button class="pclose" id="iPopX" aria-label="닫기">✕</button>${pico(sel)}<div class="ivcmp one">${ivCard(sel,'sel',cur)}</div>${sel.uid?ivAct(sel,cur).replace('🔒 해제',LKI()+' 해제').replace('🔓 잠금',LKI(1)+' 잠금'):ivAct(sel,cur).replace('<button class="primary" id="iEquip">장착</button>','').replace('</div></div>','<button class="primary" id="iEquip">장착</button></div></div>').replace('🔒 해제',LKI()+' 해제').replace('🔓 잠금',LKI(1)+' 잠금')}</div></div>`;
   else if(eqSel&&S.eq[eqSel])pop=`<div class="iv2dim"><div class="iv2pop"><button class="pclose" id="iPopX" aria-label="닫기">✕</button>${pico(S.eq[eqSel])}<div class="ivcmp one">${ivCard(S.eq[eqSel],'cur')}</div>${JW_ON&&S.eq[eqSel].ns?'<div class="ivact"><div class="btns"><button class="primary" id="iSock">주얼 홈</button></div></div>':''}</div></div>`;
   if(!pop&&invFilter==='etc'&&etcSel!=null)pop=etcPop();
+  if(!pop&&invFilter==='jw'&&invJw!=null){const j=(S.jwb||[]).find(x=>x.id===invJw);if(j)pop=`<div class="iv2dim"><div class="iv2pop ivjwp"><button class="pclose" id="iPopX" aria-label="닫기">✕</button>${jwCardH(j,'주얼 가방')}<p class="jwhint">장비를 눌러 「주얼 홈」에서 끼우고, 옵션 리롤은 조율사의 「주얼 조율」에서</p></div></div>`;else invJw=null}
   const keep=sh.querySelector('.iv2bag'),st=keep?keep.scrollTop:0;
   sh.innerHTML=`<div class="iv2 ${port?'p':'l'}${port&&IVS.exp?' exp':''}" style="--ph:${(IVS.ph*100).toFixed(2)}%;--k:${ivK().toFixed(3)}">${stage}${panel}${top}${pop}</div>`;
   const nb=sh.querySelector('.iv2bag');if(nb){nb.scrollTop=st;/* v496: 세로 — 가방을 아래로 내려 보면 가방 영역이 넓어지고(캐릭터 영역 축소), 맨 위로 올리면 원래대로 */
@@ -12033,7 +12036,7 @@ $('invSheet').addEventListener('click',e=>{
   if(b.dataset.dd){ddOpen=ddOpen===b.dataset.dd?null:b.dataset.dd;renderInv();return}
   if(b.dataset.sub!==undefined){const [k,sl]=b.dataset.sub.split(',');invFilter=k;invSub=sl||null;ddOpen=null;renderInv();return}
   if(b.dataset.rt){ringT=b.dataset.rt;renderInv();return}
-  if(b.id==='iPopX'){invSel=null;eqSel=null;etcSel=null;ringT=null;renderInv();return}
+  if(b.id==='iPopX'){invSel=null;eqSel=null;etcSel=null;invJw=null;ringT=null;renderInv();return}
   if(ddOpen&&!b.dataset.if){ddOpen=null}
   if(b.id==='iLockMode'){lockMode=!lockMode;if(lockMode){invSel=null;eqSel=null}renderInv();return}
   if(b.dataset.i&&lockMode){const it=S.inv.find(x=>x.id===+b.dataset.i);if(it){it.lock=!it.lock;save()}renderInv();return}
@@ -12045,7 +12048,8 @@ $('invSheet').addEventListener('click',e=>{
   if(b.id==='iEquip'){const i=S.inv.findIndex(x=>x.id===invSel);if(i<0)return;const it=S.inv[i];if(it.uid){toast('감정 필요','옵션을 감정한 뒤 장착할 수 있습니다');return}const ek=ekOf(it),old=S.eq[ek];if(it.ns&&it.slot==='weapon'&&it.wc!==bc(S.cls)){toast('착용 불가',`${wcN(it.wc)}은(는) 다른 직업의 무기입니다 · 창고로 다른 캐릭터에게 옮길 수 있습니다`);return}S.eq[ek]=it;if(old)S.inv[i]=old;else S.inv.splice(i,1);invSel=null;ringT=null;refreshMax();save();renderInv();return}
   if(b.dataset.look){lookSet(S.look===b.dataset.look?null:b.dataset.look);renderInv();return}
   if(b.dataset.wlook){S.wlook=S.wlook===b.dataset.wlook?null:b.dataset.wlook;save();renderInv();return}
-  if(b.dataset.if){invFilter=b.dataset.if;invSub=null;ddOpen=null;invSel=null;etcSel=null;renderInv();return}
+  if(b.dataset.if){invFilter=b.dataset.if;invSub=null;ddOpen=null;invSel=null;etcSel=null;invJw=null;renderInv();return}
+  if(b.dataset.jwi){invJw=+b.dataset.jwi||b.dataset.jwi;renderInv();return}
   if(b.id==='iLock'){const it=S.inv.find(x=>x.id===invSel);if(it){it.lock=!it.lock;save();toast(it.lock?'아이템 잠금':'잠금 해제',it.lock?`${it.name} · 판매·자동 판매에서 제외됩니다`:it.name)}renderInv();return}
   if(b.id==='iSock'){const it=S.eq[eqSel];if(it&&it.ns)openSock(it);return}
   if(b.id==='iDrop'){const it=S.inv.find(x=>x.id===invSel);if(it&&!it.lock){S.gold+=sellPrice(it);jwFree([it]);S.inv=S.inv.filter(x=>x!==it)}invSel=null;save();renderInv();refreshUpBtn();return}
