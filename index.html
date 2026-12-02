@@ -7497,7 +7497,7 @@ function dropEnemy(e,anim){e._rm=true;if(anim){e.lab.remove();const i=enemies.in
 /* v75: 스토리 장은 처음부터 길 전체에 몬스터를 배치하고 다시 생성하지 않음. 총 마릿수는 기존 처치 목표(goal)와 같음 */
 /* v205: 스토리 몬스터 수 ×3 (최종 보스 도착 시 약 31레벨) · 길 +15% · 몬스터는 플레이어 앞 PACK_AHEAD m 안에 들어올 때 생성(한꺼번에 수백 마리 생성 방지) */
 const GOAL_M=3,PACK_AHEAD=55;let packQ=[];
-function packTick(){if(!packQ.length||!pathMap()||inTown||(S.ch>=NCH&&S.runClr&&!S.duel))return;const rt=mapKind==='route',pz=W2L(P.pos.x,P.pos.z).z,A=rt?RT_AHEAD:PACK_AHEAD;while(packQ.length&&packQ[0].z>pz-A){const k=packQ.shift();for(const m of k.m){if(rt)S.egSp=(S.egSp||0)+1;if(rt?rtDead(m.id):sKilled(m.id))continue;const w=L2W(m.x,m.z),e=spawnEnemy(m.t,w.x,w.z,m.rk);e.idle=true;e.pkid=m.id;e.lz=m.z;if(rt){e.g.rotation.y=rand(0,6.3);e.ph=rand(0,6)}}}}/* v907: 돌파형도 같은 방식 — 앞쪽 RT_AHEAD 안에 들어온 무리만 생성 */
+function packTick(){if(!packQ.length||!pathMap()||inTown||(S.ch>=NCH&&S.runClr&&!S.duel))return;if(brOn()&&Math.random()>.2)return;/* v1408: 균열 중 길 무리 생성 20% */const rt=mapKind==='route',pz=W2L(P.pos.x,P.pos.z).z,A=rt?RT_AHEAD:PACK_AHEAD;while(packQ.length&&packQ[0].z>pz-A){const k=packQ.shift();for(const m of k.m){if(rt)S.egSp=(S.egSp||0)+1;if(rt?rtDead(m.id):sKilled(m.id))continue;const w=L2W(m.x,m.z),e=spawnEnemy(m.t,w.x,w.z,m.rk);e.idle=true;e.pkid=m.id;e.lz=m.z;if(rt){e.g.rotation.y=rand(0,6.3);e.ph=rand(0,6)}}}}/* v907: 돌파형도 같은 방식 — 앞쪽 RT_AHEAD 안에 들어온 무리만 생성 */
 /* v705: 스토리 몬스터 배치를 장마다 고정 씨앗으로 만들고, 잡은 몬스터 번호를 저장 — 마을에 다녀오거나 쓰러져도 이미 잡은 곳은 다시 생기지 않음 */
 function sKillTab(){if(!S.sKill||S.sKill.ch!==S.ch||S.sKill.seed!==S.sSeed)S.sKill={ch:S.ch,seed:S.sSeed,ids:[]};return S.sKill}
 const sKilled=id=>id!=null&&sKillTab().ids.includes(id);
@@ -11151,7 +11151,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1409';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1408';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11888,7 +11888,7 @@ function altTick(dt){
    처치 게이지(균열 몬스터 처치로 참)와 시간 게이지(시간이 지나면 참)가 겨룸 — 시간이 처치를 따라잡으면 영역이 처음 건드린 자리로 줄어들며 종료(그동안 얻은 것만),
    시간에 따라잡히기 전에 처치를 다 채우면 성공(영역 유지) + 균열 동안 얻은 재화·골드를 한 번 더 지급(창으로 보여줌). 균열 몬스터는 재화(정수·파편·불씨·인장·천공석) 드랍량 ×3.
    자동 사냥 중에는 건드리지 않음 */
-const BRC={p:.2/* 입장마다 등장 확률 */,delay:[15,50]/* 입장 후 몇 초 뒤 나타나는지 */,R0:2.5,R:36/* 영역 반경(공터) — 맵 거의 전체, 면적 약 5배 */,H0:3,H:75/* 길 맵: 길 방향 반쪽 길이(시작→끝) */,grow:12/* 펼쳐지는 시간(초) */,T:20/* 시간 게이지가 다 차는 시간(초) */,need:45/* 처치 점수 — 15초 안에 */,K0:.12/* 처치 게이지 시작값(여유) */,pts:[.3,.9,2.4]/* 몹당 점수(이전의 30%) */,cap:68/* 동시에 살아 있는 균열 몬스터(2배) */,gap:.11/* 생성 간격(초) */,cur:3/* 재화 드랍 배율 */,shrink:2.6};
+const BRC={p:.2/* 입장마다 등장 확률 */,delay:[15,50]/* 입장 후 몇 초 뒤 나타나는지 */,R0:2.5,R:36/* 영역 반경(공터) — 맵 거의 전체, 면적 약 5배 */,H0:3,H:75/* 길 맵: 길 방향 반쪽 길이(시작→끝) */,grow:24/* 펼쳐지는 시간(초) — v1408: 2배 느리게 */,T:20/* 시간 게이지가 다 차는 시간(초) */,need:45/* 처치 점수 — 15초 안에 */,K0:.12/* 처치 게이지 시작값(여유) */,pts:[.3,.9,2.4]/* 몹당 점수(이전의 30%) */,cap:68/* 동시에 살아 있는 균열 몬스터(2배) */,gap:.11/* 생성 간격(초) */,cur:3/* 재화 드랍 배율 */,shrink:2.6,band:9/* 번지는 가장자리에서 몹이 솟는 띠 폭 */};
 const BR_ON=()=>!!(S&&S.test&&S.ch>=NCH&&!S.duel&&!inTown&&(mapKind==='field'||mapKind==='route')&&!S.demo&&!S.tutor&&P.hp>0);
 function brHud(on){let el=$('brHud');if(!on){if(el)el.hidden=true;return}if(!el){el=document.createElement('div');el.id='brHud';el.innerHTML='<b>차원 균열</b><div class="brk"><i></i><u></u></div><div class="brt"><i></i></div><small></small>';($('topStack')||document.body).appendChild(el)}el.hidden=false;return el}
 function brReset(){brOff();BRP=null;if(!S||!S.test||S.ch<NCH)return;if(Math.random()<BRC.p)BRP={t:rand(...BRC.delay)}}
@@ -11915,11 +11915,12 @@ function brRibbons(Z){const n=Math.ceil(BRC.H/BR_ST),AB={transparent:true,depthW
 function brRibUpd(Z){for(const R of Z.rb){R.m.geometry.setDrawRange(0,Math.max(0,Math.min(Math.floor(Z.h/BR_ST),Math.ceil(BRC.H/BR_ST)-1))*6);
     const lz=clamp(Z.lz+R.dir*Z.h,-STORY_L+12,STORY_L-8),w=pathWS(lz)+.5;R.pl.forEach((c,k)=>{const q=L2W(pathC(lz)+(k?w:-w),lz);c.position.set(q.x,groundH(q.x,q.z)+4.5,q.z)})}}
 function brOpen(){const Z=BR;if(Z.rt){brRibbons(Z);Z.v.disc.visible=Z.v.edge.visible=false}Z.st='on';Z.t=0;Z.sp=.6;ringFx({x:Z.x,z:Z.z},5,0xc060ff,.8);flash({x:Z.x,z:Z.z},0xb060ff,4);shake=Math.max(shake,.35);toast('균열이 열렸다','처치 게이지가 시간 게이지보다 앞서야 합니다','#c080ff')}
-function brMob(){const Z=BR;for(let n=0;n<8;n++){let x,z;if(Z.rt){const lz=clamp(Z.lz+rand(-Z.h,Z.h),-STORY_L+14,STORY_L-12),w=L2W(pathC(lz)+rand(-.85,.85)*pathWS(lz),lz);x=w.x;z=w.z}else{const a=rand(0,Math.PI*2),d=Z.r*Math.sqrt(rand(.15,1));x=clamp(Z.x+Math.cos(a)*d,-B+2,B-2);z=clamp(Z.z+Math.sin(a)*d,-B+2,B-2)}
+function brMob(){const Z=BR;for(let n=0;n<8;n++){let x,z;if(Z.rt){/* v1408: 영역이 막 번진 끝자락(길 양끝)에서 튀어나옴 */const off=Math.max(0,Z.h-rand(0,BRC.band)),lz=clamp(Z.lz+(Math.random()<.5?-1:1)*off,-STORY_L+14,STORY_L-12),w=L2W(pathC(lz)+rand(-.85,.85)*pathWS(lz),lz);x=w.x;z=w.z}else{const a=rand(0,Math.PI*2),d=Math.max(0,Z.r-rand(0,BRC.band));x=clamp(Z.x+Math.cos(a)*d,-B+2,B-2);z=clamp(Z.z+Math.sin(a)*d,-B+2,B-2)}
     if(!colliders.every(c=>Math.hypot(c.x-x,c.z-z)>(c.r||.6)+.6))continue;if(Math.hypot(P.pos.x-x,P.pos.z-z)<2.5)continue;
     const r=Math.random(),rk=r<.025?2:r<.11?1:0,tp=rk===2||Math.random()<.18?'brute':Math.random()<.4?'runner':'grunt',e=spawnEnemy(tp,x,z,rk);
     e.brc=true;e.mat.color.setHex(rk===2?0x7a2ab0:0x5a2a8a);e.mat.emissive=new THREE.Color(0x2a0a5a);e.name='균열의 '+e.name;e.lab.firstChild.textContent=e.name;
-    emit(PADD,{x,y:1,z,vy:2.5,life:.6,s0:2.2,s1:.2,c0:0xe0a0ff,c1:0x4a10a0,a:.9,tex:1});ringFx({x,z},1.1,0xb060ff,.35);Z.mobs.push(e);return e}return null}
+    for(let k=0;k<3;k++)emit(PADD,{x:x+rand(-.5,.5),y:.3+k*.5,z:z+rand(-.5,.5),vy:3.2,life:.7,s0:2.4,s1:.2,c0:0xe0a0ff,c1:0x4a10a0,a:.9,tex:1});ringFx({x,z},1.5,0xb060ff,.4);e._sc=e.g.scale.x;e._pop=0;e.g.scale.setScalar(e._sc*.12);Z.mobs.push(e);return e}return null}
+const brOn=()=>!!(BR&&BR.st==='on');/* 균열 진행 중(성공·실패 뒤엔 false → 균열 몹 더 안 나옴) */
 const brKG=()=>BRC.K0+(1-BRC.K0)*Math.min(1,BR.k/BRC.need),brTG=()=>Math.min(1,BR.t/BRC.T);
 function brKill(e){const Z=BR;if(!Z||Z.st!=='on')return;Z.k+=BRC.pts[Math.min(2,e.rank)]||1}
 function brWin(){const Z=BR;Z.st='won';Z.end=4;const a=Z.acc;S.gold+=Math.round(a.g);essAdd(a.e);lumiAdd(a.l);rrAdd(a.r);sealAdd(a.s);ringFx({x:Z.x,z:Z.z},Z.r,0xffd070,1);flash({x:Z.x,z:Z.z},0xffd070,4);Z.v.edge.material.color.setHex(0xffd070);save();try{hud()}catch(_){}
@@ -11931,7 +11932,7 @@ function brTick(dt){
   if(!BR_ON()){if(BR)brOff();return}
   if(BRP&&!BR&&!testMap){BRP.t-=dt;if(BRP.t<=0){const q=brSpot();if(q){BRP=null;brPlace(q.x,q.z)}else BRP.t=1}}
   const Z=BR;if(!Z)return;const v=Z.v;v.core.rotation.y+=dt*.8;v.gl.material.opacity=.7+Math.sin(time*3)*.2;
-  Z.mobs=Z.mobs.filter(e=>enemies.includes(e)&&e.hp>0);
+  Z.mobs=Z.mobs.filter(e=>enemies.includes(e)&&e.hp>0);for(const e of Z.mobs)if(e._pop!=null&&e._pop<1){e._pop=Math.min(1,e._pop+dt/.45);const k=e._pop,u=1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2);e.g.scale.setScalar(e._sc*(.12+.88*Math.max(0,Math.min(1.1,u))));if(k>=1)e.g.scale.setScalar(e._sc)}
   if(Z.st==='idle'){const d=Math.hypot(P.pos.x-Z.x,P.pos.z-Z.z);v.edge.material.opacity=.5+Math.sin(time*4)*.4;if(d<2.4&&!autoLive()&&$('notice').hidden)brOpen();return}
   if(Z.st==='on'){Z.t+=dt;const g=Math.min(1,Z.t/BRC.grow),ez=1-Math.pow(1-g,2);Z.r=BRC.R0+(BRC.R-BRC.R0)*ez;Z.h=BRC.H0+(BRC.H-BRC.H0)*ez;
     Z.sp-=dt;while(Z.sp<=0){Z.sp+=BRC.gap;if(Z.mobs.length<BRC.cap*(.45+.55*g))brMob()}
@@ -13767,7 +13768,7 @@ function update(dt){TELE_S=(S&&S.rmF&&S.rmAct===2&&thOn)?.72:1.44;/* v1298: 재�
   const d=diff();
   spawnT-=dt;demoTick(dt);riftTick(dt);/* v398 잿불 균열 */
   if(!testMap&&!riftBusy()&&!inArena()&&!inTown&&!S.demo&&(mapKind!=='story'||S.phase===5)&&mapKind!=='route'/* v907: 돌파형은 길에 미리 놓인 무리만 */&&!egDone()&&spawnT<=0&&enemies.length-enemies.filter(e=>e.boss).length<egCap(d)&&!(egLim()&&egRoom()<=0)){
-    spawnT=d.spawn/EGM()/egR()*(S.ch>=NCH&&mapKind!=='story'&&!S.duel&&S.tier>=1&&oT(S.tier)<=5?2:1);/* v131: 위험도 1~5 생성률 -50% */
+    spawnT=d.spawn/EGM()/egR()*(S.ch>=NCH&&mapKind!=='story'&&!S.duel&&S.tier>=1&&oT(S.tier)<=5?2:1)*(brOn()?5:1);/* v1408: 균열 진행 중엔 일반 몬스터 생성 20% *//* v131: 위험도 1~5 생성률 -50% */
     let x,z;if(mapKind==='story'){const pl=W2L(P.pos.x,P.pos.z),lz=clamp(pl.z-rand(14,26),-STORY_L+4,STORY_L-4),w=L2W(pathC(lz)+rand(-1,1)*(pathW(lz)-2),lz);x=w.x;z=w.z}
     else{const a=rand(0,Math.PI*2),r=rand(15,19);x=clamp(P.pos.x+Math.cos(a)*r,-B,B);z=clamp(P.pos.z+Math.sin(a)*r,-B,B)}
     const q=Math.random(),ms=mutA('shot'),type=NS()&&S.ch>=2&&d.brute?(q<.25?'runner':q<(ms?.54:.70)?'grunt':q<(ms?.70:.78)?'shooter':q<.86?'caster':'brute'):q<.3?'runner':(q<.86||!d.brute)?'grunt':'brute';/* v624 사수 군단: 원거리 16% → 32% */
