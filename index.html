@@ -10695,11 +10695,14 @@ function bladeGeo(){if(BLD_G)return;const sh=new THREE.Shape();/* v1381: 단도 
   BLD_G=new THREE.ShapeGeometry(sh);BLD_M=new THREE.MeshBasicMaterial({color:0x0a1a14,transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide});BLD_GM=new THREE.MeshBasicMaterial({color:0x30ffa0,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});BLD_LM=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false})}
 function bladeCast(st,base){bladeGeo();const n=st.cnt,BM=bossOn('blades'),off=Math.random()*6.28,bsp=BM&&n>1?7*.16*.36/(n-1):0/* v1427: 보스 모드 — 다발 사격 보스 모드(8발·발당 .0576rad)와 같은 총 부채꼴 각도 */,fa=(BM?(aim(16),P.face):off),dm=base*st.dmg,life=st.rng/st.spd,o={x:P.pos.x,z:P.pos.z};
   SFX.p('volley');flash(o,0x9ae8ff,1.6);emit(PADD,{x:o.x,y:1,z:o.z,life:.3,s0:3.4,s1:.8,c0:0xffffff,c1:0x4ab8ff,a:.9,tex:3,rv:7});emit(PADD,{x:o.x,y:1,z:o.z,life:.35,s0:1.5,s1:3.2,c0:0xc8f0ff,c1:0x1a4a8a,a:.6,tex:1});spray(PADD,o,10,{sp:[2,5],up:[.5,2],y:[.6,1.3],life:[.25,.45],s0:[.3,.5],s1:[.05,.1],c0:0xffffff,c1:0x6ad0ff,a:.9,drag:2,tex:1});
-  const C={bl:[],t:0,life,dm,st,tk:0,line:null,o};
+  const W=BM?1:n>=6?3:n>=3?2:1,ang=[];/* v1448: 한 번의 시전을 2~3겹 링으로 나눠 .05초 간격 순차 발사 — 겹마다 한 칸씩 돌아가 소용돌이처럼 보임. 총 개수·피해는 그대로 */for(let i=0;i<n;i++)ang.push(BM?fa+(i-(n-1)/2)*bsp:off+i/n*6.283);for(let w=0;w<W;w++){const A=ang.filter((_,i)=>i%W===w),go=()=>{if(P.hp<=0||!S)return;bladeRing(A,st,dm,life)};w?later(w*.05,go):go()}P.face=BM?fa:off;P.bdSpin=TDAG_F}
+function bladeRing(A,st,dm,life){const n=A.length,o={x:P.pos.x,z:P.pos.z},C={bl:[],t:0,life,dm,st,tk:0,line:null,o};
   {const g=new THREE.BufferGeometry(),col=new Float32Array(n*6);for(let i=0;i<n;i++){col.set([.02,.18,.1,.35,1,.7],i*6)}g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3));g.setAttribute('color',new THREE.BufferAttribute(col,3));C.line=new THREE.LineSegments(g,BLD_LM.clone());C.line.frustumCulled=false;scene.add(C.line)}
-  for(let i=0;i<n;i++){const a=BM?fa+(i-(n-1)/2)*bsp:off+i/n*6.283,m=new THREE.Mesh(BLD_G,BLD_M),gm=new THREE.Mesh(BLD_G,BLD_GM);gm.scale.setScalar(1.35);gm.position.z=-.01;m.add(gm);m.scale.setScalar(1.15);m.rotation.x=-Math.PI/2;m.rotation.z=a+Math.PI;m.position.set(o.x,1,o.z);scene.add(m);C.bl.push({m,x:o.x,z:o.z,vx:Math.sin(a)*st.spd,vz:Math.cos(a)*st.spd,hit:new Set()})}
-  BLD.push(C);P.face=BM?fa:off;P.bdSpin=TDAG_F}
+  for(let i=0;i<n;i++){const a=A[i],m=new THREE.Mesh(BLD_G,BLD_M),gm=new THREE.Mesh(BLD_G,BLD_GM);gm.scale.setScalar(1.35);gm.position.z=-.01;m.add(gm);m.scale.setScalar(1.15);m.rotation.x=-Math.PI/2;m.rotation.z=a+Math.PI;m.position.set(o.x,1,o.z);scene.add(m);C.bl.push({m,x:o.x,z:o.z,vx:Math.sin(a)*st.spd,vz:Math.cos(a)*st.spd,hit:new Set()})}
+  BLD.push(C)}
 function bladeTick(dt){if(!BLD.length)return;for(let j=BLD.length-1;j>=0;j--){const C=BLD[j];C.t+=dt;const k=C.t/C.life,done=k>=1||!S||P.hp<=0;
+  if(C.fd!=null){C.fd+=dt;const f=1-C.fd/.38;if(f<=0||!S){scene.remove(C.line);C.line.geometry.dispose();C.line.material.dispose();BLD.splice(j,1)}else C.line.material.opacity=.95*f*f;continue}/* v1448: 단도가 사라진 뒤 꼬리선이 .38초 동안 옅어지며 남음 */
+  if(done&&C.line&&S&&P.hp>0&&C.fd==null){for(const b of C.bl){scene.remove(b.m);emit(PADD,{x:b.x,y:1,z:b.z,life:.3,s0:1.4,s1:.2,c0:0xc8ffe8,c1:0x10a060,a:.8,tex:1})}C.fd=0;continue}
   if(done){for(const b of C.bl){scene.remove(b.m);emit(PADD,{x:b.x,y:1,z:b.z,life:.3,s0:1.4,s1:.2,c0:0xc8ffe8,c1:0x10a060,a:.8,tex:1})}if(C.line){scene.remove(C.line);C.line.geometry.dispose();C.line.material.dispose()}BLD.splice(j,1);continue}
   const pa=C.line?C.line.geometry.attributes.position.array:null;let tk=false;if(C.st.teth){C.tk-=dt;if(C.tk<=0){C.tk=C.st.teth.iv;tk=true}}
   C.bl.forEach((b,i)=>{b.x+=b.vx*dt;b.z+=b.vz*dt;b.m.position.set(b.x,1,b.z);b.m.scale.setScalar(1.15*(k>.85?(1-k)/.15:1));
@@ -10707,7 +10710,7 @@ function bladeTick(dt){if(!BLD.length)return;for(let j=BLD.length-1;j>=0;j--){co
     for(const e of enemies){if(!e||e.hp<=0||b.hit.has(e))continue;if(Math.hypot(e.pos.x-b.x,e.pos.z-b.z)<e.r+.6){b.hit.add(e);hitSpark(e.pos,0xffffff,0x40ffa0,2);hurt(e,C.dm)}}
     if(pa){const sx=C.o.x+b.vx/C.st.spd*.9,sz=C.o.z+b.vz/C.st.spd*.9;pa[i*6]=sx;pa[i*6+1]=1;pa[i*6+2]=sz;pa[i*6+3]=b.x;pa[i*6+4]=1;pa[i*6+5]=b.z;
       if(tk){const ax=C.o.x,az=C.o.z,vx=b.x-ax,vz=b.z-az,l2=vx*vx+vz*vz||1;for(const e of enemies){if(!e||e.hp<=0)continue;const t=Math.max(0,Math.min(1,((e.pos.x-ax)*vx+(e.pos.z-az)*vz)/l2));if(Math.hypot(e.pos.x-(ax+vx*t),e.pos.z-(az+vz*t))<e.r*.6+.5)hurt(e,C.dm*C.st.teth.m,true)}}}});
-  if(C.line){C.line.geometry.attributes.position.needsUpdate=true;C.line.material.opacity=.95*(k>.8?(1-k)*5:1)}}}
+  if(C.line){C.line.geometry.attributes.position.needsUpdate=true;C.line.material.opacity=.95}}}
 function shadowDance(st,base){const n=st.hits,gap=st.step||.18,T=.16+n*gap+.25;
   const e=shadowPick(P.pos,null,st.rng);if(!e){P.shU=0;return}
   P.shU=time+T;P.inv=Math.max(P.inv||0,T+.1);P.mv=null;P.swing=T;SFX.p('whirl');
@@ -11173,7 +11176,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1447';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1448';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
