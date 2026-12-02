@@ -377,6 +377,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .rrs .rt{display:flex;justify-content:space-between;align-items:baseline;padding:2px 2px 0}.rrs .rt span{font-size:12px;color:var(--muted)}.rrs .rt b{font:900 22px var(--en);color:#ffd24a}.rrs .rk{font-size:11.5px;color:var(--muted);margin:0}
 .riftbig{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:46;pointer-events:none;text-align:center;animation:riftIn 3s ease-out forwards}.riftbig small{display:block;font:800 13px var(--en);letter-spacing:.3em;color:#ff9a4a}.riftbig b{display:block;font:900 clamp(28px,7.5vmin,54px)/1.15 var(--ko);background:linear-gradient(180deg,#fff2d0,#ff9a4a 55%,#a83a10);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,120,40,.6))}.riftbig span{display:block;margin-top:4px;font:900 clamp(26px,7vmin,52px) var(--en);color:#ffe0b0;text-shadow:0 0 12px rgba(255,120,40,.8),0 2px 4px #000;animation:riftNum .9s ease-out}.riftbig p{margin:8px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font:800 clamp(13px,3.2vmin,18px) var(--ko);color:#f2e6d0;text-shadow:0 1px 3px #000}.riftbig p em{font-style:normal}
 @keyframes riftIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}8%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}14%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}@keyframes riftNum{0%{transform:scale(1.8);opacity:0}30%{transform:scale(1);opacity:1}}
+#brHud{width:min(300px,78vw);font:700 12px var(--ko);color:#ecd8ff;background:rgba(22,8,40,.84);border:1px solid rgba(190,120,255,.7);border-radius:12px;padding:6px 10px 7px;text-align:center;box-shadow:0 0 16px rgba(150,70,255,.35)}#brHud>b{display:block;color:#d8a0ff;font-size:13px;margin-bottom:4px}#brHud .brk,#brHud .brt{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}#brHud .brt{height:5px;margin-top:3px}#brHud .brk i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7a2ad0,#d890ff)}#brHud .brt i{position:absolute;left:0;top:0;bottom:0;background:#e8e0d0}#brHud .brk u{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 6px #fff}#brHud small{display:block;margin-top:4px;color:#c8b0e8;font-weight:700}#brHud.warn{border-color:#ff6a6a;box-shadow:0 0 16px rgba(255,80,80,.5)}#brHud.warn .brt i{background:#ff7a6a}
 #riftHud{font:700 13px var(--ko);color:#ffd9b0;background:rgba(40,12,6,.82);border:1px solid rgba(255,110,40,.75);border-radius:12px;padding:6px 12px;text-align:center;white-space:nowrap;box-shadow:0 0 16px rgba(255,90,20,.35)}#riftHud b{color:#ffb070;margin-right:4px}#riftHud small{margin-left:6px;color:#ffcf9a;font-weight:800}
 #bossbar.gold #bossb{background:linear-gradient(90deg,#b8862a,#ffe08a,#c99a3a)!important;box-shadow:0 0 12px rgba(255,210,120,.7)}#bossbar.gold #bossname{color:#ffe7a8}
 #bossExit .xic{width:1.3em;height:1.3em;vertical-align:-.2em;display:inline-block}#bossExit{pointer-events:auto;padding:6px 14px;border-radius:16px;border:1px solid rgba(255,138,58,.6);background:rgba(14,12,16,.85);color:#ffd9b0;font:700 13px var(--ko)}#bossExit.arm{background:#8a2a1a;color:#fff;border-color:#ff8a6a}@media (orientation:landscape){#topStack .bossbar{width:90%}}/* v343: 가로 화면 보스 체력바 좌우 -10% */@media (orientation:landscape) and (max-height:520px){#topStack{top:calc(env(safe-area-inset-top,0px) + 52px);width:min(224px,32vw)}#bossExit{padding:3px 12px;font-size:12px}}
@@ -8682,8 +8683,9 @@ function kill(e){
   const rz=!!(e.rift&&RZ&&RZ.st==='on');/* v406: 균열 몬스터는 골드·정수·주머니를 땅에 떨구지 않고 정산에 쌓음 */
   if(NS())nsPotKill(e);
   
-  if(rz)riftAcc(e);else{dropEss(e);
-  if(!e.duel)dropGold(e.pos,goldOf(e))}
+  const bk=!!(e.brc&&BR&&BR.st==='on');BRK=bk?BR:null;if(e.brc)brKill(e);/* v1402: 차원 균열 — 균열 동안 얻은 골드·재화를 기록(성공 시 한 번 더 지급) */
+  try{if(rz)riftAcc(e);else{dropEss(e);
+  if(!e.duel)dropGold(e.pos,goldOf(e))}}finally{BRK=null}
   if(!rz&&S.ch>=NCH&&mapKind!=='story'&&!S.duel&&!e.dummy){const uk=uqRoll();if(uk)dropUq(e.pos,uk)}/* v1079: 고유 장비 — 종류마다 따로 확률(등급·위험도 무관), 가진 것은 나오지 않음 */
   if(!rz&&S.ch>=NCH&&mapKind!=='story'&&!S.duel&&!e.boss&&Math.random()<pouchP())dropPouch(e.pos,Math.round(pouchAmt(oT(S.tier))*nsGain('gGold')));
   /* v892: 전설 골드 주머니·확정 강화 주문서 필드 드랍 제거 *//* v355: 전설 골드 주머니(일반의 1/10 확률·골드 40배) · 확정 강화 주문서 필드 드랍 0.3% */
@@ -8800,7 +8802,7 @@ function progress(e){if(e.pkid!=null&&mapKind==='story'){const t=sKillTab();if(!
     if(S.phase===3){if(e.final){S.phase=4;later(2.3,showFinalClear)}}
     else if(S.phase===0){S.kills++;if(S.kills>=CH[S.ch].goal){S.phase=1;toast('메인 퀘스트 갱신',`길 끝 제단에 ${CH[S.ch].boss}가 나타났다`);spawnBoss()}}
     else if(S.phase===1&&e.chBoss){S.phase=2;stOpenEnd();later(1.6,showClear)}/* v785: 격파 컷신 없이 바로 장 완료 배너 */
-  }else{if(e.gate){gateClear(e);return save()}if(e.rift){/* v409: 균열 몬스터는 위험도 상승·에코 보스 카운트에 포함하지 않음 */}else{if(!e.boss&&++S.egK>=EG_BOSS_KILLS&&!enemies.some(x=>x.boss)){S.egK=0;spawnEchoBoss()}if(!e.boss){S.tierKills++}/* v856: 에코 보스 처치는 마릿수에 넣지 않음 — 일반 몹이 남은 채 관문 보스가 나오던 원인 */;if(!riftBusy())tierCheck()}}/* v405: 균열 중엔 위험도 상승·관문 판정을 미룸 */
+  }else{if(e.gate){gateClear(e);return save()}if(e.rift||e.brc){/* v409: 균열 몬스터는 위험도 상승·에코 보스 카운트에 포함하지 않음 */}else{if(!e.boss&&++S.egK>=EG_BOSS_KILLS&&!enemies.some(x=>x.boss)){S.egK=0;spawnEchoBoss()}if(!e.boss){S.tierKills++}/* v856: 에코 보스 처치는 마릿수에 넣지 않음 — 일반 몹이 남은 채 관문 보스가 나오던 원인 */;if(!riftBusy())tierCheck()}}/* v405: 균열 중엔 위험도 상승·관문 판정을 미룸 */
   save();
 }
 const orbGeo=new THREE.SphereGeometry(.24,10,8);
@@ -8817,7 +8819,7 @@ function dropPot(p,k){const q=scatter(p),c=chE(),r=Math.random(),z=S.ch>=NCH?(oT
   const m=new THREE.Mesh(potGeo,potMat[k]);m.scale.setScalar(z==='s'?.8:z==='m'?1:z==='x'?1.6:1.3);m.position.set(q.x,.4,q.z);scene.add(m);pickups.push({m,t:0,kind:k,size:z})}
 /* 골드: 몬스터 최대 체력에 비례해서 떨어짐 (자동 습득) */
 const coinGeo=new THREE.CylinderGeometry(.2,.2,.06,12),coinMat=new THREE.MeshBasicMaterial({color:0xffd24a});
-function dropGold(p,amt){S.gold+=amt*nsGain('gGold')}/* v410: 골드는 필드에 떨어지지 않고 처치 즉시 자동 획득 */
+function dropGold(p,amt){const g=amt*nsGain('gGold');S.gold+=g;if(BRK)BRK.acc.g+=g}/* v410: 골드는 필드에 떨어지지 않고 처치 즉시 자동 획득 */
 /* 잿불 정수: 40레벨부터 떨어짐. 엔드게임 위험도가 높을수록 조금씩 더 잘 나옴 */
 const essGeo=new THREE.OctahedronGeometry(.2,0),essMat=new THREE.MeshBasicMaterial({color:0xff5a3a});
 function dropEssAt(p,amt){essAdd(amt)}/* v410: 정수도 즉시 획득 */
@@ -8825,14 +8827,15 @@ function dropEssAt(p,amt){essAdd(amt)}/* v410: 정수도 즉시 획득 */
 /* v576: 재화 아이콘 — 골드(불꽃 각인 금화)·잿불 정수·윤회의 불씨·광휘의 파편, 모두 같은 정사각 크기 */
 const CUI={g:['GC','4.2 5 55.5 55.5'],e:['EA','5.2 5.4 53.6 53.6'],r:['FC','3.8 5.8 56.4 56.4'],s:['SL','5 4.5 54 56'],l:['RC','3.8 4.1 56.4 56.4'],b:['BR','4 4 56 56']};
 function ci(k,c){const x=CUI[k];return `<svg class="ci${c?' '+c:''}" viewBox="${x[1]}" aria-hidden="true"><use href="#cu${x[0]}" width="64" height="64"/></svg>`}
+let BR=null,BRK=null,BRP=null;/* v1402: 차원 균열 상태(아래 brTick) */
 const CUR_MAX=99999/* v1141: 9,999 → 99,999 · v879: 정수·파편·불씨·인장 소지 한도 999 → 9,999 (메인 화면은 999+로 표기) */,capNoteT={};function capNote(n){const t=performance.now();if(capNoteT[n]&&t-capNoteT[n]<8000)return;capNoteT[n]=t;toast(`${n} 가득 참`,`${CUR_MAX.toLocaleString('ko-KR')}개까지만 가질 수 있어 더 이상 얻을 수 없습니다`,'#ffb070')}
-function capAdd(k,n,nm){if(!n||n<=0)return;const o=S[k]||0;if(S.test){S[k]=o+n;return}if(o>=CUR_MAX){capNote(nm);return}S[k]=Math.min(CUR_MAX,o+n);if(S[k]>=CUR_MAX)capNote(nm)}
+function capAdd(k,n,nm){if(!n||n<=0)return;if(BRK){const m={ess:'e',lumi:'l',rr:'r'}[k];if(m)BRK.acc[m]+=n}/* v1402: 균열 획득 기록 */const o=S[k]||0;if(S.test){S[k]=o+n;return}if(o>=CUR_MAX){capNote(nm);return}S[k]=Math.min(CUR_MAX,o+n);if(S[k]>=CUR_MAX)capNote(nm)}
 function essAdd(n){capAdd('ess',n,'잿불 정수')}
 const RR_MAX=CUR_MAX,RR_TIER=40;function rrAdd(n){capAdd('rr',n,'윤회의 불씨')}
 const rollN=x=>Math.floor(x)+(Math.random()<x%1?1:0);
 function dropEss(e){if(S.ch<NCH){/* v1013: 1~10장 광휘의 파편 — 모든 장 동일, 위험도 1 드롭 확률(정수 기대값 × 위험도 1 보정 1.0) */const n0=rollN((e.final||e.gate?5:[.015,.12,.5,3][e.rank])*.3);if(n0>0)lumiAdd(uqOn('greed')?rollN(n0*nsGain('gLumi')):n0);return}altKill(e);altGate(e);/* v209: 잿불 정수는 엔드게임(위험도 모드)에서만 */const tb=S.ch>=NCH?1+.03*Math.min(oT(S.tier),30):1;/* v131: 위험도 30부터 정수 드롭 고정 */
   /* v35: 드롭량 70% 감소 (기대 개수 ×0.3, 소수점은 확률로) */
-  const ex=(e.final||e.gate?.75:[.015,.06,.225,.75][e.rank])*tb*.1125*mutM()*altGateK(e)/* v1203: 전 재화(정수·파편·불씨·인장) 드랍량 ×1.25 — .09→.1125 */ /* v1174: 정수·파편·불씨·인장 등급 배율(일반 대비) — 레어 ×4 · 유니크 ×15 · 보스(고유)·관문·최종 보스 ×50 */,RR_K=RR_P/* v1161: 정수 기대량 × RR_P 고정 */,n=rollN(ex*essM()/altGateK(e))/* 광휘의 파편은 제단 관문 보스 배율에서 제외 */;for(let i=0,m=rollN(ex*essM()*nsGain('gEss'));i<m;i++)dropEssAt(e.pos,1);/* v520: 정수 획득량 옵션 */
+  const ex=(e.final||e.gate?.75:[.015,.06,.225,.75][e.rank])*tb*.1125*mutM()*altGateK(e)*(e.brc?BRC.cur:1)/* v1402: 균열 몬스터 재화 ×3 *//* v1203: 전 재화(정수·파편·불씨·인장) 드랍량 ×1.25 — .09→.1125 */ /* v1174: 정수·파편·불씨·인장 등급 배율(일반 대비) — 레어 ×4 · 유니크 ×15 · 보스(고유)·관문·최종 보스 ×50 */,RR_K=RR_P/* v1161: 정수 기대량 × RR_P 고정 */,n=rollN(ex*essM()/altGateK(e))/* 광휘의 파편은 제단 관문 보스 배율에서 제외 */;for(let i=0,m=rollN(ex*essM()*nsGain('gEss'));i<m;i++)dropEssAt(e.pos,1);/* v520: 정수 획득량 옵션 */
   /* v508: 광휘의 파편(외형 재화) — 잿불 정수와 같은 확률로 같이 떨어짐, 소지 한도 1000 */
   if(n>0)lumiAdd(uqOn('greed')?rollN(n*nsGain('gLumi')):n);
   /* v520: 윤회의 불씨(옵션 리롤 화폐) — 위험도 40부터, 정수와 같은 확률 · 윤회의 불씨 획득량 옵션 적용 */
@@ -8857,7 +8860,7 @@ function dropPouch(p,amt,leg,rift){const q=scatter(p),g=new THREE.Group(),pm=leg
   bm.position.y=11.5;g.add(bm);g.userData.bm=bm;g.userData.bms=bms;
   g.position.set(q.x,.45,q.z);scene.add(g);pickups.push({m:g,t:0,kind:'pouch',amt,leg:!!leg,rift:rift===true,acc:rift==='acc'});ringFx(q,leg?3.6:2.6,leg?0xc080ff:0xffd24a,.8);flash(q,leg?0xc080ff:0xffd24a,leg?4:2.5);if(rift!=='acc')feed(leg?'전설 골드 주머니가 떨어졌습니다!':rift?'균열 보상 주머니가 떨어졌습니다!':'골드 주머니가 떨어졌습니다!',leg?'#d09aff':'#ffd24a')}
 const sealGeo=new THREE.CylinderGeometry(.4,.4,.14,6),sealMat=new THREE.MeshStandardMaterial({color:0x4a4038,emissive:0x1a0c04,roughness:.85,metalness:.15}),sealRimM=new THREE.MeshStandardMaterial({color:0xd8b070,emissive:0x5a3a10,roughness:.3,metalness:.8}),sealGlyM=new THREE.MeshBasicMaterial({color:0xff8a2a});
-function dropSeal(p,n){const q=scatter(p),g=new THREE.Group(),inn=new THREE.Group();inn.position.y=.45;inn.scale.setScalar(1.6);inn.rotation.x=-.35;g.add(inn);
+function dropSeal(p,n){if(BRK)BRK.acc.s+=n;const q=scatter(p),g=new THREE.Group(),inn=new THREE.Group();inn.position.y=.45;inn.scale.setScalar(1.6);inn.rotation.x=-.35;g.add(inn);
   const b=new THREE.Mesh(sealGeo,sealMat);b.rotation.x=Math.PI/2;inn.add(b);const rim=new THREE.Mesh(new THREE.TorusGeometry(.4,.035,4,6),sealRimM);rim.rotation.z=Math.PI/2;inn.add(rim);
   for(const zf of[.075,-.075]){const gl=new THREE.Group();gl.position.z=zf;if(zf<0)gl.rotation.y=Math.PI;for(const yy of[.07,-.09])for(const sx of[-1,1]){const k=new THREE.Mesh(new THREE.BoxGeometry(.2,.045,.01),sealGlyM);k.position.set(sx*.068,yy,0);k.rotation.z=sx*Math.PI/4;gl.add(k)}const v=new THREE.Mesh(new THREE.BoxGeometry(.045,.36,.01),sealGlyM);gl.add(v);inn.add(gl)}
   const gw=new THREE.Sprite(glowMat(0xff7a1a));gw.scale.setScalar(1.1);inn.add(gw);
@@ -11142,7 +11145,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1404';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1405';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11874,6 +11877,60 @@ function altTick(dt){
   if(ALT.life<=0){altHide();PL.i++;save();toast('제단이 사라졌다','','#a090b8');return}
   const d=Math.hypot(P.pos.x-ALT.x,P.pos.z-ALT.z);if(d>5.5)ALT.away=false;
   if(d<2.6&&!ALT.away&&$('notice').hidden&&!autoLive()){ALT.away=true;altAsk()}}/* 자동 사냥 중에는 제단을 무시(창도 안 뜸) */
+/* v1402: 차원 균열 — PoE 균열식 사냥터 돌발 이벤트(테스트 캐릭터 전용 프로토타입)
+   입장마다 20% 확률로 사냥 중 근처에 균열이 생김. 건드리기 전엔 아무 일 없음(몬스터도 안 나옴). 건드리면 보랏빛 영역이 펼쳐지며 균열 몬스터가 계속 솟아남.
+   처치 게이지(균열 몬스터 처치로 참)와 시간 게이지(시간이 지나면 참)가 겨룸 — 시간이 처치를 따라잡으면 영역이 처음 건드린 자리로 줄어들며 종료(그동안 얻은 것만),
+   시간에 따라잡히기 전에 처치를 다 채우면 성공(영역 유지) + 균열 동안 얻은 재화·골드를 한 번 더 지급(창으로 보여줌). 균열 몬스터는 재화(정수·파편·불씨·인장·천공석) 드랍량 ×3.
+   자동 사냥 중에는 건드리지 않음 */
+const BRC={p:.2/* 입장마다 등장 확률 */,delay:[15,50]/* 입장 후 몇 초 뒤 나타나는지 */,R0:2.5,R:16/* 영역 반경 */,grow:14/* 펼쳐지는 시간(초) */,T:60/* 시간 게이지가 다 차는 시간(초) */,need:110/* 처치 점수 */,K0:.12/* 처치 게이지 시작값(여유) */,pts:[1,3,8],cap:34/* 동시에 살아 있는 균열 몬스터 */,gap:.22/* 생성 간격(초) */,cur:3/* 재화 드랍 배율 */,shrink:2.6};
+const BR_ON=()=>!!(S&&S.test&&S.ch>=NCH&&!S.duel&&!inTown&&mapKind==='field'&&!S.demo&&!S.tutor&&P.hp>0);
+function brHud(on){let el=$('brHud');if(!on){if(el)el.hidden=true;return}if(!el){el=document.createElement('div');el.id='brHud';el.innerHTML='<b>차원 균열</b><div class="brk"><i></i><u></u></div><div class="brt"><i></i></div><small></small>';($('topStack')||document.body).appendChild(el)}el.hidden=false;return el}
+function brReset(){brOff();BRP=null;if(!S||!S.test||S.ch<NCH)return;if(Math.random()<BRC.p)BRP={t:rand(...BRC.delay)}}
+function brOff(){if(!BR)return;for(const m of BR.ms){scene.remove(m);const i=propMeshes.indexOf(m);if(i>=0)propMeshes.splice(i,1)}for(const e of BR.mobs)if(enemies.includes(e))dropEnemy(e);BR=null;brHud(false)}
+function brBuild(x,z){const y=groundH(x,z),AB={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide};
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.MeshBasicMaterial({color:0x5a1aa0,opacity:.32,...AB}));disc.rotation.x=-Math.PI/2;disc.position.set(x,y+.06,z);
+  const edge=new THREE.Mesh(new THREE.RingGeometry(.94,1,96),new THREE.MeshBasicMaterial({color:0xc070ff,opacity:.9,...AB}));edge.rotation.x=-Math.PI/2;edge.position.set(x,y+.08,z);
+  const core=new THREE.Group();core.position.set(x,y,z);const cm=new THREE.MeshBasicMaterial({color:0xe0b0ff});
+  for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.32,0),cm);s.scale.set(.5,1.6+Math.random(),.5);const a=i/5*Math.PI*2;s.position.set(Math.cos(a)*.55,1.3+Math.random()*.6,Math.sin(a)*.55);s.rotation.z=Math.cos(a)*.4;s.rotation.x=Math.sin(a)*.4;core.add(s)}
+  const crack=new THREE.Mesh(new THREE.PlaneGeometry(.5,2.6),new THREE.MeshBasicMaterial({color:0xffffff,opacity:.95,...AB}));crack.position.y=1.6;core.add(crack);
+  const crack2=crack.clone();crack2.rotation.y=Math.PI/2;core.add(crack2);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.35,.6,14,12,1,true),new THREE.MeshBasicMaterial({color:0x9a4aff,opacity:.28,...AB}));beam.position.y=7;core.add(beam);
+  for(const m of [disc,edge,core])egAdd(m);const gl=egGlow(x,1.8,z,7,0xb060ff,.9);
+  disc.scale.setScalar(BRC.R0*.5);edge.scale.setScalar(BRC.R0*.5);return {disc,edge,core,gl,beam,ms:[disc,edge,core,gl]}}
+function brPlace(x,z){brOff();const v=brBuild(x,z);BR={x,z,st:'idle',r:BRC.R0*.5,t:0,sp:0,k:0,mobs:[],v,ms:v.ms,acc:{g:0,e:0,l:0,r:0,s:0},away:false,end:0};
+  toast('차원 균열이 나타났다','가까이 가서 건드리면 균열이 열립니다','#c080ff')}
+function brSpot(){for(let i=0;i<20;i++){const a=rand(0,Math.PI*2),d=rand(10,16),x=clamp(P.pos.x+Math.cos(a)*d,-B+4,B-4),z=clamp(P.pos.z+Math.sin(a)*d,-B+4,B-4);if(colliders.every(c=>Math.hypot(c.x-x,c.z-z)>(c.r||.6)+3))return {x,z}}return null}
+function brOpen(){const Z=BR;Z.st='on';Z.t=0;Z.sp=.6;ringFx({x:Z.x,z:Z.z},5,0xc060ff,.8);flash({x:Z.x,z:Z.z},0xb060ff,4);shake=Math.max(shake,.35);toast('균열이 열렸다','처치 게이지가 시간 게이지보다 앞서야 합니다','#c080ff')}
+function brMob(){const Z=BR;for(let n=0;n<8;n++){const a=rand(0,Math.PI*2),d=Z.r*Math.sqrt(rand(.15,1)),x=clamp(Z.x+Math.cos(a)*d,-B+2,B-2),z=clamp(Z.z+Math.sin(a)*d,-B+2,B-2);
+    if(!colliders.every(c=>Math.hypot(c.x-x,c.z-z)>(c.r||.6)+.6))continue;if(Math.hypot(P.pos.x-x,P.pos.z-z)<2.5)continue;
+    const r=Math.random(),rk=r<.025?2:r<.11?1:0,tp=rk===2||Math.random()<.18?'brute':Math.random()<.4?'runner':'grunt',e=spawnEnemy(tp,x,z,rk);
+    e.brc=true;e.mat.color.setHex(rk===2?0x7a2ab0:0x5a2a8a);e.mat.emissive=new THREE.Color(0x2a0a5a);e.name='균열의 '+e.name;e.lab.firstChild.textContent=e.name;
+    emit(PADD,{x,y:1,z,vy:2.5,life:.6,s0:2.2,s1:.2,c0:0xe0a0ff,c1:0x4a10a0,a:.9,tex:1});ringFx({x,z},1.1,0xb060ff,.35);Z.mobs.push(e);return e}return null}
+const brKG=()=>BRC.K0+(1-BRC.K0)*Math.min(1,BR.k/BRC.need),brTG=()=>Math.min(1,BR.t/BRC.T);
+function brKill(e){const Z=BR;if(!Z||Z.st!=='on')return;Z.k+=BRC.pts[Math.min(2,e.rank)]||1}
+function brWin(){const Z=BR;Z.st='won';Z.end=4;const a=Z.acc;S.gold+=Math.round(a.g);essAdd(a.e);lumiAdd(a.l);rrAdd(a.r);sealAdd(a.s);ringFx({x:Z.x,z:Z.z},Z.r,0xffd070,1);flash({x:Z.x,z:Z.z},0xffd070,4);Z.v.edge.material.color.setHex(0xffd070);save();try{hud()}catch(_){}
+  const row=(k,n,v)=>v>0?`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 2px;border-bottom:1px solid rgba(232,220,196,.1)"><span style="display:flex;align-items:center;gap:6px">${ci(k)}${n}</span><b style="color:#ffd24a">+${Math.round(v).toLocaleString('ko-KR')}</b></div>`:'';
+  const L=row('g','골드',a.g)+row('e','잿불 정수',a.e)+row('l','광휘의 파편',a.l)+row('r','윤회의 불씨',a.r)+row('s','성역의 인장',a.s);
+  $('noticeSheet').innerHTML=`<div><h2 style="color:#d8a0ff">균열 성공</h2></div><p class="hint">균열을 닫기 전에 처치 게이지를 다 채웠습니다.<br>균열에서 얻은 재화를 한 번 더 받습니다.</p><div style="margin:6px 0 10px">${L||'<p class="hint">균열에서 얻은 재화가 없습니다</p>'}</div><div class="btns"><button class="primary" id="cfYes">확인</button></div>`;cfFn=null;cfNf=null;cfOut=false;$('notice').hidden=false;releaseAll()}
+function brFail(){const Z=BR;Z.st='shrink';Z.t=0;Z.r0=Z.r;toast('균열이 닫힌다','시간 게이지에 따라잡혔습니다','#a090b8')}
+function brTick(dt){
+  if(!BR_ON()){if(BR)brOff();return}
+  if(BRP&&!BR&&!testMap){BRP.t-=dt;if(BRP.t<=0){const q=brSpot();if(q){BRP=null;brPlace(q.x,q.z)}else BRP.t=1}}
+  const Z=BR;if(!Z)return;const v=Z.v;v.core.rotation.y+=dt*.8;v.gl.material.opacity=.7+Math.sin(time*3)*.2;
+  Z.mobs=Z.mobs.filter(e=>enemies.includes(e)&&e.hp>0);
+  if(Z.st==='idle'){const d=Math.hypot(P.pos.x-Z.x,P.pos.z-Z.z);v.edge.material.opacity=.5+Math.sin(time*4)*.4;if(d<2.4&&!autoLive()&&$('notice').hidden)brOpen();return}
+  if(Z.st==='on'){Z.t+=dt;const g=Math.min(1,Z.t/BRC.grow);Z.r=BRC.R0+(BRC.R-BRC.R0)*(1-Math.pow(1-g,2));
+    Z.sp-=dt;while(Z.sp<=0){Z.sp+=BRC.gap;if(Z.mobs.length<BRC.cap*(.45+.55*g))brMob()}
+    const K=brKG(),T=brTG();if(K>=1)brWin();else if(T>=K)brFail()}
+  else if(Z.st==='shrink'){Z.t+=dt;const k=Math.min(1,Z.t/BRC.shrink);Z.r=Math.max(.01,Z.r0*(1-k*k));
+    for(const e of [...Z.mobs])if(Math.hypot(e.pos.x-Z.x,e.pos.z-Z.z)>Z.r){emit(PADD,{x:e.pos.x,y:1,z:e.pos.z,vy:1.5,life:.5,s0:1.8,s1:.2,c0:0xc080ff,c1:0x2a0a5a,a:.8,tex:1});dropEnemy(e)}
+    if(k>=1){brOff();toast('균열이 닫혔다','','#a090b8');return}}
+  else if(Z.st==='won'){Z.end-=dt}
+  v.disc.scale.setScalar(Z.r);v.edge.scale.setScalar(Z.r);v.disc.material.opacity=.26+Math.sin(time*2)*.06;
+  const el=brHud(Z.st==='on'||Z.st==='shrink'||(Z.st==='won'&&Z.end>0));if(!el)return;const K=Z.st==='won'?1:brKG(),T=brTG();
+  el.querySelector('.brk i').style.width=(K*100).toFixed(1)+'%';el.querySelector('.brk u').style.left=(T*100).toFixed(1)+'%';el.querySelector('.brt i').style.width=(T*100).toFixed(1)+'%';
+  el.querySelector('small').textContent=Z.st==='won'?'균열 성공':Z.st==='shrink'?'균열이 닫히는 중':`남은 여유 ${Math.max(0,Math.round((K-T)*100))}%`;el.classList.toggle('warn',Z.st==='on'&&K-T<.1)}
+function brTestGo(){if(!S.test)return;testMapGo();let n=0;const go=()=>{if(!ldBusy&&testMap&&mapKind==='field'&&!inTown){BRP=null;const a=(P.face||0);brPlace(clamp(P.pos.x+Math.sin(a)*7,-B+4,B-4),clamp(P.pos.z+Math.cos(a)*7,-B+4,B-4));return}if(++n<60)setTimeout(go,300)};setTimeout(go,1200)}
 function stcTick(dt){const T=STC;T.t+=dt;const rise=.55,stY=z=>z>-STORY_L+1.5?0:Math.min(16,Math.ceil(-STORY_L+1.5-z+.001))*rise;let q;
   if(T.t<1.6){const k=T.t/1.6,u=k*k*(3-2*k);q={x:T.a.x+(T.b.x-T.a.x)*u,z:T.a.z+(T.b.z-T.a.z)*u}}else{const k=Math.min(1,(T.t-1.6)/4.2);q={x:T.b.x+(T.c.x-T.b.x)*k,z:T.b.z+(T.c.z-T.b.z)*k}}
   const w=L2W(q.x,q.z);P.pos.x=w.x;P.pos.z=w.z;P.pos.y+=(stY(q.z)-P.pos.y)*Math.min(1,dt*10);camT.set(w.x,P.pos.y*.6,w.z);const d=L2W(0,-1);P.face=Math.atan2(d.x,d.z);
@@ -12606,7 +12663,7 @@ function renderStageB(){const t=stSel,me=skillDps(C().skills[0]).main,req=stageR
   <div class="sttrk">${trk}</div><div class="sttl"><span>1</span><span>6</span><span>11</span><span>16</span><span>20</span></div>`}${sk?'':`
   <div class="stdet"><div><div>${stTxt}</div><small>${pat==='route'?`길 위 ${tkFor(t).toLocaleString('ko-KR')}마리 + 길 끝 관문 보스`:`${tkFor(t).toLocaleString('ko-KR')}마리 + 관문 보스`}</small></div><div class="r">적정 <b>${fmtN(req)}</b> · 내 <b style="color:${r>=1?'#7fe07a':r>=.7?'#f0d040':'#ff7a6a'}">${fmtN(me)}</b></div></div>
   ${patH}${mut}<div class="stsp"></div>
-  ${goBtn}${S.test?`<button class="rrgo stgo" id="tmGo" style="margin-top:8px;background:#2a2a30;color:#e8e2d6" ${testMap?'disabled':''}>${testMap?'지금 테스트 맵에 있음':'테스트 맵으로 이동'}<span class="stsub">· 몬스터 없음</span></button>`:''}`}${'</div></div>'}`;$('stageSheet').classList.toggle('stw',true);/* v1045: 추락자의 지도를 일반 모드에도 적용 */{const m=$('stMap');if(m){if(stMapC){stMapC=0;requestAnimationFrame(stMapScroll)}else m.scrollTop=y0}}}
+  ${goBtn}${S.test?`<button class="rrgo stgo" id="tmGo" style="margin-top:8px;background:#2a2a30;color:#e8e2d6" ${testMap?'disabled':''}>${testMap?'지금 테스트 맵에 있음':'테스트 맵으로 이동'}<span class="stsub">· 몬스터 없음</span></button><button class="rrgo stgo" id="brGo" style="margin-top:8px;background:#2a1640;color:#ecd8ff">균열 테스트 맵<span class="stsub">· 바로 앞에 차원 균열</span></button>`:''}`}${'</div></div>'}`;$('stageSheet').classList.toggle('stw',true);/* v1045: 추락자의 지도를 일반 모드에도 적용 */{const m=$('stMap');if(m){if(stMapC){stMapC=0;requestAnimationFrame(stMapScroll)}else m.scrollTop=y0}}}
 /* v1103: 몬스터 변이 선택 창 — 위험도 창에는 요약만, 누르면 따로 열려 고른 뒤 닫으면 점수·보상이 반영 */
 /* v1176: 변이 — 불씨로 4~8줄 랜덤 굴림. 굴린 변이는 이번 입장에만 적용(다음 입장은 다시 비어 있음). 사냥 중·진행 중인 도전은 변경 불가 */
 const MUT_LN=[[4,30],[5,25],[6,20],[7,15],[8,10]];/* v1209: 최대 8줄 */
@@ -12663,7 +12720,7 @@ $('stageSheet').addEventListener('click',e=>{{const rb=e.target.closest('[data-r
   if(b.dataset.ss){const q=+b.dataset.ss;if(q>=1&&(q<=D_MAX||q<=stInfMax())){stSel=q;renderStage()}return}
   if(b.id==='stClose'){closeStage();return}
   if(b.id==='tjGo'){testJump($('tjSel').value);return}
-  if(b.id==='tmGo'){testMapGo();return}/* v646 */
+  if(b.id==='tmGo'){testMapGo();return}if(b.id==='brGo'){brTestGo();return}/* v1402 *//* v646 */
   if(b.dataset.grp!==undefined){const g=+b.dataset.grp,y=$('stageSheet').scrollTop,y2=$('stage').scrollTop;stageExp.has(g)?stageExp.delete(g):stageExp.add(g);renderStage();$('stageSheet').scrollTop=y;$('stage').scrollTop=y2;return}
   if(b.dataset.cont){townEnter(+b.dataset.cont,false,true);return}/* v1179 */
   if(b.dataset.newt){const t=+b.dataset.newt;if(!(S.ch>=NCH&&tierMovable(t)))return;if(inTown&&t===S.tier&&egRun()&&!ptOut(t))egFreshAsk(()=>{egDrop();renderStage();entPop(t)});else entPop(t);return}
@@ -13484,7 +13541,7 @@ function enterGame(){if(S){S.aura=S.aura||{};S.auraOn=S.auraOn||{};S.rr=S.rr||0;
 }
 
 let storyProg=0;
-function resetWorld(){testMap=!!testMapK;testMapK=0;clearPools();if(RZ&&RZ.st==='on')riftEnd(false,'균열을 벗어났습니다');riftClear();wipeFx();packQ=[];
+function resetWorld(){testMap=!!testMapK;testMapK=0;try{brReset()}catch(e){BR=null}clearPools();if(RZ&&RZ.st==='on')riftEnd(false,'균열을 벗어났습니다');riftClear();wipeFx();packQ=[];
   for(const e of [...enemies])dropEnemy(e);
   for(const p of pickups)scene.remove(p.m);pickups.length=0;
   timers.length=0;P.cd={atk:0,s1:0,s2:0,pot:0,mv:0};
@@ -13615,7 +13672,7 @@ function uqTick(dt){if(uqOn('blood')||P.bloodShown){const bn=bloodN();if(bn!==P.
   if(chBfT===time&&chBf>0&&chMassT!==time){chMassT=time;
     if(chBf===1){if(chOne){const S=1.15*1.875*(chOne.sz||1);chPillar(chOne.x,chOne.z,.55*S,6*S,chOne.gold?.7:1,chOne.gold)}}/* v1006: 폭발이 하나일 때만 빛기둥 — 겹치면 기둥 숲이 연쇄처럼 보여서 생략 */
     else{const L=Math.min(4,1+Math.floor(Math.log2(chBf))),V=Math.min(2,.9+.3*Math.log2(chBf));/* 겹친 만큼 크고 두껍게: 같은 소리를 음높이·시간을 달리해 쌓음 */for(let i=0;i<L;i++)try{SFX.p('cboom',{nl:1,v:V*(i?.65:1),rate:[1,.72,1.18,.55][i],delay:i*.022,pr:.05})}catch(_){}}}}
-function update(dt){TELE_S=(S&&S.rmF&&S.rmAct===2&&thOn)?.72:1.44;/* v1298: 재대결 2막은 모든 패턴의 예고→발동 시간 절반 */try{cosTick(dt);uqTick(dt)}catch(e){console.error('[cos]',e)}if(STC){stcTick(dt)}packTick();try{bladeTick(dt)}catch(e){console.error('[bld]',e);BLD=[]}try{altTick(dt)}catch(e){console.error('[alt]',e);ALT=null}if(mapKind==='route'&&!inTown)rtTick(dt);wxTick(dt);wx2Tick(dt);if(mapKind==='story'&&!inTown&&S.ch<NCH&&CHZ[S.ch])chzTick(dt);
+function update(dt){TELE_S=(S&&S.rmF&&S.rmAct===2&&thOn)?.72:1.44;/* v1298: 재대결 2막은 모든 패턴의 예고→발동 시간 절반 */try{cosTick(dt);uqTick(dt)}catch(e){console.error('[cos]',e)}if(STC){stcTick(dt)}packTick();try{bladeTick(dt)}catch(e){console.error('[bld]',e);BLD=[]}try{altTick(dt)}catch(e){console.error('[alt]',e);ALT=null}try{brTick(dt)}catch(e){console.error('[br]',e);try{brOff()}catch(_){BR=null}}if(mapKind==='route'&&!inTown)rtTick(dt);wxTick(dt);wx2Tick(dt);if(mapKind==='story'&&!inTown&&S.ch<NCH&&CHZ[S.ch])chzTick(dt);
   time+=dt;
   if(pcMode)updMouseWorld();
   let mx=input.x,mz=input.z;
