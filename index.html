@@ -409,6 +409,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .card:disabled{opacity:.4}
 .lvtag{font:800 12px var(--en);font-stretch:87%;color:var(--muted)}
 .gdrop{position:absolute;left:0;top:0;z-index:5;pointer-events:none;background:#fff;border:1.5px solid var(--gc,#d02020);color:var(--gc,#d02020);font:500 15px/1.15 Pretendard,var(--ko,sans-serif);padding:4px 9px 3px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.55);will-change:transform}/* v1399: 바닥 드랍 라벨(성역의 인장·천공석·고유 장비) — 흰 배경 + 색 테두리·글씨 */
+@media (hover:hover) and (pointer:fine){.gdrop{font-size:22.5px;padding:6px 13.5px 4.5px;border-width:2px}}/* v1442: PC에서는 드랍 라벨(성역의 인장·천공석·고유 장비) 글자·상자 1.5배 */
 .dn{position:absolute;left:0;top:0;font-family:var(--en);font-stretch:87%;font-weight:800;font-size:15px;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;will-change:transform;white-space:nowrap}
 .dn.crit{color:#ffcf4a;font-size:20px}.dn.hurt{color:#ff6a5a}.dn.heal{color:#7fe07a}
 .stick{position:fixed;left:0;bottom:0;width:48%;height:37%;/* v780: 조이스틱은 왼쪽 아래 영역에서만 — 나머지 화면은 두 손가락 확대·축소 */pointer-events:auto;touch-action:none}
@@ -11170,7 +11171,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1441';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1442';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13105,7 +13106,7 @@ let smithOpen=false,smithMsg='',smithSel=null,smithRes=null;
 let smAuto=null,smAutoN=0;
 function smAutoStop(msg){if(smAuto){clearInterval(smAuto);smAuto=null;if(msg)toast('자동 강화 종료',msg);if(smithOpen)renderSmith()}}
 function smAutoStart(){if(smAuto||!smithSel)return;smAutoN=0;const k=smithSel;
-  smAuto=setInterval(()=>{if(!smithOpen||smithSel!==k)return smAutoStop();if(enhCineOn)return;const L=enhL(k),c=enhCost(L,k);if(Date.now()-enhCineEnd<220)return;/* v148→v150: 컷신이 끝난 뒤 0.53초(실측: 443ms 틱 때문에 약 0.9초) → v225: 50ms 틱·0.44초(실측 약 0.45초, 50%) */if(Date.now()-smLastTry<443)return;if(L>=enhMax())return smAutoStop('최대 단계입니다');if(S.gold<c)return smAutoStop(`골드가 부족합니다 · ${SLOTN[k]} +${L} · ${smAutoN}회 시도`);smithTry(true)},50);renderSmith()}/* v138: 0.35초 → 0.403초(15% 느리게) → v147: 0.443초(10% 더 느리게) */
+  smAuto=setInterval(()=>{if(!smithOpen||smithSel!==k)return smAutoStop();if(enhCineOn)return;const L=enhL(k),c=enhCost(L,k);if(Date.now()-enhCineEnd<220/1.6)return;/* v148→v150: 컷신이 끝난 뒤 0.53초(실측: 443ms 틱 때문에 약 0.9초) → v225: 50ms 틱·0.44초(실측 약 0.45초, 50%) */if(Date.now()-smLastTry<443/1.6)return;if(L>=enhMax())return smAutoStop('최대 단계입니다');if(S.gold<c)return smAutoStop(`골드가 부족합니다 · ${SLOTN[k]} +${L} · ${smAutoN}회 시도`);smithTry(true)},50);renderSmith()}/* v138: 0.35초 → 0.403초(15% 느리게) → v147: 0.443초(10% 더 느리게) */
 /* v126: 쿨타임 감소는 장비 합계 40%가 상한 — 투구 강화 창에 안내 */
 function cdrCapNote(){const x=gear().cdr;if(!x)return '';return `<p class="hint" style="margin:6px 0 0">쿨타임 감소 옵션 합계 ${x}% → 실제 쿨타임 <b>-${(Math.round((1-cdMul())*1000)/10)}%</b> · 많이 쌓을수록 효율이 줄며 최대 80%에 수렴합니다(기본 공격·회전 베기). 그 외 스킬은 쿨타임 ${(s=>s.toFixed(2))(cdCurve(CD_U*(1-hasteP()*GMAX),x))}초(가속 10단계 기준, 0.25초에 수렴) — 쿨타임이 길어진 만큼 피해가 올라 DPS는 같습니다.</p>`}/* v149 */
 function renderSmith(){if(NS())return renderSmithNS();
@@ -13264,10 +13265,10 @@ function enhCine(k,L,ok,done,auto,great,lb){enhCineOn=1;try{SFX.duck(1)}catch(e)
   /* v102: 모으는 중 클릭 = 결과로 건너뛰기 · 결과에서 클릭 = 닫기 · 자동으로 닫히지 않음 */
   const born=Date.now();el.addEventListener('click',ev=>{/* v229: 리스너를 바로 붙임(기기가 바쁠 때 0.15초 타이머가 늦어져 연타가 씹히던 문제) — 일반 클릭만 0.15초 보호 */
     if(Date.now()-born<150)return;if(!revealed&&rv)rv();else if(canClose)fin()});
-  const T=auto?.4*.7:1.14;/* 슈유육… 모이는 시간 (자동 강화는 빠르게) */
+  const T=auto?.4*.7/1.6:1.14;/* v1442: 자동 강화 넘기는 속도 1.6배 *//* 슈유육… 모이는 시간 (자동 강화는 빠르게) */
   setTimeout(()=>{shake=Math.max(shake,.25)},T*1000-450);
   rv=()=>{
-    if(over||revealed)return;revealed=1;clearTimeout(tm);setTimeout(()=>{canClose=1},250);if(auto)setTimeout(fin,great?3000:850*.7);/* v429: 대성공은 자동 강화에서도 약 3초 유지 · v137: 자동 강화는 모으기 0.4초 + 결과 0.85초로 빠르게, 화면 클릭은 통과 */done&&done();/* v103: 결과가 나오는 순간 강화 창도 같이 갱신 */el.classList.remove('charge');el.classList.add(ok?'win':'lose');
+    if(over||revealed)return;revealed=1;clearTimeout(tm);setTimeout(()=>{canClose=1},250);if(auto)setTimeout(fin,(great?3000:850*.7)/1.6);/* v429: 대성공은 자동 강화에서도 약 3초 유지 · v137: 자동 강화는 모으기 0.4초 + 결과 0.85초로 빠르게, 화면 클릭은 통과 */done&&done();/* v103: 결과가 나오는 순간 강화 창도 같이 갱신 */el.classList.remove('charge');el.classList.add(ok?'win':'lose');
     const col=great?'90,255,190':ok?(L>=25?'200,120,255':'255,206,74'):'255,50,40';el.style.setProperty('--ec',col);if(great)el.classList.add('great');
     el.querySelectorAll('.wait,.cring,.orb,i.in').forEach(n=>n.remove());
     const fl=el.querySelector('.flashw');if(ok)fl.style.animation='ecFlash .6s ease-out forwards';else fl.remove();
