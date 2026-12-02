@@ -2732,7 +2732,7 @@ Object.assign(GEMS2,{sweb:{s:'shadow',n:'절단 궤적',c:'#f0e0ff',max:5,d:L=>{
 const shWeb=L=>({w:1.4+.3*L,m:.4+.15*L});
 const shSpl=L=>({r:3+.7*L,m:.25+.1*L});
 /* v1377: 도적 두 번째 주력 스킬 「천상의 단도」 — 사방으로 수리검을 흩뿌림. 다 찍으면 22개. 쿨타임 짧고 빠른 연사 감성 */
-SK.blades={n:'천상의 단도',role:'다수 공격',tag:'blades',en:'Celestial Daggers · Projectile',kind:'blades',gems:['bcnt','bvel','haste'],mp:7,dmg:.36,cd:.5,cnt:7,rng:13,desc:'몸 주위 사방으로 빛나는 수리검을 흩뿌립니다. 수리검은 회전하며 날아가 길에 있는 적을 모두 꿰뚫습니다. 재사용 대기시간이 짧아 쉬지 않고 던질 수 있습니다.'};
+SK.blades={n:'천상의 단도',role:'다수 공격',tag:'blades',en:'Celestial Daggers · Projectile',kind:'blades',gems:['bcnt','bvel','haste'],mp:7,dmg:.36,cd:.5,cnt:7,rng:13,desc:'몸 주위 사방으로 빛나는 단도를 흩뿌립니다. 단도는 곧게 날아가 길에 있는 적을 모두 꿰뚫습니다. 재사용 대기시간이 짧아 쉬지 않고 던질 수 있습니다.'};
 Object.assign(GEMS,{bcnt:{n:'단도 증식',t:'blades',c:'#ffe8a0',d:L=>`수리검 +${L}개 (총 ${7+L}개)\n피해 +${3*L}%`},bvel:{n:'천상의 속도',t:'blades',c:'#a8e8ff',d:L=>`비행 속도 +${8*L}%\n사거리 ${(13+.6*L).toFixed(1)}m`}});
 Object.assign(GEMS2,{bsplit:{s:'blades',n:'별무리',c:'#fff0c0',max:5,d:L=>`수리검 +${L}개 더\n(1차 강화를 모두 올리면 총 ${17+L}개)`},bteth:{s:'blades',n:'천상의 실',c:'#9af0c8',max:5,d:L=>{const x=bdTeth(L);return `수리검이 날아간 자리에 빛의 잔상이 남아, 잔상에 닿은 적도 계속 베임\n${x.iv.toFixed(2)}초마다 피해 ×${x.m.toFixed(2)}`}}});
 const bdTeth=L=>({m:.1+.05*L,iv:.2});
@@ -10652,20 +10652,22 @@ function shadowLine(a,b,w,dmg){const segD=(e)=>{const vx=b.x-a.x,vz=b.z-a.z,l2=v
     if(k%2===0)emit(PADD,{x,y:.9,z,life:.5,s0:w*1.6,s1:w*.4,c0:0xb27aff,c1:0x2a1060,a:.55,tex:1,del:f*.06})}
   streaks(b,8,{sp:[w*5,w*9],up:[0,.5],y:[.7,1.1],life:[.14,.28],w:.06,len:1.6,c0:0xffffff,c1:0x7a3ae0,drag:4});flash(b,0xa87aff,1.4);
   for(const e of enemies){if(!e||e.hp<=0)continue;if(segD(e)<w*.5+e.r*.6){hitSpark(e.pos,0xffffff,0xb08aff,2);hurt(e,dmg)}}}
-/* v1377: 천상의 단도 — 회전하는 빛의 수리검이 사방으로 꿰뚫고 날아감. 천상의 실(v1380): 던진 자리에서 수리검까지 잔상이 남음(캐릭터를 따라오지 않음) */
+/* v1377: 천상의 단도 — 빛의 단도이 사방으로 꿰뚫고 날아감. 천상의 실(v1380): 던진 자리에서 수리검까지 잔상이 남음(캐릭터를 따라오지 않음) */
 let BLD=[],BLD_G=null,BLD_M=null,BLD_LM=null;
-function bladeGeo(){if(BLD_G)return;const sh=new THREE.Shape();for(let k=0;k<4;k++){const a=k*Math.PI/2,P0=(r,t)=>[Math.cos(a+t)*r,Math.sin(a+t)*r];const t1=P0(1,0),c=P0(.62,-.42),i1=P0(.2,.78);if(k===0)sh.moveTo(...P0(.2,-.79));sh.quadraticCurveTo(...c,...t1);sh.quadraticCurveTo(...P0(.45,.25),...i1)}sh.closePath();
+function bladeGeo(){if(BLD_G)return;const sh=new THREE.Shape();/* v1381: 단도 모양 — 끝이 +y(날아가는 방향) */
+  const pts=[[0,1],[.13,.55],[.15,-.12],[.36,-.2],[.36,-.3],[.07,-.3],[.07,-.62],[.12,-.68],[0,-.76],[-.12,-.68],[-.07,-.62],[-.07,-.3],[-.36,-.3],[-.36,-.2],[-.15,-.12],[-.13,.55]];
+  sh.moveTo(...pts[0]);for(let k=1;k<pts.length;k++)sh.lineTo(...pts[k]);sh.closePath();
   BLD_G=new THREE.ShapeGeometry(sh);BLD_M=new THREE.MeshBasicMaterial({color:0xfff2c8,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});BLD_LM=new THREE.LineBasicMaterial({color:0x8affc0,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false})}
 function bladeCast(st,base){bladeGeo();const n=st.cnt,off=Math.random()*6.28,dm=base*st.dmg,life=st.rng/st.spd,o={x:P.pos.x,z:P.pos.z};
   SFX.p('volley');flash(o,0xffe8a0,1.4);emit(PADD,{x:o.x,y:1,z:o.z,life:.25,s0:3.2,s1:.6,c0:0xffffff,c1:0xffc860,a:.9,tex:3,rv:6});ringFx(o,1.6,0xffe0a0,.22);
   const C={bl:[],t:0,life,dm,st,tk:0,line:null,o};
   if(st.teth){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3));C.line=new THREE.LineSegments(g,BLD_LM.clone());C.line.frustumCulled=false;scene.add(C.line)}
-  for(let i=0;i<n;i++){const a=off+i/n*6.283,m=new THREE.Mesh(BLD_G,BLD_M);m.scale.setScalar(.85);m.rotation.x=-Math.PI/2;m.position.set(o.x,1,o.z);scene.add(m);C.bl.push({m,x:o.x,z:o.z,vx:Math.sin(a)*st.spd,vz:Math.cos(a)*st.spd,hit:new Set()})}
+  for(let i=0;i<n;i++){const a=off+i/n*6.283,m=new THREE.Mesh(BLD_G,BLD_M);m.scale.setScalar(1.15);m.rotation.x=-Math.PI/2;m.rotation.z=a+Math.PI;m.position.set(o.x,1,o.z);scene.add(m);C.bl.push({m,x:o.x,z:o.z,vx:Math.sin(a)*st.spd,vz:Math.cos(a)*st.spd,hit:new Set()})}
   BLD.push(C);P.face=off}
 function bladeTick(dt){if(!BLD.length)return;for(let j=BLD.length-1;j>=0;j--){const C=BLD[j];C.t+=dt;const k=C.t/C.life,done=k>=1||!S||P.hp<=0;
   if(done){for(const b of C.bl){scene.remove(b.m);emit(PADD,{x:b.x,y:1,z:b.z,life:.25,s0:1.2,s1:.2,c0:0xffffff,c1:0xffb040,a:.9,tex:1})}if(C.line){scene.remove(C.line);C.line.geometry.dispose();C.line.material.dispose()}BLD.splice(j,1);continue}
   const pa=C.line?C.line.geometry.attributes.position.array:null;let tk=false;if(C.st.teth){C.tk-=dt;if(C.tk<=0){C.tk=C.st.teth.iv;tk=true}}
-  C.bl.forEach((b,i)=>{b.x+=b.vx*dt;b.z+=b.vz*dt;b.m.position.set(b.x,1,b.z);b.m.rotation.z+=dt*22;b.m.material.opacity=k>.8?(1-k)*5:.95;
+  C.bl.forEach((b,i)=>{b.x+=b.vx*dt;b.z+=b.vz*dt;b.m.position.set(b.x,1,b.z);b.m.material.opacity=k>.8?(1-k)*5:.95;
     if(Math.random()<.5)emit(PADD,{x:b.x,y:1,z:b.z,life:.22,s0:.7,s1:.1,c0:0xfff0c0,c1:0xff9a30,a:.7,tex:1});
     for(const e of enemies){if(!e||e.hp<=0||b.hit.has(e))continue;if(Math.hypot(e.pos.x-b.x,e.pos.z-b.z)<e.r+.6){b.hit.add(e);hitSpark(e.pos,0xffffff,0xffd070,2);hurt(e,C.dm)}}
     if(pa){pa[i*6]=C.o.x;pa[i*6+1]=1;pa[i*6+2]=C.o.z;pa[i*6+3]=b.x;pa[i*6+4]=1;pa[i*6+5]=b.z;
@@ -11130,7 +11132,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1380';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1381';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
