@@ -11151,7 +11151,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1417';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1418';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -14057,6 +14057,7 @@ function autoTarget(maxd){let best=null,bd=maxd;for(const e of enemies){if(e.air
 function autoReach(){try{const id=C().skills[0],b=SK[id],st=skillStats(id);switch(b.kind){case 'whirl':return Math.max(3,(st.radius||5)*.9);case 'wave':return Math.max(5,(st.len||14)*.85);case 'quake':return Math.max(6,(st.len||12)*.85);case 'purge':return Math.max(3,(st.r||st.radius||5)*.9);case 'chainl':return 18;case 'blades':return Math.max(5,(st.rng||13)*.7);case 'shadow':return Math.max(5,(st.rng||13)*.85);case 'smite':return 9.5;case 'pillar':return 19;case 'ray':return 12;default:return 14}}catch(_){return C().basic==='melee'?3:12}}
 function autoTick(dt){
   if(!autoCan()){autoRelease();return null}
+  {/* v1418: 인장·천공석·고유 장비는 몬스터가 남아 있어도 우선 주우러 감(바로 곁 4m 안에 몬스터가 붙어 있을 때만 먼저 싸움) */let b=null,bd=45;for(const p of pickups){if(!GL_K[p.kind])continue;const d=Math.hypot(p.m.position.x-P.pos.x,p.m.position.z-P.pos.z);if(d<bd){bd=d;b=p}}if(b&&bd>1.2&&!autoTarget(4)){autoRelease();const dx=b.m.position.x-P.pos.x,dz=b.m.position.z-P.pos.z;return {x:dx/bd,z:dz/bd}}}
   const t=autoTarget(48);
   if(t){const dx=t.pos.x-P.pos.x,dz=t.pos.z-P.pos.z,d=Math.hypot(dx,dz),dd=d-t.r,rch=autoReach(),stop=autoHeld?rch:Math.max(2,rch*.5);/* v1347: 사거리의 절반까지 다가간 뒤 쓰기 시작 — 쓰는 중엔 사거리 끝까지 유지(왔다갔다 방지) */
     if(dd<=stop){P.face=Math.atan2(dx,dz);if(pcMode){mouseW.x=t.pos.x;mouseW.z=t.pos.z}input.held.s1=true;autoHeld=true;
@@ -14067,7 +14068,6 @@ function autoTick(dt){
       const cx=P.pos.x,cz=P.pos.z;if(t.rng>0&&Math.hypot(cx,cz)<14)return {x:dx/d,z:dz/d};return {x:0,z:0}}
     return {x:dx/d,z:dz/d}}
   autoRelease();
-  {/* v1399: 바닥에 떨어진 인장·천공석·고유 장비를 주우러 감 */let b=null,bd=40;for(const p of pickups){if(!GL_K[p.kind])continue;const d=Math.hypot(p.m.position.x-P.pos.x,p.m.position.z-P.pos.z);if(d<bd){bd=d;b=p}}if(b&&bd>1.2){const dx=b.m.position.x-P.pos.x,dz=b.m.position.z-P.pos.z;return {x:dx/bd,z:dz/bd}}}
   if(mapKind==='field'&&!S.runClr){/* 섬멸: 몬스터가 없으면 가운데로 돌아와 기다림 */
     const cd=Math.hypot(P.pos.x,P.pos.z);if(cd>3)return {x:-P.pos.x/cd,z:-P.pos.z/cd};return null}
   if(mapKind==='route'&&!S.runClr){/* 돌파형: 주위에 몬스터가 없으면 길을 따라 앞으로 — 관문 보스가 남았으면 제단 쪽으로 */
