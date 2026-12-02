@@ -8111,7 +8111,7 @@ function lockAsk(t,force){const o=BLK[t];if(!o||(!force&&lockAsked[t]))return;lo
 function lockWin(b,m){S.bclr=S.bclr||{};S.bclr[bkKey(b,m)]=1;
   for(const t of Object.keys(BLK).map(Number))if(!lockNeed(t)&&S.maxTier===t&&(S.gates||[]).includes(t)){S.maxTier=t+1;later(4,()=>toast('봉인 해제',`위험도 ${t+1}이(가) 열렸습니다`,'#7fe07a'))}
   acctSave()}
-const egCleared=()=>(S.egSp||0)>=tkFor(S.tier)&&!enemies.some(x=>!x.boss&&!x.rift&&x.hp>0),gatePending=()=>S.ch>=NCH&&!S.runClr&&(S.tierKills>=tkFor(S.tier)||egCleared());/* v856: 1,500마리를 다 생성했고 남은 몹이 없으면 처치 수가 모자라도 관문 보스 */
+const egCleared=()=>(S.egSp||0)>=tkFor(S.tier)&&!enemies.some(x=>!x.boss&&!x.rift&&x.hp>0),gatePending=()=>S.ch>=NCH&&!S.runClr&&!S.rmF&&(S.tierKills>=tkFor(S.tier)||egCleared());/* v856: 1,500마리를 다 생성했고 남은 몹이 없으면 처치 수가 모자라도 관문 보스 */
 /* v409: 캐릭터별 클리어 최대 위험도(S.clr) — 클리어 이후엔 clr-3 미만으로 내려갈 수 없음(위로는 자유). 미클리어 캐릭터·테스트는 제한 없음 */
 const tierMin=()=>1,/* v621: 낮은 위험도 이동 제한 해제 */tierMovable=t=>!(infLk(S)&&t>D_MAX)&&(t<=(S.maxTier||0)||(S.test&&t>=1))&&t>=tierMin();
 function tierCheck(){if(S.ch<NCH||S.runClr||(S.tierKills<tkFor(S.tier)&&!egCleared()))return;S.tierKills=tkFor(S.tier);if(!S.test&&S.tier>(S.clr||0))S.clr=S.tier;if(!enemies.some(x=>x.gate))spawnGate()}/* v628: 한 판 = 1,000마리 + 관문 보스 (자동 상승 없음) */
@@ -8124,7 +8124,7 @@ function setTier(t,auto){bloodClr();const m0=/^eg\d+$/.test(propTheme||'')?+prop
   if(!inTown&&!auto)resetWorld();stageBanner(true)}/* v240: 위험도 변경 알림은 '위험도 N'만 표시 (토스트 제거) */
 function warmRegion(m){setTimeout(()=>{try{groundSet('eg'+m,EGMAPS[m])}catch(e){}},400)}
 function regionFx(){const f=$('regionFade');if(!f)return;f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
-function spawnGate(){const rt=mapKind==='route',a=rand(0,Math.PI*2),x=rt?ALTAR.x:clamp(P.pos.x+Math.cos(a)*12,-B+3,B-3),z=rt?ALTAR.z:clamp(P.pos.z+Math.sin(a)*12,-B+3,B-3);/* v907: 돌파형은 길 끝 제단에서 */
+function spawnGate(){if(S.rmF||S.duel)return;/* v1432: 최종 결전(아쉬카르 재대결)·보스 결투에서는 관문 보스가 나오지 않음 */const rt=mapKind==='route',a=rand(0,Math.PI*2),x=rt?ALTAR.x:clamp(P.pos.x+Math.cos(a)*12,-B+3,B-3),z=rt?ALTAR.z:clamp(P.pos.z+Math.sin(a)*12,-B+3,B-3);/* v907: 돌파형은 길 끝 제단에서 */
   const e=spawnEnemy('boss',x,z,3,{name:`심연의 관문지기 · 위험도 ${S.tier}`,aggro:!rt||Math.hypot(P.pos.x-x,P.pos.z-z)<20});e.gate=S.tier;e.hp=e.mhp=e.mhp*(NS()?3:4)/* v1075: 엔드게임 관문 보스 = 메아리 보스 ×3 (구울 ×30) */;e.dmg*=1.2*(S.tier===5?.78:S.tier===6?.88:1)/* v866: 구간이 바뀌는 위험도 5·6 관문 보스 피해 −22%·−12% (봇 측정: 전 직업 최저 체력이 가장 낮은 지점) */;e.g.scale.multiplyScalar(1.2);e.r*=1.2;e.h*=1.2;try{altGateBuff(e,S.altB&&S.altB.t===S.tier?S.altB:null)}catch(_){}e.mat.color.setHex(0x2a8a8a);
   toast("관문 보스 출현",`${e.name} · 쓰러뜨리면 위험도 ${S.tier} 클리어`)}
 function gateClear(e){const t=e.gate;if(S.runClr)return;S.runClr=1;if(!S.test){const mp=mutPts(S.mutRun||{});if(mp>0&&mp*t>(S.mutBest||0)*(S.mutBestT||0)){S.mutBest=mp;S.mutBestT=t}}/* v1138·v1139: 랭킹용 — 변이 점수 = 변이 선택 점수 × 위험도, 클리어한 것 중 가장 큰 조합 */const first=!(S.gates||[]).includes(t);if(first)S.gates=(S.gates||[]).concat(t);
@@ -11163,7 +11163,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1431';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1432';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
