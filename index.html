@@ -11135,7 +11135,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1389';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1390';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13617,7 +13617,9 @@ function update(dt){TELE_S=(S&&S.rmF&&S.rmAct===2&&thOn)?.72:1.44;/* v1298: 재�
   mvStep(dt);
   if(P.hp<=0)P.cast=null;
   if(P.cast){P.cast.t-=dt;if(P.cast.t<=0){const c=P.cast;P.cast=null;P.castPre=true;P.castF=castF(c.T,c.T0);try{if(c.id==='atk')basicFire();else castFire(c.slot,c.id)}finally{P.castPre=false;P.castF=1}}}
-  if(ml>.05&&!P.mv&&!P.cast&&!(time<P.shU)){const k=Math.min(1,ml)/ml;const spd=heroSpd()*(P.dashT>0?P.dashM:1)*(P.spin>0?.5+.05*gl('whirl','swift'):P.swing>0&&!P.skSwing?.55:1);P.pos.x+=mx*k*spd*dt;P.pos.z+=mz*k*spd*dt;if(P.swing<=0&&P.spin<=0)P.face=Math.atan2(mx,mz)}
+  const holdLk=!!(input.held.s1&&!autoHeld&&S.cls&&!inTown&&P.hp>0&&(()=>{const d=SK[C().skills[0]];return d&&d.kind!=='whirl'&&d.kind!=='ray'&&d.kind!=='purge'})());/* v1390: 공격 스킬 버튼을 누르고 있는 동안은 이동 불가(가속이 높아 채널링처럼 쓰이던 문제) — 회전 베기·광선·정화의 빛은 원래 이동 규칙 유지. 방향 전환은 가능 */
+  if(holdLk&&ml>.05&&!P.mv&&!P.cast&&P.swing<=0&&P.spin<=0)P.face=Math.atan2(mx,mz);
+  if(ml>.05&&!holdLk&&!P.mv&&!P.cast&&!(time<P.shU)){const k=Math.min(1,ml)/ml;const spd=heroSpd()*(P.dashT>0?P.dashM:1)*(P.spin>0?.5+.05*gl('whirl','swift'):P.swing>0&&!P.skSwing?.55:1);P.pos.x+=mx*k*spd*dt;P.pos.z+=mz*k*spd*dt;if(P.swing<=0&&P.spin<=0)P.face=Math.atan2(mx,mz)}
   if(ml>.05&&P.pose&&!P.pose.relax&&P.pose.id!=='whirl'&&!P.cast&&!P.mv)P.pose.t-=dt*3;/* v343: 발사 동작 중 이동하면 남은 동작을 빠르게 마무리(미끄러지듯 이동 방지) */
   pushOut(P.pos,.45);
   for(const k in P.cd)P.cd[k]=Math.max(0,P.cd[k]-dt);
@@ -13652,7 +13654,7 @@ function update(dt){TELE_S=(S&&S.rmF&&S.rmAct===2&&thOn)?.72:1.44;/* v1298: 재�
   else{let da=P.face-hero.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));hero.rotation.y+=da*Math.min(1,dt*18)}
   const piv=hero.userData.piv;
   if(hero.userData.blade){const on=(P.spin>0||P.swing>0)&&!(invOpen&&IVS.on),bm=hero.userData.blade.material;bm.emissive.setHex(on?(P.spin>0&&P.spinFire?0xff6a20:0x6a8ad0):(hero.userData.bladeBase||0x221a10))}
-  heroAnim(dt,(ml>.05||!!STC)&&!P.mv&&!P.cast);
+  heroAnim(dt,(ml>.05||!!STC)&&!P.mv&&!P.cast&&!holdLk);
   P.slam=(P.slam||0)-dt;
   if(bc(S.cls)==='warrior'){const u=hero.userData;
     if(P.slam>0){/* v131 대지 분쇄: (시전 없이 쓰면 먼저 들어 올림) → 수직 내려꽂기 → 잠깐 버팀 → 복귀 */
