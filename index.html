@@ -6744,7 +6744,7 @@ function lwBuild(){const g=new THREE.Group(),C=LWC,N=C.sp.length,RQ=[-1,-.6,-.25
 const LOOKS={wings:{n:'빛의 날개',wing:1,col:[.3,.56,1],hot:[.93,.97,1],sp:[.8,.95,1],fl:0},
   wings_gold:{n:'황금 날개',wing:1,col:[1,.62,.12],hot:[1,.95,.72],sp:[1,.92,.6],fl:0,glow:0xffb030},
   wings_fire:{n:'화염 날개',wing:1,col:[1,.13,.01],hot:[1,.5,.12],sp:[1,.6,.2],fl:1,glow:0xff4a10,em:1},
-  wings_crystal:{n:'수정 날개',lava:1,cw:1,mdl:1,pv:[11,5,2.8]},wings_sapphire:{n:'사파이어 날개',lava:1,cw:1,cwc:'sw',mdl:1,pv:[11,5,2.8]},/* v1027: Meshy 수정 날개 모델 */
+  wings_crystal:{n:'수정 날개',lava:1,cw:1,mdl:1,pv:[11,5,2.8]},wings_sapphire:{n:'사파이어 날개',tst:1,lava:1,cw:1,cwc:'sw',mdl:1,pv:[11,5,2.8]},/* v1027: Meshy 수정 날개 모델 */
   wings_lava:{n:'용사냥꾼 날개',lava:1,mdl:1,boss:'우버 심연의 아귀·아쉬카르 보상'/* v944: 상점 판매 중단 · v1084: 우버 아귀 보상에서만 */}};
 /* v483: 외형 상점(재화 구매)이 생기기 전까지는 테스트 캐릭터에서만 보이고 착용됨 — 일반 캐릭터는 외형 줄 숨김·저장된 착용 값 무시 */
 const lookOk=()=>!!S;/* v511: 외형은 일반 모드에도 적용 */
@@ -6787,7 +6787,7 @@ function wskSync(K){if(!K||K.st!==2||!K.sw||!K.swM)return;const want=S&&S.wlook&
   if(W.tip)K.tip.position.set(...W.tip);else K.tip.position.copy(K.tip0).multiplyScalar(W.L||1);K.wskM=m;K.wsk=want;if(hero&&skOf(hero)===K)skwGear()}
 const lookOwn=k=>!!(S&&((S.lkOwn&&S.lkOwn[k])||S.look===k||S.wlook===k||S.blook===k||S.slook===k));/* 이미 착용 중이던 외형은 보유로 인정 */
 const lookCoin=()=>TCUR()?Infinity:(S.lumi||0);
-function lookBuy(k){const L=lookGet(k);if(!L||lookOwn(k)||L.boss)return false;const c=L.pr||0;if(lookCoin()<c){toast('재화 부족',`${LCUR} ${fmtG(c)}개가 필요합니다`);return false}
+function lookBuy(k){const L=lookGet(k);if(!L||lookOwn(k)||L.boss||(L.tst&&!S.test))return false;const c=L.pr||0;if(lookCoin()<c){toast('재화 부족',`${LCUR} ${fmtG(c)}개가 필요합니다`);return false}
   if(!TCUR())S.lumi-=c;(S.lkOwn=S.lkOwn||{})[k]=1;save();toast('외형 구매',`${L.n}`,'#c890ff');return true}
 const WG={m:null,a:0,open:1,tw:0,v:new THREE.Vector3(),pp:null,pr:0,_v:new THREE.Vector3()};
 function wingTick(dt){lavaTick(dt);const L=FLY.wing?LOOKS.wings_gold:lookOk()&&S.look&&LOOKS[S.look],on=!!(L&&L.wing)&&hero&&!S.demo&&(P.hp>0||FLY.wing);let m=WG.m;
@@ -10114,7 +10114,7 @@ function wlookPv(k){const W=WLOOKS[k],m=wskS(k).src.clone(true);m.position.set(0
   const ax=sz.x>=sz.y&&sz.x>=sz.z?new THREE.Vector3(1,0,0):sz.y>=sz.z?new THREE.Vector3(0,1,0):new THREE.Vector3(0,0,1),len=Math.max(sz.x,sz.y,sz.z)||1;
   const piv=new THREE.Group();piv.add(m);piv.quaternion.setFromUnitVectors(ax.multiplyScalar(W.pvF||1),new THREE.Vector3(0,1,0));const g=new THREE.Group();g.add(piv);g.scale.setScalar(3.6/len);g.traverse(o=>o.layers.enable(1));return g}
 function lookShots(){if(!hero||!S.cls||S.demo)return;if(LKIMG._c!==S.cls)LKIMG={_c:S.cls};const KW=skOf(hero),wk=Object.keys(WLOOKS).filter(k=>wlookOk(k,S.cls)),wo=Object.keys(WLOOKS).filter(k=>!wlookOk(k,S.cls));for(const k of [...wk,...wo]){const st=wskS(k).st;if(st!==2&&st!==3)wskLoad(k,()=>{if(nsKind==='look'&&!$('nsSheet').hidden)renderLooks()})}
-  const todo=[...Object.keys(LOOKS),...(KW&&KW.st===2?wk.filter(k=>wskS(k).st===2):[]),...wo.filter(k=>wskS(k).st===2)].filter(k=>!LKIMG[k]);if(!todo.length)return;const swl=S.wlook;
+  const todo=[...Object.keys(LOOKS).filter(k=>!LOOKS[k].tst||S.test),...(KW&&KW.st===2?wk.filter(k=>wskS(k).st===2):[]),...wo.filter(k=>wskS(k).st===2)].filter(k=>!LKIMG[k]);if(!todo.length)return;const swl=S.wlook;
   CWPV.value=CWC.inv;const sl=S.look,cm={m:camera.layers.mask,fov:camera.fov,asp:camera.aspect,p:camera.position.clone(),q:camera.quaternion.clone()},fg=scene.fog?{n:scene.fog.near,f:scene.fog.far}:null,g=invStudio(),cv=renderer.domElement,Wd=cv.width,Hd=cv.height,sz=Math.min(Wd,Hd),o=document.createElement('canvas');o.width=o.height=360;const cx=o.getContext('2d'),u=g.userData,hr=hero.rotation.x;
   try{camera.layers.set(1);if(fg){scene.fog.near=900;scene.fog.far=1000}/* v778: 화면에서 가운데 정사각형만 잘라 쓰므로 세로 화면(폰)에서는 정사각형 높이 = 화면 폭 → 위아래 시야각 30°가 잘려 무기 끝이 잘렸음. 정사각형 안에서 늘 30°가 보이게 시야각을 키움 */camera.fov=Hd>Wd?2*Math.atan(Math.tan(15*Math.PI/180)*Hd/Wd)*180/Math.PI:30;camera.aspect=Wd/Hd;const Y=hero.position.y||0;/* v743: 지면이 높은 마을에서도 캐릭터 높이 기준으로 찍음(전에는 높이 0 기준이라 하반신만 찍힘) */g.position.set(P.pos.x,Y,P.pos.z);/* v745: 장비창과 같은 배경(각인된 단상) */if(u.bgv)u.bgv.rotation.y=(P.face||0)+Math.PI;else u.dk.visible=true;
     const f=(P.face||0)+Math.PI,dx=Math.sin(f),dz=Math.cos(f);u.key.position.set(dx*2,9,dz*2);u.rim.position.set(-dx*3,4,-dz*3);
@@ -10129,7 +10129,7 @@ function lookShots(){if(!hero||!S.cls||S.demo)return;if(LKIMG._c!==S.cls)LKIMG={
   CWPV.value=1;if(u.bgU)u.bgU.lt.value=0;u.dk.visible=false;S.look=sl;S.wlook=swl;if(KW)wskSync(KW);camera.layers.mask=cm.m;camera.fov=cm.fov;camera.aspect=cm.asp;camera.position.copy(cm.p);camera.quaternion.copy(cm.q);if(fg){scene.fog.near=fg.n;scene.fog.far=fg.f}camera.updateProjectionMatrix();
   for(let i=0;i<14;i++)wingTick(.1)}
 /* v739: 외형 상인 — 먼저 분류(등 부착물 · 무기)를 고르고 들어가면 그 분류만. 무기는 모든 직업 것을 보여 주되 다른 직업 무기는 구매·착용 불가 */
-let LKCAT=null;const LKCATS={back:{n:'등 부착물',ks:()=>Object.keys(LOOKS)},weapon:{n:'무기',ks:()=>Object.keys(WLOOKS).sort((a,b)=>(!!WLOOKS[a].boss-!!WLOOKS[b].boss)||(wlookOk(b,S.cls)-wlookOk(a,S.cls)))}/* v1: 보스 보상(카이렌 대검)은 맨 뒤 */,body:{n:'캐릭터',ks:()=>Object.keys(BLOOKS).sort((a,b)=>blookOk(b,S.cls)-blookOk(a,S.cls))},skill:{n:'스킬 이펙트',ks:()=>Object.keys(SLOOKS).sort((a,b)=>slookOk(b,S.cls)-slookOk(a,S.cls))},boss:{n:'보스 전리품',ks:()=>[...Object.keys(BTITLE),...Object.keys(BFOOT),...Object.keys(BPET)]}};/* v886: 칭호·발밑 효과·작은 보스 동반 — 판매 없음, 보스로만 */
+let LKCAT=null;const LKCATS={back:{n:'등 부착물',ks:()=>Object.keys(LOOKS).filter(k=>!LOOKS[k].tst||S.test)/* 테스트 모드 전용 외형(tst) */},weapon:{n:'무기',ks:()=>Object.keys(WLOOKS).sort((a,b)=>(!!WLOOKS[a].boss-!!WLOOKS[b].boss)||(wlookOk(b,S.cls)-wlookOk(a,S.cls)))}/* v1: 보스 보상(카이렌 대검)은 맨 뒤 */,body:{n:'캐릭터',ks:()=>Object.keys(BLOOKS).sort((a,b)=>blookOk(b,S.cls)-blookOk(a,S.cls))},skill:{n:'스킬 이펙트',ks:()=>Object.keys(SLOOKS).sort((a,b)=>slookOk(b,S.cls)-slookOk(a,S.cls))},boss:{n:'보스 전리품',ks:()=>[...Object.keys(BTITLE),...Object.keys(BFOOT),...Object.keys(BPET)]}};/* v886: 칭호·발밑 효과·작은 보스 동반 — 판매 없음, 보스로만 */
 function renderLooks(){lookShots();
   const cur=TCUR()?'∞':fmtG(S.lumi||0)+' / '+fmtG(CUR_MAX);
   if(LKCAT==='dex')return renderDex();
@@ -11173,7 +11173,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1446';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1447';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
