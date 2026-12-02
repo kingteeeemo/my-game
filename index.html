@@ -8860,7 +8860,8 @@ function dropEss(e){if(S.ch<NCH){/* v1013: 1~10장 광휘의 파편 — 모든 �
   {const q=rollN(ex*essM()*SEAL_P*nsGain('gSeal'));if(q>0)dropSeal(e.pos,q)}jwRoll(e,ex);/* v1237: 천공석·주얼 — 위험도 15부터 *//* v937: 테스트 캐릭터도 원래 확률 */}/* v892: 성역의 인장은 필드에 떨어지고 주워야 획득(빛기둥 + 획득 연출) *//* v621: 성역의 인장도 위험도 1부터 — 확률이 위험도에 따라 10% → 100% */
 const LUMI_MAX=CUR_MAX;function lumiAdd(n){capAdd('lumi',n,'광휘의 파편')}
 /* v604: 성역의 인장(줄 티어 승급) — 2티어 장비가 나오는 위험도부터, 윤회의 불씨의 약 1/10 (시간당 목표: 변이 전부 켠 최고 위험도 2.1개 · 3단계에서 보정) */
-const SEAL_P=.0025/* v1161: 정수 기대량 × 0.0025 고정(위험도 보정 없음) — 인장 1개 = 정수 400개 */,/* v632: 위험도 20 변이 전부 시간당 약 2.1개(측정: 기존 0.1에서 1,254개/시간) */RR_P=.072/* v1218: 윤회의 불씨 +20%(.06→.072) — 화폐 거래소 환율(xcV)도 같은 값을 써서 불씨 1개 = 정수 약 13.9개 */,/* v1161: 불씨·인장 확률은 정수 기대량에 대한 고정 비율(위험도 20 값) — 위험도가 오를수록 정수 드롭 자체가 늘어남(위험도 1 ×0.5 → 20 ×1.0) */essM=()=>rrD()/2;/* v621: 모든 보상은 위험도 1부터 나오고 단계가 오를수록 확률이 커짐 (확률은 3-3에서 측정 후 조정) */const rrD=()=>1+(Math.min(D_MAX,Math.max(1,S.tier||1))-1)/19;/* v864: 윤회의 불씨 위험도 보정 — 위험도 1 ×1 → 위험도 20 ×2 (인장처럼 위험도에 따라 계속 오름) */function sealAdd(n){capAdd('seal',n,'성역의 인장')}
+const SEAL_P=.0025/* v1161: 정수 기대량 × 0.0025 고정(위험도 보정 없음) — 인장 1개 = 정수 400개 */,/* v632: 위험도 20 변이 전부 시간당 약 2.1개(측정: 기존 0.1에서 1,254개/시간) */RR_P=.072/* v1218: 윤회의 불씨 +20%(.06→.072) — 화폐 거래소 환율(xcV)도 같은 값을 써서 불씨 1개 = 정수 약 13.9개 */,/* v1161: 불씨·인장 확률은 정수 기대량에 대한 고정 비율(위험도 20 값) — 위험도가 오를수록 정수 드롭 자체가 늘어남(위험도 1 ×0.5 → 20 ×1.0) */essM=()=>rrD()/2*dxDrop(S.tier);/* v1438: 위험도 21+ 재화(정수·불씨·인장·파편) 드랍 보정 *//* v621: 모든 보상은 위험도 1부터 나오고 단계가 오를수록 확률이 커짐 (확률은 3-3에서 측정 후 조정) */const dxDrop=t=>{if(!(t>D_MAX))return 1;let m=1;for(let d=D_MAX+1;d<=Math.round(t);d++)m*=1+Math.max(.04,.06-.002*(d-D_MAX-1));return m};/* v1438: 위험도 21+ 마리당 재화 — 20 대비 첫 단계 +6%, 단계마다 증가율 −0.2%p, +4%에서 고정 (35에서 ×2.0) */
+const rrD=()=>1+(Math.min(D_MAX,Math.max(1,S.tier||1))-1)/19;/* v864: 윤회의 불씨 위험도 보정 — 위험도 1 ×1 → 위험도 20 ×2 (인장처럼 위험도에 따라 계속 오름) */function sealAdd(n){capAdd('seal',n,'성역의 인장')}
 const GOLD_K=5/3;/* v879: 획득 골드 전 구간 ×5/3 — 강화 비용 −40%와 같은 효과(비용 기준 골드 runGold는 그대로) */
 const goldOf=e=>{const v=(e.gHp||e.mhp)*.012*GOLD_K*goldAdj()/* v1048: 변이는 골드 배율 없음(재화만 증가) — 입장료는 골드로 유지 */*(NS()&&S.ch<NCH?STORY_GM[S.ch]:1)*rand(.8,1.2),n=Math.floor(v);return n+(Math.random()<v-n?1:0)};/* v411: 1/10 — 소수는 확률 반올림으로 기대값 유지 *//* v411: 골드 1/10 */
 /* v131 골드 주머니: 엔드게임 일반 몬스터 0.01% · 그 위험도 몬스터 300마리 평균 골드 (종류·등급 출현 비율 반영) */
@@ -11162,14 +11163,14 @@ async function verCheck(){const now=Date.now();if(now-verLast<15000)return;verLa
     const tx=await h.text(),x=/APP_VER='v(\d+)'/.exec(tx),im=/APP_IMP=(\d+)/.exec(tx);const live=x?+x[1]:0,imp=im?+im[1]:0;verTag=tag;if(live<=cur||imp<=cur||verNote&&verNote.v>=live)return;/* v1436: 중요 업데이트(APP_IMP가 내 버전보다 높음)일 때만 알림 */
     verShow(live,[])}catch(e){}}
 /* v1436: 알림은 「중요 업데이트」에서만 — 평소 배포는 조용히(v1398 방침 유지). 알림을 보내려면 배포하는 버전에서 APP_IMP를 그 버전 번호로 올릴 것(사용자가 요청할 때만). 확인은 이 코드가 들어 있는 버전부터 작동 */
-const APP_IMP=1436;
+const APP_IMP=1438;
 setTimeout(verCheck,5000);setInterval(verCheck,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id==='xcIn'){const v=e.target.value.replace(/[^0-9]/g,'');xcN=v===''?0:Math.min(CUR_MAX,+v);e.target.value=v===''?'':String(xcN);xcUpd()}});/* v1219 */
 /* v1272: 가벼운 개발자 도구 차단 — F12·Ctrl+Shift+I/J/C·Ctrl+U·오른쪽 클릭. 완전한 보안이 아니라 일반 사용자용 억제. 개발자는 주소 끝에 #dev 를 붙이거나 테스트 모드면 예외 */
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1437';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1438';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
