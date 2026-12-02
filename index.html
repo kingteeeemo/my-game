@@ -936,6 +936,7 @@ button.gsel{width:100%;text-align:left;color:var(--ink);font:inherit}.gselp{flex
 .cineBody p{margin:0;font-size:17px;line-height:1.6;max-width:30em;text-wrap:balance;word-break:keep-all;opacity:0;transform:translateY(6px);transition:opacity 1s,transform 1s}
 .cineBody p.on{opacity:1;transform:none}
 .cineBody .primary{margin-top:12px;min-width:200px}
+#bossSkip{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;background:rgba(20,20,26,.72);color:#fff}
 .cineSkip{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(12vh + 12px);background:rgba(20,20,26,.7)}
 .cine.intro .cineSkip{display:none}
 .cineTitle{display:flex;flex-direction:column;align-items:center;gap:6px;text-shadow:0 2px 16px #000;animation:cineIn .6s ease-out}
@@ -1817,7 +1818,7 @@ body.demo .hud,body.demo .pchint,body.demo .acts{visibility:hidden}
 <div class="pchint" id="pchint">이동 WASD · 좌클릭 <b id="hL"></b> · 우클릭·Space <b id="hR"></b> · <b id="hM"></b> Shift·E · 물약 1 2 · 신속 3 · 스킬 I · 장비 B · 스탯 C · 위험도 G · 보스 H · 마을 T · 전체화면 F</div>
 <div class="scrim center" id="lvl" hidden><div class="sheet modal" id="lvlSheet"></div></div>
 <div id="lvUp"><b>LEVEL UP</b><i></i></div><div id="prolog" hidden><div class="plBox" id="plBox"><img class="plL" alt=""><img class="plL" alt=""><div class="plShade"></div></div><canvas id="plFx"></canvas><div class="plTag">Prologue</div><p class="plCap" id="plCap"></p><div class="plHint" id="plHint">화면을 누르면 다음으로</div><div class="plDots" id="plDots"></div><div class="plBlack" id="plBlack"></div><button class="plSkip" id="plSkip">건너뛰기</button></div>
-<div class="cine" id="cine" hidden><div class="cineBar"></div><div class="cineBody" id="cineBody"></div><button class="close cineSkip" id="cineSkip">건너뛰기</button><div class="cineBar b"></div></div>
+<button class="close" id="bossSkip" hidden>건너뛰기 ›</button><div class="cine" id="cine" hidden><div class="cineBar"></div><div class="cineBody" id="cineBody"></div><button class="close cineSkip" id="cineSkip">건너뛰기</button><div class="cineBar b"></div></div>
 <div class="scrim center" id="clear" hidden><div class="sheet modal" id="clearSheet"></div></div>
 <div id="resume" hidden><div><b>⚔ 전투 일시정지</b><span>화면을 눌러 보스 전투를 이어갑니다</span></div></div>
 <div class="guide" id="guide" hidden><div class="gspot" id="gSpot"></div><div class="gcard" id="gCard"></div></div>
@@ -7619,7 +7620,14 @@ function bkTick(e,dt,moving){const K=BKN,M=e.M,u=M.u,r=M.sk;if(!r||K.root!==r)re
   if(u.weaponTip&&u.weaponTip.parent){r.updateWorldMatrix(true,true);K.tip.getWorldPosition(K.tip.userData.v||(K.tip.userData.v=new THREE.Vector3()));const pr=u.weaponTip.parent;pr.updateWorldMatrix(true,false);u.weaponTip.position.copy(pr.worldToLocal(K.tip.userData.v.clone()))}}
 /* v552: 보스 등장 연출 중인지 — 이때는 나가기 버튼을 숨김 */
 const bossIntroE=e=>!!(e.final&&e.air&&e.air.intro)||!!(e.maw&&e.hp>0&&e.introT!==undefined&&e.introT<MWI.up+MWI.roar+.6)||!!(e.duel&&!e.maw&&e.hp>0&&e.introT!==undefined&&e.introT<BKC.introT/BKC.introK+1.5);
-function cineUiSync(){/* v619: 등장·결말 연출 동안 UI(캐릭터 정보·미니맵 포함)를 모두 숨김 — 소개 화면이 떠 있어 HUD 갱신이 멈춘 동안에도 매 프레임 맞춤 */const ci=(bossIntroOn()&&knAppr!==1)||!!ASHC.on||!!CHC.on;if(document.body.classList.contains('cineui')!==ci)document.body.classList.toggle('cineui',ci)}
+function cineUiSync(){try{bossSkipSync()}catch(_){}/* v619: 등장·결말 연출 동안 UI(캐릭터 정보·미니맵 포함)를 모두 숨김 — 소개 화면이 떠 있어 HUD 갱신이 멈춘 동안에도 매 프레임 맞춤 */const ci=(bossIntroOn()&&knAppr!==1)||!!ASHC.on||!!CHC.on;if(document.body.classList.contains('cineui')!==ci)document.body.classList.toggle('cineui',ci)}
+/* v1419: 검귀·아귀 등장 연출 건너뛰기 — 다리 달리기·암전·등장 연출을 모두 끝내고 바로 전투 위치로 */
+function bossSkipEl(){return document.getElementById('bossSkip')}
+function bossSkipSync(){const b=bossSkipEl();if(!b)return;let on=false;if(S&&S.duel&&!S.duel.dummy){for(const e of enemies)if((e.duel||e.maw)&&e.hp>0&&!e.final&&(knAppr===1||knAppr===2||bossIntroE(e))){on=true;break}}if(b.hidden===on)b.hidden=!on}
+function bossSkipGo(){if(!S||!S.duel)return;const e=enemies.find(e=>(e.duel||e.maw)&&e.hp>0&&!e.final);if(!e)return;knAppr=0;knActs(true);try{mwCine=null}catch(_){}dgCamW=-1;P.mv=null;P.pos.set(FB_START.x,0,Math.min(FB_START.z,ARENA_R-2.5));camT.copy(P.pos);const f=document.getElementById('knFade');if(f)f.style.opacity=0;
+  if(e.maw){e.lured=1;mawReset(e);e.pt=1;e.grace=3}else{e.introT=BKC.introT/BKC.introK+BKC.wait;e.holdT=0;e.pt=Math.max(e.pt||0,1.2);try{bkSword('hand')}catch(_){}}
+  const b=bossSkipEl();if(b)b.hidden=true}
+document.addEventListener('DOMContentLoaded',()=>{const b=bossSkipEl();if(b)b.onclick=bossSkipGo});
 function bossIntroOn(){for(const e of enemies)if(bossIntroE(e))return true;return false}
 const BK_SZ=.72;/* v540: 검귀 카이렌 크기 −20% → v555: 또 −10% (몸·피격 범위·이름표 높이) — 공격 범위·장판은 그대로 */
 function spawnDuel(){if(enemies.some(e=>e.duel))return;clearPools();if(S.duel&&S.duel.b==='maw')return spawnMaw();arenaHole(0);const e=spawnEnemy('boss',FB_POS.x,FB_POS.z,3,{name:DUEL.n});
@@ -7933,11 +7941,11 @@ function mawStart(e,k){const C=mawC(),U=!!(S.duel&&S.duel.uber);let a0=Math.atan
     toast('심연의 파동',`${e.name} 가까이, 노란 보호막 안으로 들어가세요`)}
   e.dA=A}
 /* 사이 페이즈: 잠수(무적) → 6등분 예고 → 순서대로 6연타 ×3회 */
-function mawSipe(e){const C=mawC(),U=!!(S.duel&&S.duel.uber),O={x:0,z:0},H=Math.PI/6,L=ARENA_R+1,INT=C.sipeInt,FL=.4,ROUND=6*FL+.7+6*INT+.9;
+function mawSipe(e){const C=mawC(),U=!!(S.duel&&S.duel.uber),O={x:0,z:0},H=Math.PI/6,L=ARENA_R+1,SPD=1.7,INT=C.sipeInt/SPD,FL=.4/SPD,ROUND=6*FL+.7+6*INT+.9;/* v1419: 사이 페이즈 예고·폭발 속도 1.7배 */
   const A={k:'sipe',t:0,a:e.g.rotation.y,dur:1+ROUND*3+1,upd(){e.sink=A.t<1?A.t:A.t>A.dur-1?A.dur-A.t:1;e.jaw=0}};e.dA=A;e.sipeOff=(e.sipeOff||0)+A.dur;/* v891: 사이 페이즈는 처치 시간(등급)에서 뺌 */const ok=()=>e.hp>0&&S.duel&&e.dA===A;
   toast('심연의 격노',`${e.name}이(가) 웅덩이로 사라집니다 — 예고된 순서를 기억하고 마지막 칸에서 먼저 터진 칸으로 피하세요`);shake=Math.max(shake,.4);ringFx(O,6,0x9a40ff,.6);
   for(let r=0;r<3;r++){const T0=1+r*ROUND,ord=[0,1,2,3,4,5].sort(()=>Math.random()-.5);
-    ord.forEach((s,i)=>{const a=s*Math.PI/3+H;later(T0+i*FL,()=>{if(!ok())return;fanTele(O,a,H,L,FL+.15,null);flash({x:Math.sin(a)*8,z:Math.cos(a)*8},0xb060ff,1.2)});
+    ord.forEach((s,i)=>{const a=s*Math.PI/3+H;later(T0+i*FL,()=>{if(!ok())return;fanTele(O,a,H,L,FL+.15/SPD,null);flash({x:Math.sin(a)*8,z:Math.cos(a)*8},0xb060ff,1.2)});
       later(T0+6*FL+.7+i*INT,()=>{if(!ok())return;fanTele(O,a,H,L,.25,()=>{if(!ok())return;shake=Math.max(shake,.5);
         for(let j=0;j<10;j++){const t=a+rnd(-H,H)*.9,d=rnd(3,L);emit(PADD,{x:Math.sin(t)*d,y:rnd(.3,2),z:Math.cos(t)*d,vy:rnd(2,6),life:rnd(.3,.6),s0:1.4,s1:.3,c0:0xd0a0ff,c1:0x4a0a8a,a:.9,tex:1})}
         groundFx({x:Math.sin(a)*L*.5,z:Math.cos(a)*L*.5},dotTex,0x9a40ff,L*.3,L*.6,.35,.6,true,.07);
@@ -11151,7 +11159,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1418';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1419';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
