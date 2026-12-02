@@ -11171,7 +11171,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1444';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1445';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13105,8 +13105,29 @@ let smithOpen=false,smithMsg='',smithSel=null,smithRes=null;
 /* v131 자동 강화: 켜면 골드가 모자라거나 끌 때까지 0.35초마다 강화(주문서는 쓰지 않음, 컷신 없이 결과만) */
 let smAuto=null,smAutoN=0;
 function smAutoStop(msg){if(smAuto){clearInterval(smAuto);smAuto=null;if(msg)toast('자동 강화 종료',msg);if(smithOpen)renderSmith()}}
-function smAutoStart(){if(smAuto||!smithSel)return;smAutoN=0;const k=smithSel;
-  smAuto=setInterval(()=>{if(!smithOpen||smithSel!==k)return smAutoStop();if(enhCineOn)return;const L=enhL(k),c=enhCost(L,k);if(Date.now()-enhCineEnd<220/1.4)return;/* v148→v150: 컷신이 끝난 뒤 0.53초(실측: 443ms 틱 때문에 약 0.9초) → v225: 50ms 틱·0.44초(실측 약 0.45초, 50%) */if(Date.now()-smLastTry<443/1.4)return;if(L>=enhMax())return smAutoStop('최대 단계입니다');if(S.gold<c)return smAutoStop(`골드가 부족합니다 · ${SLOTN[k]} +${L} · ${smAutoN}회 시도`);smithTry(true)},50);renderSmith()}/* v138: 0.35초 → 0.403초(15% 느리게) → v147: 0.443초(10% 더 느리게) */
+let smTgt=0;
+/* v1444: 자동 강화를 누르면 목표 강화 수치를 입력하는 창 — 목표에 닿으면 자동 강화가 멈춤 */
+function smAutoAsk(){const k=smithSel;if(!k)return;const L=enhL(k),mx=enhMax();if(L>=mx)return;let t=Math.min(mx,Math.max(L+1,smTgt>L?smTgt:L+5));
+  const chip=n=>`<button class="xcb" data-sat="c${n}"><b>+${n}</b></button>`;
+  $('noticeSheet').innerHTML=`<div><div class="chap">Auto Enhance</div><h2>자동 강화</h2></div><p class="hint"><b style="color:#efe8da">${SLOTN[k]}</b> 현재 +${L} · 목표 강화 수치까지 자동으로 강화합니다. 골드가 모자라면 도중에 멈춥니다.</p>
+  <div class="xcl" style="margin:10px 0 6px">목표 강화 수치</div>
+  <div class="xcst"><button class="xcsb" data-sat="-1" aria-label="1 내리기">−</button><input class="xcin" id="smaIn" inputmode="numeric" autocomplete="off" value="+${t}"><button class="xcsb" data-sat="1" aria-label="1 올리기">+</button></div>
+  <div class="xcrow xcchip">${chip(1)}${chip(3)}${chip(5)}<button class="xcb" data-sat="max"><b>최대</b></button></div>
+  <p class="hint" id="smaNote" style="margin:8px 0 0;text-align:center"></p>
+  <div class="btns" style="margin-top:12px"><button class="ghost" id="smaNo">취소</button><button class="primary" id="smaGo">자동 강화 시작</button></div>`;
+  const inp=$('smaIn'),note=$('smaNote'),clamp2=v=>Math.max(L+1,Math.min(mx,v|0));
+  const upd=()=>{note.textContent=`+${L} → +${t} · ${t-L}단계 강화`};t=clamp2(t);upd();
+  const set=v=>{t=clamp2(v);inp.value='+'+t;upd()};
+  $('noticeSheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.sat!==undefined){const d=b.dataset.sat;set(d==='max'?mx:d[0]==='c'?L+(+d.slice(1)):t+(+d));return}
+    if(b.id==='smaNo'){$('notice').hidden=true;$('noticeSheet').onclick=null;return}
+    if(b.id==='smaGo'){const v=parseInt(inp.value.replace(/[^0-9]/g,''),10);t=clamp2(isNaN(v)?t:v);$('notice').hidden=true;$('noticeSheet').onclick=null;smTgt=t;smAutoStart(t)}};
+  inp.addEventListener('input',()=>{const v=inp.value.replace(/[^0-9]/g,'');if(v==='')return;t=Math.max(L+1,Math.min(mx,+v));note.textContent=`+${L} → +${t} · ${t-L}단계 강화`});
+  inp.addEventListener('blur',()=>set(parseInt(inp.value.replace(/[^0-9]/g,''),10)||t));
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('smaGo').click()}e.stopPropagation()});
+  $('notice').hidden=false;releaseAll()}
+function smAutoStart(tg){if(smAuto||!smithSel)return;smAutoN=0;smTgt=tg||0;const k=smithSel;
+  smAuto=setInterval(()=>{if(!smithOpen||smithSel!==k)return smAutoStop();if(enhCineOn)return;const L=enhL(k),c=enhCost(L,k);if(Date.now()-enhCineEnd<220/1.4)return;/* v148→v150: 컷신이 끝난 뒤 0.53초(실측: 443ms 틱 때문에 약 0.9초) → v225: 50ms 틱·0.44초(실측 약 0.45초, 50%) */if(Date.now()-smLastTry<443/1.4)return;if(L>=enhMax())return smAutoStop('최대 단계입니다');if(smTgt&&L>=smTgt)return smAutoStop(`목표 +${smTgt} 달성 · ${smAutoN}회 시도`);if(S.gold<c)return smAutoStop(`골드가 부족합니다 · ${SLOTN[k]} +${L} · ${smAutoN}회 시도`);smithTry(true)},50);renderSmith()}/* v138: 0.35초 → 0.403초(15% 느리게) → v147: 0.443초(10% 더 느리게) */
 /* v126: 쿨타임 감소는 장비 합계 40%가 상한 — 투구 강화 창에 안내 */
 function cdrCapNote(){const x=gear().cdr;if(!x)return '';return `<p class="hint" style="margin:6px 0 0">쿨타임 감소 옵션 합계 ${x}% → 실제 쿨타임 <b>-${(Math.round((1-cdMul())*1000)/10)}%</b> · 많이 쌓을수록 효율이 줄며 최대 80%에 수렴합니다(기본 공격·회전 베기). 그 외 스킬은 쿨타임 ${(s=>s.toFixed(2))(cdCurve(CD_U*(1-hasteP()*GMAX),x))}초(가속 10단계 기준, 0.25초에 수렴) — 쿨타임이 길어진 만큼 피해가 올라 DPS는 같습니다.</p>`}/* v149 */
 function renderSmith(){if(NS())return renderSmithNS();
@@ -13203,7 +13224,7 @@ $('smithSheet').addEventListener('click',e=>{const b=e.target.closest('button');
   if(b.dataset.bsp){bsPick=bsPick===b.dataset.bsp?null:b.dataset.bsp;renderSmith();return}
   if(b.dataset.bs&&smithSel){bsApply(smithSel,b.dataset.bs);return}
   if(S.test&&smithSel){if(b.dataset.tenh){testSetEnh(smithSel,enhL(smithSel)+ +b.dataset.tenh);return}if(b.id==='tSpSet'){testSetSp(smithSel,$('tSpIn').value);return}if(b.id==='tSpDel'){testSetSp(smithSel,null);return}if(testNsClick(b))return}
-  if(b.id==='smAuto'){smAuto?smAutoStop():smAutoStart();return}
+  if(b.id==='smAuto'){smAuto?smAutoStop():smAutoAsk();return}
   if(b.id==='smGo'){if(!smAuto)smithTry(false)}
   if(b.id==='smBore'){const it=S.eq[smithSel],T=TCUR();if(!it||!it.ns||enhCineOn)return;const sk=it.sk||0;if(sk>=JW_MAX)return;const c=JW_COST[sk];if(!T&&(S.bore||0)<c)return;if(!T)S.bore-=c;const ok=Math.random()<JW_CH[sk];if(ok){it.sk=sk+1;it.jw=it.jw||[0,0,0]}save();hudMoney&&hudMoney();enhCine(kSlot(smithSel),1,ok,()=>renderSmith(),false,false,{sm:'JEWEL SOCKET',b:`홈 ${sk+1}`,run:`${it.name} · 홈 뚫는 중…`,ok:'홈 뚫기 성공!',fail:`홈 뚫기 실패 · 천공석 ${c}개 소모`});return}
   });
