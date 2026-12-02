@@ -2455,6 +2455,7 @@ function nsGear(){const g={wd:0,def:0,eva:0,es:0,cc:0,cdm:0,aspd:0,cspd:0,inc:0,
   if(mutA('slow'))g.aspd=((1+g.aspd/100)*.75-1)*100;/* v1176: 변이 감속 — 공격·시전 속도 −25% */
   if(uqOn('storm'))g.aspd=((1+g.aspd/100)*1.8-1)*100;/* v967: 1.5→1.8 · v936: 폭풍 소환사의 장갑 */
   {const b=typeof P!=='undefined'&&P&&P.xb;if(b){if(xpOn('def'))g.defp+=xpE('def');if(xpOn('eva'))g.evap+=xpE('eva');if(xpOn('es'))g.esp+=xpE('es');if(xpOn('dmg'))g.inc+=xpE('dmg');if(xpOn('crit'))g.bcrit+=xpE('crit')}}/* v987: 특수 물약 효과 */
+  if(typeof S!=='undefined'&&S&&S.demo){g.cdr=344;g.aspd=37.2}/* v1396: 스킬 선택 시연은 장비 운에 따라 속도가 달라지지 않게 고정 — 가속 1차 10+2차 5단계에서 쿨타임 0.292초·시전 0.15초(테스트 기준 스펙) */
   g.wdmg=g.wd;g.armor=0;g.dmgPct=0;g.crit=0;g.fdmg=0;g.leech=0;g.spd=g.mspd;return g}
 /* 자주 쓰는 장비 효과(보스 피해·스킬 범위·투사체 피해 감소·처치 회복·보호막 재충전) — 장비가 바뀔 때(refreshMax) 갱신 */
 let NSX={msk:0,bossd:0,area:1,projr:0,killH:0,killM:0,esrc:1,dr:0,gold:0,find:0};
@@ -11139,7 +11140,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1395';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1396';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11643,7 +11644,7 @@ function demoSetup(cls,sk){fxReset();S=fresh();Object.assign(S,{arEl:'bolt',cls,
   for(const e of [...enemies])dropEnemy(e);P.pos.set(0,0,0);camT.copy(P.pos);refreshMax();P.hp=P.mhp;P.mp=P.mmp;P.cd.s1=.6;labelButtons();
   demo={cls,sk,t:.2,hp:Math.max(60,skillDps(sk).main*.06)}}
 function demoTick(dt){if(!demo||!S.demo)return;P.hp=P.mhp;P.mp=P.mmp;demo.t-=dt;
-  if(P.cd.s1>0)P.cd.s1=Math.max(0,P.cd.s1-dt*.5);/* v393: 시연 스킬 재사용 대기시간 1.5배 빠르게 (정상 감소 dt + 추가 .5dt) */
+  /* v393: 시연 재사용 대기시간 1.5배 빠르게 → v1396: 폐지 — 표시된 쿨타임(0.292초) 그대로 보여줌 */
   if(demo.t<=0&&enemies.length<80){demo.t=.55;for(let i=0;i<22;i++){const a=rand(0,6.28),r=rand(4.5,10),br=Math.random()<.15,e=spawnEnemy(br?'brute':Math.random()<.3?'runner':'grunt',P.pos.x+Math.cos(a)*r,P.pos.z+Math.sin(a)*r,Math.random()<.12?1:0);e.hp=e.mhp=demo.hp*(br?2:1)*rand(.8,1.2);e.aggro=true}}
   if(NS()&&SK[demo.sk].kind==='whirl'){/* v751: 회전 베기는 버튼을 누르고 있는 동안 채널링 — 시연에서도 적이 가까이 있으면 누른 채로 유지(전에는 한 번 눌러서 아무 일도 안 일어남) */input.held.s1=true;P.mp=P.mmp;return}/* v752: 끊기지 않고 계속 채널링 */
   if(P.cd.s1<=0){const t=nearestEnemy(P.pos,15);if(t){if(pcMode){mouseW.x=t.pos.x;mouseW.z=t.pos.z}castSkill('s1')}}}
