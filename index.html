@@ -8191,11 +8191,11 @@ function burnField(p,r,dmg,dur=3,bm){r*=NSX.area;/* v983 */
         if(Math.random()<dt*r*.9*q){const a=Math.random()*6.28,rr=r*Math.random()*.8;emit(PNRM,{x:p.x+Math.sin(a)*rr,y:.2,z:p.z+Math.cos(a)*rr,vy:rnd(.5,1),life:rnd(1,1.6),s0:.3,s1:1.1,c0:0x3a3028,c1:0x1a1512,a:.22,drag:1,rv:.6,tex:2})}}}});
 }
 let TELE_S=1.44;const BOSS_CD=1.3,BOSS_DM=.9;/* v202: 스토리 보스 예고→타격 20% 늦춤 → v203: 20% 더(×1.44) · 패턴 간격 +30% · 모든 공격 피해 -10% (일반·격노 모두) */
-function telegraph(p,r,dmg,noLava){
+function telegraph(p,r,dmg,noLava,pct){
   const ring=flatMesh(ringThin(r),0xd04a3a,.8);ring.position.set(p.x,.07,p.z);ring.scale.set(r,r,1);
   const fill=flatMesh(discGeo,0xd04a3a,.25);fill.position.set(p.x,.06,p.z);
   const grp=new THREE.Group();grp.add(ring,fill);scene.add(grp);
-  fx.push({m:grp,t:0,dur:1.1*TELE_S,tg:1/* v640: 사이페 시작 때 지울 수 있게 표시 */,upd(k){const s=Math.max(.01,r*k);fill.scale.set(s,s,1)},end(){ringFx(p,r,0xff6a4a,.4);shake=.25;if(!noLava)lavaFloor(p,r);if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<r)hurtPlayer(dmg)}});
+  fx.push({m:grp,t:0,dur:1.1*TELE_S,tg:1/* v640: 사이페 시작 때 지울 수 있게 표시 */,upd(k){const s=Math.max(.01,r*k);fill.scale.set(s,s,1)},end(){ringFx(p,r,0xff6a4a,.4);shake=.25;if(!noLava)lavaFloor(p,r);if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<r){if(pct)hurtPct(pct);else hurtPlayer(dmg)}}});
 }
 /* v236: 스토리 보스 원형 장판 — 예고만 있던 타격에 용암 바닥이 깔렸다 빠르게 식는 이펙트 (피해 판정은 그대로 순간 1회) */
 function lavaFloor(p,r){duelLava(p,0,Math.PI,r);decalFx(p,crackTex,0xff7a2a,r*1.05,1.4,.8,true);
@@ -8225,7 +8225,7 @@ function later(t,fn){timers.push({t,fn})}
 /* v563 전방 브레스: 부채꼴 예고 → 1.1초 동안 불을 내뿜음(첫 타 30% + 0.18초마다 12%×5, 범위 안에 있을 때만). 격노 시 더 넓고 빠름 */
 function bossBreath(e){const a0=Math.atan2(P.pos.x-e.pos.x,P.pos.z-e.pos.z),p0={x:e.pos.x,z:e.pos.z},half=e.rage?.62:.5,len=16,dur=(e.rage?1:1.25)*TELE_S,T=1.1;
   fanTele(p0,a0,half,len,dur,()=>{if(e.hp<=0||!enemies.includes(e)||e.air)return;e.brT=T;e.brA=a0;e.brH=half;e.brL=len;shake=Math.max(shake,.3);let n=0;
-    const tick=()=>{if(e.hp<=0||!enemies.includes(e)||e.air)return;if(P.hp>0&&inFan(P.pos,p0,a0,half,len))hurtPct((n?.12:.3)*BOSS_DM,!!n);if(++n<6)later(.18,tick)};tick();
+    const tick=()=>{if(e.hp<=0||!enemies.includes(e)||e.air)return;if(P.hp>0&&inFan(P.pos,p0,a0,half,len))hurtPct(e.rm?.2:(n?.12:.3)*BOSS_DM,!!n);if(++n<(e.rm?5:6))later(e.rm?.25:.18,tick)/* v1435: 아쉬카르 재대결 브레스 = 0.25초마다 최대 체력의 20% */};tick();
     for(let i=0;i<7;i++)later(.1+i*.1,()=>{const d=3+i*2,t=a0+rnd(-half,half)*.7;decalFx({x:p0.x+Math.sin(t)*d,z:p0.z+Math.cos(t)*d},crackTex,0xff7a2a,1.8,1.8,.7,true)})});
   ringFx(e.pos,e.r*1.8,0xff4a2a,dur);e.holdT=dur+T+.3;e.holdA=a0;e.brW=dur}
 function breathFx(e,dt){const a0=e.brA,half=e.brH,len=e.brL;let mx=e.pos.x+Math.sin(a0)*e.r,my=2.2,mz=e.pos.z+Math.cos(a0)*e.r;if(e.M&&e.M.mouth){e.M.mouth.getWorldPosition(_mv);mx=_mv.x;my=_mv.y;mz=_mv.z}
@@ -8240,11 +8240,11 @@ function bossCharge(e){const a=Math.atan2(P.pos.x-e.pos.x,P.pos.z-e.pos.z),dx=Ma
 function chargeStep(e,dt){const c=e.chg;if(c.w>0){c.w-=dt;return}
   const st=Math.min(c.sp*dt,c.left),dx=Math.sin(c.a),dz=Math.cos(c.a);e.pos.x+=dx*st;e.pos.z+=dz*st;c.left-=st;
   if(Math.random()<.7)emit(PNRM,{x:e.pos.x+rnd(-.6,.6),y:.3,z:e.pos.z+rnd(-.6,.6),vy:rnd(.5,1.5),life:rnd(.4,.7),s0:1.2,s1:2.4,c0:0x4a3a30,c1:0x1c1a18,a:.45,drag:2,tex:2});
-  if(!c.hit&&Math.hypot(P.pos.x-e.pos.x,P.pos.z-e.pos.z)<e.r+.9){c.hit=true;hurtPct(.5*BOSS_DM);shake=.35;hitSpark(P.pos,0xffd0a0,0xff4a20,6)}
+  if(!c.hit&&Math.hypot(P.pos.x-e.pos.x,P.pos.z-e.pos.z)<e.r+.9){c.hit=true;hurtPct(e.rm?.5:.5*BOSS_DM);/* v1435: 아쉬카르 재대결 돌진 = 최대 체력의 50% */shake=.35;hitSpark(P.pos,0xffd0a0,0xff4a20,6)}
   if(c.left<=0){e.chg=null;e.acd=.6;ringFx(e.pos,3.2,0xff6a4a,.35);groundFx(e.pos,shockTex,0xffb070,1,3.6,.35,.7,true,.08);shake=Math.max(shake,.22)}}
 function bossSlam(e){const a0=Math.atan2(P.pos.x-e.pos.x,P.pos.z-e.pos.z),p0={x:e.pos.x,z:e.pos.z},len=17,w=3.2,dur=(e.rage?.85:1.05)*TELE_S,dmg=e.dmg*1.5;let hit=false;
   for(const o of e.rage?[-.42,0,.42]:[0]){const a=a0+o;lineTele(p0,a,len,w,dur,()=>{
-    if(!hit&&P.hp>0&&inLine(P.pos,p0,a,len,w)){hit=true;hurtPct(.5*BOSS_DM)}shake=Math.max(shake,.35);
+    if(!hit&&P.hp>0&&inLine(P.pos,p0,a,len,w)){hit=true;hurtPct(e.rm?.2:.5*BOSS_DM)}shake=Math.max(shake,.35);
     for(let i=0;i<6;i++)later(i*.045,()=>{const d=e.r*.6+i*(len-e.r*.6)/5,q={x:p0.x+Math.sin(a)*d,z:p0.z+Math.cos(a)*d};blastFx(q,1.5);decalFx(q,crackTex,0xff7a2a,1.5,1.6,.8,true)})})}
   ringFx(e.pos,e.r*1.8,0xff4a2a,dur);e.holdT=dur+.45;e.holdA=a0}/* v203: 직선 불꽃(내려찍기) 동안 보스 정지 */
 
@@ -13822,7 +13822,7 @@ function update(dt){TELE_S=(S&&S.rmF&&S.rmAct===2&&thOn)?.72:1.44;/* v1298: 재�
     e.g.position.y=0;if(e.duel&&!frz)duelStep(e,dt);enemyAnim(e,dt,!frz&&!(e.kbT>0)&&!e.dA&&!(e.holdT>0)&&dd>(e.rng||e.r+.75)+ob);
     if(e.rng&&!ob){if(!frz){e.acd-=dt;if(dd<e.rng+.5&&e.acd<=0){e.acd=(e.type==='caster'?2.8:2.2)/(e.asp||1);e.atk=.35;nsShoot(e)}}}
     else if(!frz&&!e.chg&&!e.dA&&!e.maw){e.acd-=dt;if(dd<e.r+1+ob&&e.acd<=0){e.acd=(e.boss?1.3:1.05)/(e.asp||1);e.atk=.35;if(ob)riftHit(e);else hurtPlayer(e.dmg)}}
-    if(e.boss&&!frz&&!e.duel){e.skill-=dt;if(e.skill<=0){e.skill=Math.max(2.2,3.8-chE()*.35)*(e.final?(e.rage?.55:.8):1)*BOSS_CD;telegraph({x:P.pos.x,z:P.pos.z},e.rage?4:3.2,e.dmg*1.5);sbSkill(e);if(e.final&&e.rage)for(let i=0;i<2;i++){const a=rand(0,6.3);telegraph({x:P.pos.x+Math.cos(a)*4.5,z:P.pos.z+Math.sin(a)*4.5},3,e.dmg*1.3)}}}
+    if(e.boss&&!frz&&!e.duel){e.skill-=dt;if(e.skill<=0){e.skill=Math.max(2.2,3.8-chE()*.35)*(e.final?(e.rage?.55:.8):1)*BOSS_CD;telegraph({x:P.pos.x,z:P.pos.z},e.rage?4:3.2,e.dmg*1.5,0,e.rm?.2:0);sbSkill(e);if(e.final&&e.rage)for(let i=0;i<2;i++){const a=rand(0,6.3);telegraph({x:P.pos.x+Math.cos(a)*4.5,z:P.pos.z+Math.sin(a)*4.5},3,e.dmg*1.3,0,e.rm?.2:0)}}}
     if(e.final&&!frz){e.pat=(e.pat===undefined?4:e.pat)-dt;if(e.pat<=0&&!e.chg){e.pat=(e.rage?3.4:4.8)*BOSS_CD;e.patN=(e.patN||0)+1;const pk=e.patN%3;if(pk===1)bossCharge(e);else if(pk===2)bossSlam(e);else bossBreath(e)/* v563: 전방 브레스 추가 — 돌진 → 내려찍기 → 브레스 순 */}
       if(e.brW>0)e.brW-=dt;if(e.brT>0){e.brT-=dt;breathFx(e,dt)}}
     if(e.final&&!frz&&!e.chg&&e.ip<2&&e.hp<e.mhp*[.7,.35][e.ip]){e.ip++;startAir(e);continue}
