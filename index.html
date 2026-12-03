@@ -2873,7 +2873,7 @@ function skillStats(id){
   if(b.kind==='chainl'){const c=cBnc(L('cbounce')),f=cFrk(L('cfork'));st.bn=c.n;st.bk=c.k;st.jr=c.jr;st.forks=f.n;st.csl=f.sl;const x=g2('cstorm'),o=g2('overl');st.cst=x?csSt(x):null;st.ovl=o?ovSt(o):null}
   if(b.kind==='wave'){const l=L('wlen'),e=L('wecho');st.len=wvLen(l);{const w=wvEcho(e);st.dmg*=(1+.05*l)*(1+.04*e)*(1+w.n*w.m)}st.wec={n:0,m:0};/* v648: 한 번 휘둘러 검기 하나 — 추가 검기 몫은 피해로 */const f=g2('wfan'),bu=g2('wburst');st.fan={n:1,m:1,sp:0};/* v645: 갈래 없음 — 하나의 파동 */st.burst=bu?wvBurst(bu):null;st.wk=wvProg(l,e,f);if(cuOn('musa3'))st.bloom={n:3,lo:1,hi:1,ring:8}/* v1401: 만개 일격 — 4번은 피해 ×.5, 5번째는 전방위 8갈래 ×4 검기(검기당 피해 불변) *//* v1265: 삼연매화 검집 */}
   if(b.kind==='blades'){const c=L('bcnt'),v=L('bvel');st.cnt=b.cnt+c+g2('bsplit');st.dmg*=1+.03*c;st.rng=(b.rng+.6*v)*1.3/* v1449: 사거리 ×1.3 */;st.spd=72*(1+.08*v)/* v1441: 비행 속도 +50%(48→72) — 사거리는 그대로(수명=사거리/속도) */;const t=g2('bteth');st.teth=t?bdTeth(t):null}
-  if(b.kind==='shadow'){const l=L('sdn'),r=L('srg');st.hits=b.hits+Math.floor(l/2);st.dmg*=1+.04*l;st.rng=b.rng;st.step=.18*(1-.03*r);const sp=g2('ssplash');st.spl=sp?shSpl(sp):null;const wb=g2('sweb');st.web=wb?shWeb(wb):null}
+  if(b.kind==='shadow'){const l=L('sdn'),r=L('srg');st.hits=b.hits+Math.floor(l/2);st.dmg*=1+.04*l;st.rng=b.rng;st.step=.09*(1-.03*r)/* v1489: 분신 공격 2배 빠르게 */;const sp=g2('ssplash');st.spl=sp?shSpl(sp):null;const wb=g2('sweb');st.web=wb?shWeb(wb):null}
   if(b.kind==='boom'){const r=L('brad'),q=g2('bret');st.r=bmRad(r);st.dmg*=bmDmg(r);st.ember=null;st.multi=bmMulti(g2('bmulti'));st.bspd=bmSpd(L('bacc'));st.ret=q?retSt(q):null}/* v719: 잔불 삭제 · 가속 화살 1차(10단계) · 2차 회귀 화살 */
   if(b.kind==='smite'){const r=L('srad'),a=L('sarc'),f=g2('sfield'),t=g2('stwin');st.r=smRad(r);st.dmg*=smDmg(r);st.arc=a?smArc(a):null;st.fld=f?smField(f):null;st.stw=t?smTwin(t):null}/* v757: 전사 「심판의 검」 (v760 이름 변경: 옛 천뢰검) */
   if(b.kind==='pillar'){const r=L('prad'),e=g2('pecho');st.r=plRad(r);st.dmg*=plDmg(r);st.pecho=e?plEcho(e):null;const c=g2('pchain');st.pch=c?plChain(c):null;st.twin=plTwin(L('ptwin'))}
@@ -10758,7 +10758,7 @@ function bladeTick(dt){if(!BLD.length)return;for(let j=BLD.length-1;j>=0;j--){co
     if(pa){const sx=C.o.x+b.vx/C.st.spd*.9,sz=C.o.z+b.vz/C.st.spd*.9;pa[i*6]=sx;pa[i*6+1]=1;pa[i*6+2]=sz;pa[i*6+3]=b.x;pa[i*6+4]=1;pa[i*6+5]=b.z;
       if(tk){const ax=C.o.x,az=C.o.z,vx=b.x-ax,vz=b.z-az,l2=vx*vx+vz*vz||1;for(const e of enemies){if(!e||e.hp<=0)continue;const t=Math.max(0,Math.min(1,((e.pos.x-ax)*vx+(e.pos.z-az)*vz)/l2));if(Math.hypot(e.pos.x-(ax+vx*t),e.pos.z-(az+vz*t))<e.r*.6+.5)hurt(e,C.dm*C.st.teth.m,true)}}}});
   if(C.line){C.line.geometry.attributes.position.needsUpdate=true;C.line.material.opacity=.95}}}
-function shadowDance(st,base){const n=st.hits,gap=st.step||.18,T=.16+n*gap+.25;
+function shadowDance(st,base){const n=st.hits,gap=st.step||.09,T=.08+n*gap+.125;
   const e=shadowPick(P.pos,null,st.rng);if(!e){P.shU=0;return}
   P.shU=time+T;P.inv=Math.max(P.inv||0,T+.1);P.mv=null;P.swing=T;SFX.p('whirl');
   const ax=P.pos.x,az=P.pos.z;let dx=e.pos.x-ax,dz=e.pos.z-az;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
@@ -10769,7 +10769,7 @@ function shadowDance(st,base){const n=st.hits,gap=st.step||.18,T=.16+n*gap+.25;
   if(st.web)shadowLine({x:ax,z:az},{x:tx,z:tz},st.web.w,dm*st.web.m);
   ringFx({x:tx,z:tz},2.2,0xb08aff,.3);hitSpark(e.pos,0xffffff,0xb08aff,3);SFX.p('swing');aoe(e.pos,2.1,dm,{spark:1});shake=Math.max(shake,.12);
   const cx=tx,cz=tz,cr=3.2,off=Math.random()*6.28;
-  for(let i=0;i<n;i++)later(.16+i*gap,()=>{if(P.hp<=0)return;
+  for(let i=0;i<n;i++)later(.08+i*gap,()=>{if(P.hp<=0)return;
     const a=off+i*2.399,sx=Math.sin(a),sz=Math.cos(a),cp={x:cx+sx*cr,z:cz+sz*cr};
     /* 분신: 어둠 기둥이 솟아 가운데를 향해 베고 사라짐 */
     emit(PADD,{x:cp.x,y:1.1,z:cp.z,life:.3,s0:2.6,s1:.8,c0:0xe8d8ff,c1:0x5a2aa0,a:.85,tex:1});
@@ -11223,7 +11223,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1488';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1489';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -12093,7 +12093,7 @@ function skillDps0(id){
     return {main:(hit+stm+ov)/cd,label:`번개 1발 기준 · 적이 하나면 ${st.forks}줄 모두 같은 적에게`,sub:`번개 ${st.forks}줄 · ${st.bn}번 튕김 · 1회 ${fmtN(hit)}${stm?' · 번개 폭풍':''}${ov?' · 과부하':''}`}}
   if(b.kind==='wave'){const hit=base*st.dmg*crit,ec=hit*st.wec.n*st.wec.m,bu=st.burst?hit*st.burst.m*.6:0;return {main:(hit+ec+bu)/cd,label:'검기에 맞은 적 1명당',sub:`사거리 ${st.len.toFixed(1)}m · 1회 ${fmtN(hit)}${st.rep?' ×'+st.rep+'연속':''}${ec?' · 연속 참격':''}${bu?' · 끝 폭발':''}`}}
   if(b.kind==='blades'){const hit=base*st.dmg*crit,tt=st.teth?hit*st.teth.m/st.teth.iv*.35:0;return bossOn('blades')?{main:hit*st.cnt/cd+tt,label:'보스 모드: 수리검 전부가 한 대상에 적중',sub:`수리검 ${st.cnt}개 · 사거리 ${st.rng.toFixed(1)}m · 1개 ${fmtN(hit)}${st.teth?' · 천상의 실':''}`}:{main:hit*1.6/cd+tt,label:'수리검에 맞은 적 1명 기준 (평균 1.6개 적중)',sub:`수리검 ${st.cnt}개 · 사거리 ${st.rng.toFixed(1)}m · 1개 ${fmtN(hit)}${st.teth?' · 천상의 실':''}`}}
-  if(b.kind==='shadow'){const hit=base*st.dmg*crit*(1+(st.spl?st.spl.m*1.5:0)+(st.web?st.web.m*1.2:0)),act=.16+st.hits*(st.step||.18)+.25;return {main:hit*st.hits/Math.max(cd,act),label:'분신 베기에 맞은 적 1명 기준 (중심 근처)',sub:`분신 ${st.hits}체 · 사거리 ${st.rng.toFixed(1)}m · 1회 ${fmtN(hit)}${st.spl?' · 파문':''}${st.web?' · 절단 궤적':''}`}}
+  if(b.kind==='shadow'){const hit=base*st.dmg*crit*(1+(st.spl?st.spl.m*1.5:0)+(st.web?st.web.m*1.2:0)),act=.08+st.hits*(st.step||.09)+.125;return {main:hit*st.hits/Math.max(cd,act),label:'분신 베기에 맞은 적 1명 기준 (중심 근처)',sub:`분신 ${st.hits}체 · 사거리 ${st.rng.toFixed(1)}m · 1회 ${fmtN(hit)}${st.spl?' · 파문':''}${st.web?' · 절단 궤적':''}`}}
   if(b.kind==='boom'){const hit=base*st.dmg*st.multi.m*crit*BM_OV*4/* v675: 겹쳐 맞음 — 줄기 위 적 평균 약 4번 */,em=st.ret?hit*st.ret.m*st.ret.p:0/* v719: 회귀 화살 */,sh=0,ov=1+(st.multi.n-1)*.4;return {main:(hit+em+sh)*ov/cd,label:'폭발에 맞은 적 1명당',sub:`화살 ${st.multi.n}발 · 반경 ${st.r.toFixed(1)}m · 1회 ${fmtN(hit)}${em?' · 회귀':''}${sh?' · 파편':''}`}}
   if(b.kind==='smite'){const hit=base*st.dmg*crit,tw=st.stw?hit*st.stw.m*st.stw.n*.5:0,ar=st.arc?hit*st.arc.m*.5:0,fd=st.fld?hit*st.fld.m*Math.min(st.fld.dur,cd)/st.fld.iv*.6:0;return {main:(hit+tw+ar+fd)/cd,label:'검에 맞은 적 1명당',sub:`반경 ${st.r.toFixed(1)}m · 1회 ${fmtN(hit)}${tw?` · 검 ${1+st.stw.n}자루`:''}${ar?' · 갈래 번개':''}${fd?' · 잔향':''}`}}
   if(b.kind==='ray'){const h=1-hasteP()*gl(id,'haste'),iv=RAY_TK*h/(1+gear().aspd/100),hit=base*st.dmg*crit,fk=1+(st.focus||0);return {main:hit*fk/iv,label:'광선에 맞은 적 1명당 (누르고 있는 동안)',sub:`${iv.toFixed(2)}초마다 타격 · 타격당 ${fmtN(hit)} · 광선 ${st.beams}줄${st.focus?` · 집속 최대 ×${fk.toFixed(2)}`:''}`}}
