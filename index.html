@@ -8978,7 +8978,7 @@ function dropJw(p,w,n,jo){if(w==='bore')SFX.pd('loot_bore');const q=scatter(p),g
   const m=new THREE.Mesh(bore?jwBoreGeo:jwGemGeo,bore?jwBoreMat:new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.7,roughness:.2,metalness:.25}));m.position.y=.55;m.scale.set(1.3,1.7,1.3);g.add(m);
   const gw=new THREE.Sprite(glowMat(col));gw.scale.setScalar(1.3);gw.position.y=.55;g.add(gw);
   const {bm,bms}=mkBeam(col,1);bm.position.y=11.5;g.add(bm);g.userData.bm=bm;g.userData.bms=bms;
-  g.position.set(q.x,.2,q.z);scene.add(g);{const pk={m:g,t:0,kind:'jw',w,n,jo};pickups.push(pk);glMake(pk,bore?(n>1?`천공석 ×${n}`:'천공석'):`${jo.t}티어 주얼`,bore?'#1f6bd8':jo.t===1?'#d42020':jo.t===2?UQ_ORG:NT_C[jo.t])/* v1523: 2티어 주얼 라벨은 고유 장비와 같은 주황 *//* v1517: 2티어 주얼 드랍 표시 제거 — 1티어만 */ /* v1515: 1티어 주얼 라벨은 성역의 인장과 같은 스타일(빨강 테두리·흰 배경·빨강 글씨) */}flash(q,col,2.5);feed(bore?'천공석이 떨어졌습니다!':`${jo.t}티어 주얼이 떨어졌습니다!`,bore?'#7ad8ff':NT_C[jo.t])}
+  g.position.set(q.x,.2,q.z);scene.add(g);{const pk={m:g,t:0,kind:'jw',w,n,jo};pickups.push(pk);glMake(pk,bore?(n>1?`천공석 ×${n}`:'천공석'):`${jo.t}티어 주얼`,bore?'#1f6bd8':jo.t===1?'#d42020':jo.t===2?'#000':NT_C[jo.t],!bore&&jo.t===2?'gdrr':'')/* v1524: 2티어 주얼 라벨은 윤회의 불씨와 같은 스타일 *//* v1523: 2티어 주얼 라벨은 고유 장비와 같은 주황 *//* v1517: 2티어 주얼 드랍 표시 제거 — 1티어만 */ /* v1515: 1티어 주얼 라벨은 성역의 인장과 같은 스타일(빨강 테두리·흰 배경·빨강 글씨) */}flash(q,col,2.5);feed(bore?'천공석이 떨어졌습니다!':`${jo.t}티어 주얼이 떨어졌습니다!`,bore?'#7ad8ff':NT_C[jo.t])}
 function jwFx(w,n,jo){if(w!=='bore')return;/* v1465: 일반 주얼은 습득 소리·팝업 없음(정수·불씨처럼) — 천공석만 */const bore=w==='bore',el=document.createElement('div');el.className='pouchfx sealfx jwfx';
   el.innerHTML=`${bore?`<svg class="sfi" viewBox="4 4 56 56" aria-hidden="true"><use href="#cuBR" width="64" height="64"/></svg>`:`<i class="jwbig" style="--jc:${NT_C[jo.t]}"></i>`}<small>${bore?'BORING STONE':'JEWEL'}</small><b>${bore?'천공석 획득!':`${jo.t}티어 주얼 획득!`}</b><span>${bore?`+${n}`:jwSumTxt(jo)}</span><em>${bore?`보유 ${fmtG(S.bore||0)}개`:`주얼 가방 ${(S.jwb||[]).length} / ${jwCap()}`}</em>`;
   document.body.appendChild(el);setTimeout(()=>el.remove(),3200);shake=Math.max(shake,.15)}
@@ -9046,7 +9046,7 @@ function jwcClick(b){const a=b.dataset.ns,T=TCUR();S.jwb=S.jwb||[];
 let rrSock=false,rrSockInv=false;
 function openSock(it){const fi=invOpen;if(fi){if(rrOpen)nsClose();nsSheet();rrOpen=true;rrSock=true;nsKind=null;rrSel=null;rrLine=null;rrPrev=null;rrPw0=null;rrTab='rr';rrDrUp=true;$('nsBody')&&$('nsBody').replaceChildren();$('nsSheet').hidden=false;releaseAll()}else openRR();/* v1343: 장비창에서 연 주얼 홈은 장비창을 그대로 두고 위에 띄움 */rrSockInv=fi;rrSock=true;rrTab='jw';rrSel=it.id;rrLine=null;jwSel=null;jwDel=null;rrDrUp=false;renderRR()}
 function keepBeam(p){const u=p.m.userData,bm=u.bm;if(!bm)return;bm.position.set(p.m.position.x,11.5-.0,p.m.position.z);scene.add(bm);/* 그룹에서 분리 */const bms=u.bms;
-  fx.push({m:bm,t:0,dur:5,keep:true,upd:k=>{const f=k<.75?1:(1-k)/.25,pl=.85+.15*Math.sin(k*40);for(const mt of bms)mt.opacity=mt.userData.o*f*pl},end:()=>{bm.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}})}
+  fx.push({m:bm,t:0,dur:.2/* v1524: 먹으면 빛기둥이 바로 사라짐 */,keep:true,upd:k=>{const f=k<.75?1:(1-k)/.25,pl=.85+.15*Math.sin(k*40);for(const mt of bms)mt.opacity=mt.userData.o*f*pl},end:()=>{bm.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}})}
 /* ===== v398 잿불 균열 — 엔드게임 필드 돌발 이벤트 · v401: 성화 방어 방식으로 재구성 =====
    필드 사냥 중 RIFT.gap초(랜덤)마다 근처에 「잿불 성화」(오브젝트)와 그 주위 균열 5곳이 생김 → RIFT.wait초 안에 성화에 다가가면 "균열이 시작됩니다" 3초 카운트 후 시작
    0초 1웨이브 → 10초마다 다음 웨이브(점점 강해짐) → 50초 6웨이브 → 55초 5곳 중 한 곳에서 균열 보스(수호자 체력의 3배)
@@ -11247,7 +11247,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1523';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1524';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -14005,7 +14005,7 @@ function update(dt){{const m=mutA('lhp')?1:0;if(m!==window.__lhpP){window.__lhpP
       else if(u.rar>=3&&Math.random()<dt*10*QM())emit(PADD,{x:p.m.position.x+rnd(-.3,.3),y:.2,z:p.m.position.z+rnd(-.3,.3),vy:rnd(1,2.5),life:rnd(.5,.9),s0:.3,s1:.05,c0:0xffd090,c1:0xff5a10,a:.8,tex:1})}const dx=P.pos.x-p.m.position.x,dz=P.pos.z-p.m.position.z,dd=Math.hypot(dx,dz)||1;
     if(p.t>.35&&(!(GL_K[p.kind]||p.big)||p.t>10)){/* v1421: 인장·천공석·고유 장비도 떨어지고 10초 안에 줍지 않으면 날아와 자동 획득 *//* v1399: 인장·천공석·고유 장비는 안 날아옴 — v344: 몬스터가 죽으면 거리와 관계없이 캐릭터에게 날아와 자동 획득(살짝 튀어 오른 뒤 점점 빨라짐) */const sp=dt*(12+(p.t-.35)*34+heroSpd()*1.2);p.m.position.x+=dx/dd*Math.min(dd,sp);p.m.position.z+=dz/dd*Math.min(dd,sp)}
     if(p.big||p.kind==='pouch'||p.kind==='seal'||p.kind==='rr'||p.kind==='uq'||p.kind==='jw'){const u=p.m.userData,pl=.8+.2*Math.sin(time*5);for(const mt of u.bms)mt.opacity=mt.userData.o*pl}
-    if(p.t>.35&&dd<1.8){if(p.big||p.kind==='pouch'||p.kind==='seal'||p.kind==='rr'||p.kind==='uq'||p.kind==='jw')keepBeam(p);scene.remove(p.m);pickups.splice(i,1);/* v58: 획득 반경 0.9→1.8m */
+    if(p.t>.35&&dd<((p.big||p.kind==='pouch'||p.kind==='seal'||p.kind==='rr'||p.kind==='uq'||p.kind==='jw')?5:1.8)/* v1524: 빛기둥 드랍은 5m 안에 들어오면 획득 */){if(p.big||p.kind==='pouch'||p.kind==='seal'||p.kind==='rr'||p.kind==='uq'||p.kind==='jw')keepBeam(p);scene.remove(p.m);pickups.splice(i,1);/* v58: 획득 반경 0.9→1.8m */
       if(p.kind==='item')addItem(p.item);
       else if(p.kind==='ess'){essAdd(p.amt)}
       else if(p.kind==='gold'){S.gold+=p.amt}
