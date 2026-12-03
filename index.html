@@ -11223,7 +11223,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1495';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1496';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13194,15 +13194,15 @@ function smAutoAsk(){const k=smithSel;if(!k)return;smaSel=new Set([k]);const L=e
   <div class="smapt">${EQS.map(q=>`<button class="smap${smaSel.has(q)?' on':''}" data-sap="${q}">${q==='ring'?'반지 1':q==='ring2'?'반지 2':SLOTN[q]}<small>+${enhL(q)}</small></button>`).join('')}</div>
   <p class="hint" id="smaNote" style="margin:8px 0 0;text-align:center"></p>
   <div class="btns" style="margin-top:12px"><button class="ghost" id="smaNo">취소</button><button class="primary" id="smaGo">자동 강화 시작</button></div>`;
-  const inp=$('smaIn'),note=$('smaNote'),clamp2=v=>Math.max(L+1,Math.min(mx,v|0));
-  const upd=()=>{note.textContent=`+${L} → +${t} · ${t-L}단계 강화`};t=clamp2(t);upd();
+  const inp=$('smaIn'),note=$('smaNote'),B=()=>Math.min(...[...smaSel].map(enhL))/* v1496: 선택한 부위 중 가장 낮은 강화 기준 */,clamp2=v=>Math.max(B()+1,Math.min(mx,v|0));
+  const upd=()=>{const n=smaSel.size;note.textContent=n>1?`선택 ${n}부위 → 모두 +${t}까지`:`+${B()} → +${t} · ${t-B()}단계 강화`};t=clamp2(t);upd();
   const set=v=>{t=clamp2(v);inp.value='+'+t;upd()};
   $('noticeSheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.sap){const q=b.dataset.sap;if(smaSel.has(q)){if(smaSel.size>1)smaSel.delete(q)}else smaSel.add(q);b.classList.toggle('on',smaSel.has(q));return}
-    if(b.dataset.sat!==undefined){const d=b.dataset.sat;set(d==='max'?mx:d[0]==='c'?L+(+d.slice(1)):t+(+d));return}
+    if(b.dataset.sap){const q=b.dataset.sap;if(smaSel.has(q)){if(smaSel.size>1)smaSel.delete(q)}else smaSel.add(q);b.classList.toggle('on',smaSel.has(q));set(t);return}
+    if(b.dataset.sat!==undefined){const d=b.dataset.sat;set(d==='max'?mx:d[0]==='c'?B()+(+d.slice(1)):t+(+d));return}
     if(b.id==='smaNo'){$('notice').hidden=true;$('noticeSheet').onclick=null;return}
     if(b.id==='smaGo'){const v=parseInt(inp.value.replace(/[^0-9]/g,''),10);t=clamp2(isNaN(v)?t:v);$('notice').hidden=true;$('noticeSheet').onclick=null;smTgt=t;smAutoStart(t,[...smaSel])}};
-  inp.addEventListener('input',()=>{const v=inp.value.replace(/[^0-9]/g,'');if(v==='')return;t=Math.max(L+1,Math.min(mx,+v));note.textContent=`+${L} → +${t} · ${t-L}단계 강화`});
+  inp.addEventListener('input',()=>{const v=inp.value.replace(/[^0-9]/g,'');if(v==='')return;t=Math.max(B()+1,Math.min(mx,+v));upd()});
   inp.addEventListener('blur',()=>set(parseInt(inp.value.replace(/[^0-9]/g,''),10)||t));
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('smaGo').click()}e.stopPropagation()});
   $('notice').hidden=false;releaseAll()}
