@@ -10759,7 +10759,7 @@ function bladeTick(dt){if(!BLD.length)return;for(let j=BLD.length-1;j>=0;j--){co
   if(C.line){C.line.geometry.attributes.position.needsUpdate=true;C.line.material.opacity=.95}}}
 function shadowDance(st,base){const n=st.hits,gap=st.step||.09,T=.08+n*gap+.125;
   const e=shadowPick(P.pos,null,st.rng);if(!e){P.shU=0;return}
-  P.shU=time+.08/* v1491: 이동 잠금은 점멸 직후까지만 — 분신은 알아서 벰 */;P.inv=Math.max(P.inv||0,T+.1);P.mv=null;P.swing=T;SFX.p('whirl');
+  P.shU=time+.08/* v1491: 이동 잠금은 점멸 직후까지만 — 분신은 알아서 벰 */;P.inv=Math.max(P.inv||0,T+.1);P.shInv=time+T+.1/* v1492: 이동하면 이 무적은 풀림(다시 발동하면 새로 걸림) */;P.mv=null;P.swing=T;SFX.p('whirl');
   const ax=P.pos.x,az=P.pos.z;let dx=e.pos.x-ax,dz=e.pos.z-az;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
   const tx=e.pos.x+dx*(e.r+1.1),tz=e.pos.z+dz*(e.r+1.1),dm=base*st.dmg;
   for(let k=0;k<12;k++){const f=k/11;emit(PADD,{x:ax+(tx-ax)*f,y:.9+Math.random()*.5,z:az+(tz-az)*f,life:.4,s0:1.7,s1:.2,c0:0xc8a8ff,c1:0x2a1250,a:.9,tex:1})}
@@ -11222,7 +11222,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1493';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1494';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13822,7 +13822,7 @@ function update(dt){{const m=mutA('lhp')?1:0;if(m!==window.__lhpP){window.__lhpP
   const holdLk=!!(input.held.s1&&!autoHeld&&S.cls&&!inTown&&P.hp>0&&(()=>{const d=SK[C().skills[0]];return d&&d.kind!=='whirl'&&d.kind!=='ray'&&d.kind!=='purge'})());/* v1390: 공격 스킬 버튼을 누르고 있는 동안은 이동 불가(가속이 높아 채널링처럼 쓰이던 문제) — 회전 베기·광선·정화의 빛은 원래 이동 규칙 유지. 방향 전환은 가능 */
   if(P.cast&&P.cast.id!=='atk'&&ml>.05&&!holdLk&&P.cast.t>0)P.cast.t=0;/* v1443: 스킬 시전 중 버튼을 떼고 이동하면 남은 시전을 건너뛰고 바로 발사(다음 프레임) — 이동이 한 박자 늦던 문제. 피해·마나·쿨타임은 그대로 */
   if(holdLk&&ml>.05&&!P.mv&&!P.cast&&P.swing<=0&&P.spin<=0)P.face=Math.atan2(mx,mz);
-  if(ml>.05&&!holdLk&&!P.mv&&!P.cast&&!(time<P.shU)){const k=Math.min(1,ml)/ml;const spd=heroSpd()*(P.dashT>0?P.dashM:1)*(P.spin>0?.5+.05*gl('whirl','swift'):P.swing>0&&!P.skSwing?.55:1);P.pos.x+=mx*k*spd*dt;P.pos.z+=mz*k*spd*dt;if(P.swing<=0&&P.spin<=0)P.face=Math.atan2(mx,mz)}
+  if(ml>.05&&!holdLk&&!P.mv&&!P.cast&&!(time<P.shU)){const k=Math.min(1,ml)/ml;if(P.shInv>time){if(P.inv<=P.shInv-time+.05)P.inv=0;P.shInv=0}const spd=heroSpd()*(P.dashT>0?P.dashM:1)*(P.spin>0?.5+.05*gl('whirl','swift'):P.swing>0&&!P.skSwing?.55:1);P.pos.x+=mx*k*spd*dt;P.pos.z+=mz*k*spd*dt;if(P.swing<=0&&P.spin<=0)P.face=Math.atan2(mx,mz)}
   if(ml>.05&&P.pose&&!P.pose.relax&&P.pose.id!=='whirl'&&!P.cast&&!P.mv)P.pose.t-=dt*3;/* v343: 발사 동작 중 이동하면 남은 동작을 빠르게 마무리(미끄러지듯 이동 방지) */
   pushOut(P.pos,.45);
   for(const k in P.cd)P.cd[k]=Math.max(0,P.cd[k]-dt);
