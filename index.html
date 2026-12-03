@@ -10022,7 +10022,8 @@ const nsTile=(it,sel,src)=>`<button class="tile${sel?' sel':''}" data-pick="${sr
 /* v507: 창고 — 넣기(가방→창고) ⇄ 빼내기(창고→가방) 전환, 「선택」을 켜면 여러 개 골라 한 번에 옮김 */
 let stashMulti=false,stashPicks=[],stashSide=null,stashTab='eq';/* v1011: 창고 탭 — eq 장비 / cur 재화 */
 function stashCurList(s){if(s!=='s')return[];/* v1498: 재화는 창고에 넣을 수 없음 — 예전에 맡긴 것만 꺼낼 수 있음 */const c=stashCur();return stashCurDefs().filter(x=>refOn()).map(d=>({id:'c:'+d.k,...d,v:c[d.k]||0})).filter(x=>x.v>0)}
-const stashLeft=()=>stashCurList('s').length>0;
+const stashLeft=()=>false;/* v1499: 창고는 장비만 — 재화 탭 없음 */
+function stashFlushCur(){if(S.test||TCUR())return;const c=stashCur();let ch=0;for(const d of stashCurDefs()){const v=c[d.k]||0;if(v>0){curSet(d.k,Math.min(CUR_MAX,curGet(d.k)+v));delete c[d.k];ch=1}}if(ch){stashSave();save()}}/* 예전에 창고에 맡긴 재화(단련석 등)는 열 때 지금 캐릭터에게 돌려줌 */
 function stashPick(src,id){if(stashSide&&stashSide!==src)stashPicks=[];stashSide=src;if(stashMulti){const i=stashPicks.indexOf(id);if(i<0)stashPicks.push(id);else stashPicks.splice(i,1)}else stashPicks=stashPicks[0]===id?[]:[id];if(!stashPicks.length)stashSide=null;renderStash()}
 function renderStash(){if(NS())return renderStash2();const d=stashD,sel=stashSel&&(stashSrc==='s'?d.items:S.inv).find(x=>x.id===stashSel);
   let h=`<div class="shead"><div><h2>창고</h2></div><button class="close" data-ns="close">닫기</button></div>
@@ -10052,7 +10053,7 @@ const stashCur=()=>{const d=stashD;d.cur=d.cur||{};return d.cur};
 /* 넣기: 가진 만큼(창고 한도까지) · 꺼내기: 소지 한도(CUR_MAX)까지 */
 function stashCurMove(dir,k){if(TCUR())return;const c=stashCur(),mine=curGet(k),st=c[k]||0;let n=dir==='in'?Math.min(mine,STASH_CMAX-st):Math.min(st,CUR_MAX-mine);if(n<=0)return;
   if(dir==='in'){curSet(k,mine-n);c[k]=st+n}else{curSet(k,mine+n);c[k]=st-n}stashSave();save();renderStash()}
-function openStash(){closeAllSheets();nsSheet();stashLoad();stashOpen=true;stashSel=null;stashSide=null;stashMulti=false;stashPicks=[];stashTab='eq';$('nsBody').classList.add('stmode');renderStash();$('nsSheet').hidden=false;releaseAll();guide('stash')}
+function openStash(){closeAllSheets();nsSheet();stashLoad();stashFlushCur();stashOpen=true;stashSel=null;stashSide=null;stashMulti=false;stashPicks=[];stashTab='eq';$('nsBody').classList.add('stmode');renderStash();$('nsSheet').hidden=false;releaseAll();guide('stash')}
 /* 옵션 리롤: 아이템 전체 단위 — 티어·베이스·줄 수·옵션 종류 유지, 수치만 티어 범위 안에서 다시 뽑음 */
 let rrOpen=false,rrSel=null;const RR_COST=1,rrCostOf=it=>[35,10,3,1,1,1][(it&&it.tier||6)-1]||1;/* v1133: 수치 조정 2티어 5→10 · 1티어 12→35 *//* v863: 수치 조정 비용 — 6·5·4티어 1 · 3티어 3 · 2티어 5 · 1티어 12 */
 function rerollItem(it){for(const l of it.lines)l.v=nRoll(nLineR(it,l),nLineDp(l))}
@@ -11225,7 +11226,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1501';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1502';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
