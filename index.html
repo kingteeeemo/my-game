@@ -3659,6 +3659,7 @@ function mapClamp(p,r){
       for(const o of [[endPtL(),ARENA_END.r],[startPtL(),START_R]]){const e=o[0],R=o[1]-r,d=Math.hypot(q.x-e.x,q.z-e.z);if(d>1e-4){const k={x:e.x+(q.x-e.x)/d*R,z:e.z+(q.z-e.z)/d*R},dd=Math.hypot(q.x-k.x,q.z-k.z);if(dd<bd){bd=dd;best=k}}}
       q.x=best.x;q.z=best.z}
     const w=L2W(q.x,q.z);p.x=w.x;p.z=w.z;return}
+  if(DFA&&DFA.on){const d=Math.hypot(p.x,p.z),m=DFA.R-.9-(r||0)*.5;if(d>m){p.x*=m/d;p.z*=m/d}return}/* v1505: 수호전 광장 — 원형 경계 */
   if(knAppr&&mapKind==='arena')return;/* v588: 다리는 맵 경계 밖까지 뻗어 있음 — 다리 폭 제한은 따로 */
   p.x=clamp(p.x,-B,B);p.z=clamp(p.z,-B,B)}
 /* 아치형 관문: 길을 가로지르는 기둥 두 개 + 상인방 + 깃발 */
@@ -4342,7 +4343,7 @@ function addProp(x,z,kind,rot,arg,noCol){
   if(cr&&!noCol)colliders.push({x,z,r:cr});scene.add(g);propMeshes.push(g);
 }
 function addDecal(x,z){const m=new THREE.Mesh(PG.decal,decalMats[Math.random()*3|0]);m.rotation.set(-Math.PI/2,0,rand(0,6));m.position.set(x,.025,z);m.scale.setScalar(rand(1.6,3.6));m.receiveShadow=true;scene.add(m);propMeshes.push(m)}
-function clearProps(){RTC=null;egLight(-1);if(typeof knArena==='function')knArena(false);if(typeof mwArena==='function')mwArena(false);if(typeof thArena==='function')thArena(false);VILL=[];for(const m of propMeshes)scene.remove(m);propMeshes.length=0;humSweep();colliders.length=0;fires.length=0;for(const l of fireLights)l.intensity=0}
+function clearProps(){if(DFA&&DFA.on)defArenaOff();/* v1505 */RTC=null;egLight(-1);if(typeof knArena==='function')knArena(false);if(typeof mwArena==='function')mwArena(false);if(typeof thArena==='function')thArena(false);VILL=[];for(const m of propMeshes)scene.remove(m);propMeshes.length=0;humSweep();colliders.length=0;fires.length=0;for(const l of fireLights)l.intensity=0}
 function freeSpot(r,minC,cx=0,cz=0,avoid=8){for(let k=0;k<14;k++){const x=rand(-r,r)+cx,z=rand(-r,r)+cz;if(Math.hypot(x,z)<avoid||Math.hypot(x-ALTAR.x,z-ALTAR.z)<10)continue;if(colliders.every(c=>Math.hypot(c.x-x,c.z-z)>c.r+minC))return [x,z]}return null}
 const altarRing=new THREE.Mesh(new THREE.RingGeometry(3.2,3.6,48),new THREE.MeshBasicMaterial({color:0x8a5ad0,transparent:true,opacity:.7,side:THREE.DoubleSide}));
 altarRing.rotation.x=-Math.PI/2;altarRing.position.set(ALTAR.x,.04,ALTAR.z);scene.add(altarRing);
@@ -9143,15 +9144,89 @@ function riftTick(dt){if(RZ&&RZ.def){defTick(dt);return}/* v1504: 수호전 */if
   riftHud(`<b>🔥 잿불 균열</b> <span>${Z.bossOut?'균열 군주':'웨이브 '+Z.wave+'/6'} · 남은 적 ${Z.mobs.length} · 성화 ${Math.ceil(Z.hp)}%</span> <small style="color:${Z.bossOut&&left<8?'#ff6a4a':''}">${Z.bossOut?Math.ceil(Math.max(0,left))+'초':'다음 '+Math.ceil(Math.max(0,10-Z.wT))+'초'}</small>`);
   if(Z.bossOut&&(Z.boss?!(Z.boss.hp>0&&enemies.includes(Z.boss)):!Z.mobs.length)){riftEnd(true);return}
   if(Z.bossOut&&left<=0)riftEnd(false,'제한 시간 안에 균열 군주를 처치하지 못했습니다')}
+/* ===== v1505 수호전 전용 맵 「잿불 성소」 — 잿불 심연 위에 뜬 원형 석조 광장 =====
+   바닥: 동심원 판석 + 중앙 화로 단상 + 룬 원(빛남) + 출현구 8곳에서 화로로 이어지는 갈라진 길(빛나는 균열) · 가장자리: 무너진 성벽, 출현구마다 아치
+   바깥: 절벽 아래 잿불 심연, 떠다니는 바위, 올라오는 불티 · 화로 체력이 줄면 바닥 룬 빛도 약해짐. 기존 땅(ground)은 숨기고 광장을 나가면(clearProps) 원래대로 */
+var DFA={on:false,R:22,g:null,ga:[0,1,2,3,4,5,6,7].map(i=>(i+.5)/8*Math.PI*2),mat:null,rocks:[],light:null,sv:null,tex:null,et:0};
+function defArenaTex(){if(DFA.tex)return DFA.tex;const N=2048,R=DFA.R+1.4,K=N/2/R,C=N/2,c=mkCv(N),g=c.getContext('2d'),ec=mkCv(1024),eg=ec.getContext('2d'),EK=512/R,P=(x,z)=>[C+x*K,C+z*K];
+  g.fillStyle='#16120f';g.fillRect(0,0,N,N);eg.fillStyle='#000';eg.fillRect(0,0,1024,1024);
+  const rnd2=(a,b)=>a+Math.random()*(b-a),stone=(r0,r1,a0,a1,base)=>{const gp=.07,ra=r0+gp,rb=r1-gp,da=gp/Math.max(.5,(r0+r1)/2);if(rb<=ra)return;const v=base*rnd2(.82,1.12),col=`rgb(${92*v|0},${84*v|0},${80*v|0})`;
+    g.beginPath();g.arc(C,C,rb*K,a0+da,a1-da);g.arc(C,C,ra*K,a1-da,a0+da,true);g.closePath();g.fillStyle=col;g.fill();
+    g.strokeStyle=`rgba(255,240,220,${.05*v})`;g.lineWidth=2;g.beginPath();g.arc(C,C,(rb-.06)*K,a0+da,a1-da);g.stroke()};
+  /* 동심원 판석 */
+  for(let r=4.6,i=0;r<R;i++){const w=i%2?1.7:2.1,n=Math.max(8,Math.round(2*Math.PI*(r+w/2)/rnd2(2,2.8))),o=Math.random();for(let k=0;k<n;k++){const a0=(k+o)/n*Math.PI*2,a1=(k+1+o)/n*Math.PI*2;stone(r,Math.min(R,r+w),a0,a1,.95)}r+=w}
+  /* 중앙 단상: 방사형 판석 + 테두리 */
+  for(let k=0;k<12;k++)stone(1.6,4.5,k/12*Math.PI*2,(k+1)/12*Math.PI*2,1.18);for(let k=0;k<6;k++)stone(0,1.6,k/6*Math.PI*2,(k+1)/6*Math.PI*2,1.3);
+  g.strokeStyle='#0c0a08';g.lineWidth=10;g.beginPath();g.arc(C,C,4.55*K,0,7);g.stroke();
+  /* 출현구 → 화로 길: 닳고 그을린 띠 + 빛나는 균열 */
+  for(const a of DFA.ga){const ux=Math.cos(a),uz=Math.sin(a);
+    for(let t=5;t<R-1;t+=.35){const w=rnd2(1.1,1.7),[x,y]=P(ux*t,uz*t);const gr=g.createRadialGradient(x,y,0,x,y,w*K);gr.addColorStop(0,'rgba(10,6,4,.22)');gr.addColorStop(1,'rgba(10,6,4,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,w*K,0,7);g.fill()}
+    for(let s=0;s<2;s++){let t=R-1.5,off=rnd2(-.6,.6);eg.beginPath();g.beginPath();const p0=[ux*t-uz*off,uz*t+ux*off];eg.moveTo(512+p0[0]*EK,512+p0[1]*EK);g.moveTo(...P(...p0));
+      while(t>5.2){t-=rnd2(.6,1.3);off=Math.max(-1,Math.min(1,off+rnd2(-.45,.45)));const q=[ux*t-uz*off,uz*t+ux*off];eg.lineTo(512+q[0]*EK,512+q[1]*EK);g.lineTo(...P(...q))}
+      g.strokeStyle='#0a0605';g.lineWidth=7;g.stroke();eg.strokeStyle=s?'rgba(190,90,255,.75)':'rgba(255,110,40,.9)';eg.lineWidth=2.6;eg.stroke()}}
+  /* 그을음 */
+  for(let i=0;i<70;i++){const a=rnd2(0,7),r=rnd2(5,R-1),[x,y]=P(Math.cos(a)*r,Math.sin(a)*r),w=rnd2(.6,1.8)*K,gr=g.createRadialGradient(x,y,0,x,y,w);gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,w,0,7);g.fill()}
+  /* 룬 원 (r 6~7.2) + 단상 테두리 빛 */
+  const ring=(cv,cx,k,r,lw,col)=>{cv.strokeStyle=col;cv.lineWidth=lw;cv.beginPath();cv.arc(cx,cx,r*k,0,7);cv.stroke()};
+  ring(g,C,K,6,6,'#0b0807');ring(g,C,K,7.2,6,'#0b0807');ring(eg,512,EK,6,2.2,'rgba(255,140,60,.95)');ring(eg,512,EK,7.2,2.2,'rgba(255,140,60,.95)');ring(eg,512,EK,4.55,3,'rgba(255,170,80,.8)');
+  eg.fillStyle='rgba(255,150,70,.95)';eg.strokeStyle='rgba(255,150,70,.95)';eg.lineWidth=1.8;
+  for(let i=0;i<40;i++){const a=i/40*Math.PI*2,x=512+Math.cos(a)*6.6*EK,y=512+Math.sin(a)*6.6*EK;eg.save();eg.translate(x,y);eg.rotate(a+Math.PI/2);eg.beginPath();const t=i%4;
+    if(t===0){eg.moveTo(-4,4);eg.lineTo(0,-5);eg.lineTo(4,4)}else if(t===1){eg.moveTo(0,-5);eg.lineTo(0,5);eg.moveTo(-4,-1);eg.lineTo(4,-1)}else if(t===2){eg.arc(0,0,3.6,0,5.2)}else{eg.moveTo(-4,-4);eg.lineTo(4,4);eg.moveTo(4,-4);eg.lineTo(-4,4)}eg.stroke();eg.restore();
+    g.save();const [gx,gy]=[C+Math.cos(a)*6.6*K,C+Math.sin(a)*6.6*K];g.translate(gx,gy);g.rotate(a+Math.PI/2);g.fillStyle='#0d0907';g.fillRect(-9,-9,18,18);g.restore()}
+  /* 가장자리 어둡게 */
+  {const gr=g.createRadialGradient(C,C,(R-3)*K,C,C,R*K);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,0,N,N)}
+  const t=new THREE.CanvasTexture(c),te=new THREE.CanvasTexture(ec);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.encoding=THREE.sRGBEncoding;te.encoding=THREE.sRGBEncoding;DFA.tex={t,te};return DFA.tex}
+function defAbyssTex(){const N=512,c=mkCv(N),g=c.getContext('2d'),C=N/2,gr=g.createRadialGradient(C,C,0,C,C,C);gr.addColorStop(0,'#ff6a1a');gr.addColorStop(.16,'#c23a0c');gr.addColorStop(.3,'#4a1006');gr.addColorStop(.6,'#140504');gr.addColorStop(1,'#050203');g.fillStyle=gr;g.fillRect(0,0,N,N);
+  for(let i=0;i<260;i++){const a=Math.random()*7,r=C*(.12+Math.random()*.4),x=C+Math.cos(a)*r,y=C+Math.sin(a)*r,w=2+Math.random()*9,q=g.createRadialGradient(x,y,0,x,y,w);q.addColorStop(0,'rgba(255,170,60,.5)');q.addColorStop(1,'rgba(255,90,20,0)');g.fillStyle=q;g.fillRect(x-w,y-w,2*w,2*w)}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+function defArena(){clearProps();const R=DFA.R,G=new THREE.Group(),{t,te}=defArenaTex(),add=(m,x,y,z)=>{m.position.set(x,y,z);G.add(m);return m};
+  const SMt=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.92,metalness:.02},o)),stoneM=SMt({color:0x5a524c,map:stoneTex,bumpMap:stoneTex,bumpScale:.12}),darkM=SMt({color:0x2a2422,map:stoneTex}),runeM=new THREE.MeshBasicMaterial({color:0xc070ff}),emberM=new THREE.MeshBasicMaterial({color:0xff7a30});
+  /* 바닥 */
+  const fm=new THREE.MeshStandardMaterial({map:t,emissiveMap:te,emissive:0xffffff,emissiveIntensity:1,roughness:.88,metalness:.04,polygonOffset:true,polygonOffsetFactor:-1});DFA.mat=fm;
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(R+1.4,96),fm);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;add(fl,0,.01,0);
+  /* 중앙 단상(낮은 두 단) */
+  const d1=new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.7,.16,48),stoneM);d1.receiveShadow=true;add(d1,0,.08,0);const d1t=new THREE.Mesh(new THREE.CircleGeometry(4.45,48),fm);d1t.rotation.x=-Math.PI/2;add(d1t,0,.165,0);
+  /* 절벽(광장 아래) · 심연 */
+  const cl=new THREE.Mesh(new THREE.CylinderGeometry(R+1.4,R-4,16,72,4,true),SMt({color:0x241c18,map:stoneTex,bumpMap:stoneTex,bumpScale:.3}));{const pa=cl.geometry.attributes.position;for(let i=0;i<pa.count;i++){const y=pa.getY(i);if(y<7.9){const f=1+(Math.random()-.5)*.08;pa.setX(i,pa.getX(i)*f);pa.setZ(i,pa.getZ(i)*f)}}cl.geometry.computeVertexNormals()}add(cl,0,-8,0);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(R+1.4,.35,6,96),darkM);rim.rotation.x=Math.PI/2;add(rim,0,0,0);
+  const ab=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshBasicMaterial({map:defAbyssTex(),fog:true}));ab.rotation.x=-Math.PI/2;add(ab,0,-18,0);
+  /* 성벽: 출현구 자리는 비우고 블록을 둥글게 */
+  const gapOk=a=>DFA.ga.every(g=>{let d=Math.abs(a-g)%(Math.PI*2);d=Math.min(d,Math.PI*2-d);return d>.16});const blk=new THREE.BoxGeometry(1,1,1);
+  for(let i=0;i<64;i++){const a=(i+.5)/64*Math.PI*2;if(!gapOk(a))continue;const h=Math.random()<.22?rnd(.35,.7):rnd(.9,1.7),b=new THREE.Mesh(blk,stoneM);b.scale.set(2*Math.PI*(R+.7)/64*1.02,h,1.1);b.position.set(Math.cos(a)*(R+.7),h/2,Math.sin(a)*(R+.7));b.rotation.y=-a+Math.PI/2;b.castShadow=b.receiveShadow=true;G.add(b);
+    if(Math.random()<.35){const c2=new THREE.Mesh(blk,stoneM);c2.scale.set(rnd(.4,.8),rnd(.25,.45),rnd(.4,.7));c2.position.set(Math.cos(a)*(R-.2+rnd(-.3,.3)),.15,Math.sin(a)*(R-.2+rnd(-.3,.3)));c2.rotation.set(rnd(-.3,.3),rnd(0,6),rnd(-.3,.3));G.add(c2)}}
+  /* 출현구 아치: 기둥 2 + 상인방 + 보라 룬 */
+  for(const a of DFA.ga){const ax=Math.cos(a),az=Math.sin(a),tx=-az,tz=ax,rr=R+.5,arch=new THREE.Group();arch.position.set(ax*rr,0,az*rr);arch.rotation.y=-a+Math.PI/2;
+    for(const s2 of [-1,1]){const pl=new THREE.Mesh(new THREE.BoxGeometry(.9,4.4,1.2),darkM);pl.position.set(s2*2.3,2.2,0);pl.castShadow=true;arch.add(pl);const cap=new THREE.Mesh(new THREE.BoxGeometry(1.2,.3,1.5),stoneM);cap.position.set(s2*2.3,4.5,0);arch.add(cap);
+      const rn=new THREE.Mesh(new THREE.PlaneGeometry(.18,2.6),runeM);rn.position.set(s2*2.3,2.1,-.61);rn.rotation.y=Math.PI;arch.add(rn)}
+    const li=new THREE.Mesh(new THREE.BoxGeometry(5.6,.7,1.3),darkM);li.position.set(0,4.95,0);li.castShadow=true;arch.add(li);const ks=new THREE.Mesh(new THREE.OctahedronGeometry(.32,0),runeM);ks.position.set(0,4.95,-.7);arch.add(ks);G.add(arch)}
+  /* 성벽 위 화로 8개(출현구 사이) — 불은 기존 화로 효과 */
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;addProp(Math.cos(a)*(R+.7),Math.sin(a)*(R+.7),'firePillar',0,0,true)}
+  /* 떠다니는 바위 */
+  DFA.rocks=[];for(let i=0;i<14;i++){const a=rnd(0,6.3),r=rnd(R+5,R+18),s2=rnd(.9,2.6),m=new THREE.Mesh(rockGeos[i%4],SMt({color:0x2e2622,map:stoneTex}));m.scale.set(s2,s2*rnd(.6,1.1),s2);m.rotation.set(rnd(0,6),rnd(0,6),rnd(0,6));const y=rnd(-7,-1.5);add(m,Math.cos(a)*r,y,Math.sin(a)*r);
+    DFA.rocks.push({m,y,ph:rnd(0,6.3),sp:rnd(.3,.7)})}
+  /* 화로 빛 */
+  const L=new THREE.PointLight(0xff8a3a,2.2,30,1.4);L.position.set(0,4,0);G.add(L);DFA.light=L;
+  scene.add(G);DFA.g=G;DFA.on=true;
+  /* 땅·조명·안개 저장 후 교체 */
+  DFA.sv={gv:ground.visible,ar:altarRing.visible,al:altarLight.visible,bg:scene.background.getHex(),fc:scene.fog.color.getHex(),fn:scene.fog.near,ff:scene.fog.far,hs:hemi.color.getHex(),hg:hemi.groundColor.getHex(),hi:hemi.intensity,sc:sun.color.getHex(),si:sun.intensity,mv:mists.map(m=>m.visible)};
+  ground.visible=false;altarRing.visible=altarLight.visible=false;for(const m of mists)m.visible=false;
+  scene.background.setHex(0x0b0507);scene.fog.color.setHex(0x0b0507);scene.fog.near=26;scene.fog.far=62;hemi.color.setHex(0x8a7a9a);hemi.groundColor.setHex(0x2a120a);hemi.intensity=.6;sun.color.setHex(0xffc8a0);sun.intensity=.6}
+function defArenaOff(){if(!DFA.on)return;DFA.on=false;if(DFA.g){scene.remove(DFA.g);DFA.g.traverse(o=>{if(o.geometry&&o.geometry!==rockGeos[0]&&!rockGeos.includes(o.geometry))o.geometry.dispose()})}DFA.g=null;DFA.rocks=[];DFA.light=null;
+  const v=DFA.sv;if(v){ground.visible=v.gv;altarRing.visible=v.ar;altarLight.visible=v.al;scene.background.setHex(v.bg);scene.fog.color.setHex(v.fc);scene.fog.near=v.fn;scene.fog.far=v.ff;hemi.color.setHex(v.hs);hemi.groundColor.setHex(v.hg);hemi.intensity=v.hi;sun.color.setHex(v.sc);sun.intensity=v.si;mists.forEach((m,i)=>m.visible=v.mv[i]!==false)}DFA.sv=null}
+function defArenaTick(dt,k){if(!DFA.on)return;DFA.et+=dt;const T=DFA.et;
+  if(DFA.mat)DFA.mat.emissiveIntensity=(.35+.75*k)*(.85+.15*Math.sin(T*2.2));if(DFA.light)DFA.light.intensity=(1+1.4*k)*(.9+.1*Math.sin(T*7.3)+.05*Math.sin(T*13));
+  for(const r of DFA.rocks){r.m.position.y=r.y+Math.sin(T*r.sp+r.ph)*.4;r.m.rotation.y+=dt*.05}
+  if(Math.random()<dt*7*QM()){const a=rnd(0,6.3),r=rnd(DFA.R+2,DFA.R+14);emit(PADD,{x:Math.cos(a)*r,y:-3,z:Math.sin(a)*r,vy:rnd(2.5,4.5),life:rnd(1.4,2.4),s0:.5,s1:.1,c0:0xffa040,c1:0x8a1800,a:.8,tex:1})}}
 /* ===== v1504 수호전 — 화로 수호 웨이브 디펜스 (테스트 모드 전용 프로토타입) =====
    옛 잿불 균열(성화 방어)의 성화·문·몬스터 부품을 재활용 — RZ.def=1 로 구분. 맵은 테스트 맵 1개에서 웨이브가 끝없이 이어짐(30초마다 다음 웨이브, 못 잡은 몹은 쌓임).
    화로 체력(%)이 0 이면 종료 · 쓰러지면 화로 −10% 로 화로 곁에서 즉시 부활 · 10웨이브마다 보스(처치 시 정비 10초 · 화로 +30% · 확정 보상)
    몬스터: 일반(화로로 직행) · 추격자(플레이어를 노림) · 포식자(rank2, 화로에 큰 피해) · 보스. 수치는 DEF 한 곳에서 조정 */
 const DEF={N:8/* 출현구 */,wave:30/* 웨이브 간격(초) */,cap:60/* 동시 몬스터 상한 */,rate:5/* 초당 생성 */,hp0:.5,hpGrow:1.08/* 웨이브당 체력 */,bossK:.6,hitK:.6/* 화로가 받는 피해 배율 */,rest:10,heal:30,boss:10,death:10,base:14,add:2.2,chaser:.25,milR:2,milL:3/* 10웨이브 확정 보상(불씨·파편) × 단계 */};
 function defMk(n){const t=Math.round(DEF.base+DEF.add*n),p2=n>=5?Math.min(.22,(n-4)*.02):0,p1=Math.min(.45,.12+n*.02),L=[];for(let i=0;i<t;i++){const r=Math.random();L.push(r<p2?2:r<p2+p1?1:0)}return L}
-function defGo(){if(!S.test)return;closeAllSheets();testMapGo();let n=0;const go=()=>{if(!ldBusy&&testMap&&mapKind==='field'&&!inTown){defOpen();return}if(++n<60)setTimeout(go,300)};setTimeout(go,1200)}
-function defOpen(){riftClear();const c={x:0,z:0},obj=riftObj();obj.position.set(c.x,0,c.z);scene.add(obj);obj.remove(obj.userData.bm);
-  const gates=[];for(const q of riftGates(c,DEF.N)){const pg=riftPortal(.6);pg.position.set(q.x,0,q.z);scene.add(pg);gates.push({x:q.x,z:q.z,g:pg})}
+function defGo(){if(!S.test)return;closeAllSheets();if(S.duel){collectAll();S.duel=null;bossAuto(false)}clearPools();inTown=false;$('npcAct').hidden=true;if(S.ch<NCH){S.ch=NCH;S.phase=0}riftNow=0;testMapK=1;
+  mapLoad('수호전','잿불 성소 · 화로를 지켜 웨이브를 막아 내기',()=>{setMap(true);applyTheme();resetWorld();defOpen()},()=>{})}
+function defOpen(){riftClear();try{brOff();BRP=null}catch(_){}defArena();const c={x:0,z:0},obj=riftObj();obj.position.set(c.x,.16,c.z);scene.add(obj);obj.remove(obj.userData.bm);
+  const gates=[];for(const a of DFA.ga){const x=Math.cos(a)*(DFA.R-1.6),z=Math.sin(a)*(DFA.R-1.6),pg=riftPortal(.6);pg.position.set(x,0,z);pg.rotation.y=Math.atan2(-x,-z);scene.add(pg);gates.push({x,z,g:pg})}
   const lab=document.createElement('div');lab.className='nm r3';lab.innerHTML='<span style="color:#ffb070">수호의 화로</span><i style="width:60px;height:5px"><b style="background:#ff9a3a"></b></i>';namesEl.appendChild(lab);
   RZ={def:1,st:'on',c,obj,gates,lab,labBar:lab.querySelector('b'),hp:RIFT.objHp,t:0,mobs:[],wave:0,wT:DEF.wave-3,sp:0,q:[],boss:null,bossOut:false,rest:0,mR:0,mL:0,dc:0,acc:{k:0,g:0,e:0,l:0,r:0,pn:0,pg:0,ln:0,lg:0}};
   P.pos.set(c.x+3,0,c.z);P.mv=null;ringFx(c,3.4,0xff7a30,.8);flash(c,0xff7a30,3.5);shake=Math.max(shake,.25);
@@ -9164,7 +9239,7 @@ function defWave(n){const Z=RZ;Z.wave=n;for(const k of defMk(n))Z.q.push(k);Z.q.
   riftBig(`<small>WAVE ${n}</small><b style="font-size:clamp(24px,6vmin,40px)">${n%DEF.boss===0?n+'웨이브 · 보스':n+'웨이브'}</b>`,1.4)}
 function defBossDown(Z){Z.bossOut=false;Z.boss=null;Z.rest=DEF.rest;Z.hp=Math.min(RIFT.objHp,Z.hp+DEF.heal);const k=Math.round(Z.wave/DEF.boss);Z.mR+=DEF.milR*k;Z.mL+=DEF.milL*k;
   flash(Z.c,0xffd24a,3);ringFx(Z.c,4,0xffd24a,.6);shake=Math.max(shake,.3);riftBig(`<small>GUARDIAN DOWN</small><b>${Z.wave}웨이브 돌파</b>`,1.6);feed(`${Z.wave}웨이브 돌파 · 화로 +${DEF.heal}% · 확정 보상`,'#ffd24a')}
-function defTick(dt){const Z=RZ;if(Z.done)return;const c=Z.c,u=Z.obj.userData;Z.t+=dt;
+function defTick(dt){const Z=RZ;if(Z.done)return;const c=Z.c,u=Z.obj.userData;Z.t+=dt;defArenaTick(dt,Z.hp/RIFT.objHp);
   u.cr.rotation.y+=dt*.8;u.cr.position.y=2.4+Math.sin(time*2)*.12;u.gl.material.opacity=.45+.15*Math.sin(time*4);if(u.hitT>0){u.hitT-=dt;if(u.hitT<=0)u.cm.emissive.setHex(0xff5a10)}
   for(const q of Z.gates){const k=q.g.userData;k.t1.rotation.z+=dt*1.6;k.t2.rotation.z-=dt*2.6;k.core.rotation.z+=dt*3}
   {const v=new THREE.Vector3(c.x,4.3,c.z).project(camera),off=v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1;Z.lab.hidden=off;if(!off){Z.lab.style.transform=`translate(${(v.x+1)/2*innerWidth}px,${(1-v.y)/2*innerHeight}px) translate(-50%,-100%)`;Z.labBar.style.width=Z.hp/RIFT.objHp*100+'%'}}
@@ -11268,7 +11343,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1504';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1505';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13575,6 +13650,7 @@ function drawMiniTo(mctx,W,H,cx,cz,V,k,rot,full){
   if(mwOn){/* v597: 수몰굴 — 내려오는 돌계단 */const K=MWS;mctx.fillStyle='rgba(255,255,255,.07)';mctx.fillRect(mx(-K.w/2),mz(ARENA_R-.6),K.w*k,(K.z1-ARENA_R+.6)*k);mctx.fillRect(mx(-K.cw+1.4),mz(K.z1),(K.cw-1.4)*2*k,5.6*k);mctx.strokeStyle='rgba(140,200,220,.4)';mctx.lineWidth=Math.max(1,Wd/140);mctx.beginPath();for(const sx of [-1,1]){mctx.moveTo(mx(sx*K.w/2),mz(ARENA_R-.25));mctx.lineTo(mx(sx*K.w/2),mz(K.z1))}mctx.stroke()}
   if(knOn){/* v592: 무너진 성채 — 다리·문 앞 발판·통로 */const K=KNB;mctx.fillStyle='rgba(255,255,255,.07)';mctx.fillRect(mx(-K.w/2),mz(K.z0-.6),K.w*k,(K.z1-K.z0-3)*k);mctx.fillRect(mx(-5),mz(K.z1-3.6),10*k,3.6*k);mctx.fillRect(mx(-K.gw),mz(K.z1-.9),K.gw*2*k,1.8*k);mctx.fillRect(mx(-K.tw),mz(K.z1+.9),K.tw*2*k,4.6*k);
     mctx.strokeStyle='rgba(200,170,140,.45)';mctx.lineWidth=Math.max(1,Wd/140);mctx.beginPath();for(const sx of [-1,1]){mctx.moveTo(mx(sx*K.w/2),mz(K.z0-.25));mctx.lineTo(mx(sx*K.w/2),mz(K.z1-3.6))}mctx.stroke()}
+  if(DFA&&DFA.on){mctx.strokeStyle='rgba(255,140,60,.75)';mctx.lineWidth=Math.max(1,Wd/90);mctx.beginPath();mctx.arc(mx(0),mz(0),DFA.R*k,0,7);mctx.stroke();mctx.fillStyle='rgba(255,150,70,.9)';mctx.beginPath();mctx.arc(mx(0),mz(0),Math.max(2,1.2*k),0,7);mctx.fill()}/* v1505 */
   if(mapKind==='arena'){mctx.strokeStyle='rgba(255,90,42,.7)';mctx.lineWidth=Math.max(1,Wd/90);mctx.beginPath();mctx.arc(mx(0),mz(0),ARENA_R*k,0,7);mctx.stroke()}
   const bp=S.ch<NCH&&S.phase===1;if(mapKind==='town')for(const n of NPCS){if(!npcOn(n))continue;mctx.fillStyle='#ffd24a';mctx.beginPath();mctx.arc(mx(n.x),mz(n.z),Math.max(2,Wd/40),0,7);mctx.fill()}
   if(pathMap()){const ax=full?mx(ALTAR.x):clamp(mx(ALTAR.x),4,W-4),az=full?mz(ALTAR.z):clamp(mz(ALTAR.z),4,W-4);mctx.strokeStyle=bp?'#b080ff':'rgba(138,90,208,.6)';mctx.lineWidth=Math.max(1.5,Wd/60);mctx.beginPath();mctx.arc(ax,az,Math.max(3,3.4*k),0,7);mctx.stroke()}
