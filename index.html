@@ -5498,7 +5498,7 @@ const lumStone=SM({color:0xd2cbb8,roughness:.9,map:stoneTex,bumpMap:stoneTex,bum
 function lumTowerG(x,z,r,h,ci){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(r*.92,r*1.08,h,12),lumStone,0,h/2,0),mesh(new THREE.CylinderGeometry(r*1.18,r*1.18,.5,12),lumStoneD,0,h,0),mesh(new THREE.ConeGeometry(r*1.3,r*2.2,12),lumRoof[ci||0],0,h+r*1.1,0));g.position.set(x,0,z);return g}
 /* v1305: 루멘 중심가 — 쉼터와 다른 새 지형. 십자 대로: 가운데 중앙 광장(금빛 화로) · 북쪽 대로 끝 성문+성채(창고) · 서쪽 시장 광장(약초꾼·환전상) · 동쪽 대장간 거리(대장장이) ·
    남쪽 분수 광장+남문 · 북서 정원(재단사, 연못) · 남동 과수원 · 북동 언덕 위 마법 탑(조율사) — 광장 둘레엔 집이 빙 둘러 서고, 바깥은 성벽 */
-const LUMP={hearth:[7.6,6.8],shop:[-33,-3],xchg:[-26,6.5],smith:[31,3],gear:[28.2,-2.4],heir:[-23.5,-24.5],stash:[-4.6,37.2],guard:[4,6]};
+const LUMP={hearth:[7.6,6.8],shop:[-33,-3],xchg:[-26,6.5],smith:[31,3],gear:[28.2,-2.4],heir:[-23.5,-24.5],stash:[-4.6,37.2],guard:[29.2,-28]};
 const lumPlaster=[0xe8dcc0,0xdcc8b0,0xe4d0c8,0xcfd8d0].map(c=>SM({color:c,roughness:.95})),lumTimber=SM({color:0x4a3626,roughness:1}),lumRoofM=[0x566274,0x44608a,0x5b6779,0x4d5a70].map(c=>SM({color:c,roughness:.8})),lumWinM=new THREE.MeshBasicMaterial({color:0xffd98a}),lumWater=new THREE.MeshStandardMaterial({color:0x4a8ab8,roughness:.1,metalness:.2,transparent:true,opacity:.85});
 const lumAwn=[0x2f5fa8,0xb8483c,0xd8a838].map(c=>SM({color:c,roughness:.9}));
 function lumStall(x,z,yaw,ci){const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(2.6,.95,1.1),PM.wood,0,.48,0));for(const sx of [-1.2,1.2])for(const sz of [-.5,.5])g.add(mesh(new THREE.CylinderGeometry(.05,.05,2.5,5),PM.wood,sx,1.25,sz));
@@ -5552,6 +5552,29 @@ function lumTower(x,z,r,h,ci,yb){lumGeo();const g=new THREE.Group(),y0=(yb==null
   if(ci===1)g.add(mesh(new THREE.ConeGeometry(r*1.02,r*1.9,14),lumRoof[1],0,h+.8+r*.95,0));
   g.position.set(x,y0,z);scene.add(g);propMeshes.push(g);lumAt(x,y0,z,0);const n=Math.max(6,Math.round(r*3.4));for(let i=0;i<n;i++){const a=i/n*Math.PI*2;lumPut('ws',LMG.box,LMG.stone,0xd2cbb8,Math.cos(a)*r*1.1,h+1.15,Math.sin(a)*r*1.1,.62,.7,.42,0,-a+Math.PI/2)}
   for(let i=0;i<3;i++)lumPut('wn',LMG.box,LMG.win,0x2a2420,Math.cos(i*2.1+.5)*r*.98,h*.55+i*.7,Math.sin(i*2.1+.5)*r*.98,.3,.7,.3);return g}
+/* v1546: 불씨지기 언덕 — 화로 제단 · 철 화로대 둘 · 붉은 깃발 · 창 거치대 · 잿불 돌 (불꽃은 흔들림, 조명 추가 없이 발광 재질과 바닥 빛 원판) */
+function lumEmber(){const T=performance,em=(c,e,i)=>new THREE.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:i,roughness:.7}),coal=em(0x3a1408,0xff5a12,1.6),hot=em(0xffb050,0xff8a20,2.4),rune=em(0x2a1a14,0xff6a20,1.3),
+  fl=new THREE.MeshBasicMaterial({color:0xff7a28,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}),fl2=new THREE.MeshBasicMaterial({color:0xffc060,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false}),
+  glow=new THREE.MeshBasicMaterial({color:0xff6a20,map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})(),transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false}),red=new THREE.MeshStandardMaterial({color:0x8a1e10,roughness:.85,side:THREE.DoubleSide}),gold=em(0x6a3a10,0xff9a30,.9);
+  const flame=(g,y,s,ph)=>{const a=new THREE.Mesh(new THREE.ConeGeometry(.32*s,1.1*s,7),fl),b=new THREE.Mesh(new THREE.ConeGeometry(.17*s,.7*s,6),fl2);a.position.y=y+.5*s;b.position.y=y+.36*s;
+    a.onBeforeRender=()=>{const t=T.now()/1e3+ph,k=1+.14*Math.sin(t*9)+.08*Math.sin(t*14.3);a.scale.set(1,k,1);b.scale.set(1,2-k,1);a.rotation.y=t*.8};g.add(a,b)};
+  const disc=(g,r,o)=>{const d=new THREE.Mesh(new THREE.CircleGeometry(r,24),glow);d.rotation.x=-Math.PI/2;d.position.y=.06;if(o)d.material=glow;g.add(d)};
+  /* 화로 제단 — 조율사의 수정 작업대 자리 */
+  {const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(1.25,1.45,.45,10),lumStoneD,0,.22,0),mesh(new THREE.CylinderGeometry(.95,1.1,.5,10),lumStone,0,.68,0),mesh(new THREE.CylinderGeometry(.95,.7,.42,12),PM.iron,0,1.12,0),mesh(new THREE.TorusGeometry(.96,.07,6,18),gold,0,1.33,0));
+    g.children[g.children.length-1].rotation.x=Math.PI/2;for(let i=0;i<7;i++){const c=mesh(new THREE.DodecahedronGeometry(rand(.16,.26),0),i<2?hot:coal,rand(-.45,.45),1.36,rand(-.45,.45));g.add(c)}flame(g,1.3,1.35,0);
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=mesh(new THREE.BoxGeometry(.22,.5,.14),rune,Math.cos(a)*1.85,.25,Math.sin(a)*1.85);r.rotation.y=-a;g.add(r)}disc(g,2.6);refAdd(g,30,-31.2,0,1.3)}
+  /* 철 화로대 둘 — 계단을 올라오면 양옆 */
+  for(const [x,z,ph] of [[26.6,-28.4,1.3],[33.4,-27.4,2.7]]){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.3,.42,.18,8),PM.iron,0,.09,0),mesh(new THREE.CylinderGeometry(.07,.09,1.5,6),PM.iron,0,.85,0),mesh(new THREE.CylinderGeometry(.42,.22,.3,10),PM.iron,0,1.7,0));
+    for(let i=0;i<3;i++){const L=mesh(new THREE.BoxGeometry(.05,1.6,.05),PM.iron,Math.cos(i*2.1)*.22,.75,Math.sin(i*2.1)*.22);L.rotation.z=Math.cos(i*2.1)*.18;L.rotation.x=-Math.sin(i*2.1)*.18;g.add(L)}
+    g.add(mesh(new THREE.DodecahedronGeometry(.24,0),coal,0,1.86,0));flame(g,1.82,.75,ph);disc(g,1.3);refAdd(g,x,z,0,.45)}
+  /* 붉은 불씨 깃발 (원래 푸른 깃발 자리) */
+  for(const [x,z] of [[27.4,-25.6],[33,-24]]){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.06,.08,5,6),PM.wood,0,2.5,0),mesh(new THREE.BoxGeometry(1.1,.07,.07),PM.iron,.45,4.8,0),mesh(new THREE.ConeGeometry(.13,.34,6),gold,0,5.15,0));
+    const f=new THREE.Mesh(new THREE.PlaneGeometry(.9,2.4),red);f.position.set(.5,3.58,0);g.add(f);const e=new THREE.Mesh(new THREE.CircleGeometry(.24,5),gold);e.position.set(.5,3.85,.012);g.add(e);const t=new THREE.Mesh(new THREE.PlaneGeometry(.9,.14),gold);t.position.set(.5,2.45,.012);g.add(t);refAdd(g,x,z,0,.3)}
+  /* 창 거치대 — 불씨지기들의 창 */
+  {const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(1.8,.1,.12),PM.wood,0,.35,0),mesh(new THREE.BoxGeometry(1.8,.1,.12),PM.wood,0,1.35,-.18));for(const sx of [-.85,.85])g.add(mesh(new THREE.BoxGeometry(.1,1.45,.1),PM.wood,sx,.72,-.1));
+    for(let i=0;i<4;i++){const sp=new THREE.Group();sp.add(mesh(new THREE.CylinderGeometry(.035,.035,2.4,5),PM.wood,0,1.2,0),mesh(new THREE.ConeGeometry(.07,.32,4),PM.iron,0,2.55,0));sp.position.set(-.6+i*.4,0,.05);sp.rotation.x=-.16;g.add(sp)}refAdd(g,33.4,-31.4,-.5,.6)}
+  /* 잿불이 스민 돌 */
+  for(const [x,z,r] of [[27.6,-32.6,.5],[26,-30.8,.35],[32.6,-33.6,.4],[34.6,-29.6,.32],[28.6,-33.8,.3]]){const g=new THREE.Group(),a=mesh(new THREE.DodecahedronGeometry(r,0),lumStoneD,0,r*.6,0),b=mesh(new THREE.DodecahedronGeometry(r*.45,0),coal,r*.4,r*.9,r*.3);a.rotation.set(rand(0,3),rand(0,3),0);g.add(a,b);refAdd(g,x,z,0,0)}}
 function lumFlag(x,z,ci){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.06,.08,5,6),PM.wood,0,2.5,0),mesh(new THREE.BoxGeometry(1.1,.07,.07),PM.wood,.45,4.8,0),mesh(new THREE.SphereGeometry(.11,6,5),lumFl[1],0,5.05,0));const f=new THREE.Mesh(new THREE.PlaneGeometry(.9,2.3),lumBanner[ci%3]);f.position.set(.5,3.62,0);g.add(f);const t=new THREE.Mesh(new THREE.PlaneGeometry(.9,.16),lumFl[1]);t.position.set(.5,2.7,.01);g.add(t);return refAdd(g,x,z,0,.3)}
 function lumFountain(x,z,k){k=k||1;const g=new THREE.Group(),wt=(r,y)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,24),lumWater);m.rotation.x=-Math.PI/2;m.position.y=y;return m};
   g.add(mesh(new THREE.CylinderGeometry(3.4,3.5,.22,24),lumStoneD,0,.11,0),mesh(new THREE.CylinderGeometry(3,3.1,.85,24),lumStone,0,.42,0),mesh(new THREE.TorusGeometry(2.95,.16,6,28),lumStoneD,0,.86,0),wt(2.8,.74));g.children[2].rotation.x=Math.PI/2;
@@ -5650,8 +5673,7 @@ function buildLumen(){clearProps();lumGeo();propTheme='lumen';mapKind='town';tow
   {const H=L.hp;for(let i=0;i<H.length-1;i++){const [ax,az,ah]=H[i],[bx,bz,bh]=H[i+1],len=Math.hypot(bx-ax,bz-az),yaw=Math.atan2(bx-ax,bz-az);
       if((bh-ah)/len>.12){const N=Math.max(3,Math.round(len/.6));for(let k=1;k<N;k++){const t=k/N,st=mesh(new THREE.BoxGeometry(3.2,.24,.55),PM.pillar,0,0,0);st.position.set(ax+(bx-ax)*t,ah+(bh-ah)*t-.06,az+(bz-az)*t);st.rotation.y=yaw;scene.add(st);propMeshes.push(st)}}
       const nx=(bz-az)/len,nz=-(bx-ax)/len;for(let k=0;k<=Math.round(len/1.6);k++){const t=k/Math.max(1,Math.round(len/1.6));for(const sd of [-1,1]){const x=ax+(bx-ax)*t+nx*sd*(L.hr+.5),z=az+(bz-az)*t+nz*sd*(L.hr+.5);if(refOut(x,z)<.3)continue;lumBush(x,z,rand(.6,.9))}}}
-    lumTower(34.2,-33.4,2.3,10,1,3.3);for(const [x,z] of [[25.6,-31],[34.4,-25],[27,-33]])lumTree(x,z,1.1);lumFlag(27.4,-25.6,0);lumFlag(33,-24,1);
-    const wb=new THREE.Group();wb.add(mesh(new THREE.BoxGeometry(1.8,.12,.9),PM.wood,0,.95,0));for(const [px,pz] of [[-.8,-.35],[.8,-.35],[-.8,.35],[.8,.35]])wb.add(mesh(new THREE.BoxGeometry(.1,.95,.1),PM.wood,px,.47,pz));for(let i=0;i<4;i++){const c=mesh(PG.crys,PM.ice,-.6+i*.4,1.05,rand(-.2,.2)),h=rand(.3,.6);c.scale.set(.14,h,.14);wb.add(c)}refAdd(wb,30,-31.4,.2,1)}
+    lumTower(34.2,-33.4,2.3,10,1,3.3);for(const [x,z] of [[25.6,-31],[34.4,-25],[27,-33]])lumTree(x,z,1.1);lumEmber()/* v1546: 조율사가 있던 언덕 꼭대기 → 불씨지기 카론의 화로 제단 */}
   /* 광장 포장 무늬 · 큰길 가장자리 띠 */
   for(const [r0,r1,c,o] of [[4.7,5.1,0xf4ead2,.5],[8.4,8.7,0x5a5246,.28],[11.6,12.2,0x5a5246,.3],[12.3,12.6,0xf4ead2,.4]])lumRing(0,0,r0,r1,c,o);
   for(const [cx,cz,R] of [[-31,0,9.5],[31,0,9],[0,34,7],[0,-38,7]]){lumRing(cx,cz,R-1.5,R-1,0x5a5246,.28);lumRing(cx,cz,R*.5,R*.5+.4,0xf4ead2,.36)}
@@ -11438,7 +11460,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1545';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1546';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
