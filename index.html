@@ -6842,11 +6842,11 @@ function wingTick(dt){lavaTick(dt);const L=FLY.wing?LOOKS.wings_gold:lookOk()&&S
   if(u.sk&&K&&K.st===2){const b=K.spB||(K.spB=u.sk.getObjectByName('mixamorigSpine2'));if(b){b.getWorldPosition(WG._v);hero.worldToLocal(WG._v);tx=WG._v.x;ty=WG._v.y+WGC.dy;tz=WG._v.z+WGC.dz}}
   const k=dt>0?1-Math.exp(-dt*12):0;m.position.x+=(tx-m.position.x)*k;m.position.y+=(ty-m.position.y)*k;m.position.z+=(tz-m.position.z)*k;m.rotation.x=FLY.on?0:-hero.rotation.x;
   /* 이동·회전에 끌려 뒤로 젖혀짐 */
-  if(dt>0){const ry=hero.rotation.y,c=Math.cos(ry),s=Math.sin(ry);let lx=0,lz=0,w=0;
-    if(WG.pp){const vx=(P.pos.x-WG.pp.x)/dt,vz=(P.pos.z-WG.pp.z)/dt;lx=vx*c-vz*s;lz=vx*s+vz*c;let d=ry-WG.pr;d=Math.atan2(Math.sin(d),Math.cos(d));w=d/dt}
+  if(dt>0){const ry=hero.rotation.y,c=Math.cos(ry),s=Math.sin(ry);let lx=0,lz=0,w=0;const ivs=invOpen&&IVS.on&&!S.demo;/* v1538: 장비창 안의 날개는 바깥 이동·회전에 끌려가지 않음 */
+    if(WG.pp&&!ivs){const vx=(P.pos.x-WG.pp.x)/dt,vz=(P.pos.z-WG.pp.z)/dt;lx=vx*c-vz*s;lz=vx*s+vz*c;let d=ry-WG.pr;d=Math.atan2(Math.sin(d),Math.cos(d));w=d/dt}
     WG.pp={x:P.pos.x,z:P.pos.z};WG.pr=ry;const sp=Math.hypot(lx,lz);
     WG._v.set(-lx*.03,sp*.012,-lz*.045);if(WG._v.length()>.5)WG._v.setLength(.5);WG.v.lerp(WG._v,1-Math.exp(-dt*5));WG.tw+=(clamp(w*.045,-.35,.35)-WG.tw)*(1-Math.exp(-dt*6));
-    const op=P.mv?.45:sp>1?.9:1;U.uSw.value+=((sp>1?WGC.sw+.3:WGC.sw)-U.uSw.value)*(1-Math.exp(-dt*4));WG.open+=(op-WG.open)*(1-Math.exp(-dt*(op<WG.open?10:3.2)))}
+    const op=ivs?1:P.mv?.45:sp>1?.9:1;U.uSw.value+=((sp>1?WGC.sw+.3:WGC.sw)-U.uSw.value)*(1-Math.exp(-dt*4));WG.open+=(op-WG.open)*(1-Math.exp(-dt*(op<WG.open?10:3.2)))}
   /* 화염 날개: 날개 범위에서 불씨가 위로 날림 */
   if(L.em&&dt>0){WG.ec=Math.min(6,(WG.ec||0)+dt*26*QM())}while(L.em&&WG.ec>=1){WG.ec--;const sx=Math.random()<.5?-1:1,r=Math.random(),lx=sx*(.25+2.7*r)*WGC.S,ly=m.position.y+(.9-1.7*r*r)*WGC.S*(.4+.6*Math.random()),lz=m.position.z-.5*r*WGC.S;
     WG._v.set(lx,ly,lz);hero.localToWorld(WG._v);emit(PADD,{x:WG._v.x,y:WG._v.y,z:WG._v.z,vy:rnd(1,2.4),life:rnd(.6,1.1),s0:.32,s1:.05,c0:0xffd070,c1:0x801800,a:1,tex:1})}
@@ -14138,7 +14138,7 @@ addEventListener('pointerup',e=>{if(e.pointerType==='mouse')ivpEnd()});
 const ivsUp=e=>{const d=IVS.drag;if(!d||e.pointerId!==d.id)return;if(d.mv)IVS.dragEnd=Date.now();IVS.drag=null};addEventListener('pointerup',ivsUp);addEventListener('pointercancel',ivsUp);
 function frameCam(dt,target=P.pos){
   cineUiSync();
-  if(invOpen&&!S.demo){invCam();return}
+  if(invOpen&&!S.demo){camT.lerp(P.pos,Math.min(1,dt*6));/* v1538: 창을 열어 둔 동안에도 카메라 기준점은 캐릭터를 계속 따라감 — 닫을 때 옛 위치에서 확 당겨지지 않게 */invCam();return}
   if(IVS.on)invStudioOff();
   if(S.demo&&target===P.pos){const port=innerWidth<innerHeight;target=_dt.set(P.pos.x+(port?0:4.5),0,P.pos.z+(port?3.4:0))}/* v963: 패널이 낮아져(30%) 캐릭터를 덜 올림 */ /* v82: 시연 중에는 선택 창에 가리지 않게 캐릭터를 위(세로)·왼쪽(가로)으로 */
   else if(S.duel&&target===P.pos){const b=enemies.find(e=>e.duel);if(b){const w=b.maw?.5:.3;target=_dt.set(P.pos.x+(b.pos.x-P.pos.x)*w,0,P.pos.z+(b.pos.z-P.pos.z)*w-1.5)}}/* v210: 고정형 아귀는 더 가운데로 *//* v95: 결투장은 거대 보스가 화면에 들어오게 */
