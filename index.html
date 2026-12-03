@@ -2514,7 +2514,7 @@ const UNQ={gale:{n:'질풍의 장화',ic:'u_gale',d:'이동 속도 +100%',c:'#f0
 /* v1460: 고유 장비 2칸(S.uniq · S.uniq2). 같은 묶음은 동시 착용 불가 — 연금술사의 피·헤드헌터 인장·폭풍 소환사의 장갑·질풍의 장화 중 1개 / 유리 대포·거인의 심장 중 1개 */
 const UQ_EX=[['elixir','blood','storm','gale'],['glass','giant']],uqEx=(a,b)=>!!a&&!!b&&a!==b&&UQ_EX.some(g=>g.includes(a)&&g.includes(b));
 const uqOn=k=>!!(S&&UNQ[k]&&(S.uniq===k||S.uniq2===k));
-const UQ2_COST=1e8;/* v1470: 고유 장비 2번째 칸 — 1억 골드로 개방(캐릭터별) */
+const UQ2_COST=1e10;/* v1472: 고유 장비 2번째 칸 — 100억 골드로 개방(캐릭터별) */
 function uqSet(slot,k){if(slot===2&&!S.uq2o)return false;const f=slot===2?'uniq2':'uniq',o=slot===2?'uniq':'uniq2';if(k){if(S[o]===k)S[o]=null;else if(uqEx(k,S[o])){toast('함께 착용할 수 없습니다',`${UNQ[k].n} — ${UNQ[S[o]].n}와(과) 같은 묶음입니다`);return false}}S[f]=k||null;P.mvCh=3;refreshMax();save();return true}
 const bloodClr=()=>{try{if(P){P.bloodS=null;P.bloodK=0}}catch(_){}},/* v1255: 판이 바뀔 때(재도전·새로 입장·다음 판) 혈조의 인장 스택 무조건 초기화 */bloodN=()=>{if(!uqOn('blood')||!P.bloodS)return 0;const a=P.bloodS;while(a.length&&a[0]<=time)a.shift();return a.length},bloodHit=()=>{};/* v971: 혈조의 인장 — 20마리 처치마다 1스택, 스택마다 얻은 뒤 20초 유지(개별 만료), 최대 20, 피격 감소 없음 */
 const nsGain=k=>((k==='gGold'||k==='gEss'||k==='gReroll'||k==='gLumi'||k==='gSeal')&&uqOn('greed')?1.3:1)*(k==='gGold'&&NSX?1+(NSX.gold||0):1)*(k==='gGold'?altGoldK():1);/* v1118: 골드 획득량 옵션 *//* v603: 획득량 옵션 삭제 */
@@ -11228,7 +11228,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1470';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1472';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -12482,7 +12482,7 @@ function renderInv(){/* v511: 새 장비창 UI는 일반 모드에도 적용 (�
   const slot=k=>{const it=S.eq[k],L=enhL(k),c=it?(it.ns?NT_C[it.tier]:RAR[it.rar].c):'',up=ups.some(x=>(x._ek||x.slot)===k);
     return `<button class="iv2slot${it?'':' empty'}${eqSel===k?' on':''}" data-eq="${k}" style="${c?'--rc:'+c:''}" aria-label="${SLOTN[k]}">${ico(icoSlot(k,it))}${L?`<span class="lv">+${L}</span>`:''}${bsDm(it)}${jwDots(it)}${it&&it.ns&&it.lines?`<span class="ln">${it.lines.filter(l=>!l.b).length}</span>`:''}${up?'<span class="up">▲</span>':''}</button>`};
   const lockSlot=t=>`<div class="iv2slot lock" title="${t}"><span>${LKI()}</span></div>`;
-  const uqSlot=n=>{if(n===2&&!S.uq2o)return `<button class="iv2slot lock" data-uq="2" title="고유 장비 2번째 칸 (1억 골드로 개방)" aria-label="고유 장비 2번째 칸 잠김"><span>${LKI()}</span></button>`;const u=UNQ[n===2?S.uniq2:S.uniq];return `<button class="iv2slot uq${u?'':' empty'}" data-uq="${n}" style="${u?'--rc:'+u.c:''}" aria-label="고유 장비">${u?ico(u.ic):'<span class="uqe">고유</span>'}</button>`};
+  const uqSlot=n=>{if(n===2&&!S.uq2o)return `<button class="iv2slot lock" data-uq="2" title="고유 장비 2번째 칸 (100억 골드로 개방)" aria-label="고유 장비 2번째 칸 잠김"><span>${LKI()}</span></button>`;const u=UNQ[n===2?S.uniq2:S.uniq];return `<button class="iv2slot uq${u?'':' empty'}" data-uq="${n}" style="${u?'--rc:'+u.c:''}" aria-label="고유 장비">${u?ico(u.ic):'<span class="uqe">고유</span>'}</button>`};
   const cuSlot=()=>{if(!cuAll().length)return lockSlot('직업 고유 아이템 (준비 중)');const ks=cuList(),u=S.cu&&ks.includes(S.cu)?CUQ[S.cu]:null;return `<button class="iv2slot uq cu${u?'':' empty'}" data-cu="1" style="${u?'--rc:'+u.c:''}" aria-label="직업 고유 아이템">${u?ico(u.ic):'<span class="uqe">직업</span>'}</button>`};
   const g=gear(),dps=skillDps(C().skills[0]).main;
   const stage=`<div class="iv2stage"><div class="iv2who"><b>${S.nick||C().n}</b><small>Lv ${S.lv} · ${C().n}</small></div>
