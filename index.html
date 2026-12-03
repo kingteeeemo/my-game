@@ -5946,7 +5946,7 @@ const npcLabs=NPCS.map(n=>{const d=document.createElement('div');d.className='nm
 /* v1526: 쓰러져서 못 먹은 빛기둥 드랍(인장·불씨·천공석·주얼·고유·1T 6L 장비)은 사라지지 않고 보관 → 다시 사냥터에 들어오면 떨어졌던 자리에 그대로 */
 function dkStash(){const a=S.dk=S.dk||[];for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];if(!(GL_K[p.kind]||p.big))continue;const o={k:p.kind,x:+p.m.position.x.toFixed(1),z:+p.m.position.z.toFixed(1)};if(p.kind==='seal'||p.kind==='rr')o.n=p.n;else if(p.kind==='uq')o.u=p.k;else if(p.kind==='jw'){o.w=p.w;o.n=p.n;o.jo=p.jo}else if(p.kind==='item')o.it=p.item;a.push(o);scene.remove(p.m);pickups.splice(i,1)}if(a.length>80)a.splice(0,a.length-80)}
 function dkRestore(){const a=S.dk;if(!a||!a.length)return;if(!ptOn()||S.duel||inArena()||inTown||mapKind==='story'||mapKind==='town')return;S.dk=[];DKQ=1;try{for(const o of a){const p={x:clamp(o.x,-B+1,B-1),z:clamp(o.z,-B+1,B-1)};if(o.k==='seal')dropSeal(p,o.n);else if(o.k==='rr')dropRr(p,o.n);else if(o.k==='uq')dropUq(p,o.u);else if(o.k==='jw')dropJw(p,o.w,o.n,o.jo);else if(o.k==='item'&&o.it){const pk=dropEq7(p,o.it);if(pk)pk.item=o.it}}}finally{DKQ=0}save()}
-function collectAll(){let fxN=0;for(const p of pickups){if(p.big)keepBeam(p);if(p.kind==='tk')setTimeout(()=>tkFx(S.tickets||0),fxN++*700);if(p.kind==='seal'){keepBeam(p);sealAdd(p.n);const n=p.n,t=S.seal||0;setTimeout(()=>sealFx(n,t),fxN++*700)}if(p.kind==='rr'){keepBeam(p);rrAdd(p.n);const n=p.n,t=S.rr||0;setTimeout(()=>rrFx(n,t),fxN++*700)}if(p.kind==='jw'){keepBeam(p);if(jwGet(p.w,p.n,p.jo)){const w=p.w,n=p.n,jo=p.jo;setTimeout(()=>jwFx(w,n,jo),fxN++*700)}}scene.remove(p.m);if(p.kind==='item')addItem(p.item);else if(p.kind==='gold')S.gold+=p.amt;else if(p.kind==='tk')S.tickets=(S.tickets||0)+1;else if(p.kind==='ess')essAdd(p.amt);else if(p.kind==='spd')S.spdPot=(S.spdPot||0)+1;else if(p.kind==='seal'||p.kind==='rr'){}else if(S.pots[p.kind])S.pots[p.kind][p.size||'s']++}pickups.length=0}
+function collectAll(){let fxN=0;for(const p of pickups){if(p.big)keepBeam(p);if(p.kind==='tk')setTimeout(()=>tkFx(S.tickets||0),fxN++*700);if(p.kind==='seal'){keepBeam(p);sealAdd(p.n);const n=p.n,t=S.seal||0;setTimeout(()=>sealFx(n,t),fxN++*700)}if(p.kind==='rr'){keepBeam(p);rrAdd(p.n);const n=p.n,t=S.rr||0;setTimeout(()=>rrFx(n,t),fxN++*700)}if(p.kind==='jw'){keepBeam(p);if(jwGet(p.w,p.n,p.jo)){const w=p.w,n=p.n,jo=p.jo;setTimeout(()=>jwFx(w,n,jo),fxN++*700)}}scene.remove(p.m);if(p.kind==='item')addItem(p.item);else if(p.kind==='tk')S.tickets=(S.tickets||0)+1;else if(p.kind==='ess')essAdd(p.amt);else if(p.kind==='spd')S.spdPot=(S.spdPot||0)+1;else if(p.kind==='seal'||p.kind==='rr'){}else if(S.pots[p.kind])S.pots[p.kind][p.size||'s']++}pickups.length=0}
 /* v114: 맵 이동 로딩 화면 — 화면을 먼저 덮고 다음 프레임에 맵 생성 → 0.7초 뒤 페이드 아웃, 이후 안내(after) 실행 */
 let ldBusy=false;
 function mapLoad(title,sub,fn,after){
@@ -8786,7 +8786,7 @@ function kill(e){
   try{if(rz)riftAcc(e);else{dropEss(e);
   if(!e.duel)dropGold(e.pos,goldOf(e))}}finally{BRK=null}
   if(!rz&&S.ch>=NCH&&mapKind!=='story'&&!S.duel&&!e.dummy){const uk=uqRoll();if(uk)dropUq(e.pos,uk)}/* v1079: 고유 장비 — 종류마다 따로 확률(등급·위험도 무관), 가진 것은 나오지 않음 */
-  /* v892: 전설 골드 주머니·확정 강화 주문서 필드 드랍 제거 *//* v355: 전설 골드 주머니(일반의 1/10 확률·골드 40배) · 확정 강화 주문서 필드 드랍 0.3% */
+  /* v892: 확정 강화 주문서 필드 드랍 제거 */
   /* 물약 드롭률은 기존의 30% */
   const MD=S.ch<4?2:1,M3=S.ch<NCH?3:1;/* v115: 1~4장 마나 물약 드롭 ×2 / v124: 1~7장은 추가로 ×3 */
   const PD=NS()?0:S.ch>=NCH?(oT(S.tier)>=31?0:.054):.3;/* v358: 엔드게임은 등급별 물약 판정 폐지 → 아래 고정 0.7% *//* v75: 엔드게임 ×0.6 *//* v58: 엔드게임은 그 30%(70% 감소) */
@@ -8948,7 +8948,7 @@ const SEAL_P=.0025/* v1161: 정수 기대량 × 0.0025 고정(위험도 보정 �
 const rrD=()=>1+(Math.min(D_MAX,Math.max(1,S.tier||1))-1)/19;/* v864: 윤회의 불씨 위험도 보정 — 위험도 1 ×1 → 위험도 20 ×2 (인장처럼 위험도에 따라 계속 오름) */function sealAdd(n){capAdd('seal',n,'성역의 인장')}
 const GOLD_K=5/3;/* v879: 획득 골드 전 구간 ×5/3 — 강화 비용 −40%와 같은 효과(비용 기준 골드 runGold는 그대로) */
 const goldOf=e=>{const v=(e.gHp||e.mhp)*.012*GOLD_K*goldAdj()/* v1048: 변이는 골드 배율 없음(재화만 증가) — 입장료는 골드로 유지 */*(NS()&&S.ch<NCH?STORY_GM[S.ch]:1)*rand(.8,1.2),n=Math.floor(v);return n+(Math.random()<v-n?1:0)};/* v411: 1/10 — 소수는 확률 반올림으로 기대값 유지 *//* v411: 골드 1/10 */
-/* v131 골드 주머니: 엔드게임 일반 몬스터 0.01% · 그 위험도 몬스터 300마리 평균 골드 (종류·등급 출현 비율 반영) */
+/* 위험도 몬스터 평균 체력(종류·등급 출현 비율 반영) — runGold 기준 */
 const AVG_KILL_HP=(.3*16+.56*30+.14*90)*(.28+.6*2.6+.12*6);
 const POT_DROP_X=.003,/* v359: 초대형 물약 구간(위험도 31~)은 0.3% */TKD_P=1/8000;/* v417: 주문서 8천 마리에 1장 *//* v377: 주문서 0.03% */
 const BEAM_T={value:0};function mkBeam(col,noDisc){const bms=[],bm=new THREE.Group();
@@ -8965,7 +8965,7 @@ function dropSeal(p,n){if(!DKQ&&curFull('seal'))return;if(!DKQ){SFX.pd('loot_sea
   const b=new THREE.Mesh(sealGeo,sealMat);b.rotation.x=Math.PI/2;inn.add(b);const rim=new THREE.Mesh(new THREE.TorusGeometry(.4,.035,4,6),sealRimM);rim.rotation.z=Math.PI/2;inn.add(rim);
   for(const zf of[.075,-.075]){const gl=new THREE.Group();gl.position.z=zf;if(zf<0)gl.rotation.y=Math.PI;for(const yy of[.07,-.09])for(const sx of[-1,1]){const k=new THREE.Mesh(new THREE.BoxGeometry(.2,.045,.01),sealGlyM);k.position.set(sx*.068,yy,0);k.rotation.z=sx*Math.PI/4;gl.add(k)}const v=new THREE.Mesh(new THREE.BoxGeometry(.045,.36,.01),sealGlyM);gl.add(v);inn.add(gl)}
   const gw=new THREE.Sprite(glowMat(0xff7a1a));gw.scale.setScalar(1.1);inn.add(gw);
-  const {bm,bms}=mkBeam(0xff3a0a,1);/* v896: 인장은 붉은 주황 — 골드 주머니 황금빛과 구분 */bm.position.y=11.5;g.add(bm);g.userData.bm=bm;g.userData.bms=bms;
+  const {bm,bms}=mkBeam(0xff3a0a,1);/* v896: 인장은 붉은 주황 */bm.position.y=11.5;g.add(bm);g.userData.bm=bm;g.userData.bms=bms;
   g.position.set(q.x,.5,q.z);scene.add(g);{const pk={m:g,t:0,kind:'seal',n};pickups.push(pk);glMake(pk,n>1?`성역의 인장 ×${n}`:'성역의 인장','#d42020')}flash(q,0xff8a2a,3);if(!DKQ)feed('성역의 인장이 떨어졌습니다!','#ff9a4a')}
 const UQ_P=1e-4,UQ_PK={gale:1e-5,shadow:1e-5,greed:1e-5,chain:1e-5,storm:1e-5,blood:2.5e-6,elixir:5e-6,glass:1e-5,vamp:1e-5,giant:1e-5}/* v1460: 질풍·그림자·탐욕 0.007→0.001%, 유리 대포·흡혈·거인의 심장 0.001% · v1079: 고유 장비별 처치당 확률 — 0.007% · 0.001% · 0.0005% · v1127: 헤드헌터 0.00025% */,uqP=k=>UQ_PK[k]??UQ_P,uqRoll=()=>{const ow=uqOwn(),ks=Object.keys(UNQ).filter(k=>!ow[k]);let r=Math.random();for(const k of ks){r-=uqP(k);if(r<0)return k}return null},UQ_IVORY=0xf0e6c8,uqOwn=()=>S.test?Object.fromEntries(Object.keys(UNQ).map(k=>[k,1])):(acctRead().uq||{})/* v989: 고유 장비 보유는 계정 공용 */;
 function dropUq(p,k0){const ow=uqOwn(),ks=Object.keys(UNQ).filter(k=>!ow[k]);if(!ks.length)return;if(!DKQ)SFX.pd('loot_uq');const k=k0&&!ow[k0]?k0:ks[Math.random()*ks.length|0],u=UNQ[k],col=parseInt(UQ_ORG.slice(1),16),q=scatter(p),g=new THREE.Group();
@@ -9135,7 +9135,6 @@ function riftWave(n){const Z=RZ,W=RIFT.wave[n-1];Z.wave=n;const list=[...Array(W
   for(const q of Z.gates)ringFx(q,2,0xc060ff,.4);
   riftBig(`<small>WAVE ${n}/6</small><b style="font-size:clamp(24px,6vmin,40px)">${n===6?'마지막 웨이브':`${n}웨이브`}</b>`,1.4)}
 function riftAcc(e){if(RZ.def){RZ.acc.k++;return}/* v1506: 수호전은 처치 보상 없음 — 웨이브 클리어 보상만 */const A=RZ.acc,tb=1+.03*Math.min(oT(S.tier),30),ex=[.015,.12,.5,3][e.rank]*tb*.09/* v1142 */;A.k++;A.g+=goldOf(e)*RIFT.goldK*(1+(NSX.gold||0));{const n=rollN(ex);A.e+=rollN(ex*nsGain('gEss'));A.l=(A.l||0)+n;A.r=(A.r||0)+rollN(ex*nsGain('gReroll'))}
-  /* v892: 전설 골드 주머니 제거 */
   emit(PADD,{x:e.pos.x,y:1,z:e.pos.z,vy:2.5,life:.5,s0:.6,s1:.15,c0:0xffe080,c1:0xffa020,a:.9,tex:1})}/* 처치 시 금빛 불티만 — 실제 지급은 끝날 때 한 번에 */
 function riftEcho(){const Z=RZ,q=Z.gates[Math.random()*Z.gates.length|0],W=RIFT.wave[Math.max(0,Z.wave-1)],e=riftMob(q,2,W.hp*3);e.name='균열 우두머리';e.lab.firstChild.textContent=e.name;e.M.root.scale.multiplyScalar(1.3);e.h*=1.3;e.r*=1.3;ringFx(q,3,0xff5a20,.6);toast('균열 우두머리 출현','균열에서 우두머리가 나타났습니다','#ff9a4a')}
 function riftBossSpawn(){const Z=RZ,q=Z.gates[Math.random()*Z.gates.length|0];Z.bossOut=true;Z.bt=0;q.g.scale.setScalar(1.7);Z.boss=riftMob(q,2,1,true);ringFx(q,5,0xff3a10,.8);flash(q,0xff3a10,4);shake=Math.max(shake,.5);
@@ -9147,7 +9146,7 @@ function riftEnd(win,why){const Z=RZ;if(!Z)return;if(Z.def){defEnd(Z,why);return
   for(const e of [...Z.mobs])if(e.hp>0&&enemies.includes(e)){ringFx(e.pos,1.5,0x8a4aff,.4);dropEnemy(e,true)}/* 남은 균열 몬스터는 균열로 사라짐 */
   if(!win)for(let i=0;i<20;i++)emit(PADD,{x:c.x+rnd(-.6,.6),y:rnd(1,3),z:c.z+rnd(-.6,.6),vx:rnd(-4,4),vy:rnd(1,5),vz:rnd(-4,4),life:rnd(.5,.9),s0:.6,s1:.1,c0:0xffa060,c1:0x401010,a:.9,tex:1});
   riftClear();riftT=rand(...RIFT.gap);if(S.ch>=NCH)later(3.3,()=>{if(!riftBusy()&&mapKind==='field')tierCheck()});tele('rift',{win:win?1:0,g:win?gr:'-',t:Math.round(T),tier:S.tier});
-  /* v406 정산: 처치한 균열 몹의 골드·정수 × 등급 배수(실패 .6 · B .8 · A 1 · S 1.3) + 그동안 나온 골드 주머니(그대로) + S등급 확정 강화 주문서(위험도/10개) */
+  /* v406 정산: 처치한 균열 몹의 골드·정수 × 등급 배수(실패 .6 · B .8 · A 1 · S 1.3) + S등급 확정 강화 주문서(위험도/10개) */
   const A=Z.acc,m=win?RIFT.mul[gr]:RIFT.mul.F,kg=Math.round(A.g*m),ke=Math.round(A.e*m),tkS=Math.max(1,Math.floor(oT(S.tier)/10)),tk=win&&gr==='S'?tkS:win&&gr==='A'?Math.ceil(tkS/2):0/* v416: A등급은 S의 절반(홀수는 올림) */;/* v428: 장비 지급 없음 */
   S.gold+=kg;essAdd(ke);const kl=Math.round((A.l||0)*m),kr=Math.round((A.r||0)*m);if(kl)lumiAdd(kl);if(kr)rrAdd(kr);save();
   /* v427: 정산 창(일시정지) — 글자만 뜨던 팝업을 별도 창으로: 성공/실패·시간·항목별 보상·총 골드 */
@@ -11475,7 +11474,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1557';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1558';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13802,7 +13801,7 @@ function drawMiniTo(mctx,W,H,cx,cz,V,k,rot,full){
   if(mapKind==='arena'){mctx.strokeStyle='rgba(255,90,42,.7)';mctx.lineWidth=Math.max(1,Wd/90);mctx.beginPath();mctx.arc(mx(0),mz(0),ARENA_R*k,0,7);mctx.stroke()}
   const bp=S.ch<NCH&&S.phase===1;if(mapKind==='town')for(const n of NPCS){if(!npcOn(n))continue;mctx.fillStyle='#ffd24a';mctx.beginPath();mctx.arc(mx(n.x),mz(n.z),Math.max(2,Wd/40),0,7);mctx.fill()}
   if(pathMap()){const ax=full?mx(ALTAR.x):clamp(mx(ALTAR.x),4,W-4),az=full?mz(ALTAR.z):clamp(mz(ALTAR.z),4,W-4);mctx.strokeStyle=bp?'#b080ff':'rgba(138,90,208,.6)';mctx.lineWidth=Math.max(1.5,Wd/60);mctx.beginPath();mctx.arc(ax,az,Math.max(3,3.4*k),0,7);mctx.stroke()}
-  for(const p of pickups){if(p.kind==='gold')continue;mctx.fillStyle=p.kind==='item'?(p.m.userData.sp?'#5ae0d0':RAR[p.item.rar].c):p.kind==='hp'?'#e0443a':p.kind==='mp'?'#4a8fe0':p.kind==='spd'?'#4ad06a':p.kind==='seal'?'#ff8a2a':p.kind==='jw'?'#7ad8ff':'#ffd24a';{const q=full?Math.max(k,3):k;mctx.fillRect(mx(p.m.position.x)-q/2,mz(p.m.position.z)-q/2,q,q)}}
+  for(const p of pickups){mctx.fillStyle=p.kind==='item'?(p.m.userData.sp?'#5ae0d0':RAR[p.item.rar].c):p.kind==='hp'?'#e0443a':p.kind==='mp'?'#4a8fe0':p.kind==='spd'?'#4ad06a':p.kind==='seal'?'#ff8a2a':p.kind==='jw'?'#7ad8ff':'#ffd24a';{const q=full?Math.max(k,3):k;mctx.fillRect(mx(p.m.position.x)-q/2,mz(p.m.position.z)-q/2,q,q)}}
   for(const e of enemies){if(Math.abs(e.pos.x-cx)>V||Math.abs(e.pos.z-cz)>V)continue;const r=[1.1,1.5,2,3.2][e.rank]*k*(full?1.6:W/108)*1.1;mctx.fillStyle=RANK[e.rank].c;mctx.globalAlpha=e.idle?.5:1;mctx.beginPath();mctx.arc(mx(e.pos.x),mz(e.pos.z),Math.max(1,r),0,7);mctx.fill()}mctx.globalAlpha=1;
   if(full&&mapKind==='story'&&CHZS){/* 전체 지도: 모닥불(주황)·사건 지점(진홍) */const dot=(x,z,c,r)=>{mctx.fillStyle=c;mctx.beginPath();mctx.arc(mx(x),mz(z),r,0,7);mctx.fill()};if(CHZS.camp)dot(CHZS.camp.x,CHZS.camp.z,'#ff9a3a',5);const sp=startPt();dot(sp.x,sp.z,'rgba(232,220,196,.8)',4)}
   if(mapKind==='story'&&CHZS&&S.phase===1&&typeof evObjectives==='function'){const tt=performance.now()/1000;for(const o of evObjectives()){if(Math.abs(o.x-cx)>V||Math.abs(o.z-cz)>V)continue;const X=mx(o.x),Y=mz(o.z),r=(full?8:Math.max(4,W/26))*(1+.15*Math.sin(tt*4));mctx.fillStyle='#ffe0a0';mctx.strokeStyle='#1a1008';mctx.lineWidth=1.4;mctx.beginPath();mctx.moveTo(X,Y-r);mctx.lineTo(X+r*.72,Y);mctx.lineTo(X,Y+r);mctx.lineTo(X-r*.72,Y);mctx.closePath();mctx.fill();mctx.stroke()}}
@@ -14258,7 +14257,6 @@ function update(dt){{const m=mutA('lhp')?1:0;if(m!==window.__lhpP){window.__lhpP
     if(p.t>.35&&dd<((p.big||p.kind==='seal'||p.kind==='rr'||p.kind==='uq'||p.kind==='jw')?2:1.8)/* v1526: 빛기둥 드랍은 2m 안에 들어오면 획득 */){if(p.big||p.kind==='seal'||p.kind==='rr'||p.kind==='uq'||p.kind==='jw')keepBeam(p);scene.remove(p.m);pickups.splice(i,1);/* v58: 획득 반경 0.9→1.8m */
       if(p.kind==='item')addItem(p.item);
       else if(p.kind==='ess'){essAdd(p.amt)}
-      else if(p.kind==='gold'){S.gold=S.test?S.gold+p.amt:Math.min(GOLD_MAX,S.gold+p.amt)}
       else if(p.kind==='uq'){uqGet(p.k)}
        else if(p.kind==='seal'){sealAdd(p.n);sealFx(p.n,S.seal||0);save()}
        else if(p.kind==='rr'){rrAdd(p.n);rrFx(p.n,S.rr||0);save()}
