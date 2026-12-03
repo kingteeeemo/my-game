@@ -9269,7 +9269,7 @@ function defArenaTick(dt,k){if(!DFA.on)return;DFA.et+=dt;const T=DFA.et;
    몬스터 = 그 위험도 필드 몬스터 체력 ×5, 정예·유니크 비율은 엔드게임 필드와 같음 · 5웨이브마다 보스(처치 시 정비 10초 · 화로 +30% · 상자)
    보상: 웨이브를 클리어(그 웨이브 몹을 전부 처치)하면 확보 — 마지막으로 이어서 클리어한 웨이브 위험도의 「변이 최대(8줄) 한 판 평균 재화 × 12」
    + 보스 상자(그 위험도 한 판 평균 × 1). 처치 보상(골드·재화)은 없음 · 하루 1회 입장 · 화로가 무너지거나 나가면 확보한 만큼 지급 */
-const DEF={N:8/* 출현구 */,per:10/* 포탄 1발당 마릿수 */,wave:10/* 웨이브 간격(초) — v1547: 15→10 */,cap:160/* 동시 몬스터 상한 — 넘치면 출현구에서 대기 */,rate:40/* 초당 생성 */,t0:4/* 웨이브 n → 위험도 n+4 */,hpK:5/* 필드 대비 체력 (v1507: ×3→×5) */,bossK:1,hitK:.6/* 화로가 받는 피해 배율 */,rest:10,heal:0/* v1547: 보스 처치 화로 회복 없앰 */,boss:5,death:10,chE:.08,chU:.25/* v1547: 정예 8%·유니크 25%는 플레이어를 노리는 광포한 개체 */,chSpd:1.1/* 필드 이동 속도 대비 */,chDmg:1.8/* 피해 배율 */,rw:12/* 최종 보상 = 한 판 평균 × 12 */,lin:30,linK:.8/* v1508: 30웨이브 정수·파편 −20%, 그 사이는 직선 */};
+const DEF={spdK:1.4/* v1563: 몬스터 기본 이동 속도 배율 */,N:8/* 출현구 */,per:10/* 포탄 1발당 마릿수 */,wave:10/* 웨이브 간격(초) — v1547: 15→10 */,cap:160/* 동시 몬스터 상한 — 넘치면 출현구에서 대기 */,rate:40/* 초당 생성 */,t0:4/* 웨이브 n → 위험도 n+4 */,hpK:5/* 필드 대비 체력 (v1507: ×3→×5) */,bossK:1,hitK:.6/* 화로가 받는 피해 배율 */,rest:10,heal:0/* v1547: 보스 처치 화로 회복 없앰 */,boss:5,death:10,chE:.08,chU:.25/* v1547: 정예 8%·유니크 25%는 플레이어를 노리는 광포한 개체 */,chSpd:1.1/* 필드 이동 속도 대비 */,chDmg:1.8/* 피해 배율 */,rw:12/* 최종 보상 = 한 판 평균 × 12 */,lin:30,linK:.8/* v1508: 30웨이브 정수·파편 −20%, 그 사이는 직선 */};
 const defT=n=>n+DEF.t0,DEF_CI=5,DEF_PU=(.008+.008*DEF_CI)*3,DEF_PR=(.06+.035*DEF_CI)*3;/* 엔드게임 필드 등급 비율 — 유니크 14.4% · 정예 70.5% */
 const defMutMax=()=>mutRw(Object.values(MUT).map(o=>o.p).sort((a,b)=>b-a).slice(0,8).reduce((a,b)=>a+b,0));/* 변이 8줄 최고 점수 조합의 재화 배율 */
 function defRun(t){/* 위험도 t · 변이 최대 한 판(일반 몹 tkFor + 관문 보스) 평균 재화 — dropEss 기대값 공식 그대로(제단·균열 제외) */
@@ -9318,9 +9318,9 @@ function defOpen(run){riftClear();try{brOff();BRP=null}catch(_){}defArena();cons
   RZ={def:1,st:'on',c,obj,gates,lab,labBar:lab.querySelector('b'),hp:run?run.hp:RIFT.objHp,t:0,mobs:[],wave:run?run.c:0,wT:DEF.wave-3,sp:0,q:[],boss:null,bossOut:false,rest:0,dc:0,clr:run?run.c:0,left:{},tot:{},box:{e:0,l:0,r:0,s:0,b:0},acc:{k:0}};
   P.pos.set(c.x+3,0,c.z);P.mv=null;ringFx(c,3.4,0xff7a30,.8);flash(c,0xff7a30,3.5);shake=Math.max(shake,.25);
   feed(run&&run.c?`수호전 이어하기 · ${run.c+1}웨이브부터`:'수호전 시작','#ff9a4a');toast('수호전',run&&run.c?`${run.c+1}웨이브부터 다시 시작합니다`:'화로를 지키세요 · 웨이브를 클리어할 때마다 보상이 쌓입니다','#ff9a4a')}
-function defMob(q,rk,n,G){const t0=S.tier;S.tier=defT(n);let e;try{e=riftMob(q,rk,DEF.hpK/RIFT.hpX*(G?DEF.bossK:1),G,1)}finally{S.tier=t0}e.rw=n;return e}/* 그 웨이브 위험도로 잠깐 바꿔 필드 몬스터 능력치(체력·피해·위험도 21+ 보정) 그대로 생성 · 변이 미적용 */
+function defMob(q,rk,n,G){const t0=S.tier;S.tier=defT(n);let e;try{e=riftMob(q,rk,DEF.hpK/RIFT.hpX*(G?DEF.bossK:1),G,1)}finally{S.tier=t0}e.rw=n;e.spd*=DEF.spdK;return e}/* v1563: 수호전 몬스터 기본 이동 속도 +40% */ /* 그 웨이브 위험도로 잠깐 바꿔 필드 몬스터 능력치(체력·피해·위험도 21+ 보정) 그대로 생성 · 변이 미적용 */
 function defSpawn(Z,k){const q=Z.gates[k.g],e=defMob(q,k.rk,k.w);
-  if(k.rk>=1&&Math.random()<(k.rk===2?DEF.chU:DEF.chE)){e.dfp=1;e.spd=e.spd/RIFT.spdX*DEF.chSpd;e.dmg*=DEF.chDmg;e.mat.color.setHex(0xb0281a);e.mat.emissive=new THREE.Color(0xff3a10);e.mat.emissiveIntensity=.45;e.name=k.rk===2?'광포한 포식자':'광포한 사냥꾼';e.lab.firstChild.textContent=e.name}return e}/* v1547: 화로 대신 플레이어를 노리고, 빠르고 아프게 */
+  if(k.rk>=1&&Math.random()<(k.rk===2?DEF.chU:DEF.chE)){e.dfp=1;e.spd=e.spd/(RIFT.spdX*DEF.spdK)*DEF.chSpd*DEF.spdK;e.dmg*=DEF.chDmg;e.mat.color.setHex(0xb0281a);e.mat.emissive=new THREE.Color(0xff3a10);e.mat.emissiveIntensity=.45;e.name=k.rk===2?'광포한 포식자':'광포한 사냥꾼';e.lab.firstChild.textContent=e.name}return e}/* v1547: 화로 대신 플레이어를 노리고, 빠르고 아프게 */
 function defWave(n){const Z=RZ,M=DEF.N*DEF.per;Z.wave=n;Z.left[n]=M;
   for(let i=0;i<M;i++){const r=Math.random();Z.q.push({rk:r<DEF_PU?2:r<DEF_PU+DEF_PR?1:0,g:i%DEF.N,w:n})}/* 출현구마다 10마리씩(포탄 1발) */
   if(n%DEF.boss===0){const q=Z.gates[(Math.random()*Z.gates.length)|0];Z.bossOut=true;Z.boss=defMob(q,2,n,true);Z.left[n]++;ringFx(q,5,0xff3a10,.8);flash(q,0xff3a10,4);shake=Math.max(shake,.5)}Z.tot[n]=Z.left[n];/* v1548: 웨이브 처치 진행도 분모 */
@@ -9354,7 +9354,7 @@ function defTick(dt){const Z=RZ;if(Z.done)return;const c=Z.c,u=Z.obj.userData;Z.
   if(Z.bdT>0)Z.bdT-=dt;
   for(const e of Z.mobs)if(Math.random()<dt*2*QM())emit(PADD,{x:e.pos.x+rnd(-.4,.4),y:e.h*.6,z:e.pos.z+rnd(-.4,.4),vy:rnd(.8,1.8),life:rnd(.4,.8),s0:.5,s1:.1,c0:0xff7a30,c1:0x8a1000,a:.7,tex:1});
   if(Z.bossOut&&!(Z.boss&&Z.boss.hp>0&&enemies.includes(Z.boss)))defBossDown(Z);
-  if(Z.rest>0){Z.rest-=dt;if(Z.rest<=0)Z.wT=DEF.wave-.5}else if(!Z.bossOut){Z.wT+=dt;if(Z.wT>=DEF.wave){Z.wT=0;defWave(Z.wave+1)}}
+  if(Z.rest>0){Z.rest-=dt;if(Z.rest<=0)Z.wT=DEF.wave-.5}else if(!Z.bossOut){Z.wT+=dt;if(Z.wave>0&&!Z.mobs.length&&!Z.q.length&&Z.wT<DEF.wave-.5)Z.wT=DEF.wave-.5;/* v1563: 남은 몬스터를 다 잡으면 기다리지 않고 곧바로 다음 웨이브 */if(Z.wT>=DEF.wave){Z.wT=0;defWave(Z.wave+1)}}
   Z.sp-=dt;while(Z.sp<=0&&Z.q.length&&Z.mobs.length<DEF.cap){Z.sp+=1/DEF.rate;defSpawn(Z,Z.q.shift())}if(Z.sp<0)Z.sp=0;
   riftHud(defHead(Z)+defBoard(Z))}
 function defDie(){const Z=RZ;Z.dc++;Z.hp=Math.max(0,Z.hp-DEF.death);P.hp=P.mhp;P.mp=P.mmp;P.inv=Math.max(P.inv,3);P.mv=null;P.pos.set(Z.c.x+3,0,Z.c.z+(Math.random()<.5?-1.5:1.5));
@@ -11480,7 +11480,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1562';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1563';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
