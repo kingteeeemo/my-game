@@ -12596,7 +12596,7 @@ $('invSheet').addEventListener('click',e=>{
 
 });
 $('inv').addEventListener('click',e=>{if(e.target.id==='inv')closeInv()});
-function openInv(){closeAllSheets();invOpen=true;IVS.rot=0;IVS.pit=0;IVS.zoom=IVS.zs=1;IVS.py=0;IVS.pts.clear();IVS.pin=null;IVS.exp=false;IVS.ph=IVS_PH[0];document.body.classList.add('invmode');ddOpen=null;invSub=null;invFilter='weapon';lockMode=false;invSel=null;eqSel=null;clearArm=0;renderInv();$('inv').hidden=false;releaseAll();guide('inv')}
+function openInv(){closeAllSheets();invOpen=true;IVS.bk=0;IVS.fc=0;IVS.rot=0;IVS.pit=0;IVS.zoom=IVS.zs=1;IVS.py=0;IVS.pts.clear();IVS.pin=null;IVS.exp=false;IVS.ph=IVS_PH[0];document.body.classList.add('invmode');ddOpen=null;invSub=null;invFilter='weapon';lockMode=false;invSel=null;eqSel=null;clearArm=0;renderInv();$('inv').hidden=false;releaseAll();guide('inv')}
 function closeInv(){invOpen=false;$('inv').hidden=true;document.body.classList.remove('invmode');$('inv').classList.remove('iv2on');refreshUpBtn()}
 $('openInv').onclick=openInv;
 $('autoEq').onclick=()=>equipBest();
@@ -14029,6 +14029,14 @@ function ivBgBuild(g,bg,fl){bg.visible=false;fl.visible=false;g.userData.bg0=[bg
     plat(2.4,.22,.005,'vec3(.30,.285,.27)',`float gl=smoothstep(.035,0.,abs(r-2.0))+smoothstep(.025,0.,abs(r-1.72))*.8+smoothstep(.02,0.,abs(r-.95))*.6;float rn=step(1.76,r)*step(r,1.96)*step(.45,fract((an+t*.06)*7.64))*step(fract((an+t*.06)*30.56),.5);float sp=0.;for(int k=0;k<4;k++){float aa=float(k)*.7854+t*.04;vec2 n=vec2(cos(aa),sin(aa));sp+=smoothstep(.02,0.,abs(dot(q,n)))*step(.95,r)*step(r,1.72);}c+=vec3(.91,.86,.77)*(gl+rn*.8+sp*.5)*(.8+.2*sin(t*1.6));`);
     shadow(.6,1.0);embers(40,0xe8dcc4,.045)}
   G.traverse(o=>o.layers.set(1))}
+/* v1473: 장비창 캐릭터가 통째로 검게 찍히면(폰 GPU에서 텍스처 업로드가 실패한 경우 — 직업 선택 초상화 v465와 같은 증상) 몸·날개 텍스처를 다시 올림. 렌더 직후 몸 위 몇 곳을 읽어 전부 거의 새까만지 확인 — 20프레임마다, 한 번 열 때 4번까지 */
+const _ivP=new THREE.Vector3(),_ivB=new Uint8Array(4*9);
+function ivBlackChk(){if(!invOpen||!IVS.on||!hero||(IVS.bk||0)>=4)return;IVS.fc=(IVS.fc||0)+1;if(IVS.fc%20)return;
+  try{const gl=renderer.getContext(),cv=renderer.domElement,K=hero.scale.x||1;let lit=0,n=0;
+    for(const hy of [.9,1.4,1.9]){_ivP.set(hero.position.x,(hero.position.y||0)+hy*K,hero.position.z).project(camera);if(Math.abs(_ivP.x)>.95||Math.abs(_ivP.y)>.95)continue;
+      const px=Math.round((_ivP.x+1)/2*cv.width)-1,py=Math.round((_ivP.y+1)/2*cv.height)-1;gl.readPixels(px,py,3,3,gl.RGBA,gl.UNSIGNED_BYTE,_ivB);let sum=0;for(let i=0;i<36;i+=4)sum+=_ivB[i]+_ivB[i+1]+_ivB[i+2];n++;if(sum/27>5)lit++}
+    if(n>=2&&!lit){IVS.bk=(IVS.bk||0)+1;hero.traverse(o=>{if(o.isMesh||o.isSkinnedMesh)for(const m of [].concat(o.material||[]))for(const t of [m.map,m.normalMap,m.metalnessMap,m.roughnessMap,m.emissiveMap,m.aoMap])if(t)t.needsUpdate=true})}}catch(e){}}
+{const _rf0=renderFrame;renderFrame=function(t){_rf0(t);ivBlackChk()}}
 function invStudioOff(){if(!IVS.on)return;IVS.on=false;IVS.hf=null;camera.layers.set(0);camera.far=120;camera.clearViewOffset();resize()}
 /* v490: 세로 모드 게임 카메라(시야각 73°)를 그대로 기울여 쓰면 화면 위쪽에서 위아래로 늘어나 보임 → 장비창은 좁은 시야각(망원)으로 정면에서 찍고, 카메라를 기울이지 않고 화면을 평행 이동해 캐릭터 자리를 잡음 */
 function invCam(){if(IVS.hf==null)IVS.hf=P.face||0;/* v1200: 장비창 캐릭터는 월드와 분리 — 열 때의 방향으로 고정(자동 사냥으로 게임이 돌아가도 방향·자세가 따라 변하지 않음) */if(IVS.snap||IVS.ra==null)IVS.ra=IVS.rot;else IVS.ra+=(IVS.rot-IVS.ra)*.35;if(IVS.snap)IVS.pa=IVS.pit;else IVS.pa+=(IVS.pit-IVS.pa)*.35;/* v1010: 위아래 시점 — 카메라를 캐릭터 둘레 구 위에서 위아래로 돌림 *//* v532: 각도를 부드럽게 따라가고 카메라는 항상 같은 거리의 원 위에 — 빨리 돌려도 캐릭터가 커지지 않음(전에는 위치를 직선으로 따라가 원 안쪽을 가로질렀음) */const f=IVS.hf+IVS.ra,dx=Math.sin(f),dz=Math.cos(f),W=innerWidth,Hh=innerHeight,port=W<Hh;
