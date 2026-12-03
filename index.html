@@ -2514,7 +2514,8 @@ const UNQ={gale:{n:'질풍의 장화',ic:'u_gale',d:'이동 속도 +100%',c:'#f0
 /* v1460: 고유 장비 2칸(S.uniq · S.uniq2). 같은 묶음은 동시 착용 불가 — 연금술사의 피·헤드헌터 인장·폭풍 소환사의 장갑·질풍의 장화 중 1개 / 유리 대포·거인의 심장 중 1개 */
 const UQ_EX=[['elixir','blood','storm','gale'],['glass','giant']],uqEx=(a,b)=>!!a&&!!b&&a!==b&&UQ_EX.some(g=>g.includes(a)&&g.includes(b));
 const uqOn=k=>!!(S&&UNQ[k]&&(S.uniq===k||S.uniq2===k));
-function uqSet(slot,k){const f=slot===2?'uniq2':'uniq',o=slot===2?'uniq':'uniq2';if(k){if(S[o]===k)S[o]=null;else if(uqEx(k,S[o])){toast('함께 착용할 수 없습니다',`${UNQ[k].n} — ${UNQ[S[o]].n}와(과) 같은 묶음입니다`);return false}}S[f]=k||null;P.mvCh=3;refreshMax();save();return true}
+const UQ2_COST=1e8;/* v1470: 고유 장비 2번째 칸 — 1억 골드로 개방(캐릭터별) */
+function uqSet(slot,k){if(slot===2&&!S.uq2o)return false;const f=slot===2?'uniq2':'uniq',o=slot===2?'uniq':'uniq2';if(k){if(S[o]===k)S[o]=null;else if(uqEx(k,S[o])){toast('함께 착용할 수 없습니다',`${UNQ[k].n} — ${UNQ[S[o]].n}와(과) 같은 묶음입니다`);return false}}S[f]=k||null;P.mvCh=3;refreshMax();save();return true}
 const bloodClr=()=>{try{if(P){P.bloodS=null;P.bloodK=0}}catch(_){}},/* v1255: 판이 바뀔 때(재도전·새로 입장·다음 판) 혈조의 인장 스택 무조건 초기화 */bloodN=()=>{if(!uqOn('blood')||!P.bloodS)return 0;const a=P.bloodS;while(a.length&&a[0]<=time)a.shift();return a.length},bloodHit=()=>{};/* v971: 혈조의 인장 — 20마리 처치마다 1스택, 스택마다 얻은 뒤 20초 유지(개별 만료), 최대 20, 피격 감소 없음 */
 const nsGain=k=>((k==='gGold'||k==='gEss'||k==='gReroll'||k==='gLumi'||k==='gSeal')&&uqOn('greed')?1.3:1)*(k==='gGold'&&NSX?1+(NSX.gold||0):1)*(k==='gGold'?altGoldK():1);/* v1118: 골드 획득량 옵션 *//* v603: 획득량 옵션 삭제 */
 /* 아이템 표시 */
@@ -10645,7 +10646,7 @@ function nsClick(b){const a=b.dataset.ns;
     const ek=it.slot==='ring'?(pwGain(it).k||eqKey(it)):eqKey(it),old=S.eq[ek];S.eq[ek]=it;if(old)S.inv[i]=old;else S.inv.splice(i,1);refreshMax();save();renderRR();return}
   if(nsKind==='dis'&&disClick(b))return;
   if(b.dataset.dxc!==undefined&&nsKind==='look'){DXCAT=b.dataset.dxc||'uq';DXSEL=null;renderDex();return}
-  if(b.dataset.dxu!==undefined&&nsKind==='look'){const k=b.dataset.dxu;if(S.uniq===k)uqSet(1,null);else if(S.uniq2===k)uqSet(2,null);else uqSet(S.uniq&&!S.uniq2?2:1,k);renderDex();return}
+  if(b.dataset.dxu!==undefined&&nsKind==='look'){const k=b.dataset.dxu;if(S.uniq===k)uqSet(1,null);else if(S.uniq2===k)uqSet(2,null);else uqSet(S.uniq&&S.uq2o&&!S.uniq2?2:1,k);renderDex();return}
   if(b.dataset.dxs!==undefined&&nsKind==='look'){DXSEL=b.dataset.dxs;renderDex();return}
   if(b.dataset.bc!==undefined&&nsKind==='look'){const [kd,k]=b.dataset.bc.split(',');S[kd]=k||null;save();renderLooks();return}
   if(b.dataset.lkc!==undefined&&nsKind==='look'){LKCAT=b.dataset.lkc||null;renderLooks();const bd=$('nsBody');if(bd)bd.scrollTop=0;return}
@@ -11849,6 +11850,13 @@ $('lvlSheet').addEventListener('click',e=>{const b=e.target.closest('button');if
 /* v131 확인 창: 보스 전투 중 마을 이동·나가기. 창이 떠 있는 동안 게임 일시정지(#notice) */
 let cfFn=null,cfNf=null,cfOut=false;/* v1178: 창 바깥을 누르면 닫는(취소) 확인 창인지 */
 let bgInit=false;
+let uqwInit=false;
+function uqOpenWin(){const T=S.test&&TCUR(),ok=T_OK(UQ2_COST);
+  $('noticeSheet').innerHTML=`<div><h2>고유 장비 칸 열기</h2></div><div class="bgw"><p class="hint" style="margin:0 0 8px">고유 장비를 하나 더 낄 수 있는 두 번째 칸을 엽니다. (이 캐릭터에 적용 · 같은 묶음의 고유 장비는 함께 낄 수 없습니다)</p><div class="bgrow"><span>필요 골드</span><b>${ci('g')} ${fmtG(UQ2_COST)}</b></div><div class="bgrow"><span>보유 골드</span><b class="${ok?'':'bad'}">${ci('g')} ${T?'∞':fmtG(S.gold||0)}</b></div></div><div class="btns"><button class="ghost" id="uqwNo">닫기</button><button class="primary" id="uqwYes"${ok?'':' disabled'}>열기</button></div>`;
+  if(!uqwInit){uqwInit=true;$('noticeSheet').addEventListener('click',e=>{const id=e.target.id;if(id==='uqwNo'){$('notice').hidden=true;return}
+    if(id==='uqwYes'){if(S.uq2o){$('notice').hidden=true;return}if(!T_OK(UQ2_COST)){toast('골드 부족',`${fmtG(UQ2_COST)} 골드가 필요합니다`);return}
+      if(!(S.test&&TCUR()))S.gold-=UQ2_COST;S.uq2o=1;save();$('notice').hidden=true;renderInv();hudMoney&&hudMoney();toast('고유 장비 칸 개방','두 번째 고유 장비 칸이 열렸습니다')}})}
+  $('notice').hidden=false;releaseAll()}
 function bagUpWin(){const bx=S.bagX||0,done=bx>=BAG_N,c=BAG_UP[bx],T=S.test&&TCUR(),ok=!done&&T_OK(c);
   $('noticeSheet').innerHTML=`<div><h2>가방 확장</h2></div><div class="bgw"><div class="bgcap"><div><small>현재</small><b>${bagCap()}칸</b></div><span class="bga">▶</span><div class="nx"><small>확장 후</small><b>${done?'—':bagCap()+100+'칸'}</b></div></div><div class="bgpips">${[...Array(BAG_N).keys()].map(i=>`<i class="${i<bx?'on':''}"></i>`).join('')}<span>${bx} / ${BAG_N} 확장</span></div>${done?'<div class="bgmax">최대 확장 완료</div>':`<div class="bgrow"><span>필요 골드</span><b>${ci('g')} ${fmtG(c)}</b></div><div class="bgrow"><span>보유 골드</span><b class="${ok?'':'bad'}">${ci('g')} ${T?'∞':fmtG(S.gold||0)}</b></div>`}</div><div class="btns"><button class="ghost" id="bgNo">닫기</button><button class="primary" id="bgYes" ${ok?'':'disabled'}>확장</button></div>`;
   if(!bgInit){bgInit=true;$('noticeSheet').addEventListener('click',e=>{const id=e.target.id;if(id==='bgNo'){$('notice').hidden=true;return}
@@ -12474,7 +12482,7 @@ function renderInv(){/* v511: 새 장비창 UI는 일반 모드에도 적용 (�
   const slot=k=>{const it=S.eq[k],L=enhL(k),c=it?(it.ns?NT_C[it.tier]:RAR[it.rar].c):'',up=ups.some(x=>(x._ek||x.slot)===k);
     return `<button class="iv2slot${it?'':' empty'}${eqSel===k?' on':''}" data-eq="${k}" style="${c?'--rc:'+c:''}" aria-label="${SLOTN[k]}">${ico(icoSlot(k,it))}${L?`<span class="lv">+${L}</span>`:''}${bsDm(it)}${jwDots(it)}${it&&it.ns&&it.lines?`<span class="ln">${it.lines.filter(l=>!l.b).length}</span>`:''}${up?'<span class="up">▲</span>':''}</button>`};
   const lockSlot=t=>`<div class="iv2slot lock" title="${t}"><span>${LKI()}</span></div>`;
-  const uqSlot=n=>{const u=UNQ[n===2?S.uniq2:S.uniq];return `<button class="iv2slot uq${u?'':' empty'}" data-uq="${n}" style="${u?'--rc:'+u.c:''}" aria-label="고유 장비">${u?ico(u.ic):'<span class="uqe">고유</span>'}</button>`};
+  const uqSlot=n=>{if(n===2&&!S.uq2o)return `<button class="iv2slot lock" data-uq="2" title="고유 장비 2번째 칸 (1억 골드로 개방)" aria-label="고유 장비 2번째 칸 잠김"><span>${LKI()}</span></button>`;const u=UNQ[n===2?S.uniq2:S.uniq];return `<button class="iv2slot uq${u?'':' empty'}" data-uq="${n}" style="${u?'--rc:'+u.c:''}" aria-label="고유 장비">${u?ico(u.ic):'<span class="uqe">고유</span>'}</button>`};
   const cuSlot=()=>{if(!cuAll().length)return lockSlot('직업 고유 아이템 (준비 중)');const ks=cuList(),u=S.cu&&ks.includes(S.cu)?CUQ[S.cu]:null;return `<button class="iv2slot uq cu${u?'':' empty'}" data-cu="1" style="${u?'--rc:'+u.c:''}" aria-label="직업 고유 아이템">${u?ico(u.ic):'<span class="uqe">직업</span>'}</button>`};
   const g=gear(),dps=skillDps(C().skills[0]).main;
   const stage=`<div class="iv2stage"><div class="iv2who"><b>${S.nick||C().n}</b><small>Lv ${S.lv} · ${C().n}</small></div>
@@ -12562,7 +12570,7 @@ $('invSheet').addEventListener('click',e=>{
   if(b.dataset.i){const id=+b.dataset.i;ringT=null;invSel=invSel===id?null:id;eqSel=null;renderInv();return}
   if(b.id==='iEtcX'){const L=etcList(),e=L[etcSel];if(e&&e.xp){const id=e.xp,x=xpS(),k=x.eq.indexOf(id);if(k>=0)x.eq[k]=null;else{const j=x.eq.indexOf(null);if(j<0){toast('슬롯이 가득 찼습니다','다른 물약을 먼저 해제하세요');return}x.eq[j]=id}save();etcSel=null;renderInv()}return}
   if(b.dataset.etc!==undefined){etcSel=+b.dataset.etc;invSel=null;eqSel=null;renderInv();return}
-  if(b.dataset.uq){uqPicker(+b.dataset.uq);return}if(b.dataset.cu){cuPicker();return}
+  if(b.dataset.uq){if(b.dataset.uq==='2'&&!S.uq2o){uqOpenWin();return}uqPicker(+b.dataset.uq);return}if(b.dataset.cu){cuPicker();return}
   if(b.dataset.eq){invSel=null;eqSel=eqSel===b.dataset.eq?null:b.dataset.eq;if(eqSel){const k=eqSel;invFilter=k==='weapon'?'weapon':['helm','armor','gloves','boots'].includes(k)?'armor':'acc';invSub=k==='weapon'?null:kSlot(k)}renderInv();return}
   if(b.id==='iEquip'){const i=S.inv.findIndex(x=>x.id===invSel);if(i<0)return;const it=S.inv[i];if(it.uid){toast('감정 필요','옵션을 감정한 뒤 장착할 수 있습니다');return}const ek=ekOf(it),old=S.eq[ek];if(it.ns&&it.slot==='weapon'&&it.wc!==bc(S.cls)){toast('착용 불가',`${wcN(it.wc)}은(는) 다른 직업의 무기입니다 · 창고로 다른 캐릭터에게 옮길 수 있습니다`);return}S.eq[ek]=it;if(old)S.inv[i]=old;else S.inv.splice(i,1);invSel=null;ringT=null;refreshMax();save();renderInv();return}
   if(b.dataset.look){lookSet(S.look===b.dataset.look?null:b.dataset.look);renderInv();return}
