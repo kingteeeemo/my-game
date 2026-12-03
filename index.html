@@ -2746,7 +2746,7 @@ CLS.musa={base:'warrior',/* v722: 일반 모드 공개 */n:'무사',en:'Blade',d
 /* v882: 사제 — 테스트 전용. base:'mage' = 기본 공격·장비(지팡이·주문 피해·시전 속도)·모델은 마법사 것(모델은 임시) */
 CLS.priest={base:'mage',n:'사제',en:'Priest',d:'빛의 신을 섬기는 사제. 정화의 빛을 두르고 적 사이를 걸으며 주변의 적을 태웁니다.',opts:['purge'],get skills(){return [mainOf(this)]},basic:'bolt',bn:'마력탄',mpm:1.4,hp:.95,dmg:1.1,spd:6.2,body:0xe8dcc0,hood:0xd8c890,c:'#f0d070'};
 /* v1352: 어쌔신(프로토타입, 테스트 전용) — 주력 스킬 「그림자 난무」: 누르고 있으면 가까운 적 사이를 점멸하며 연속으로 벤다. 모델은 전사 모델 임시 */
-SK.shadow={n:'그림자 난무',role:'다수 공격',tag:'blink',en:'Blink · Melee',kind:'shadow',gems:['sdn','srg','haste'],mp:12,dmg:.55,cd:1.1,hits:2,rng:12,desc:'가까운 적에게 그림자처럼 점멸한 뒤, 그 자리에서 그림자 분신들이 주위를 둘러서서 차례로 중심을 향해 벱니다. 분신 한 번마다 주변의 적이 모두 맞고, 발동하는 동안은 피해를 받지 않습니다.'};
+SK.shadow={n:'그림자 난무',role:'다수 공격',tag:'blink',en:'Blink · Melee',kind:'shadow',gems:['sdn','srg','haste'],mp:12,dmg:.55,cd:1.1,hits:2,rng:12,desc:'가까운 적에게 그림자처럼 점멸한 뒤, 그 자리에서 그림자 분신들이 주위를 둘러서서 차례로 중심을 향해 벱니다. 분신 한 번마다 주변의 적이 모두 맞고, 점멸한 뒤 0.5초 동안은 받는 피해가 줄어듭니다(50% → 30% → 10%).'};
 Object.assign(GEMS,{sdn:{n:'분신 난무',t:'shadow',c:'#c8a8ff',d:L=>`분신 +${Math.floor(L/2)}체 (총 ${2+Math.floor(L/2)}체)\n피해 +${4*L}%`},srg:{n:'그림자 가속',t:'shadow',c:'#a8b8ff',d:L=>`분신 간격 -${Math.round(L*3)}%`}});
 Object.assign(GEMS2,{sweb:{s:'shadow',n:'절단 궤적',c:'#f0e0ff',max:5,d:L=>{const x=shWeb(L);return `점멸할 때와 분신이 벨 때마다 그 자리에 바로 베기선이 그어져 선 위의 적을 벰\n선 두께 ${x.w.toFixed(1)}m · 선 위 적 피해 ×${x.m.toFixed(2)}`}},ssplash:{s:'shadow',n:'그림자 파문',c:'#d8b8ff',max:5,d:L=>{const x=shSpl(L);return `분신이 벨 때마다 분신 자리에서 어둠의 파문이 퍼져 주변 적까지 광역 피해\n반경 ${x.r.toFixed(1)}m (피해 ×${x.m.toFixed(2)})`}}});
 const shWeb=L=>({w:1.4+.3*L,m:.4+.15*L});
@@ -11223,7 +11223,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1498';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1499';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
