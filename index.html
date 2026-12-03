@@ -6606,7 +6606,7 @@ const BLOOKS={bsk_valk:{n:'은빛 발키리',head:'',cls:['warrior','mage','arch
   bsk_sv:{n:'은빛 베일',head:'',cls:['warrior','mage','archer','musa','priest','rogue'],pr:4500,file:'models/silverveil.glb',img:'models/silverveil_thumb.jpg',S:1.764,col:1.05,knee:1.15,swCol:1.9,metal:.2,invK:[.88,.8,1.1],/* v1104: 장비창 20% 어둡게 · v1108: 얼굴만 장비창·필드 10% 밝게 */swRef:1,swT:[[.000357,.022929,-.033824],[.75974,.441735,.446705,.167689]],/* v1104: 대검 노드가 압축(양자화) 보정 행렬을 품고 있어 그만큼 되돌린 기준 — 무기 외형이 손 앞으로 뻗던 것 */cn:'전 직업',
     per:{priest:{file:'models/silverveil_priest.glb',swCol:1,swRef:0,swT:0,bdC:0},rogue:{file:'models/silverveil_rogue.glb',swCol:1.8,swRef:0,swT:0},/* v1485: 사제·도적 */mage:{file:'models/silverveil_mage.glb',swCol:1.9,swRef:0,swT:[[-.030852,.071084,-.097408],[-.950607,-.103064,-.271271,.11016],[.963719,.963719,.963719]],swG:[.01208,.015159,-.047963]},archer:{file:'models/silverveil_archer.glb',swCol:1.6,swRef:0,bkUp:-.094,swT:[[-.019685,.142995,.006829],[-.481422,-.446589,-.588798,-.471283],[.997732,.997732,.997732]]},musa:{file:'models/silverveil_musa.glb',swCol:1.6,swRef:[[-.01291026,.03369423,.06183060],[.91277843,.09348304,.29115931,-.27078166]],swT:[[-.050672,.031831,.026638],[-.704661,-.198691,-.652103,.196816],[.914966,.914966,.914966]]}}},
   /* v1532: 「아이보리 뱅가드」 — Meshy 몸(Ivory Vanguard)+머리(Moonlit Frost) 합본, 믹사모 리깅 후 허벅지 관절을 골반 높이(1.15)로 내리고 머리카락은 머리→목→등뼈에만 묶음. 도적 동작 13개·단검 두 자루를 옮겨 담음(ret.py·asm.cjs). 테스트 모드 전용(tst) */
-  bsk_ivory:{n:'아이보리 뱅가드',head:'',cls:['rogue'],tst:1,pr:4500,file:'models/ivory_rogue.glb',img:'models/ivory_thumb.jpg',S:1.42/* 도적 기본 모델과 키를 맞춤 */,col:1,knee:1.1,swCol:1.8,metal:.2,swRef:0,invK:[.85,.75,0]/* v1533: 장비창에서만 몸 25%·얼굴 15% 어둡게(흰 옷이 하얗게 뜨던 것), 필드는 그대로 */,cn:'도적'}};/* v790: swRef — 무기 외형(rel:'hand')을 손 뼈가 아니라 원래 대검 자리 기준으로(손 뼈 방향이 전사와 달라 검이 옆으로 벌어지던 것) */
+  bsk_ivory:{n:'아이보리 뱅가드',head:'',cls:['rogue'],tst:1,pr:4500,file:'models/ivory_rogue.glb',img:'models/ivory_thumb.jpg',S:1.513/* v1550: 기본 도적 키의 102%(1.42일 땐 96%) */,col:1,knee:1.1,swCol:.54,dgE:.225/* v1548: 단검 밝기 70% 낮춤(색 1.8→.54, 등급 빛 .75→.225) */,metal:.2,swRef:0,invK:[.93,.95,0]/* v1548: 장비창에서만 몸 5%·얼굴 7% 어둡게, 필드는 그대로 */,cn:'도적'}};/* v790: swRef — 무기 외형(rel:'hand')을 손 뼈가 아니라 원래 대검 자리 기준으로(손 뼈 방향이 전사와 달라 검이 옆으로 벌어지던 것) */
 /* v894: 공용 얼굴(머리) — 스킨은 목 아래 몸만, 얼굴·머리카락은 따로 된 머리 파일(남캐·여캐 얼굴 풀)을 불러 그 몸의 뼈(이름이 같은 mixamorig 뼈)에 묶음. 머리 파일 = 스킨 메시 하나(뼈대 포함), 바인드 기준은 궁수 몸. 다른 몸에 붙이면 그 몸의 뼈 자리를 그대로 따라감 */
 let PFACE=null;const PCACHE={};/* v905: 저장 슬롯 초상화를 그 슬롯 캐릭터의 얼굴로 그릴 때 잠깐 지정 */
 const HEADS={f_silver:{file:'models/heads/f_silver.glb',col:1.265,g:'f',n:'은빛 웨이브'},f_dark:{file:'models/heads/f_dark.glb',col:1,g:'f',n:'흑단 생머리'}},HDG={};let pendFace={};
@@ -11801,7 +11801,7 @@ function testItem(slot){const it={id:++uid,slot,ilvl:TS().ilvl,rar:3,name:'루�
   const ok=Object.keys(OPT).filter(k=>OPT[k].slots.includes(slot)),sp=ok.find(k=>RARE_OPT.includes(k)),nm=ok.filter(k=>!RARE_OPT.includes(k));
   if(sp)it.opts.push({k:sp,v:TS().sp});const r0=Math.random;Math.random=()=>.5;/* 일반 옵션은 범위 가운데 값 */
   try{for(const k of nm.slice(0,RAR[3].o[0]-(sp?1:0)))it.opts.push({k,v:Math.max(1,Math.round(OPT[k].roll(TS().ilvl)*RAR_M[3]))})}finally{Math.random=r0}return it}
-function applyTest(){const sk=C().skills[0];S.test=true;P.pch=null;P.hot=null;S.aura={};S.auraOn={};S.n5=1;S.testGod=false;S.testMp=false;S.testCur=true;/* v829: 재화 무한(기본 켬) *//* v256: 테스트 캐릭터는 체력·마나 무한이 기본 꺼짐 — 재생·냉기·마나 소모를 그대로 시험(메뉴 창에서 켜고 끌 수 있음) */S.lv=lvSel();S.xp=0;S.pending=0;S.ess=1e30;S.gold=1e30;
+function applyTest(){const sk=C().skills[0];S.test=true;S.uniq='gale';/* v1546: 테스트 캐릭터는 질풍의 장화 착용으로 시작 */P.pch=null;P.hot=null;S.aura={};S.auraOn={};S.n5=1;S.testGod=false;S.testMp=false;S.testCur=true;/* v829: 재화 무한(기본 켬) *//* v256: 테스트 캐릭터는 체력·마나 무한이 기본 꺼짐 — 재생·냉기·마나 소모를 그대로 시험(메뉴 창에서 켜고 끌 수 있음) */S.lv=lvSel();S.xp=0;S.pending=0;S.ess=1e30;S.gold=1e30;
   S.sk[sk]={};for(const g of gemsFor(sk))S.sk[sk][g]=GMAX;S.skp[sk]=0;S.sk2={};for(const g of gems2For(sk))S.sk2[g]=g2Max(g);S.sk2dmg=TS().inf;
   S.stats={str:0,agi:0,int:0};S.statPts=(lvSel()-1)*STAT_PER_LV;S.autoStat='bal';spendAutoStat();
   S.enh={};for(const k of EQS){S.eq[k]=testItem(kSlot(k));S.enh[k]=NS()?enhSel():k==='weapon'?TS().wenh:TS().enh}nsTestGear();/* v1131: 테스트 캐릭터 — 부위별 장비 100개씩(티어 1~6 무작위) 가방에 지급 */S.inv=S.inv||[];for(const sl of EQS.filter(k=>k!=='ring2'))for(let i=0;i<100;i++)S.inv.push(nsMakeItem(sl,1+Math.floor(Math.random()*6),sl==='weapon'?{wc:bc(S.cls)}:{}));S.sk2dmg=0;S.stats={str:0,agi:0,int:0};S.statPts=0;S.autoStat=null;/* v484: 새 장비(티어 표준 빌드) · 무한 피해 증가·스탯 삭제 */S.pots={hp:{s:0,m:0,l:30},mp:{s:0,m:0,l:30}};S.ch=NCH;S.phase=0;S.kills=0;
@@ -12009,7 +12009,7 @@ function demoEnd(){S.demo=false;demo=null;input.held.s1=false;for(const e of [..
 $('skillSheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!demo)return;
   if(b.dataset.sk){if(b.dataset.sk!==demo.sk){demoSetup(demo.cls,b.dataset.sk);renderSkillSel()}return}
   if(b.id==='skBack'){demoEnd();S=fresh();showClassSel();return}
-  if(b.id==='skGo'){if(skipOk())skipAskWin();else skStart(false);return}});
+  if(b.id==='skGo'){if(!testPick&&skipOk())skipAskWin();else skStart(false);return}/* v1546: 테스트 모드는 스토리 스킵 질문 없이 바로 시작 */});
 /* v963: 시작을 누르면 — 스킵할 수 있는 계정이면 먼저 스킵할지 묻는다 */
 function skipAskWin(){$('noticeSheet').innerHTML=`<div><div class="chap">Lumenhar · Start</div><h2>스토리를 건너뛸까요?</h2></div><p class="hint">스토리를 클리어한 기록이 있어요. 건너뛰면 1차 강화를 모두 마친 <b style="color:var(--ink)">31레벨</b>로, 엔드게임(추락자의 쉼터)부터 바로 시작해요.</p><div class="sqbox"><div><em>스킵</em><span>1차 강화 완료 · 스토리 클리어 수준 장비 · 엔드게임부터</span></div><div><em>스킵 안 함</em><span>프롤로그와 1장부터 처음 그대로</span></div></div><div class="btns"><button class="ghost" id="sqNo">스토리부터</button><button class="primary" id="sqYes">스킵하고 시작</button></div><button class="ghost" id="sqX" style="width:100%">취소</button>`;
   if(!window.sqInit){window.sqInit=true;$('noticeSheet').addEventListener('click',e=>{const id=e.target.id;if(!demo)return;if(id==='sqX'){$('notice').hidden=true;return}if(id==='sqNo'||id==='sqYes'){$('notice').hidden=true;skStart(id==='sqYes')}})}
@@ -12646,7 +12646,7 @@ function ivCardNS(it,role,L,oth){const bm=bsMulIt(it),bl=it.lines.find(l=>l.b),o
   return `<div class="ivc ${role} ns3${it.tier<=2?' tpx':''}${pwc?' haspw':''}" style="--tc:${NT_C[it.tier]}"><span class="ivlab">${role==='cur'?(RKV?'장착 중':'현재 장착'):'선택한 아이템'}</span>${pwc}<span class="k">${SLOTEN[it.slot]} · ${SLOTN[it.slot]}${L?` · 강화 +${L}`:''}</span><div class="bsjwrow">${bsPips(it)}${JW_ON?jwPips(it):''}</div>
     <b class="ivn" style="color:${NT_C[it.tier]}">${it.name}</b><span class="ivs">${it.tier}티어${it.bound?" · 귀속":""} · ${it.slot==='weapon'?wcN(it.wc,RKV&&RKV.cls):it.bt?NBT[it.bt]:SLOTN[it.slot]}${!RKV&&it.slot==='weapon'&&it.wc!==bc(S.cls)?' · 착용 불가':''}</span>
     ${bl?`<div class="ivfx"><span class="lb">고정 옵션</span><div class="fv"><span>${ivName(bl.k,it.slot,it)}</span><b>${nFmt(bl.k,bl.v*nLineMul(bl,L)*bm)}</b>${bd}</div>${L?`<small>강화 +${L} 적용 · 기본 ${nFmt(bl.k,bl.v)}</small>`:''}</div>`:''}
-    ${it.uid?`<div class="ivseals"><div class="ivseal"><b>?</b>기본 옵션<small>미확인</small></div><div class="ivseal"><b>?</b>특수 옵션<small>미확인</small></div></div>`:`<div class="ivcols${it.idT&&Date.now()-it.idT<1500?' reveal':''}">${col(os,'a','기본 옵션')}${col(xs,'s','특수 옵션')}</div>`}</div>`}
+    ${it.uid?`<div class="ivseals"><div class="ivseal"><b>?</b>기본 옵션<small>미확인</small></div><div class="ivseal"><b>?</b>특수 옵션<small>미확인</small></div></div>`:`<div class="ivcols${it.idT&&Date.now()-it.idT<1500?' reveal':''}">${col(os,'a','기본 옵션')}${col(xs,'s','특수 옵션')}</div>`}${RKV&&it.sk?`<ul class="rkjw" style="list-style:none;margin:8px 0 0;padding:0">${jwList(it)}</ul>`:''}</div>`}
 function ivCard(it,role,other){
   if(!it)return `<div class="ivc ${role} empty"><span class="ivlab">${role==='cur'?'현재 장착':'선택한 아이템'}</span><p class="hint" style="margin:4px 0 0">${role==='cur'?'이 부위에 장착한 장비가 없습니다.':'가방에서 아이템을 누르면<br>현재 장착 장비와 비교합니다.'}</p></div>`;
   const L=enhL(it.ns?nsItSlot(it):it.slot),sp=spOf(it),osp=other&&spOf(other),v=ivVals(it),ov=other?ivVals(other):null;
@@ -13241,7 +13241,7 @@ function rkDrop(rid){const db=window.RKDB&&window.RKDB();if(!db||!CL.uid||!rid)r
 /* v1179: 랭킹 장비 보기 — 장비 정보는 목록(rk)과 따로 rke/{uid}_{캐릭터ID}에 문자열로 저장해 두고, 사람을 눌렀을 때만 읽음. 쓰기가 막혀도(규칙 미반영) 랭킹 갱신에는 영향 없음 */
 function rkEqPayload(){if(!rkPayload())return null;const i={},h={};
   for(const k of EQS){const it=S.eq&&S.eq[k];if(!it||!it.ns||!it.lines)continue;
-    i[k]=[it.tier|0,String(it.name||'').slice(0,40),it.wc||0,it.bt||0,it.bound?1:0,it.lines.slice(0,12).map(l=>[l.k,Math.round(l.v*1000)/1000,l.t||it.tier,l.b?2:l.o?1:0]),it.slot];
+    i[k]=[it.tier|0,String(it.name||'').slice(0,40),it.wc||0,it.bt||0,it.bound?1:0,it.lines.slice(0,12).map(l=>[l.k,Math.round(l.v*1000)/1000,l.t||it.tier,l.b?2:l.o?1:0]),it.slot,it.sk|0,it.bs||'',(it.jw||[]).slice(0,it.sk|0).map(x=>{const j=jwObj(x);return j?[j.t|0,j.l.slice(0,3).map(l=>[l.k,l.s||''])]:0})];/* v1549: 홈 수·단련석·주얼 */
     const L=enhL(k);if(L>0)h[k]=L|0}
   return JSON.stringify({c:S.cls,i,h})}
 function rkPushEq(){const db=window.RKDB&&window.RKDB();if(!db||RK.eqDeny||CL.noSave||CL.locked||CL.offline)return;const e=rkEqPayload();if(!e||e===RK.eqSent)return;RK.eqSent=e;
@@ -13266,6 +13266,8 @@ function rkCleanEq(str){try{const o=JSON.parse(str);if(!o||!CLS[o.c])return null
     if(!lines.length)continue;
     const rs=a[6]&&SLOTN[a[6]]&&a[6]!=='ring2'?a[6]:k==='ring2'?'ring':k,it={ns:1,slot:rs,tier,name:rkEsc(String(a[1]||'').slice(0,40)),lines,bound:a[4]?1:0};
     if(rs==='weapon'){if(NWC[a[2]])it.wc=a[2]}else if(NBT[a[3]])it.bt=a[3];
+    const sk=Math.max(0,Math.min(JW_MAX,a[7]|0));if(sk){it.sk=sk;it.jw=[];for(let n=0;n<sk;n++){const q=Array.isArray(a[9])?a[9][n]:0;if(!Array.isArray(q)||!Array.isArray(q[1])){it.jw.push(null);continue}const l=[];for(const z of q[1].slice(0,3)){if(!Array.isArray(z))continue;if(z[0]==='sk'&&JW_SKS.includes(z[1]))l.push({k:'sk',s:z[1]});else if(z[0]==='x')l.push({k:'x'});else if(z[0]==='dr')l.push({k:'dr'})}it.jw.push(l.length?{t:Math.max(1,Math.min(6,q[0]|0)||1),l}:null)}}
+    if(BST.some(x=>x[0]===a[8]))it.bs=a[8];/* v1549: 랭킹 장비 보기 — 주얼 홈·단련석 */
     i[k]=it;const L=o.h&&(o.h[k]|0);if(L>0&&L<=99)h[k]=L}
   return{c:o.c,i,h}}catch(e){return null}}
 async function rkOpenView(id){const r=(RK.rows[rkKey()]||[]).find(x=>x.id===id);if(!r)return;const v=RK.view={id,n:r.n,c:r.c,l:r.l,st:'load',sel:null,d:null};rkRender();
