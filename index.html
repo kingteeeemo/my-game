@@ -8907,13 +8907,14 @@ let BRS=[],BRK=null,BRP=null;/* v1402: 차원 균열 상태(아래 brTick) */
 const CUR_MAX=99999/* v1141: 9,999 → 99,999 · v879: 정수·파편·불씨·인장 소지 한도 999 → 9,999 (메인 화면은 999+로 표기) */,capNoteT={};function capNote(n){const t=performance.now();if(capNoteT[n]&&t-capNoteT[n]<8000)return;capNoteT[n]=t;toast(`${n} 가득 참`,`${CUR_MAX.toLocaleString('ko-KR')}개까지만 가질 수 있어 더 이상 얻을 수 없습니다`,'#ffb070')}
 function capAdd(k,n,nm){if(!n||n<=0)return;if(BRK){const m={ess:'e',lumi:'l'}[k];if(m)BRK.acc[m]+=n}/* v1402: 균열 획득 기록 */const o=S[k]||0;if(S.test){S[k]=o+n;return}if(o>=CUR_MAX){capNote(nm);return}S[k]=Math.min(CUR_MAX,o+n);if(S[k]>=CUR_MAX)capNote(nm)}
 function essAdd(n){capAdd('ess',n,'잿불 정수')}
+const curFull=k=>!S.test&&(S[k]||0)>=CUR_MAX;/* v1536: 소지 한도까지 찬 재화는 드랍 자체를 안 굴림(빛기둥·라벨·연출 생략으로 렉 방지) */
 const RR_MAX=CUR_MAX,RR_TIER=40;function rrAdd(n){capAdd('rr',n,'윤회의 불씨')}
 const rollN=x=>Math.floor(x)+(Math.random()<x%1?1:0);
-function dropEss(e){if(S.ch<NCH){/* v1013: 1~10장 광휘의 파편 — 모든 장 동일, 위험도 1 드롭 확률(정수 기대값 × 위험도 1 보정 1.0) */const n0=rollN((e.final||e.gate?5:[.015,.12,.5,3][e.rank])*.3);if(n0>0)lumiAdd(uqOn('greed')?rollN(n0*nsGain('gLumi')):n0);return}altKill(e);altGate(e);/* v209: 잿불 정수는 엔드게임(위험도 모드)에서만 */const tb=S.ch>=NCH?1+.03*Math.min(oT(S.tier),30):1;/* v131: 위험도 30부터 정수 드롭 고정 */
+function dropEss(e){if(S.ch<NCH){/* v1013: 1~10장 광휘의 파편 — 모든 장 동일, 위험도 1 드롭 확률(정수 기대값 × 위험도 1 보정 1.0) */const n0=rollN((e.final||e.gate?5:[.015,.12,.5,3][e.rank])*.3);if(n0>0&&!curFull('lumi'))lumiAdd(uqOn('greed')?rollN(n0*nsGain('gLumi')):n0);return}altKill(e);altGate(e);/* v209: 잿불 정수는 엔드게임(위험도 모드)에서만 */const tb=S.ch>=NCH?1+.03*Math.min(oT(S.tier),30):1;/* v131: 위험도 30부터 정수 드롭 고정 */
   /* v35: 드롭량 70% 감소 (기대 개수 ×0.3, 소수점은 확률로) */
-  const ex=(e.final||e.gate?.75:[.015,.06,.225,.75][e.rank])*tb*.1125*mutM()*altGateK(e)*(e.brc?BRC.cur:1)/* v1402: 균열 몬스터 재화 ×3 *//* v1203: 전 재화(정수·파편·불씨·인장) 드랍량 ×1.25 — .09→.1125 */ /* v1174: 정수·파편·불씨·인장 등급 배율(일반 대비) — 레어 ×4 · 유니크 ×15 · 보스(고유)·관문·최종 보스 ×50 */,RR_K=RR_P/* v1161: 정수 기대량 × RR_P 고정 */,n=rollN(ex*essM()/altGateK(e))/* 광휘의 파편은 제단 관문 보스 배율에서 제외 */;for(let i=0,m=rollN(ex*essM()*nsGain('gEss'));i<m;i++)dropEssAt(e.pos,1);/* v520: 정수 획득량 옵션 */
+  const ex=(e.final||e.gate?.75:[.015,.06,.225,.75][e.rank])*tb*.1125*mutM()*altGateK(e)*(e.brc?BRC.cur:1)/* v1402: 균열 몬스터 재화 ×3 *//* v1203: 전 재화(정수·파편·불씨·인장) 드랍량 ×1.25 — .09→.1125 */ /* v1174: 정수·파편·불씨·인장 등급 배율(일반 대비) — 레어 ×4 · 유니크 ×15 · 보스(고유)·관문·최종 보스 ×50 */,RR_K=RR_P/* v1161: 정수 기대량 × RR_P 고정 */,n=rollN(ex*essM()/altGateK(e))/* 광휘의 파편은 제단 관문 보스 배율에서 제외 */;if(!curFull('ess'))for(let i=0,m=rollN(ex*essM()*nsGain('gEss'));i<m;i++)dropEssAt(e.pos,1);/* v520: 정수 획득량 옵션 */
   /* v508: 광휘의 파편(외형 재화) — 잿불 정수와 같은 확률로 같이 떨어짐, 소지 한도 1000 */
-  if(n>0)lumiAdd(uqOn('greed')?rollN(n*nsGain('gLumi')):n);
+  if(n>0&&!curFull('lumi'))lumiAdd(uqOn('greed')?rollN(n*nsGain('gLumi')):n);
   /* v520: 윤회의 불씨(옵션 리롤 화폐) — 위험도 40부터, 정수와 같은 확률 · 윤회의 불씨 획득량 옵션 적용 */
   {const r=rollN(ex*essM()*RR_K*nsGain('gReroll'));if(r>0)dropRr(e.pos,r)}/* v1508: 윤회의 불씨는 필드 드랍 — 줍는 순간 습득음(loot_rr) *//* v632: ×0.0016 — 위험도 20 변이 전부 시간당 약 22개(측정 기준) *//* v621: 윤회의 불씨는 위험도 1부터 */
   {const q=rollN(ex*essM()*SEAL_P*nsGain('gSeal'));if(q>0)dropSeal(e.pos,q)}jwRoll(e,ex);/* v1237: 천공석·주얼 — 위험도 15부터 *//* v937: 테스트 캐릭터도 원래 확률 */}/* v892: 성역의 인장은 필드에 떨어지고 주워야 획득(빛기둥 + 획득 연출) *//* v621: 성역의 인장도 위험도 1부터 — 확률이 위험도에 따라 10% → 100% */
@@ -8936,7 +8937,7 @@ function glMake(p,txt,col,cls){const el=document.createElement('div');el.classNa
 function glUpd(){BEAM_T.value=performance.now()/1000;const live=new Set();for(const p of pickups){if(!p.lab)continue;live.add(p);const el=p.lab;glV.set(p.m.position.x,1.7,p.m.position.z).project(camera);const off=v=>v.z>1||Math.abs(v.x)>1.15||Math.abs(v.y)>1.15||inTown||cinePause;if(off(glV)){el.hidden=true;continue}el.hidden=false;el.style.transform=`translate(${(glV.x+1)/2*innerWidth}px,${(1-glV.y)/2*innerHeight}px) translate(-50%,-100%)`}
   for(const [p,el] of glMap)if(!live.has(p)){el.remove();glMap.delete(p)}}
 let DKQ=0;/* v1526: 죽어서 못 먹은 드랍을 다시 놓을 때는 소리·알림·집계 없이 */
-function dropSeal(p,n){if(!DKQ){SFX.pd('loot_seal');/* v1512: 습득음은 드랍되는 순간 */if(BRK)BRK.acc.s+=n}const q=scatter(p),g=new THREE.Group(),inn=new THREE.Group();inn.position.y=.45;inn.scale.setScalar(1.6);inn.rotation.x=-.35;g.add(inn);
+function dropSeal(p,n){if(!DKQ&&curFull('seal'))return;if(!DKQ){SFX.pd('loot_seal');/* v1512: 습득음은 드랍되는 순간 */if(BRK)BRK.acc.s+=n}const q=scatter(p),g=new THREE.Group(),inn=new THREE.Group();inn.position.y=.45;inn.scale.setScalar(1.6);inn.rotation.x=-.35;g.add(inn);
   const b=new THREE.Mesh(sealGeo,sealMat);b.rotation.x=Math.PI/2;inn.add(b);const rim=new THREE.Mesh(new THREE.TorusGeometry(.4,.035,4,6),sealRimM);rim.rotation.z=Math.PI/2;inn.add(rim);
   for(const zf of[.075,-.075]){const gl=new THREE.Group();gl.position.z=zf;if(zf<0)gl.rotation.y=Math.PI;for(const yy of[.07,-.09])for(const sx of[-1,1]){const k=new THREE.Mesh(new THREE.BoxGeometry(.2,.045,.01),sealGlyM);k.position.set(sx*.068,yy,0);k.rotation.z=sx*Math.PI/4;gl.add(k)}const v=new THREE.Mesh(new THREE.BoxGeometry(.045,.36,.01),sealGlyM);gl.add(v);inn.add(gl)}
   const gw=new THREE.Sprite(glowMat(0xff7a1a));gw.scale.setScalar(1.1);inn.add(gw);
@@ -8950,7 +8951,7 @@ function uqGet(k){const u=UNQ[k];if(!S.test&&!S.demo){const a=acctRead();a.uq={.
 const rrGeo=new THREE.IcosahedronGeometry(.34,0),rrMat=new THREE.MeshStandardMaterial({color:0xff7a1a,emissive:0xc04a00,roughness:.4,metalness:.2}),rrRimM=new THREE.MeshStandardMaterial({color:0x2a1608,emissive:0x1a0c04,roughness:.6,metalness:.4});
 /* v1508: 윤회의 불씨도 성역의 인장처럼 필드에 떨어지고 주워야 획득 — 라벨은 검은 테두리·주황 배경·검은 글씨 */
 const rrLab=n=>n>1?`윤회의 불씨 ×${n}`:'윤회의 불씨';
-function dropRr(p,n){if(BRK)BRK.acc.r+=n;/* v1531: 차원 균열 정산 — 불씨는 줍는 시점엔 BRK가 비어 있어 누락돼서 떨어지는 순간 기록 */ /* v1510: 근처에 아직 안 주운 불씨가 있으면 합쳐서 ×N 표기 */for(const o of pickups)if(o.kind==='rr'&&Math.hypot(o.m.position.x-p.x,o.m.position.z-p.z)<7){o.n+=n;if(o.lab)o.lab.textContent=rrLab(o.n);return}if(!DKQ)SFX.pd('loot_rr');
+function dropRr(p,n){if(!DKQ&&curFull('rr'))return;if(BRK)BRK.acc.r+=n;/* v1531: 차원 균열 정산 — 불씨는 줍는 시점엔 BRK가 비어 있어 누락돼서 떨어지는 순간 기록 */ /* v1510: 근처에 아직 안 주운 불씨가 있으면 합쳐서 ×N 표기 */for(const o of pickups)if(o.kind==='rr'&&Math.hypot(o.m.position.x-p.x,o.m.position.z-p.z)<7){o.n+=n;if(o.lab)o.lab.textContent=rrLab(o.n);return}if(!DKQ)SFX.pd('loot_rr');
   const q=scatter(p),g=new THREE.Group(),inn=new THREE.Group();inn.position.y=.45;inn.scale.setScalar(1.02);/* v1515: 인장 대비 외곽 약 28% 작게(이전 1.28에서 −20%) */g.add(inn);
   const b=new THREE.Mesh(rrGeo,rrMat);inn.add(b);const rim=new THREE.Mesh(new THREE.TorusGeometry(.45,.04,4,10),rrRimM);rim.rotation.x=Math.PI/2;inn.add(rim);
   const gw=new THREE.Sprite(glowMat(0xff9a2a));gw.scale.setScalar(1.2);inn.add(gw);
@@ -8981,9 +8982,9 @@ const jwDots=it=>it&&it.sk?`<span class="jwdots">${[0,1,2].slice(0,it.sk).map(i=
 function jwList(it){const n=it.sk||0;if(!n)return '';let h=`<li class="optsec j">주얼 홈 ${n} / ${JW_MAX}</li>`;for(let i=0;i<n;i++){const j=jwObj((it.jw||[])[i]);h+=j?`<li class="jwli"><i class="jwg" style="--jc:${NT_C[j.t]}"></i>${j.t}티어 주얼 <b>${jwSumTxt(j)}</b></li>${j.l.filter(l=>l.k!=='x').map(l=>`<li class="jwli s">· ${jwLN(l)} ${jwLV(l,j.t)}</li>`).join('')}`:`<li class="jwli e"><i class="jwg e"></i>빈 홈</li>`}return h}
 function jwFree(arr){/* 판매·분해로 장비가 사라질 때 박혀 있던 주얼은 가방으로 돌려받음 */S.jwb=S.jwb||[];for(const it of arr)if(it&&it.jw)for(const x of it.jw){const j=jwObj(x);if(j)S.jwb.push(j)}}
 function jwGet(w,n,jo){if(w==='bore'){capAdd('bore',n,'천공석');return true}S.jwb=S.jwb||[];if(S.jwb.length>=jwCap()){toast('주얼 가방 가득 참',`${jwCap()}개까지 가질 수 있어 주얼을 얻지 못했습니다`,'#ffb070');return false}S.jwb.push(jo);return true}
-function jwRoll(e,ex){if(!JW_ON||S.duel||(S.tier||0)<15)return;const q=rollN(ex*essM()*SEAL_P*nsGain('gSeal'));if(q>0)dropJw(e.pos,'bore',q)}/* 천공석 = 성역의 인장과 같은 확률 · 주얼은 dropItem(필드 장비 확률의 40%) */
+function jwRoll(e,ex){if(!JW_ON||S.duel||(S.tier||0)<15||curFull('bore'))return;const q=rollN(ex*essM()*SEAL_P*nsGain('gSeal'));if(q>0)dropJw(e.pos,'bore',q)}/* 천공석 = 성역의 인장과 같은 확률 · 주얼은 dropItem(필드 장비 확률의 40%) */
 const jwBoreGeo=new THREE.OctahedronGeometry(.3),jwBoreMat=new THREE.MeshStandardMaterial({color:0x2c3a44,emissive:0x2a8ac8,emissiveIntensity:.8,roughness:.45,metalness:.5}),jwGemGeo=new THREE.OctahedronGeometry(.26,0);
-function dropJw(p,w,n,jo){if(w==='bore'&&!DKQ)SFX.pd('loot_bore');const q=scatter(p),g=new THREE.Group(),bore=w==='bore',col=bore?0x7ad8ff:parseInt(NT_C[jo.t].slice(1),16);
+function dropJw(p,w,n,jo){if(w==='bore'&&!DKQ&&curFull('bore'))return;if(w==='bore'&&!DKQ)SFX.pd('loot_bore');const q=scatter(p),g=new THREE.Group(),bore=w==='bore',col=bore?0x7ad8ff:parseInt(NT_C[jo.t].slice(1),16);
   const m=new THREE.Mesh(bore?jwBoreGeo:jwGemGeo,bore?jwBoreMat:new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.7,roughness:.2,metalness:.25}));m.position.y=.55;m.scale.set(1.3,1.7,1.3);g.add(m);
   const gw=new THREE.Sprite(glowMat(col));gw.scale.setScalar(1.3);gw.position.y=.55;g.add(gw);
   const {bm,bms}=mkBeam(col,1);bm.position.y=11.5;g.add(bm);g.userData.bm=bm;g.userData.bms=bms;
