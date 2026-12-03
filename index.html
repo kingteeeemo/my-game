@@ -5782,6 +5782,7 @@ const REF_LORE=[
 const refLv=()=>REF_LORE.filter(b=>b.ok()).length;
 function refLore(force){if(!refOn()||!inTown||ptBusy||ldBusy||(!force&&(S.test||S.demo))||talkOn())return;S.lore=S.lore||{};const L=S.lore;
   if(!L.a){L.a=1;const got=REF_LORE.filter(b=>b.ok());got.forEach((b,i)=>{if(i<got.length-1)L[b.k]=1});save();if(S.skipStart){refLore(force)}else talk(REF_IN,()=>refLore(force));return}/* v1451: 스토리 스킵 시작은 하란 첫 대사 없음 */
+  if(S.skipStart){/* v1484: 스토리 스킵 캐릭터는 본캐릭터가 밀면서 본 하란·목소리 대사와 슬라이드(위험도 돌파·우버 처치·가호)를 모두 건너뜀 — 효과만 적용 */let ch=0;REF_LORE.forEach(b=>{if(b.ok()&&!L[b.k]){L[b.k]=1;ch=1}});if(!L.lum){L.lum=1;ch=1}if(!L.pt&&ptOn()){L.pt=1;ch=1}for(let b;(b=egFinNext());){L[b.k]=1;ch=1;if(b.done)b.done()}if(ch)save();return}
   if(lumOn()&&!L.lum){L.lum=1;save();talk(LUM_IN,()=>refLore(force));return}
   if(!L.pt&&ptOn()){L.pt=1;save();ptDemo(1);talk(PT_TUT,()=>ptDemo(0));return}
   {const b=egFinNext();if(b){egFinPlay(b,()=>refLore(force));return}}/* v1094: 우버 검귀·아귀 처치 → 불씨·빛 슬라이드, 둘 다면 신전의 가호 *//* v1088: 도전 횟수(포탈) 안내 — 엔드게임 처음 */
@@ -11222,7 +11223,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1484';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1485';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11560,7 +11561,7 @@ $('classSheet').addEventListener('click',e=>{const ts=e.target.closest('[data-ts
   $('classSel').hidden=true;openSkillSel(b.dataset.c)});
 const skipOk=()=>{try{if(localStorage.getItem('ember-sanctum-skip')==='1'||localStorage.getItem('ember-sanctum-story')==='1')return true;for(let i=0;i<SLOTS;i++){const d=readSlot(i);if(d&&!d.test&&((d.duelWins||0)>0||(d.ch||0)>=NCH))return true}}catch(e){}return false};/* v676: 한 캐릭터라도 스토리를 마쳤으면(아쉬카르 결말) 부캐는 스토리 스킵 */
 function applySkipStart(){const m=S.main;S.lv=31;S.xp=0;S.sk={};S.sk[m]={};for(const g of gemsFor(m))S.sk[m][g]=GMAX;S.pending=0;/* v963: 스킵하면 1차 강화는 모두 끝난 상태(전에는 30회 직접 선택) */S.skp={};S.stats={str:0,agi:0,int:0};S.statPts=0;/* v978: 스탯 포인트는 폐지 — 스킵 시작에도 지급 안 함 */S.tut={intro:1};S.n31=1;S.n5=1;
-  for(const k of EQS){S.eq[k]=makeItem(k,30,2,0);if(k==='weapon')ownWeapon(S.eq[k])}S.ch=NCH;S.phase=0;S.kills=0;S.tier=1;S.tierKills=0;S.egSp=0;S.maxTier=Math.max(S.maxTier||0,1);S.egK=0;S.skipStart=1;S.gold=Math.max(S.gold||0,150000)/* v1095: 스킵 시작은 15만 골드(스킵 안 하면 5만) */;refreshMax();P.hp=P.mhp;P.mp=P.mmp}/* v228: 스토리 스킵 시작 — 31레벨·1차 강화 완료·스토리 클리어 수준 장비·엔드게임 위험도 1 */
+  for(const k of EQS){S.eq[k]=makeItem(k,30,2,0);if(k==='weapon')ownWeapon(S.eq[k])}S.ch=NCH;S.phase=0;S.kills=0;S.tier=1;S.tierKills=0;S.egSp=0;S.maxTier=Math.max(S.maxTier||0,1);/* v1485: 스토리 스킵 = 본캐릭터를 끝까지 민 진행도 그대로 — 위험도 전부 개방·관문 클리어·우버 검귀/아귀 처치·신전의 가호(아쉬카르 도전 가능) */S.maxTier=Math.max(S.maxTier,D_MAX);S.gates=Array.from({length:D_MAX},(_,i)=>i+1);S.bclr=Object.assign(S.bclr||{},{kn:1,mn:1,ku:1,mu:1});S.d20=1;S.bless=1;S.lore=S.lore||{};for(const k of['a','lum','pt','b5','b10','b15','b20','b21','f20','fk','fm','fb'])S.lore[k]=1;S.egK=0;S.skipStart=1;S.gold=Math.max(S.gold||0,150000)/* v1095: 스킵 시작은 15만 골드(스킵 안 하면 5만) */;refreshMax();P.hp=P.mhp;P.mp=P.mmp}/* v228: 스토리 스킵 시작 — 31레벨·1차 강화 완료·스토리 클리어 수준 장비·엔드게임 위험도 1 */
 const ownWeapon=it=>{if(it&&it.slot==='weapon'&&it.wc!==bc(S.cls)){it.wc=bc(S.cls);it.name=nItemName(it)}return it};/* v520: 시작·스킵 무기는 항상 내 직업 무기 */
 /* v830: 설정 「테스트」 — 오픈 전 임시 기능. 직업·주력 스킬 변경(장비는 그대로, 무기만 새 직업 무기로) */
 function convWeapon(it,cls){if(!it||it.slot!=='weapon')return it;if(!it.ns)return ownWeapon(it);const to=bc(cls),from=it.wc||to;if(from===to)return it;
