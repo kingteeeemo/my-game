@@ -8919,7 +8919,7 @@ function dropPot(p,k){const q=scatter(p),c=chE(),r=Math.random(),z=S.ch>=NCH?(oT
 const coinGeo=new THREE.CylinderGeometry(.2,.2,.06,12),coinMat=new THREE.MeshBasicMaterial({color:0xffd24a});
 /* v1467: 자동 사냥 중에는 골드 획득량 70% (직접 사냥 100%) */
 const AUTO_GOLD=.7,autoGold=a=>autoLive()?a*AUTO_GOLD:a;
-function dropGold(p,amt){const g=autoGold(amt*nsGain('gGold'));S.gold+=g;if(BRK)BRK.acc.g+=g}/* v410: 골드는 필드에 떨어지지 않고 처치 즉시 자동 획득 */
+function dropGold(p,amt){if(defNoG())return;/* v1555: 수호전은 골드 없음 */const g=autoGold(amt*nsGain('gGold'));S.gold+=g;if(BRK)BRK.acc.g+=g}/* v410: 골드는 필드에 떨어지지 않고 처치 즉시 자동 획득 */
 /* 잿불 정수: 40레벨부터 떨어짐. 엔드게임 위험도가 높을수록 조금씩 더 잘 나옴 */
 const essGeo=new THREE.OctahedronGeometry(.2,0),essMat=new THREE.MeshBasicMaterial({color:0xff5a3a});
 function dropEssAt(p,amt){essAdd(amt)}/* v410: 정수도 즉시 획득 */
@@ -9410,12 +9410,13 @@ function dropItem(p,boss,rar,_m){if(!_m&&NS()&&S.ch>=NCH&&rar!==undefined&&!S.du
    자동으로 팔고 새 장비를 받음 */
 /* v131: 잠근 아이템은 자동 판매하지 않음. 가방이 잠근 아이템으로 가득 차면 새 아이템을 대신 판매 */
 const T_OK=c=>(S.test&&TCUR())||(S.gold||0)>=c;/* v867: 골드 충분한지 (테스트 재화 무한이면 항상) */
+const defNoG=()=>{try{return !!(RZ&&RZ.def)}catch(e){return false}};/* v1555: 수호전 중에는 골드를 전혀 얻지 않음(처치·보스·가방 가득 자동 판매 포함) */
 function makeRoom(){if(S.inv.length<bagCap())return true;const ul=S.inv.filter(x=>!x.lock);if(!ul.length)return false;const ups=new Set(_upV||[])/* v1356: 가방이 꽉 찼을 때 드랍마다 자동 장착 전체 계산(수백 ms)을 돌리던 것이 사냥 중 1초 멈춤의 원인 — 직전 계산 결과로 대체 */,c=ul.filter(x=>!ups.has(x)),pool=c.length?c:ul;
   let w=pool[0];for(const x of pool)if(x.rar<w.rar||(x.rar===w.rar&&score(x)<score(w)))w=x;
-  S.gold+=sellPrice(w);jwFree([w]);S.inv.splice(S.inv.indexOf(w),1);return true}
+  if(!defNoG())S.gold+=sellPrice(w);jwFree([w]);S.inv.splice(S.inv.indexOf(w),1);return true}
 function addItem(it){
   /* v1357: 가방이 가득 차면 주운 장비는 넣지 않고 바로 골드로 판매 (가방 내용이 안 바뀌어 자동 장착 재계산·렉 없음). 알림은 20초에 한 번 */
-  if(S.inv.length>=bagCap()){S.gold+=sellPrice(it);const t=Date.now();if(t-(addItem.fT||0)>20000){addItem.fT=t;toast('가방이 가득 찼습니다','주운 장비는 골드로 자동 판매됩니다','#ffb070')}return}
+  if(S.inv.length>=bagCap()){const ng=defNoG();if(!ng)S.gold+=sellPrice(it);const t=Date.now();if(t-(addItem.fT||0)>20000){addItem.fT=t;toast('가방이 가득 찼습니다',ng?'수호전에서는 주운 장비가 판매되지 않고 버려집니다':'주운 장비는 골드로 자동 판매됩니다','#ffb070')}return}
   S.inv.push(it);
   /* v450: 습득 장비 이름 피드 제거 */
   /* v96: 획득 시 화면 중앙 문구 없음 */
@@ -11474,7 +11475,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1554';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1555';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
