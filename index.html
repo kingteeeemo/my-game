@@ -3452,7 +3452,7 @@ let groundGlow=false,propTheme='',inTown=false;
 const TOWN={n:'세렌 마을',ground:[74,62,50],fog:0x16110d,sty:{s:'flag',rough:.85},pt:'ash',shop:'포션 상인 로웬',gear:'무기상 카엘',smith:'대장장이 브론',heir:'전승사 세라',stash:'창고',mor:'대마법사 모르딘'},TOWN_R=17;
 /* v676: 마을을 둘로 — 스토리(1~7장) = 세렌 마을, 아쉬카르에게 떨어진 뒤(S.ch>=NCH) = 추락자의 쉼터(성역 아래 동굴). 스토리를 마치면 세렌 마을로는 돌아가지 않음 */
 const TOWN0=Object.assign({key:'town'},TOWN,{sty:{s:'dirt',st:.42,rough:.9},gate:'문지기 오스릭'}),REF={key:'refuge',n:'추락자의 쉼터',ground:[42,44,54],fog:0x07080e,sty:{s:'rock',rough:.95},pt:'ash',shop:'약초꾼 미라',gear:'조율사 오린',smith:'외팔 대장장이 둔',heir:'재단사 이네',stash:'창고',hearth:'쉼터지기 하란',xchg:'환전상 벨로'};
-const refOn=()=>!!S&&S.ch>=NCH,LUM=Object.assign({},REF,{key:'lumen',n:'루멘 중심가',ground:[132,124,106],fog:0xb4cfe8,sty:{s:'lcob',rough:.85},pt:'petal'}),lumOn=()=>!!S&&S.ch>=NCH&&(S.test&&S.tlum?S.tlum>0:!!S.rmClr);/* v1319: 테스트 모드는 tlum으로 쉼터(-1)·루멘 중심가(1)를 골라 이동 *//* v1303: 아쉬카르 해방 후 — 재가 걷힌 루멘 중심가(쉼터와 같은 지형·NPC·화로, 분위기만 밝게) */
+const refOn=()=>!!S&&S.ch>=NCH,LUM=Object.assign({},REF,{key:'lumen',n:'루멘 중심가',ground:[132,124,106],fog:0xb4cfe8,sty:{s:'lcob',rough:.85},pt:'petal'}),lumOn=()=>!!S&&S.ch>=NCH&&(S.test&&S.tlum?S.tlum>0:!!(S.rmClr||S.skipStart))/* v1486: 스토리 스킵 캐릭터는 처음부터 루멘 중심가 */;/* v1319: 테스트 모드는 tlum으로 쉼터(-1)·루멘 중심가(1)를 골라 이동 *//* v1303: 아쉬카르 해방 후 — 재가 걷힌 루멘 중심가(쉼터와 같은 지형·NPC·화로, 분위기만 밝게) */
 function townSync(){const r=refOn(),lm=lumOn();Object.assign(TOWN,r?(lm?LUM:REF):TOWN0);TLY=r?(lm?LUML:REFL):STL;for(const n of NPCS){if(n.tx===undefined){n.tx=n.x;n.tz=n.z}const q=(r?(lm?LUMP:REFP):STP)[n.id];n.x=q?q[0]:n.tx;n.z=q?q[1]:n.tz}}
 function applyTheme(){
   const th=curTheme(),d=th.d,gs=groundSet(th.key,d);
@@ -11223,7 +11223,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1485';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1486';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
