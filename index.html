@@ -7798,6 +7798,8 @@ function donutTele(p,r0,r1,dur,end,noSafe){const g=new THREE.Group(),bg=new THRE
    ② 「잿더미 장판」 주기적: 플레이어 주위에 원(따라다님, 피할 수 없음) → 3초 뒤 그 자리에 사라지지 않는 장판. 위에 있으면 초당 일반 10% · 우버 20% */
 const STORY_BOSS_DR=.8,SIPE_T=15,DPOOLS=[],POOL_R=2.6*1.6;/* v131: 장판 크기 ×1.6 */
 function clearPools(){for(const q of DPOOLS){scene.remove(q.g);q.g.traverse(o=>{if(o.material)mfree(o.material)})}DPOOLS.length=0}
+/* v1559: 3격 사이 페이즈 피자판(검귀 불꽃 분할·아귀 심연의 격노) 피격 = 방어·보호막 무시 즉사 (구르기 무적은 그대로 피함) */
+function sipeHurt(pct){if(gkNow()!==GK.g3){hurtPct(pct);return}if(P.inv>0||P.hp<=0||S.testGod)return;P.es=0;P.hp=0;P.flinch=true;dmgNum(P.pos,'즉사','hurt');const f=$('flash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),60);die()}
 function sipeStart(e){const U=S.duel&&S.duel.uber,C={x:0,z:0};e.chg=null;const NS=U?6:4,ST=1+(NS-1)*2+1.28;/* v243: 피자판 찍기 일반 4번·우버 6번 후 사이페 종료 (기존 15초·7번) */
   const A={k:'sipe',t:0,a:e.g.rotation.y,dur:ST+.8,hit:.8,from:{x:e.pos.x,z:e.pos.z},to:C};e.dA=A;
   toast('불꽃 분할',`${e.name}이(가) 투기장 중앙에서 검을 치켜듭니다 — 붉은 조각과 줄을 피하세요!`);shake=Math.max(shake,.4);
@@ -7808,7 +7810,7 @@ function sipeStart(e){const U=S.duel&&S.duel.uber,C={x:0,z:0};e.chg=null;const N
     for(const i of idx){const a=off+i*half*2,me=i===fi;fanTele(C,a,half,L,1.28,()=>{if(!ok())return;shake=Math.max(shake,me?.6:.35);
       if(me){const q={x:C.x+Math.sin(a)*5.2,z:C.z+Math.cos(a)*5.2};fireBurst(q,2.6,1,true,PAL_DUST);flash(q,0xff7a30,3);ringFx(q,3.2,0xff8a40,.35)}
       duelLava(C,a,half,L);
-      if(inFan(P.pos,C,a,half,L))hurtPct(U?.8:.5)})}});
+      if(inFan(P.pos,C,a,half,L))sipeHurt(U?.8:.5)})}});
   /* 얇은 직선: 한 방향으로 나란히 훑고 지나가다 방향을 바꿈 */
   const gap=U?.2:.45,lw=1.5;/* v104: 우버는 직사각형 2배 */let n=0;
   for(let t=1.2;t<ST-.6;t+=gap){const k=n++;later(t,()=>{if(!ok())return;const b=Math.floor(Math.random()*8)*Math.PI/4,o=rand(-.85,.85)*ARENA_R;/* v101: 8방향 */
@@ -8037,7 +8039,7 @@ function mawSipe(e){const C=mawC(),U=!!(S.duel&&S.duel.uber),O={x:0,z:0},H=Math.
       later(T0+6*FL+.7+i*INT,()=>{if(!ok())return;fanTele(O,a,H,L,.25,()=>{if(!ok())return;shake=Math.max(shake,.5);
         for(let j=0;j<10;j++){const t=a+rnd(-H,H)*.9,d=rnd(3,L);emit(PADD,{x:Math.sin(t)*d,y:rnd(.3,2),z:Math.cos(t)*d,vy:rnd(2,6),life:rnd(.3,.6),s0:1.4,s1:.3,c0:0xd0a0ff,c1:0x4a0a8a,a:.9,tex:1})}
         groundFx({x:Math.sin(a)*L*.5,z:Math.cos(a)*L*.5},dotTex,0x9a40ff,L*.3,L*.6,.35,.6,true,.07);
-        if(P.hp>0&&inFan(P.pos,O,a,H,L))hurtPct(C.sipe)})})})}}
+        if(P.hp>0&&inFan(P.pos,O,a,H,L))sipeHurt(C.sipe)})})})}}
 /* v575: 심연의 아귀 등장 — 구멍 속 물이 끓어오르다(pre) 물기둥과 함께 솟구쳐 올라(rise) 입을 벌리고 포효(roar) → 카메라가 쿼터뷰로 돌아가고(ret) 잠깐 뒤 전투 시작(wait) */
 const MWI={pre:2,rise:.75,roar:1.3,ret:1.4,wait:1.2,cam:{d0:8.5,y0:6.2,d1:17,y1:3.4,yaw:.3,ly:.42,land:1.25}};MWI.up=MWI.pre+MWI.rise;MWI.end=MWI.up+MWI.roar+MWI.wait;
 const mawIntroOn=e=>!!(e.maw&&e.hp>0&&e.introT!==undefined&&e.introT<MWI.end);
@@ -11480,7 +11482,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1564';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1565';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
