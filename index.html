@@ -1803,9 +1803,6 @@ body.demo .hud,body.demo .pchint,body.demo .acts{visibility:hidden}
       <div class="sx-row sx-ls" data-ls="loot_seal"><div class="sx-rh"><b>성역의 인장</b></div>
       <p class="sx-note"></p>
       <div class="sx-q"><button type="button" data-a="pick"><b>변경</b><small>내 파일 · 최대 10초</small></button><button type="button" data-a="prev"><b>미리듣기</b><small>지금 소리</small></button><button type="button" data-a="reset"><b>기본음</b><small>되돌리기</small></button></div></div>
-      <div class="sx-row sx-ls" data-ls="loot"><div class="sx-rh"><b>그 외</b></div>
-      <p class="sx-note">골드 주머니·주얼 획득 때 나는 소리예요.</p>
-      <div class="sx-q"><button type="button" data-a="pick"><b>변경</b><small>내 파일 · 최대 10초</small></button><button type="button" data-a="prev"><b>미리듣기</b><small>지금 소리</small></button><button type="button" data-a="reset"><b>기본음</b><small>되돌리기</small></button></div></div>
       <input type="file" id="lootFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" hidden>
       <p class="sx-note">효과음 일부는 elevenlabs.io 로 만들었습니다.</p>
     </section>
@@ -2986,7 +2983,7 @@ const SFX=(()=>{
       idb('put',k,rec).then(()=>ok({...LI[k],saved:true}),()=>ok({...LI[k],saved:false}))
     }).catch(()=>no(new Error('이 파일은 재생할 수 없어요 (mp3·m4a·wav 등을 골라 주세요)')))})}
   function lootClear(k){LC[k]=null;LI[k]=null;if(lootD)buf[k]=lootD;else delete buf[k];lootEv();return idb('del',k).catch(()=>{})}
-  function lootRestore(){LS.forEach(k=>idb('get',k).then(r=>{if(r&&r.ch&&r.ch.length&&ctx)lootApply(k,r)}).catch(()=>{}))}
+  function lootRestore(){LS.forEach(k=>k==='loot'?idb('del',k).catch(()=>{})/* v1464: '그 외' 칸 폐지 — 예전에 저장된 건 지움(주얼은 기본 소리) */:idb('get',k).then(r=>{if(r&&r.ch&&r.ch.length&&ctx)lootApply(k,r)}).catch(()=>{}))}
   function lootPrev(k){return p(k,{nl:1,v:Math.max(.01,LV[k]/100)})}
   function setLootVol(v){v=Math.max(0,Math.min(150,+v||0));LS.forEach(k=>{LV[k]=v});try{localStorage.setItem('lootVol',String(v))}catch(e){}}
   let pdH=null;function stopLoot(){/* v944: 화면·맵 이동 시 획득음을 짧게 줄여 끄고 낮췄던 소리를 원래대로 */if(!pdH)return;try{pdH.stop(.25)}catch(e){}pdH=null;clearTimeout(duckT);duckS=1;bgmApply(.5);sDk(1,.4)}function pd(n,o){if(LV.hasOwnProperty(n)){if(LV[n]<=0)return null;o=Object.assign({v:LV[n]/100},o);if(LC[n]){o.nl=1;if(pdH){try{pdH.stop(.08)}catch(e){}}}/* v1460: 내 소리는 새로 먹으면 앞 소리를 끊고 처음부터 */}const h=p(n,o);if(h&&buf[n]){pdH=h;duckS=.1;bgmApply(.15);clearTimeout(duckT);sDk(.1,.15);/* v1072: 획득음 동안 배경음·효과음을 10%로 */duckT=setTimeout(()=>{duckS=1;bgmApply(.6);sDk(1,.6)},Math.max(.5,buf[n].duration-1.2)*1000)}return h}
@@ -11218,7 +11215,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1463';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1464';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
