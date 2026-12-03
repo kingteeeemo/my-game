@@ -5930,7 +5930,7 @@ function fldSnap(){if(S.tutor||S.demo||inTown||ldBusy||!(P.hp>0)||(S.ch<NCH&&S.p
   if(S.duel||bossCtx()){f.bf=1;f.hp=Math.round(P.hp);f.mp=Math.round(P.mp)}
   const b=[];for(const e of enemies)if(e.boss&&e.hp>0&&!e.rift&&fldKind(e))b.push({k:fldKind(e),r:+(e.hp/e.mhp).toFixed(4),x:+e.pos.x.toFixed(1),z:+e.pos.z.toFixed(1),a:e.aggro?1:0});
   if(b.length)f.b=b;
-  const Z=RZ;if(Z&&mapKind==='field'){f.rz={st:Z.st,c:Z.c,g:Z.gates.map(q=>[+q.x.toFixed(1),+q.z.toFixed(1)]),t:+Z.t.toFixed(1),hp:Z.hp,wave:Z.wave,wT:+(Z.wT||0).toFixed(1),bt:+(Z.bt||0).toFixed(1),bo:Z.bossOut?1:0,acc:Z.acc,
+  const Z=RZ;if(Z&&!Z.def&&mapKind==='field'){f.rz={st:Z.st,c:Z.c,g:Z.gates.map(q=>[+q.x.toFixed(1),+q.z.toFixed(1)]),t:+Z.t.toFixed(1),hp:Z.hp,wave:Z.wave,wT:+(Z.wT||0).toFixed(1),bt:+(Z.bt||0).toFixed(1),bo:Z.bossOut?1:0,acc:Z.acc,
     m:Z.mobs.filter(e=>e.hp>0).slice(0,150).map(e=>[e.rk||0,e===Z.boss?1:0,+e.pos.x.toFixed(1),+e.pos.z.toFixed(1),Math.round(e.hp),Math.round(e.mhp)])}}
   return f}
 function riftRestore(z){riftClear();riftOpen(true);const Z=RZ;/* v762: 맵 소품은 다시 불러올 때마다 새로 놓이므로 성화·문 자리는 새로 고른 것을 그대로 씀 */
@@ -8783,7 +8783,7 @@ function nsHurt(d,raw){const D=nsDef();d*=(1-NSX.dr)*(NSX.jdr||1)*(uqOn('glass')
   P.inv=.15;P.flinch=true;if(d>0){P.hp-=d;dmgNum(P.pos,d,'hurt');bloodHit()}
   const f=$('flash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),60);
   if(P.hp<=0)die()}
-function die(){/* v1207: 관문 보스를 잡은 직후(클리어 배너가 뜨기 전)에 쓰러지면 쓰러짐 배너와 클리어 배너가 겹쳐 화면이 멈춤 → 클리어한 판에서는 쓰러지지 않음 */if(S.runClr&&S.ch>=NCH&&!S.duel&&!inTown&&!inArena()&&mapKind!=='story'){P.hp=Math.max(P.hp,1);P.inv=Math.max(P.inv,2);return}{const fb=thOn&&enemies.find(e=>e.perch&&e.a2);if(fb){/* v614: 2막에서 쓰러지면 패배 화면 없이 바로 추락 결말로 */P.hp=1;P.inv=99;ashA2Go(fb,'breath');return}}tele('die',{duel:S.duel?1:0,arena:inArena()?1:0});if(RZ&&RZ.st==='on')riftEnd(false,'쓰러졌습니다');
+function die(){if(RZ&&RZ.def&&RZ.st==='on'){defDie();return}/* v1504: 수호전 */ /* v1207: 관문 보스를 잡은 직후(클리어 배너가 뜨기 전)에 쓰러지면 쓰러짐 배너와 클리어 배너가 겹쳐 화면이 멈춤 → 클리어한 판에서는 쓰러지지 않음 */if(S.runClr&&S.ch>=NCH&&!S.duel&&!inTown&&!inArena()&&mapKind!=='story'){P.hp=Math.max(P.hp,1);P.inv=Math.max(P.inv,2);return}{const fb=thOn&&enemies.find(e=>e.perch&&e.a2);if(fb){/* v614: 2막에서 쓰러지면 패배 화면 없이 바로 추락 결말로 */P.hp=1;P.inv=99;ashA2Go(fb,'breath');return}}tele('die',{duel:S.duel?1:0,arena:inArena()?1:0});if(RZ&&RZ.st==='on')riftEnd(false,'쓰러졌습니다');
   if(S.duel){P.pos.set(FB_START.x,0,FB_START.z);P.hp=P.mhp;P.mp=P.mmp;for(const e of enemies)if(e.duel){e.hp=e.mhp;e.dA=null;e.chg=null;e.jy=0;e.rage=false;if(e.maw)mawReset(e);else{e.spd=3.2;e.pt=3;e.pos.set(FB_POS.x,0,FB_POS.z);e.introT=undefined;e.holdT=0}}S.duel.fail=1;/* v582: 지고 나서 「다시 도전」을 누를 때만 등장 연출 생략 */later(.25,()=>defeatCine(`${duelDef().n}에게 패배했습니다`,showDuelFail));return}
   if(ptOn()&&mapKind!=='story'&&!inArena()&&!inTown){ptDie();return}
   if(!inArena()){const loss=Math.min(S.xp,Math.round(needXp()*.2));S.xp-=loss;if(mapKind==='route')rtDieMark();toast('쓰러졌습니다',`${mapKind==='story'&&S.chk&&S.chk.ch===S.ch?'마지막 모닥불에서':mapKind==='story'?'길 처음에서':mapKind==='route'?'조금 뒤에서':'성역 중앙에서'} 다시 일어섭니다 · 경험치 -${fmtG(loss)} (20%)`);save()}
@@ -9093,10 +9093,10 @@ function riftPouch(p){const A=RZ.acc;if(p.leg){A.ln++;A.lg+=p.amt}else{A.pn++;A.
 function riftEcho(){const Z=RZ,q=Z.gates[Math.random()*Z.gates.length|0],W=RIFT.wave[Math.max(0,Z.wave-1)],e=riftMob(q,2,W.hp*3);e.name='균열 우두머리';e.lab.firstChild.textContent=e.name;e.M.root.scale.multiplyScalar(1.3);e.h*=1.3;e.r*=1.3;ringFx(q,3,0xff5a20,.6);toast('균열 우두머리 출현','균열에서 우두머리가 나타났습니다','#ff9a4a')}
 function riftBossSpawn(){const Z=RZ,q=Z.gates[Math.random()*Z.gates.length|0];Z.bossOut=true;Z.bt=0;q.g.scale.setScalar(1.7);Z.boss=riftMob(q,2,1,true);ringFx(q,5,0xff3a10,.8);flash(q,0xff3a10,4);shake=Math.max(shake,.5);
   riftBig('<small style="color:#ff6a4a">RIFT LORD</small><b style="background:linear-gradient(180deg,#ffe0d0,#ff5a3a 55%,#8a1008);-webkit-background-clip:text;background-clip:text;color:transparent">균열 군주 등장</b>',2)}
-function riftHit(e){const Z=RZ;if(!Z||Z.st!=='on')return;Z.hp-=RIFT.hit[e.rk||0];e.atk=.35;const u=Z.obj.userData;u.cm.emissive.setHex(0xff1a10);u.hitT=.12;
-  emit(PADD,{x:Z.c.x+rnd(-.5,.5),y:2+rnd(0,1),z:Z.c.z+rnd(-.5,.5),vy:rnd(1,2.5),life:.4,s0:.7,s1:.1,c0:0xffd0a0,c1:0xff3010,a:.9,tex:1});if(Z.hp<=0){Z.hp=0;riftEnd(false,'잿불 성화가 파괴되었습니다')}}
-function riftClear(){const Z=RZ;if(!Z)return;RZ=null;riftHud(null);scene.remove(Z.obj);for(const q of Z.gates)scene.remove(q.g);Z.lab.remove()}
-function riftEnd(win,why){const Z=RZ;if(!Z)return;const c=Z.c,T=Z.bt||0,gr=T<=RIFT.S?'S':T<=RIFT.A?'A':'B';
+function riftHit(e){const Z=RZ;if(!Z||Z.st!=='on')return;Z.hp-=RIFT.hit[e.rk||0]*(Z.def?DEF.hitK:1);e.atk=.35;const u=Z.obj.userData;u.cm.emissive.setHex(0xff1a10);u.hitT=.12;
+  emit(PADD,{x:Z.c.x+rnd(-.5,.5),y:2+rnd(0,1),z:Z.c.z+rnd(-.5,.5),vy:rnd(1,2.5),life:.4,s0:.7,s1:.1,c0:0xffd0a0,c1:0xff3010,a:.9,tex:1});if(Z.hp<=0){Z.hp=0;riftEnd(false,Z.def?'화로가 무너졌습니다':'잿불 성화가 파괴되었습니다')}}
+function riftClear(){const Z=RZ;if(!Z)return;if(Z.def&&!Z.done){Z.done=1;defPay(Z)}/* v1504: 수호전 도중에 나가도 쌓인 보상은 정산 */RZ=null;riftHud(null);scene.remove(Z.obj);for(const q of Z.gates)scene.remove(q.g);Z.lab.remove()}
+function riftEnd(win,why){const Z=RZ;if(!Z)return;if(Z.def){defEnd(Z,why);return}/* v1504: 수호전 */const c=Z.c,T=Z.bt||0,gr=T<=RIFT.S?'S':T<=RIFT.A?'A':'B';
   for(const e of [...Z.mobs])if(e.hp>0&&enemies.includes(e)){ringFx(e.pos,1.5,0x8a4aff,.4);dropEnemy(e,true)}/* 남은 균열 몬스터는 균열로 사라짐 */
   if(!win)for(let i=0;i<20;i++)emit(PADD,{x:c.x+rnd(-.6,.6),y:rnd(1,3),z:c.z+rnd(-.6,.6),vx:rnd(-4,4),vy:rnd(1,5),vz:rnd(-4,4),life:rnd(.5,.9),s0:.6,s1:.1,c0:0xffa060,c1:0x401010,a:.9,tex:1});
   riftClear();riftT=rand(...RIFT.gap);if(S.ch>=NCH)later(3.3,()=>{if(!riftBusy()&&mapKind==='field')tierCheck()});tele('rift',{win:win?1:0,g:win?gr:'-',t:Math.round(T),tier:S.tier});
@@ -9119,7 +9119,7 @@ function riftEnd(win,why){const Z=RZ;if(!Z)return;const c=Z.c,T=Z.bt||0,gr=T<=RI
 function riftResClose(){if($('riftRes').hidden)return;$('riftRes').hidden=true;last=performance.now()}
 $('riftRes').addEventListener('click',e=>{if(e.target.id==='riftResOk'||e.target.id==='riftRes')riftResClose()});
 const RIFT_OFF=true;/* v991: 잿불 균열 이벤트 폐지 — 생성·카운트 모두 중단(남아 있던 균열은 정리) */
-function riftTick(dt){if(RIFT_OFF){riftNow=0;if(RZ)riftClear();return}if(testMap)return;if(!RZ&&S.ch>=NCH&&S.runClr&&!S.duel&&mapKind!=='story')return;/* v1086: 클리어 뒤엔 새 균열도 열지 않음 *//* v646 */
+function riftTick(dt){if(RZ&&RZ.def){defTick(dt);return}/* v1504: 수호전 */if(RIFT_OFF){riftNow=0;if(RZ)riftClear();return}if(testMap)return;if(!RZ&&S.ch>=NCH&&S.runClr&&!S.duel&&mapKind!=='story')return;/* v1086: 클리어 뒤엔 새 균열도 열지 않음 *//* v646 */
   if(riftNow&&riftOk()&&!(P.inv>5)){riftNow=0;riftClear();riftOpen(true);riftCount();return}/* v403: 테스트 — 위험도 입장 즉시 (지역 이동 화면이 걷힌 뒤) */
   if(!RZ){if(!riftOk())return;riftT-=dt;if(riftT<=0){riftT=rand(...RIFT.gap);riftOpen()}return}
   if(!riftOk()){if(RZ.st==='on')riftEnd(false,'균열을 벗어났습니다');riftClear();return}
@@ -9143,6 +9143,48 @@ function riftTick(dt){if(RIFT_OFF){riftNow=0;if(RZ)riftClear();return}if(testMap
   riftHud(`<b>🔥 잿불 균열</b> <span>${Z.bossOut?'균열 군주':'웨이브 '+Z.wave+'/6'} · 남은 적 ${Z.mobs.length} · 성화 ${Math.ceil(Z.hp)}%</span> <small style="color:${Z.bossOut&&left<8?'#ff6a4a':''}">${Z.bossOut?Math.ceil(Math.max(0,left))+'초':'다음 '+Math.ceil(Math.max(0,10-Z.wT))+'초'}</small>`);
   if(Z.bossOut&&(Z.boss?!(Z.boss.hp>0&&enemies.includes(Z.boss)):!Z.mobs.length)){riftEnd(true);return}
   if(Z.bossOut&&left<=0)riftEnd(false,'제한 시간 안에 균열 군주를 처치하지 못했습니다')}
+/* ===== v1504 수호전 — 화로 수호 웨이브 디펜스 (테스트 모드 전용 프로토타입) =====
+   옛 잿불 균열(성화 방어)의 성화·문·몬스터 부품을 재활용 — RZ.def=1 로 구분. 맵은 테스트 맵 1개에서 웨이브가 끝없이 이어짐(30초마다 다음 웨이브, 못 잡은 몹은 쌓임).
+   화로 체력(%)이 0 이면 종료 · 쓰러지면 화로 −10% 로 화로 곁에서 즉시 부활 · 10웨이브마다 보스(처치 시 정비 10초 · 화로 +30% · 확정 보상)
+   몬스터: 일반(화로로 직행) · 추격자(플레이어를 노림) · 포식자(rank2, 화로에 큰 피해) · 보스. 수치는 DEF 한 곳에서 조정 */
+const DEF={N:8/* 출현구 */,wave:30/* 웨이브 간격(초) */,cap:60/* 동시 몬스터 상한 */,rate:5/* 초당 생성 */,hp0:.5,hpGrow:1.08/* 웨이브당 체력 */,bossK:.6,hitK:.6/* 화로가 받는 피해 배율 */,rest:10,heal:30,boss:10,death:10,base:14,add:2.2,chaser:.25,milR:2,milL:3/* 10웨이브 확정 보상(불씨·파편) × 단계 */};
+function defMk(n){const t=Math.round(DEF.base+DEF.add*n),p2=n>=5?Math.min(.22,(n-4)*.02):0,p1=Math.min(.45,.12+n*.02),L=[];for(let i=0;i<t;i++){const r=Math.random();L.push(r<p2?2:r<p2+p1?1:0)}return L}
+function defGo(){if(!S.test)return;closeAllSheets();testMapGo();let n=0;const go=()=>{if(!ldBusy&&testMap&&mapKind==='field'&&!inTown){defOpen();return}if(++n<60)setTimeout(go,300)};setTimeout(go,1200)}
+function defOpen(){riftClear();const c={x:0,z:0},obj=riftObj();obj.position.set(c.x,0,c.z);scene.add(obj);obj.remove(obj.userData.bm);
+  const gates=[];for(const q of riftGates(c,DEF.N)){const pg=riftPortal(.6);pg.position.set(q.x,0,q.z);scene.add(pg);gates.push({x:q.x,z:q.z,g:pg})}
+  const lab=document.createElement('div');lab.className='nm r3';lab.innerHTML='<span style="color:#ffb070">수호의 화로</span><i style="width:60px;height:5px"><b style="background:#ff9a3a"></b></i>';namesEl.appendChild(lab);
+  RZ={def:1,st:'on',c,obj,gates,lab,labBar:lab.querySelector('b'),hp:RIFT.objHp,t:0,mobs:[],wave:0,wT:DEF.wave-3,sp:0,q:[],boss:null,bossOut:false,rest:0,mR:0,mL:0,dc:0,acc:{k:0,g:0,e:0,l:0,r:0,pn:0,pg:0,ln:0,lg:0}};
+  P.pos.set(c.x+3,0,c.z);P.mv=null;ringFx(c,3.4,0xff7a30,.8);flash(c,0xff7a30,3.5);shake=Math.max(shake,.25);
+  feed('수호전 시작','#ff9a4a');toast('수호전','화로를 지키세요 · 화로가 무너지면 끝납니다','#ff9a4a')}
+function defSpawn(Z,rk){const q=Z.gates[(Math.random()*Z.gates.length)|0],e=riftMob(q,rk,DEF.hp0*Math.pow(DEF.hpGrow,Math.max(0,Z.wave-1)));e.rw=Z.wave;
+  if(rk<2&&Math.random()<DEF.chaser){e.dfp=1;e.spd=e.spd/RIFT.spdX*.55;e.mat.color.setHex(0x5a2a9a);e.name='추격자';e.lab.firstChild.textContent=e.name}return e}
+function defWave(n){const Z=RZ;Z.wave=n;for(const k of defMk(n))Z.q.push(k);Z.q.sort(()=>Math.random()-.5);
+  if(n%DEF.boss===0){const q=Z.gates[(Math.random()*Z.gates.length)|0];Z.bossOut=true;Z.boss=riftMob(q,2,Math.pow(DEF.hpGrow,n-1)*DEF.bossK,true);ringFx(q,5,0xff3a10,.8);flash(q,0xff3a10,4);shake=Math.max(shake,.5)}
+  for(const q of Z.gates)ringFx(q,2,0xc060ff,.4);
+  riftBig(`<small>WAVE ${n}</small><b style="font-size:clamp(24px,6vmin,40px)">${n%DEF.boss===0?n+'웨이브 · 보스':n+'웨이브'}</b>`,1.4)}
+function defBossDown(Z){Z.bossOut=false;Z.boss=null;Z.rest=DEF.rest;Z.hp=Math.min(RIFT.objHp,Z.hp+DEF.heal);const k=Math.round(Z.wave/DEF.boss);Z.mR+=DEF.milR*k;Z.mL+=DEF.milL*k;
+  flash(Z.c,0xffd24a,3);ringFx(Z.c,4,0xffd24a,.6);shake=Math.max(shake,.3);riftBig(`<small>GUARDIAN DOWN</small><b>${Z.wave}웨이브 돌파</b>`,1.6);feed(`${Z.wave}웨이브 돌파 · 화로 +${DEF.heal}% · 확정 보상`,'#ffd24a')}
+function defTick(dt){const Z=RZ;if(Z.done)return;const c=Z.c,u=Z.obj.userData;Z.t+=dt;
+  u.cr.rotation.y+=dt*.8;u.cr.position.y=2.4+Math.sin(time*2)*.12;u.gl.material.opacity=.45+.15*Math.sin(time*4);if(u.hitT>0){u.hitT-=dt;if(u.hitT<=0)u.cm.emissive.setHex(0xff5a10)}
+  for(const q of Z.gates){const k=q.g.userData;k.t1.rotation.z+=dt*1.6;k.t2.rotation.z-=dt*2.6;k.core.rotation.z+=dt*3}
+  {const v=new THREE.Vector3(c.x,4.3,c.z).project(camera),off=v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1;Z.lab.hidden=off;if(!off){Z.lab.style.transform=`translate(${(v.x+1)/2*innerWidth}px,${(1-v.y)/2*innerHeight}px) translate(-50%,-100%)`;Z.labBar.style.width=Z.hp/RIFT.objHp*100+'%'}}
+  Z.mobs=Z.mobs.filter(e=>e.hp>0&&enemies.includes(e));
+  for(const e of Z.mobs)if(Math.random()<dt*2*QM())emit(PADD,{x:e.pos.x+rnd(-.4,.4),y:e.h*.6,z:e.pos.z+rnd(-.4,.4),vy:rnd(.8,1.8),life:rnd(.4,.8),s0:.5,s1:.1,c0:0xff7a30,c1:0x8a1000,a:.7,tex:1});
+  if(Z.bossOut&&!(Z.boss&&Z.boss.hp>0&&enemies.includes(Z.boss)))defBossDown(Z);
+  if(Z.rest>0){Z.rest-=dt;if(Z.rest<=0)Z.wT=DEF.wave-.5}else if(!Z.bossOut){Z.wT+=dt;if(Z.wT>=DEF.wave){Z.wT=0;defWave(Z.wave+1)}}
+  Z.sp-=dt;while(Z.sp<=0&&Z.q.length&&Z.mobs.length<DEF.cap){Z.sp+=1/DEF.rate;defSpawn(Z,Z.q.shift())}if(Z.sp<0)Z.sp=0;
+  riftHud(`<b>🔥 수호전</b> <span>${Z.wave?(Z.bossOut?'보스 웨이브 '+Z.wave:Z.rest>0?'정비 '+Math.ceil(Z.rest)+'초':'웨이브 '+Z.wave):'준비'} · 남은 적 ${Z.mobs.length+Z.q.length} · 화로 ${Math.ceil(Z.hp)}%</span> <small>${!Z.bossOut&&Z.rest<=0?'다음 '+Math.ceil(Math.max(0,DEF.wave-Z.wT))+'초':''}</small>`)}
+function defDie(){const Z=RZ;Z.dc++;Z.hp=Math.max(0,Z.hp-DEF.death);P.hp=P.mhp;P.mp=P.mmp;P.inv=Math.max(P.inv,3);P.mv=null;P.pos.set(Z.c.x+3,0,Z.c.z+(Math.random()<.5?-1.5:1.5));
+  toast('쓰러졌습니다',`화로 곁에서 다시 일어섭니다 · 화로 −${DEF.death}%`,'#ff6a4a');shake=Math.max(shake,.3);if(Z.hp<=0)defEnd(Z,'화로가 무너졌습니다')}
+function defPay(Z){const A=Z.acc;for(let i=pickups.length-1;i>=0;i--){const q=pickups[i];if(q.kind==='pouch'&&q.acc){keepBeam(q);scene.remove(q.m);pickups.splice(i,1);if(q.leg){A.ln++;A.lg+=q.amt}else{A.pn++;A.pg+=q.amt}}}
+  const kg=Math.round(A.g)+A.pg+A.lg,ke=Math.round(A.e),kl=Math.round(A.l||0)+Z.mL,kr=Math.round(A.r||0)+Z.mR;S.gold+=kg;essAdd(ke);if(kl)lumiAdd(kl);if(kr)rrAdd(kr);save();return {kg,ke,kl,kr}}
+function defEnd(Z,why){if(!Z||Z.done)return;Z.done=1;for(const e of [...Z.mobs])if(e.hp>0&&enemies.includes(e)){ringFx(e.pos,1.5,0x8a4aff,.4);dropEnemy(e,true)}
+  const A=Z.acc,R=defPay(Z),wv=Z.wave,dc=Z.dc;riftClear();riftT=rand(...RIFT.gap);tele('def',{w:wv,k:A.k,d:dc});
+  const rows=[['몬스터 골드',`+${fmtG(R.kg)} G`,'#ffd24a'],['잿불 정수',`+${fmtG(R.ke)}`,'#ff8a6a']];if(R.kr)rows.push(['윤회의 불씨',`+${fmtG(R.kr)}`,'#ff9a4a']);if(R.kl)rows.push(['광휘의 파편',`+${fmtG(R.kl)}`,'#c890ff']);
+  setTimeout(()=>{releaseAll();$('riftResSheet').className='sheet modal rrs '+(wv>=DEF.boss?'win':'fail');
+    $('riftResSheet').innerHTML=`<div class="rh"><small>GUARD TRIAL</small><b>수호전 종료</b><span style="color:#ffd24a">${wv}웨이브 도달 · 쓰러진 횟수 ${dc}</span><p class="rwhy">${why||''}</p><em class="rkill">몬스터 ${A.k}마리 처치</em></div>
+      <div class="rl">${rows.map(r=>`<div class="rr"><i>${r[0]}</i><b style="color:${r[2]}">${r[1]}</b></div>`).join('')}</div>
+      <div class="btns"><button class="primary" id="riftResOk">닫기</button></div>`;$('riftRes').hidden=false},700)}
 /* v400: 균열 몬스터 외형 — 붉은 네발 괴물(사냥개 골격) + 뿔·등의 잿불 결정·붉게 빛나는 눈. 능력치는 원래 종류 그대로, 모습만 바꿈 */
 const RBM={horn:new THREE.MeshStandardMaterial({color:0x2a0806,roughness:.5,metalness:.2}),ember:new THREE.MeshBasicMaterial({color:0xff4a14}),eye:new THREE.MeshBasicMaterial({color:0xffd040})};
 function riftBeast(e,G){const M=NM.mob('runner',e.mat,e.rank,Math.min(S.ch,LAST),'hound',1);e.mat.color.setHex(G?0x6a0c0a:e.rank===2?0x8a1410:0xa8241a);
@@ -11226,7 +11268,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1503';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1504';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -12042,8 +12084,6 @@ function brTick(dt){
   for(const Z of [...BRS])brZoneTick(Z,dt);
   if(BRQ.length&&$('notice').hidden)brWinShow();
   brHudSync()}
-function brTestGo(){if(!S.test)return;testMapGo();let n=0;const go=()=>{if(!ldBusy&&testMap&&mapKind==='field'&&!inTown){BRP=null;const a=(P.face||0);brPlace(clamp(P.pos.x+Math.sin(a)*7,-B+4,B-4),clamp(P.pos.z+Math.cos(a)*7,-B+4,B-4));return}if(++n<60)setTimeout(go,300)};setTimeout(go,1200)}
-function brTestRoute(){if(!S.test)return;closeAllSheets();testJump('t1');let n=0;const go=()=>{if(!ldBusy&&mapKind==='route'&&!inTown&&BR_ON()){BRP=null;packQ=[];for(const e of [...enemies])if(!e.boss)dropEnemy(e);/* 몬스터 없는 돌파 테스트 맵 */const lz=W2L(P.pos.x,P.pos.z).z-9,w=L2W(pathC(lz),lz);brPlace(w.x,w.z);toast('돌파 맵 균열 테스트','몬스터 없음 · 앞쪽 균열을 건드리세요');return}if(++n<80)setTimeout(go,300)};setTimeout(go,1500)}
 function stcTick(dt){const T=STC;T.t+=dt;const rise=.55,stY=z=>z>-STORY_L+1.5?0:Math.min(16,Math.ceil(-STORY_L+1.5-z+.001))*rise;let q;
   if(T.t<1.6){const k=T.t/1.6,u=k*k*(3-2*k);q={x:T.a.x+(T.b.x-T.a.x)*u,z:T.a.z+(T.b.z-T.a.z)*u}}else{const k=Math.min(1,(T.t-1.6)/4.2);q={x:T.b.x+(T.c.x-T.b.x)*k,z:T.b.z+(T.c.z-T.b.z)*k}}
   const w=L2W(q.x,q.z);P.pos.x=w.x;P.pos.z=w.z;P.pos.y+=(stY(q.z)-P.pos.y)*Math.min(1,dt*10);camT.set(w.x,P.pos.y*.6,w.z);const d=L2W(0,-1);P.face=Math.atan2(d.x,d.z);
@@ -12778,7 +12818,7 @@ function renderStageB(){const t=stSel,me=skillDps(C().skills[0]).main,req=stageR
   <div class="sttrk">${trk}</div><div class="sttl"><span>1</span><span>6</span><span>11</span><span>16</span><span>20</span></div>`}${sk?'':`
   <div class="stdet"><div><div>${stTxt}</div><small>${pat==='route'?`길 위 ${tkFor(t).toLocaleString('ko-KR')}마리 + 길 끝 관문 보스`:`${tkFor(t).toLocaleString('ko-KR')}마리 + 관문 보스`}</small></div><div class="r">적정 <b>${fmtN(req)}</b> · 내 <b style="color:${r>=1?'#7fe07a':r>=.7?'#f0d040':'#ff7a6a'}">${fmtN(me)}</b></div></div>
   ${patH}${mut}<div class="stsp"></div>
-  ${goBtn}${S.test?`<button class="rrgo stgo" id="tmGo" style="margin-top:8px;background:#2a2a30;color:#e8e2d6" ${testMap?'disabled':''}>${testMap?'지금 테스트 맵에 있음':'테스트 맵으로 이동'}<span class="stsub">· 몬스터 없음</span></button><button class="rrgo stgo" id="brGo" style="margin-top:8px;background:#2a1640;color:#ecd8ff">균열 테스트 맵<span class="stsub">· 바로 앞에 차원 균열</span></button><button class="rrgo stgo" id="brGo2" style="margin-top:8px;background:#2a1640;color:#ecd8ff">균열 테스트 맵 · 돌파<span class="stsub">· 길 맵, 몬스터 없음</span></button>`:''}`}${'</div></div>'}`;$('stageSheet').classList.toggle('stw',true);/* v1045: 추락자의 지도를 일반 모드에도 적용 */{const m=$('stMap');if(m){if(stMapC){stMapC=0;requestAnimationFrame(stMapScroll)}else m.scrollTop=y0}}}
+  ${goBtn}${S.test?`<button class="rrgo stgo" id="tmGo" style="margin-top:8px;background:#2a2a30;color:#e8e2d6" ${testMap?'disabled':''}>${testMap?'지금 테스트 맵에 있음':'테스트 맵으로 이동'}<span class="stsub">· 몬스터 없음</span></button><button class="rrgo stgo" id="dfGo" style="margin-top:8px;background:#40240e;color:#ffe0c0">수호전<span class="stsub">· 화로를 지켜 웨이브를 이어 가기</span></button>`:''}`}${'</div></div>'}`;$('stageSheet').classList.toggle('stw',true);/* v1045: 추락자의 지도를 일반 모드에도 적용 */{const m=$('stMap');if(m){if(stMapC){stMapC=0;requestAnimationFrame(stMapScroll)}else m.scrollTop=y0}}}
 /* v1103: 몬스터 변이 선택 창 — 위험도 창에는 요약만, 누르면 따로 열려 고른 뒤 닫으면 점수·보상이 반영 */
 /* v1176: 변이 — 불씨로 4~8줄 랜덤 굴림. 굴린 변이는 이번 입장에만 적용(다음 입장은 다시 비어 있음). 사냥 중·진행 중인 도전은 변경 불가 */
 const MUT_LN=[[4,30],[5,25],[6,20],[7,15],[8,10]];/* v1209: 최대 8줄 */
@@ -12835,7 +12875,7 @@ $('stageSheet').addEventListener('click',e=>{{const rb=e.target.closest('[data-r
   if(b.dataset.ss){const q=+b.dataset.ss;if(q>=1&&(q<=D_MAX||q<=stInfMax())){stSel=q;renderStage()}return}
   if(b.id==='stClose'){closeStage();return}
   if(b.id==='tjGo'){testJump($('tjSel').value);return}
-  if(b.id==='tmGo'){testMapGo();return}if(b.id==='brGo'){brTestGo();return}if(b.id==='brGo2'){brTestRoute();return}/* v1402 *//* v646 */
+  if(b.id==='tmGo'){testMapGo();return}if(b.id==='dfGo'){defGo();return}/* v1504 *//* v646 */
   if(b.dataset.grp!==undefined){const g=+b.dataset.grp,y=$('stageSheet').scrollTop,y2=$('stage').scrollTop;stageExp.has(g)?stageExp.delete(g):stageExp.add(g);renderStage();$('stageSheet').scrollTop=y;$('stage').scrollTop=y2;return}
   if(b.dataset.cont){townEnter(+b.dataset.cont,false,true);return}/* v1179 */
   if(b.dataset.newt){const t=+b.dataset.newt;if(!(S.ch>=NCH&&tierMovable(t)))return;if(inTown&&t===S.tier&&egRun()&&!ptOut(t))egFreshAsk(()=>{egDrop();renderStage();entPop(t)});else entPop(t);return}
@@ -12853,7 +12893,7 @@ function tjCv(){return [['cv:pro','프롤로그'],...CH.map((c,i)=>CHZ[i]&&CHZ[i
   ['cv:sl:kai4','4장 이야기 · 카이렌의 쪽지'],['cv:sl:camp5','5장 이야기 · 등대 야영지'],['cv:sl:kai7','7장 이야기 · 카이렌의 추락'],['cv:fb','최종 결전 · 계단·등장'],['cv:end','최종 결전 · 2막·결말'],
   ['cv:refin','쉼터 · 첫 도착'],['cv:refalt','쉼터 · 첫 도착(부캐)'],['cv:pt','쉼터 · 포탈 안내'],...REF_LORE.map(b=>['cv:lr:'+b.k,'쉼터 이야기 · '+(TJ_LR[b.k]||b.k)]),
   ['cv:rmep','에필로그 슬라이드 · 아쉬카르 해방'],['cv:dk','결투 등장 · 검귀 카이렌'],['cv:dm','결투 등장 · 심연의 아귀'],['slK','최종장 · 카이렌의 불씨'],['slM','최종장 · 삼켜진 빛'],['slB','최종장 · 신전의 가호'],['flyv','최종장 · 추격 컷신(영상)'],['fly','최종장 · 추격 연출(게임 안·예전)'],['isle','최종장 · 용의 섬 전투 공간'],['rm1','최종 재대결 · 1막 왕좌 (전투)'],['rm2','최종 재대결 · 2막 용의 섬 (전투)'],['cv:rmv','최종 재대결 · 해방 대사·보상 화면']]}
-function tjOpts(){const eg=S.ch>=NCH;return '<optgroup label="이동">'+CH.map((c,i)=>`<option value="${i}" ${!eg&&S.ch===i&&S.phase<3?'selected':''}>${i+1}장 ${c.n}</option>`).join('')+`<option value="fb">최종 결전 · ${FINAL.boss}</option>`+'<option value="br">차원 균열 테스트 맵 (공터)</option><option value="br2">차원 균열 테스트 맵 (돌파 · 몬스터 없음)</option><option value="tw:rf">마을 · 쉼터(해방 전)</option><option value="tw:lm">마을 · 루멘 중심가(해방 후)</option>'+Array.from({length:TEST_TOP},(_,i)=>`<option value="t${i+1}" ${eg&&S.tier===i+1?'selected':''}>엔드게임 · 위험도 ${i+1}</option>`).join('')+'</optgroup><optgroup label="연출 보기">'+tjCv().map(([k,n])=>`<option value="${k}">${n}</option>`).join('')+'</optgroup>'}
+function tjOpts(){const eg=S.ch>=NCH;return '<optgroup label="이동">'+CH.map((c,i)=>`<option value="${i}" ${!eg&&S.ch===i&&S.phase<3?'selected':''}>${i+1}장 ${c.n}</option>`).join('')+`<option value="fb">최종 결전 · ${FINAL.boss}</option>`+'<option value="df">수호전 (화로 수호 웨이브)</option><option value="tw:rf">마을 · 쉼터(해방 전)</option><option value="tw:lm">마을 · 루멘 중심가(해방 후)</option>'+Array.from({length:TEST_TOP},(_,i)=>`<option value="t${i+1}" ${eg&&S.tier===i+1?'selected':''}>엔드게임 · 위험도 ${i+1}</option>`).join('')+'</optgroup><optgroup label="연출 보기">'+tjCv().map(([k,n])=>`<option value="${k}">${n}</option>`).join('')+'</optgroup>'}
 function tjCine(k){closeAllSheets();
   if(k==='cv:pro'){prologPlay(null);return true}
   if(k.startsWith('cv:sl:')){storySlides(k.slice(6));return true}
@@ -12865,7 +12905,7 @@ function tjCine(k){closeAllSheets();
   if(k.startsWith('cv:lr:')){const b=REF_LORE.find(x=>x.k===k.slice(6));if(b)talk(b.l);return true}
   if(k==='cv:dk'||k==='cv:dm'){const go=()=>duelEnter('n',k==='cv:dk'?'knight':'maw');if(S.ch<NCH){testJump('t20');setTimeout(go,7000)}else go();return true}
   return false}
-function testJump(k){if(!S.test)return;if(k==='br'){closeAllSheets();brTestGo();return}if(k==='br2'){brTestRoute();return}/* v1406: 이동 목록에서도 균열 테스트 */if(k==='tw:rf'||k==='tw:lm'){closeAllSheets();if(S.ch<NCH)S.ch=NCH;S.tlum=k==='tw:lm'?1:-1;if(k==='tw:lm'){S.rmClr=S.rmClr||1;S.rmEpi=1;if((S.maxTier||0)<D_MAX+1)S.maxTier=D_MAX+1}/* v1321: 루멘 중심가로 가면 아쉬카르 클리어 처리 → 보스 UI에 아쉬카르 */toRefuge('x');toast('테스트 이동',k==='tw:lm'?'루멘 중심가':'쉼터');return}if(k==='rm1'||k==='rm2'){/* v1280: 최종 재대결 바로 시험 — 1막(왕좌)·2막(섬, 40%→10% 회복 50% 격노로 시작) */closeAllSheets();if(S.duel){collectAll();S.duel=null;bossAuto(false)}S.ch=NCH;S.bless=1;rmEnter();if(k==='rm2'){let n=0;const go=()=>{const e=enemies.find(q=>q.final&&q.hp>0);if(e&&thOn&&!ldBusy&&!e.rIs){e.p2=1;e.p3=1;e.hp=e.mhp*.4;S.rmAct=2;rmIsle();return}if(++n<60)setTimeout(go,500)};setTimeout(go,3000)}return}if(k.startsWith('cv:')){if(k.startsWith('cv:ch')){const i=+k.slice(5);if(S.chev)delete S.chev[i+':intro'];k=''+i;let n=0;const go=()=>{if(mapKind==='story'&&S.ch===i&&!ldBusy&&!CHC.on){chCineStart();return}if(++n<40)setTimeout(go,400)};setTimeout(go,1500)}else if(k==='cv:fb'){bossFailed.dragon=0;k='fb'}else if(k==='cv:end'){bossFailed.dragon=1;k='fb';let n=0;const go=()=>{const e=enemies.find(q=>q.perch&&q.hp>0&&!q.a2);if(e&&thOn&&!knAppr){e.hp=e.mhp*.8;ashAct2(e);return}if(++n<40)setTimeout(go,500)};setTimeout(go,3000)}else if(tjCine(k))return}ISLE=k==='isle'?1:0;if(k==='isle'){bossFailed.dragon=1;k='fb'}
+function testJump(k){if(!S.test)return;if(k==='df'){closeAllSheets();defGo();return}/* v1504 */if(k==='tw:rf'||k==='tw:lm'){closeAllSheets();if(S.ch<NCH)S.ch=NCH;S.tlum=k==='tw:lm'?1:-1;if(k==='tw:lm'){S.rmClr=S.rmClr||1;S.rmEpi=1;if((S.maxTier||0)<D_MAX+1)S.maxTier=D_MAX+1}/* v1321: 루멘 중심가로 가면 아쉬카르 클리어 처리 → 보스 UI에 아쉬카르 */toRefuge('x');toast('테스트 이동',k==='tw:lm'?'루멘 중심가':'쉼터');return}if(k==='rm1'||k==='rm2'){/* v1280: 최종 재대결 바로 시험 — 1막(왕좌)·2막(섬, 40%→10% 회복 50% 격노로 시작) */closeAllSheets();if(S.duel){collectAll();S.duel=null;bossAuto(false)}S.ch=NCH;S.bless=1;rmEnter();if(k==='rm2'){let n=0;const go=()=>{const e=enemies.find(q=>q.final&&q.hp>0);if(e&&thOn&&!ldBusy&&!e.rIs){e.p2=1;e.p3=1;e.hp=e.mhp*.4;S.rmAct=2;rmIsle();return}if(++n<60)setTimeout(go,500)};setTimeout(go,3000)}return}if(k.startsWith('cv:')){if(k.startsWith('cv:ch')){const i=+k.slice(5);if(S.chev)delete S.chev[i+':intro'];k=''+i;let n=0;const go=()=>{if(mapKind==='story'&&S.ch===i&&!ldBusy&&!CHC.on){chCineStart();return}if(++n<40)setTimeout(go,400)};setTimeout(go,1500)}else if(k==='cv:fb'){bossFailed.dragon=0;k='fb'}else if(k==='cv:end'){bossFailed.dragon=1;k='fb';let n=0;const go=()=>{const e=enemies.find(q=>q.perch&&q.hp>0&&!q.a2);if(e&&thOn&&!knAppr){e.hp=e.mhp*.8;ashAct2(e);return}if(++n<40)setTimeout(go,500)};setTimeout(go,3000)}else if(tjCine(k))return}ISLE=k==='isle'?1:0;if(k==='isle'){bossFailed.dragon=1;k='fb'}
   if(k==='slK'||k==='slM'||k==='slB'){closeAllSheets();const b=EG_FIN[{slK:0,slM:1,slB:2}[k]];egFinPlay(b);return}/* v1094 시험: 불씨·빛·가호 슬라이드 */
   if(k==='flyv'){closeAllSheets();chaseCine(()=>toast('추격 컷신 시험 끝','섬 맵이 생기면 여기서 이어집니다'));return}/* v1060 영상 컷신 시험 */
   if(k==='fly'){/* v1054 추격 연출 시험: 왕좌 전투로 바로 들어가 잠시 뒤 연출 */bossFailed.dragon=1;k='fb';let n=0;const go=()=>{if(flyChase())return;if(++n<40)setTimeout(go,500)};setTimeout(go,2500)}closeAllSheets();if(S.duel){collectAll();S.duel=null;bossAuto(false)}clearPools();inTown=false;$('npcAct').hidden=true;
@@ -13911,7 +13951,7 @@ function update(dt){{const m=mutA('lhp')?1:0;if(m!==window.__lhpP){window.__lhpP
   for(const e of enemies){
     if(e.nest)continue;/* v719: 둥지는 제자리 — 움직이거나 때리지 않음 */if(e.air){airStep(e,dt);continue}
     if(e.perch&&e.hp>0){ashStep(e,dt);continue}
-    let tx=P.pos.x,tz=P.pos.z,ob=0;if(e.rift&&RZ&&RZ.st==='on'){tx=RZ.c.x;tz=RZ.c.z;ob=RIFT.objR;e.frzT=0;e.frzI=0;e.slowT=0;e.kbT=0;e.holdT=0}/* v442: 균열 몬스터는 플레이어가 곁에 있어도 성화만 공격하고, 동결·둔화·넉백에 면역 *//* v401: 균열 몬스터는 성화로 — 플레이어가 가까이 붙으면 플레이어와 싸움 */
+    let tx=P.pos.x,tz=P.pos.z,ob=0;if(e.rift&&!e.dfp&&RZ&&RZ.st==='on'){tx=RZ.c.x;tz=RZ.c.z;ob=RIFT.objR;e.frzT=0;e.frzI=0;e.slowT=0;e.kbT=0;e.holdT=0}/* v442: 균열 몬스터는 플레이어가 곁에 있어도 성화만 공격하고, 동결·둔화·넉백에 면역 *//* v401: 균열 몬스터는 성화로 — 플레이어가 가까이 붙으면 플레이어와 싸움 */
     const dx=tx-e.pos.x,dz=tz-e.pos.z,dd=Math.hypot(dx,dz)||1;
     if(e.boss&&!e.aggro){if(dd<13)e.aggro=true;else{if(e.final&&e.M.mdl){/* v544: 용은 제자리에서 돌지 않고 플레이어를 바라보며 대기 */let d=Math.atan2(dx,dz)-e.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));e.g.rotation.y+=d*Math.min(1,dt*2);enemyAnim(e,dt,false)}else e.g.rotation.y+=dt*.3;continue}}
     if(e.flee){fleeStep(e,dt);continue}
