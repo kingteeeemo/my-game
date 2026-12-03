@@ -5781,7 +5781,7 @@ const REF_LORE=[
   {k:'b21',ok:()=>!!S.d20,l:[[HR,'신전 깊은 곳에서 무언가를 봤다고?'],[VO,'「아직 때가 아니다. 그러나 곧, 그대는 다시 저 불 앞에 서게 될 것이다.」']]}];
 const refLv=()=>REF_LORE.filter(b=>b.ok()).length;
 function refLore(force){if(!refOn()||!inTown||ptBusy||ldBusy||(!force&&(S.test||S.demo))||talkOn())return;S.lore=S.lore||{};const L=S.lore;
-  if(!L.a){L.a=1;const got=REF_LORE.filter(b=>b.ok());got.forEach((b,i)=>{if(i<got.length-1)L[b.k]=1});save();talk(S.skipStart?REF_ALT:REF_IN,()=>refLore(force));return}
+  if(!L.a){L.a=1;const got=REF_LORE.filter(b=>b.ok());got.forEach((b,i)=>{if(i<got.length-1)L[b.k]=1});save();if(S.skipStart){refLore(force)}else talk(REF_IN,()=>refLore(force));return}/* v1451: 스토리 스킵 시작은 하란 첫 대사 없음 */
   if(lumOn()&&!L.lum){L.lum=1;save();talk(LUM_IN,()=>refLore(force));return}
   if(!L.pt&&ptOn()){L.pt=1;save();ptDemo(1);talk(PT_TUT,()=>ptDemo(0));return}
   {const b=egFinNext();if(b){egFinPlay(b,()=>refLore(force));return}}/* v1094: 우버 검귀·아귀 처치 → 불씨·빛 슬라이드, 둘 다면 신전의 가호 *//* v1088: 도전 횟수(포탈) 안내 — 엔드게임 처음 */
@@ -5803,7 +5803,7 @@ function talkMesh(nm){const m=TKM[nm];if(m&&m.parent)return m;for(const n of NPC
 function talkPic(nm){const m=talkMesh(nm);if(!m)return '';if(TKPIC.has(m))return TKPIC.get(m);if(!renderer||!hero)return '';
   try{m.updateMatrixWorld(true);const c=renderer.domElement,pr=renderer.getPixelRatio(),sz=new THREE.Vector2();renderer.getSize(sz);const S2=Math.floor(Math.min(sz.x,sz.y,220)),P2=Math.floor(S2*pr),cam=new THREE.PerspectiveCamera(26,1,.05,80);
     const bx=new THREE.Box3().setFromObject(m),h=Math.max(.6,bx.max.y-bx.min.y),cx=(bx.min.x+bx.max.x)/2,cz=(bx.min.z+bx.max.z)/2,ty=bx.max.y-h*.3,d=h*1.35;
-    let ux=hero.position.x-cx,uz=hero.position.z-cz,dl=Math.hypot(ux,uz);if(dl<.3){const f=new THREE.Vector3(0,0,1).applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion()));ux=f.x;uz=f.z;dl=Math.hypot(ux,uz)||1}ux/=dl;uz/=dl;
+    /* v1451: 플레이어가 뒤에 서 있으면 뒷모습(얼굴 없는 둥근 머리)이 찍히던 문제 — 항상 NPC가 바라보는 앞쪽에서 찍음 */const f=new THREE.Vector3(0,0,1).applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion()));let ux=f.x,uz=f.z,dl=Math.hypot(ux,uz)||1;ux/=dl;uz/=dl;
     cam.position.set(cx+ux*d*.85,ty+h*.55,cz+uz*d*.85);cam.lookAt(cx,ty,cz);const hv=hero.visible,rt=renderer.getRenderTarget();hero.visible=false;renderer.setRenderTarget(null);renderer.setViewport(0,0,S2,S2);renderer.render(scene,cam);hero.visible=hv;
     const o=mkCv(128),x=o.getContext('2d');x.drawImage(c,0,c.height-P2,P2,P2,0,0,128,128);renderer.setViewport(0,0,sz.x,sz.y);renderer.setRenderTarget(rt);const u=o.toDataURL('image/jpeg',.85);TKPIC.set(m,u);return u}catch(e){return ''}}
 function talk(lines,done){if(ldBusy||ptBusy){setTimeout(()=>talk(lines,done),250);return}/* v1086: 로딩·포탈 입장 연출 중엔 끝난 뒤에 대사 시작 */let o=$('talkL');if(!o){o=document.createElement('div');o.id='talkL';o.innerHTML='<div id="talkB"><img id="talkP" alt="" hidden><div class="tkx"><div id="talkN"></div><div id="talkT"></div><div id="talkH">눌러서 계속 ▸</div></div></div>';document.body.appendChild(o);o.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const T=TALK;if(T&&T.i===0&&!(mapKind==='town'||inTown)&&performance.now()-T.t0<800)return;/* v824: 마을 대화는 즉시 넘김 / 그 밖(사냥터·스토리 현장)은 첫 줄 0.8초 동안만 넘기지 못함(실수로 바로 닫힘 방지) */talkNext()})}
@@ -9997,7 +9997,7 @@ function nsPotKill(e){if(e.duel||e.boss)return;nsPotInit();const mp=mutA('pot')?
 function nsPotBoss(e,amt){if(e.dummy)return;const bs=!!(e.duel||e.boss),st=bs?.1:.5;/* v1433: 보스전은 체력 10%마다 생명력·마나·특수 물약 각 1충전 *//* v1073: 결투 보스·엔드게임 보스(관문·메아리)는 체력 20%마다, 유니크는 50%마다 물약 1회 충전 */e.potAcc=(e.potAcc||0)+Math.min(amt,Math.max(0,e.hp+amt))/e.mhp;while(e.potAcc>=st-1e-9){e.potAcc-=st;if(bs){nsPotAdd(1,1);xpAdd(1)}else nsPotAdd(1)}}/* v1074: 보스는 20%마다 3회 */
 /* v494: 충전식 물약 아이콘 — 최대 충전 횟수만큼 테두리를 나눠 남은 횟수만큼 밝게 */
 /* v1099: 특수 물약 칸은 쉼터(엔드게임)에서 약초꾼 미라의 물약 튜토리얼을 시작하면 열림 — 스토리에서는 안 보임. 이미 특수 물약을 가진 캐릭터·테스트는 바로 보임 */
-const xpUiOn=()=>!!(S&&NS()&&S.ch>=NCH&&(S.test||S.demo||(S.ptut&&(S.ptut.st||S.ptut.done))||Object.keys(xpS().own).length>0));
+const xpUiOn=()=>!!(S&&NS()&&S.ch>=NCH&&(S.test||S.demo||S.skipStart||(S.ptut&&(S.ptut.st||S.ptut.done))||Object.keys(xpS().own).length>0));
 function xpHud(){if(!NS())return;const x=xpS();xpInit();const sh=xpUiOn();for(let i=0;i<3;i++){const id=x.eq[i],B=$('bX'+i);if(!B)continue;if(B.hidden===sh)B.hidden=!sh;B.style.display=sh?'':'none';if(!sh)continue;const on=!!(id&&x.own[id]);B.classList.toggle('emp',!on);if(!on){B.classList.remove('nsp');{const o=B.querySelector('.pseg');if(o)o.remove();delete B.dataset.seg}delete B.dataset.xid;B.style.removeProperty('--xc');B.style.removeProperty('--liq');B.style.removeProperty('--glow');continue}
   const X=XPOT[id];if(B.dataset.xid!==id){B.dataset.xid=id;B.style.setProperty('--xc',X.c);B.style.setProperty('--liq',X.c);B.style.setProperty('--glow',X.c+'8c');B.setAttribute('aria-label',X.n+' 물약')}
   const c=Math.floor(P.xch[id]||0);$('nX'+i).textContent=uqOn('elixir')?'∞':c;const al=uqOn('elixir');{/* v1078: 충전 횟수를 생명력·마나 물약처럼 고리 칸으로 */const m=xpMax(id),cc=al?m:Math.min(c,m),key=id+':'+cc+'/'+m;B.classList.toggle('nsp',!al);if(B.dataset.seg!==key){B.dataset.seg=key;const o=B.querySelector('.pseg');if(o)o.remove();B.insertAdjacentHTML('beforeend',potSeg(cc,m))}const l=B.querySelector('.liq');if(l)l.style.clipPath=`inset(${(1-cc/m)*100}% 0 0 0)`}B.classList.toggle('empty',!c&&!al);B.classList.toggle('alw',al);B.style.setProperty('--p',al?1:P.xb[id]>0?1-P.xb[id]/((P.xbm&&P.xbm[id])||X.dur):0)}}
@@ -10508,7 +10508,7 @@ function openRR(){closeAllSheets();nsSheet();rrOpen=true;rrSock=false;nsKind=nul
 
 /* v1063: 엔드게임 조율 튜토리얼 — 하란이 조율사 오린에게 보냄 → 오린 머리 위 「!」 → 말을 걸면 연습 장비(4티어 반지, 나머지 줄 5티어)와 불씨·인장을 주고
    수치 조정 → 옵션 변환 → 티어 승급을 직접 누르게 함(누를 때까지 다음 단계로 안 넘어감). 장비는 그대로 가짐. 진행 S.otut={st,id,snap} → 끝나면 {done:1} */
-const ORN=()=>REF.gear,otutOn=()=>!!(S&&refOn()&&!S.test&&!S.demo&&!(S.otut&&S.otut.done));
+const ORN=()=>REF.gear,otutOn=()=>!!(S&&refOn()&&!S.test&&!S.demo&&!S.skipStart&&!(S.otut&&S.otut.done));/* v1451: 스토리 스킵 시작은 조율·물약 튜토리얼 없음 */
 const OT_IN=[[()=>ORN(),'하란이 보냈군. 위로 오를 생각이라면 {{장비}}부터 다룰 줄 알아야 한다.'],[()=>ORN(),'여기 떨어진 장비는 {~줄마다 티어~}가 제각각이지. 손보지 않으면 쓸모가 반도 안 된다.'],[()=>ORN(),'줄은 두 갈래다. {!기본 옵션!}은 {{DPS}}와 {{EHP}}에 직접 영향을 주는 옵션이고, {~특수 옵션~}은 체력·마나 같은 유틸 쪽이지.'],[()=>ORN(),'연습 삼아 이 {{반지}}를 다듬어 봐라. {{불씨}}와 {{인장}}도 조금 쥐여 주마. 다 쓰고 나면 반지는 네 거다.']];
 const OT_END=[[()=>ORN(),'됐다. {{수치를 다시 뽑고}}, {{옵션을 바꾸고}}, {{티어를 올리는}} 것 — 그게 전부다.'],[()=>ORN(),'{{윤회의 불씨}}와 {{성역의 인장}}은 사냥을 하다 보면 떨어진다. 좋은 줄 하나를 위해 몇 번이고 다시 오게 될 거다.'],[()=>ORN(),'어느 부위에 어떤 옵션이 붙는지 헷갈리면 조율 창의 {~「옵션표」~}를 열어 봐라.']];
 const otLines=L=>L.map(([n,t])=>[typeof n==='function'?n():n,t]);
@@ -10572,7 +10572,7 @@ const MIRA=()=>REF.shop;
 const OT_POT=[[()=>ORN(),'아, 그리고 — 물약도 손볼 수 있다. 화로 서쪽 빛버섯 숲의 약초꾼 미라에게 가 봐라.']];
 const PT_IN=[[()=>MIRA(),'오린이 보냈구나. 생명력·마나 물약 말고도, 내가 달인 {{특수 물약}}이 있어.'],[()=>MIRA(),'특수 물약은 {{윤회의 불씨}}로 사고, 불씨를 더 들여 효과의 성질 — {~옵션~} — 을 바꿀 수 있지.'],[()=>MIRA(),'처음이니 {{신속 물약}} 하나는 그냥 줄게. 옵션도 직접 {{몇 번}} 바꿔 봐.']];
 const PT_END=[[()=>MIRA(),'후후, 결국 처음 그대로네. 옵션은 {!운!}이야 — 좋은 게 나올 때까지 {{불씨}}를 들이는 거지.'],[()=>MIRA(),'옵션이 없어도 {{기본 효과}}는 그대로니 걱정 마. 그 신속 물약은 가져가.'],[()=>MIRA(),'장착은 {~가방의 기타 탭~}에서 할 수 있어.']];
-const ptutOn=()=>!!(S&&refOn()&&!S.test&&!S.demo&&!(S.ptut&&S.ptut.done)&&S.otut&&S.otut.done);/* 조율 튜토리얼을 이미 마친 캐릭터도 대상 */
+const ptutOn=()=>!!(S&&refOn()&&!S.test&&!S.demo&&!S.skipStart&&!(S.ptut&&S.ptut.done)&&S.otut&&S.otut.done);/* 조율 튜토리얼을 이미 마친 캐릭터도 대상 */
 const PTS=[null,{t:'신속 물약 받기',d:'<b>신속 물약</b>의 구매 버튼을 누르세요. 이번에는 <em>미라가 불씨를 대신</em> 내 줍니다.'},{t:'옵션 변경',d:'위쪽 <b>옵션 변경</b> 탭을 누르세요.'},{t:'물약 고르기',d:'목록에서 <b>신속 물약</b>을 누르세요.'},{t:'옵션 변환',d:'<b>옵션 변환</b>을 누르세요. <em>효과의 성질</em>이 무작위로 바뀝니다.'},{t:'한 번 더',d:'다시 <b>옵션 변환</b>을 누르세요. 바뀔 때마다 <em>다른 옵션</em>이 나옵니다.'},{t:'마지막으로',d:'한 번 더 <b>옵션 변환</b>을 누르세요.'}];
 const PT_FORCE=['long','kill','none'];/* 1·2번째는 일반 옵션, 3번째는 다시 옵션 없음 */
 let ptTm=0;
@@ -11222,7 +11222,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1481';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1482';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -11706,8 +11706,8 @@ function storySlides(k,cb){if(PRO.on)return;releaseAll();P.mv=null;prologPlay(()
 function startGame(cls,main,skip){
   chCineEnd();inTown=false;const nk=testPick?'테스트':pendNick;pendNick='';S=fresh();if(!testPick&&curSlot!==null)acctApply(S);S.nick=nk;if(!testPick)S.gold=Math.max(S.gold||0,50000);/* v1095: 새 캐릭터는 5만 골드로 시작 */S.cls=cls;S.main=main;{const fs=hdFaces(cls);S.face=fs.length?(fs.includes(pendFace[cls])?pendFace[cls]:fs[0]):''}S.eq.weapon=ownWeapon(makeItem('weapon',1,0));S.eq.armor=makeItem('armor',1,0);if(testPick){S.test=true;/* v177: 신규 스킬 목록이 S.test로 유지되도록 먼저 켬 */testPick=false;applyTest()}else if(skip&&skipOk())applySkipStart();if(!S.test&&curSlot!==null&&otherChars())S.noGuide=1;/* v451 */save();
   scene.remove(hero);hero=makeHero(S.cls);scene.add(hero);skwAttach(hero);applyGearLook();
-  setMap(true);applyTheme();resetWorld();labelButtons();$('classSel').hidden=true;
-  const go=()=>{if(S.test){/* v1375: 테스트 캐릭터는 아쉬카르 도전까지 끝낸 상태로 루멘 중심가에서 시작 (testJump 'tw:lm'과 같은 처리) */if(S.ch<NCH)S.ch=NCH;S.tlum=1;S.rmClr=S.rmClr||1;S.rmEpi=1;if((S.maxTier||0)<D_MAX+1)S.maxTier=D_MAX+1;toRefuge('x');setTimeout(()=>toast(`테스트 캐릭터 · 위험도 ${TS().tier}`,'체력·마나 무한은 메뉴 창에서 켜고 끌 수 있습니다 · 스킬 창(I)에서 강화를 올리고 내릴 수 있습니다 · 대장장이에서 장비 티어·옵션을 직접 설정할 수 있습니다 · 저장되지 않음'),2600)}else if(S.skipStart)toRefuge('alt');else toast(`1장 · ${CH[0].n}`,`길 끝 제단의 ${CH[0].boss}를 처치하라`);if(!S.test)stageBanner();if(!S.test&&!S.skipStart&&!S.noGuide){window.TUTASK=1;setTimeout(()=>{if(window.TUTASK&&!CHC.on&&$('notice').hidden){window.TUTASK=0;tutAsk()}},20000)}};
+  const toT=!!(S.test||S.skipStart);/* v1451: 스킵·테스트 시작은 사냥터(테스트 맵)를 만들지 않고 처음 로딩 화면 안에서 바로 쉼터로 */if(!toT){setMap(true);applyTheme();resetWorld()}labelButtons();$('classSel').hidden=true;
+  const go=()=>{if(toT){noML=true;try{go0()}finally{noML=false}}else go0()},go0=()=>{if(S.test){/* v1375: 테스트 캐릭터는 아쉬카르 도전까지 끝낸 상태로 루멘 중심가에서 시작 (testJump 'tw:lm'과 같은 처리) */if(S.ch<NCH)S.ch=NCH;S.tlum=1;S.rmClr=S.rmClr||1;S.rmEpi=1;if((S.maxTier||0)<D_MAX+1)S.maxTier=D_MAX+1;toRefuge('x');setTimeout(()=>toast(`테스트 캐릭터 · 위험도 ${TS().tier}`,'체력·마나 무한은 메뉴 창에서 켜고 끌 수 있습니다 · 스킬 창(I)에서 강화를 올리고 내릴 수 있습니다 · 대장장이에서 장비 티어·옵션을 직접 설정할 수 있습니다 · 저장되지 않음'),2600)}else if(S.skipStart)toRefuge('alt');else toast(`1장 · ${CH[0].n}`,`길 끝 제단의 ${CH[0].boss}를 처치하라`);if(!S.test)stageBanner();if(!S.test&&!S.skipStart&&!S.noGuide){window.TUTASK=1;setTimeout(()=>{if(window.TUTASK&&!CHC.on&&$('notice').hidden){window.TUTASK=0;tutAsk()}},20000)}};
   go()}/* v795: 프롤로그는 로딩 앞(닉네임 확인 직후)으로 옮김 — 시작 흐름은 askNick 확인 핸들러 참고 *//* v710: 튜토리얼 질문은 1장 시작 연출이 끝난 뒤(연출이 안 뜨면 20초 뒤) */
 /* ================= v82 주력 스킬 선택 + 최종 진화 시연 =================
    직업을 고른 뒤 그 직업의 주력 스킬 2개 중 하나를 고름. 고르는 동안 뒤 화면에서 그 스킬을 1차·2차 강화를 모두 채운 상태로 허수아비 무리에게 자동 시연 */
