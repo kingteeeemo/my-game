@@ -2931,7 +2931,7 @@ const SFX=(()=>{
   let ctx=null,master=null,mB=false,mS=false,mL=false,act=0,vol=70,ready=false,loaded=false,sw=0;const buf={},hist={};
   try{const o=localStorage.getItem('sndMute'),b=localStorage.getItem('bgmMute'),f=localStorage.getItem('sfxMute');mB=b!==null?b==='1':o==='1';mS=f!==null?f==='1':o==='1';mL=localStorage.getItem('lootMute')==='1'}catch(e){}/* v1466: 획득음 음소거 *//* v1065: 배경음·효과음 음소거를 따로 저장(예전 통합 값은 처음 한 번만 양쪽에 적용) */
   try{const v=localStorage.getItem('sfxVol');if(v!==null&&v!==''&&!isNaN(+v))vol=Math.max(0,Math.min(100,+v))}catch(e){}
-  function init(){if(ctx)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{ctx=new AC({latencyHint:'balanced'})}catch(e){ctx=new AC()}/* v772: 오디오 버퍼를 조금 넉넉히 — 전투 중 폰이 바쁠 때 소리가 끊기는 현상 완화 */const cp=ctx.createDynamicsCompressor();try{cp.threshold.value=-12;cp.knee.value=12;cp.ratio.value=4;cp.attack.value=.004;cp.release.value=.18}catch(e){}/* 기본값(-24dB·12:1)은 큰 소리가 날 때 다른 소리를 확 눌러 끊기듯 들림 */master=ctx.createGain();master.gain.value=mS?0:vol/100;cp.connect(master);master.connect(ctx.destination);ctx._in=cp;ctx._d=ctx.createGain();ctx._d.connect(cp);/* v921: 획득음 외 효과음 묶음(획득음 동안 20% 낮춤) */bgmM=ctx.createGain();bgmM.gain.value=mB?0:bgmVol/100;bgmM.connect(ctx.destination)}catch(e){ctx=null}}
+  function init(){if(ctx)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{ctx=new AC({latencyHint:'balanced'})}catch(e){ctx=new AC()}/* v772: 오디오 버퍼를 조금 넉넉히 — 전투 중 폰이 바쁠 때 소리가 끊기는 현상 완화 */const cp=ctx.createDynamicsCompressor();try{cp.threshold.value=-12;cp.knee.value=12;cp.ratio.value=4;cp.attack.value=.004;cp.release.value=.18}catch(e){}/* 기본값(-24dB·12:1)은 큰 소리가 날 때 다른 소리를 확 눌러 끊기듯 들림 */master=ctx.createGain();master.gain.value=mS?0:vol/100;cp.connect(master);master.connect(ctx.destination);ctx._in=cp;ctx._d=ctx.createGain();ctx._d.connect(cp);/* v1501: 획득음은 일반 효과음 마스터를 거치지 않는 별도 경로 — 효과음을 꺼도 획득음은 남음(음량은 예전 기본 효과음 70%와 동일하게 고정) */try{const cl=ctx.createDynamicsCompressor();cl.threshold.value=-12;cl.knee.value=12;cl.ratio.value=4;cl.attack.value=.004;cl.release.value=.18;const gl=ctx.createGain();gl.gain.value=.7;cl.connect(gl);gl.connect(ctx.destination);ctx._l=cl}catch(e){ctx._l=cp}/* v921: 획득음 외 효과음 묶음(획득음 동안 20% 낮춤) */bgmM=ctx.createGain();bgmM.gain.value=mB?0:bgmVol/100;bgmM.connect(ctx.destination)}catch(e){ctx=null}}
   function decode(a){return new Promise((ok,no)=>{try{const r=ctx.decodeAudioData(a,ok,no);if(r&&r.then)r.then(ok,no)}catch(e){no(e)}})}
   function loadAll(){if(loaded||!ctx)return;loaded=true;NM.forEach(n=>{fetch('sfx/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(decode).then(b=>{if(n==='loot'){lootD=b;LS.forEach(k=>{buf[k]=LC[k]||b})}else buf[n]=b}).catch(()=>{})});lootRestore()}
   function unlock(){init();if(!ctx)return;if(ctx.state!=='running')try{ctx.resume()}catch(e){}
@@ -2951,7 +2951,7 @@ const SFX=(()=>{
     const pr=o.pr!==undefined?o.pr:FIX.has(n)?0:.08;
     src.playbackRate.value=(o.rate||1)*(1+(Math.random()*2-1)*pr);
     g.gain.value=(VOL[key]||.6)*(o.v||1)*(1/Math.sqrt(1+k*.3))*(FIX.has(n)?1:.9+Math.random()*.2);/* 겹치면 음량을 줄이고 ±10% 흔들기 */
-    src.connect(g);g.connect(n.startsWith('loot')||!ctx._d?ctx._in:ctx._d);
+    src.connect(g);g.connect(n.startsWith('loot')?(ctx._l||ctx._in):(ctx._d||ctx._in));
     const off=o.fit?Math.max(0,buf[n].duration-o.fit):0;
     try{src.start(t,off)}catch(e){return null}
     act++;src.onended=()=>{act--;try{src.disconnect();g.disconnect()}catch(e){}};
@@ -11225,7 +11225,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1500';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1501';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
