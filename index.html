@@ -11173,12 +11173,23 @@ function shadowDance(st,base){const n=st.hits,gap=st.step||.18,T=.16+n*gap+.25;
     if(st.web)shadowLine(cp,{x:cx-sx*cr,z:cz-sz*cr},st.web.w*NSX.area,dm*st.web.m);
     if(st.spl){const q=st.spl;later(.05,()=>shadowBurst(cp,q.r*NSX.area,()=>aoe(cp,q.r,dm*q.m,{quiet:1}))/* v1575: 그림자 난무 이펙트·절단선 폭이 스킬 범위 증가를 따라감(분신 위치 3.2m는 고정) */)}
     P.face=Math.atan2(sx,sz);poseStart('slash',gap,{d:Math.random()<.5?1:-1});shake=Math.max(shake,.1)});
-  if(tw)later(.16+n*gap,()=>{if(P.hp<=0)return;const c={x:cx,z:cz},R=5.4,Rv=R*NSX.area;/* 응축된 그림자의 대폭발 — 베기 n번 몫의 피해를 한꺼번에, 범위는 1.5배로 넓게 */
-    for(let k=0;k<20;k++)streaks(c,1,{dir:k*.3142,cone:.04,sp:[Rv*3,Rv*6],up:[0,.3],y:[.5,1.3],life:[.2,.4],w:.1,len:3.2,c0:0xffffff,c1:0x7a3aff,drag:3});
-    emit(PADD,{x:cx,y:1.2,z:cz,life:.5,s0:Rv*.5,s1:Rv*3,c0:0xffffff,c1:0x7a3aff,a:1,tex:1});emit(PADD,{x:cx,y:2,z:cz,life:.35,s0:Rv*.3,s1:Rv*1.6,c0:0xffffff,c1:0xffffff,a:1,tex:1});emit(PADD,{x:cx,y:.6,z:cz,life:.7,s0:Rv*1.2,s1:Rv*3.4,c0:0x8a4aff,c1:0x1a0838,a:.8,tex:1});flash(c,0xe8d0ff,5);
-    spray(PADD,c,40,{sp:[Rv*2,Rv*5],up:[2,9],y:[.3,1.5],life:[.6,1.1],s0:[.4,.8],s1:[.05,.1],c0:0xffffff,c1:0x9a5aff,a:1,drag:1.5,grav:-3,tex:1,r0:Rv*.3});
-    later(.12,()=>{shadowBurst(c,Rv*1.1,()=>{});streaks(c,24,{sp:[Rv*4,Rv*7],up:[0,1],y:[.3,1],life:[.25,.45],w:.12,len:3.6,c0:0xffffff,c1:0x7a3aff,drag:3})});
-    shadowBurst(c,Rv*.8,()=>aoe(c,R,base*st.dmg*n,{spark:1}));shake=Math.max(shake,.7);SFX.p('whirl');SFX.p('swing')})}
+  if(tw){/* 응축 직전: 주변 그림자가 중심으로 빨려 들어감 */later(.16+n*gap-.18,()=>{if(P.hp<=0)return;const Rv=8*NSX.area;emit(PADD,{x:cx,y:1.2,z:cz,life:.2,s0:Rv*1.6,s1:Rv*.15,c0:0x3a1878,c1:0xe8d8ff,a:.7,tex:1});for(let k=0;k<16;k++){const a=k*.3927,x=cx+Math.sin(a)*Rv,z=cz+Math.cos(a)*Rv;streaks({x,z},1,{dir:Math.atan2(cx-x,cz-z),cone:.05,sp:[Rv*4,Rv*5],up:[0,.2],y:[.6,1.2],life:[.16,.2],w:.08,len:2.4,c0:0x9a5aff,c1:0xffffff,drag:0})}})}
+  if(tw)later(.16+n*gap,()=>{if(P.hp<=0)return;const c={x:cx,z:cz},R=8,Rv=R*NSX.area;/* 응축된 그림자의 대폭발 — 베기 n번 몫의 피해를 한꺼번에, 범위 반경 8m(기본 3.6m의 약 2.2배) */
+    aoe(c,R,base*st.dmg*n,{spark:1});flash(c,0xe8d0ff,7);shake=Math.max(shake,.9);SFX.p('whirl');SFX.p('swing');
+    /* 1) 중심 섬광 + 하늘로 솟는 빛기둥 */
+    emit(PADD,{x:cx,y:1.2,z:cz,life:.45,s0:Rv*.4,s1:Rv*2.6,c0:0xffffff,c1:0x9a5aff,a:1,tex:1});
+    for(let h=0;h<6;h++)emit(PADD,{x:cx,y:1+h*1.4,z:cz,life:.5+h*.05,s0:2.6-h*.25,s1:.6,c0:0xffffff,c1:0x7a3aff,a:.95,tex:1});
+    spray(PADD,c,24,{sp:[.2,1],up:[10,18],y:[.5,1.5],life:[.5,.8],s0:[.5,.9],s1:[.05,.1],c0:0xffffff,c1:0xb27aff,a:1,drag:1,grav:-6,tex:1,r0:1});
+    /* 2) 방사형 칼날 빛줄기 — 32갈래 */
+    for(let k=0;k<32;k++)streaks(c,1,{dir:k*.19635+Math.random()*.1,cone:.03,sp:[Rv*4,Rv*7],up:[0,.4],y:[.4,1.4],life:[.22,.42],w:.13,len:4.2,c0:0xffffff,c1:0x7a3aff,drag:3});
+    /* 3) 바닥을 덮는 어둠 + 발톱 자국 */
+    groundFx(c,inkTex,0x10061c,Rv*.3,Rv*1.05,2.2,.9,false,.045);later(.05,()=>{decalFx(c,clawTex,0xc8a0ff,Rv*.6,1.2,1,true);decalFx(c,clawTex,0x9a5aff,Rv*.45,1.2,1,true)});
+    /* 4) 그림자 폭발이 세 겹으로 퍼짐 — 중심 → 중간 고리 → 바깥 고리 */
+    shadowBurst(c,Rv*.6,()=>{});
+    later(.08,()=>{for(let k=0;k<6;k++){const a=k*1.0472+.5,p={x:cx+Math.sin(a)*Rv*.5,z:cz+Math.cos(a)*Rv*.5};shadowBurst(p,Rv*.35,()=>{})}});
+    later(.18,()=>{for(let k=0;k<10;k++){const a=k*.6283,p={x:cx+Math.sin(a)*Rv*.88,z:cz+Math.cos(a)*Rv*.88};emit(PADD,{x:p.x,y:.9,z:p.z,life:.35,s0:Rv*.2,s1:Rv*.45,c0:0xe8d0ff,c1:0x6a2ad0,a:.9,tex:1});streaks(p,4,{dir:a,cone:.4,sp:[Rv*1.5,Rv*3],up:[0,1],y:[.4,1],life:[.2,.35],w:.08,len:2,c0:0xffffff,c1:0x7a3aff,drag:3})}shake=Math.max(shake,.5)});
+    /* 5) 남는 보랏빛 불티와 연기 */
+    later(.25,()=>{spray(PADD,c,40,{sp:[Rv*.5,Rv*2.5],up:[1,5],y:[.3,1.6],life:[.8,1.4],s0:[.3,.6],s1:[.04,.08],c0:0xe8d8ff,c1:0x6a2ad0,a:1,drag:1.2,grav:-1.5,tex:1,r0:Rv*.6});spray(PNRM,c,16,{sp:[.5,2],up:[.8,2],y:[.3,1.2],life:[1,1.6],s0:[1.6,2.4],s1:[3,4.2],c0:0x2a1440,c1:0x05030a,a:.55,drag:1.5,rv:1,tex:2,r0:Rv*.6})})})}
 function castFire(slot,id){
   const b=SK[id],st=skillStats(id),base=baseDmg();P.skSwing=true;
   if(b.kind==='shadow'){shadowDance(st,base);return}
@@ -11623,7 +11634,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1605';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1606';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -12849,7 +12860,7 @@ function etcPop(){const e=etcSel!=null?etcList()[etcSel]:null;if(!e){etcSel=null
   return `<div class="iv2dim"><div class="iv2pop"><button class="pclose" id="iPopX" aria-label="닫기">✕</button><span class="pico etcpic" style="--rc:${e.c}">${pic}</span><div class="ivcmp one"><div class="ivc ns3 sel" style="--tc:${e.c}"><span class="k">${sub}</span><b class="ivn" style="color:${e.c}">${e.n}</b><span class="ivs">${e.xp?'':'기타 아이템'}</span>${rows}</div></div>${act}</div></div>`}
 /* v936: 고유 장비 칸 — 테스트 캐릭터는 목록에서 골라 장착·해제, 일반 캐릭터는 장착한 고유 장비 정보만 */
 /* v1265: 직업 고유 아이템 칸 — 직업마다 하나씩, 장착하면 그 직업만 효과 (S.cu). 무사: 삼연매화 검집 = 검기가 3연속, 한 번 피해 1/3 (총 피해는 같음) */
-const CUQ={rogue1:{cls:'rogue',n:'응축된 그림자',ic:'u_rogue1',c:'#c8a8ff',test:1,tag:'전설 · 어쌔신 전용',d:'그림자 난무의 분신 베기가 피해를 주는 대신 중심에 그림자를 응축시키다가, 마지막에 베기 전부의 피해를 모아 거대한 폭발 한 번으로 터뜨립니다. 범위가 1.5배로 넓어지고 총 피해량(DPS)은 그대로 — 쓰는 순간 한 방이 터지는 재미용 장비'},priest1:{cls:'priest',n:'맥동하는 성배',ic:'u_priest1',c:'#ffe08a',tag:'전설 · 사제 전용',d:'정화의 빛이 0.25초마다 잘게 때리는 대신 1초마다 한꺼번에 터집니다. 한 번에 주는 피해는 4배지만 총 피해량(DPS)은 그대로. 정화의 불씨 폭발은 피해가 최대 10%로 줄고 범위가 1.5배로 넓어져 팡팡팡 터지는 재미용 장비'},musa3:{cls:'musa',n:'만개매화 검집',ic:'u_musa3',c:'#ffb59a',tag:'전설 · 무사 전용',d:'매화참 검기가 평소엔 절반 피해로 나가다가, 3번째마다 사방 8갈래로 퍼지는 검기로 만개합니다. 검기 하나당 피해는 평소와 같고, 공속이 빠를수록 만개가 자주 터집니다'}};
+const CUQ={rogue1:{cls:'rogue',n:'응축된 그림자',ic:'u_rogue1',c:'#c8a8ff',test:1,tag:'전설 · 어쌔신 전용',d:'그림자 난무의 분신 베기가 피해를 주는 대신 중심에 그림자를 응축시키다가, 마지막에 베기 전부의 피해를 모아 거대한 폭발 한 번으로 터뜨립니다. 폭발 범위가 2배 이상 넓어지고 총 피해량(DPS)은 그대로 — 쓰는 순간 한 방이 터지는 재미용 장비'},priest1:{cls:'priest',n:'맥동하는 성배',ic:'u_priest1',c:'#ffe08a',tag:'전설 · 사제 전용',d:'정화의 빛이 0.25초마다 잘게 때리는 대신 1초마다 한꺼번에 터집니다. 한 번에 주는 피해는 4배지만 총 피해량(DPS)은 그대로. 정화의 불씨 폭발은 피해가 최대 10%로 줄고 범위가 1.5배로 넓어져 팡팡팡 터지는 재미용 장비'},musa3:{cls:'musa',n:'만개매화 검집',ic:'u_musa3',c:'#ffb59a',tag:'전설 · 무사 전용',d:'매화참 검기가 평소엔 절반 피해로 나가다가, 3번째마다 사방 8갈래로 퍼지는 검기로 만개합니다. 검기 하나당 피해는 평소와 같고, 공속이 빠를수록 만개가 자주 터집니다'}};
 const CU_ON=true;/* v1349: 일반 유저에게 공개(무사 삼연매화 검집부터) · v1266: 직업 고유 아이템 비공개 스위치 — false면 칸은 잠금으로 보이고 효과도 없음 · v1267: 재료 제작으로 공개 */
 const cuMig=()=>{if(S&&S.cuo&&S.cuo.priest2){S.cuo.priest1=1;delete S.cuo.priest2}if(S&&S.cu==='priest2')S.cu='priest1'}/* v1375: 일식의 성배 폐지 → 맥동하는 성배로 */,cuEn=()=>CU_ON||!!(S&&S.test)/* 일반 유저에게는 비공개 · 테스트 캐릭터만 사용 */,cuAll=()=>(cuMig(),cuEn())?Object.keys(CUQ).filter(k=>CUQ[k].cls===S.cls&&(!CUQ[k].test||S.test)):[],cuOwn=k=>!!(S&&(S.test||(S.cuo&&S.cuo[k]))),cuList=()=>cuAll().filter(cuOwn),cuOn=k=>!!(cuEn()&&S&&S.cu===k&&CUQ[k]&&CUQ[k].cls===S.cls&&cuOwn(k));
 /* v1267: 직업 고유 아이템 제작 — 재료는 우버 이상 보스 클리어 때 확정 드랍(우버 1 · 1격 2 · 2격 3 · 3격 5), 검귀(k)·아귀(m) 재료를 각각 모아 대장장이 ‘고유 제작’에서 골드와 함께 제작. 수치는 여기서만 고치면 됨 */
