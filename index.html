@@ -10416,7 +10416,7 @@ function renderRR(){const all=[...EQS.map(k=>S.eq[k]).filter(x=>x&&x.ns),...S.in
     <div class="tag">가방 <em>${bgI.length}</em></div><div class="bag rrbag">${bgI.length?bgI.map(it=>tl(it,'b')).join(''):'<p class="rrnone">가방에 장비가 없습니다</p>'}</div></div></div>`}`;
   const rk=`${rrSel}|${rrTab}|${rrSock?1:0}`,om=body.querySelector('.rrmain'),msc=om&&body.dataset.rrk===rk?om.scrollTop:0;/* v1334: 같은 아이템·탭에서 다시 그릴 땐 위로 튀지 않게 스크롤 위치 유지 */
   body.classList.add('rrmode');body.innerHTML=h;body.dataset.rrk=rk;const nm=body.querySelector('.rrmain');if(nm&&msc)nm.scrollTop=msc;const dl=body.querySelector('.rrdl');if(dl)dl.scrollTop=sc;
-  drFit(body);const dr=body.querySelector('.rrdr');if(dr&&!rrSock&&wasUp!==up){void dr.offsetHeight;dr.classList.toggle('up',up)}}
+  drFit(body);const dr=body.querySelector('.rrdr');if(dr&&!rrSock&&wasUp!==up){void dr.offsetHeight;dr.classList.toggle('up',up)}/* v1591: 서랍 높이를 맞춘 뒤 스크롤 위치를 다시 적용(안 하면 줄을 누를 때마다 맨 위로 튐) */if(nm&&msc){nm.scrollTop=msc;requestAnimationFrame(()=>{if(body.isConnected&&nm.isConnected)nm.scrollTop=msc})}}
 /* v508: 재단사 세라 — 외형 장비(능력치 없음). 재화 구매는 추후, 지금은 테스트 캐릭터에서 무료로 착용·해제 */
 let nsKind=null;
 /* 외형 미리보기 — 장비창 전용 공간에서 캐릭터 뒷모습 3/4 각도를 한 번에 그려 이미지로 저장(직업별 캐시). 날개 모양을 고쳐도 항상 최신 모습 */
@@ -11527,7 +11527,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1590';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1591';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13618,7 +13618,7 @@ function renderSmithNS(){const sh=$('smithSheet'),k=smithSel,up=smDrUp||!k,old=s
   <div class="rrdr${wasUp?' up':''}"${smTab==='cu'?' style="display:none"':''}><button class="rrdh" id="smDrw"><i></i><span>${k?(up?'부위 선택 · 탭해서 닫기':`<b>${SLOTN[k]} +${enhL(k)}</b> · 다른 부위 고르기`):'부위 선택'}</span></button>
     <div class="rrdl"><div class="tag">장착 중</div><div class="bag rrbag">${tiles}</div><p class="rrnone" style="margin-top:6px">${smTab==='jw'?'홈은 장비에 뚫립니다. 장비를 바꾸면 그 장비의 홈이 적용돼요.':'강화는 장비가 아니라 부위에 남습니다. 장비를 바꿔도 강화 단계는 그대로예요.'}</p></div></div>`;
   sh.classList.add('rrmode');sh.dataset.sel=k||'';sh.innerHTML=h;sh.querySelector('.rrdl').scrollTop=sc;sh.querySelector('.rrmain').scrollTop=mt;
-  drFit(sh);const dr=sh.querySelector('.rrdr');if(wasUp!==up){void dr.offsetHeight;dr.classList.toggle('up',up)}goldFx=null}
+  drFit(sh);const dr=sh.querySelector('.rrdr');if(wasUp!==up){void dr.offsetHeight;dr.classList.toggle('up',up)}if(mt){const nm2=sh.querySelector('.rrmain');nm2.scrollTop=mt;requestAnimationFrame(()=>{if(nm2.isConnected)nm2.scrollTop=mt})}goldFx=null}
 $('smithSheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.id==='smClose'){closeSmith();return}
   if(b.dataset.smtab){if(smTab!==b.dataset.smtab){smAutoStop();smTab=b.dataset.smtab;bsPick=null;renderSmith()}return}
