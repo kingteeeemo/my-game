@@ -11623,7 +11623,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1604';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1605';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13380,17 +13380,17 @@ $('bossP').addEventListener('click',e=>{if(e.target.id==='bossP')closeBoss()});
 /* ===== v1138: 랭킹 — Firestore rk/{uid}_{캐릭터ID}. 엔드게임 캐릭터(테스트 제외)가 20초마다 바뀐 기록만 올림. 읽기는 로그인한 누구나, 쓰기·삭제는 본인 것만(firestore.rules) ===== */
 let rankOpen=false;
 const RK={tab:'m',bk:'kg1',rows:{},at:{},busy:0,err:'',sent:'',deny:0};
-const RK_TABS=[['m','변이 점수'],['b','보스 기록'],['l','레벨']],RK_BOSS/* v1232: 위험도 탭 제거(4부 잠금) */=[['kg1','검귀 1격'],['kg2','검귀 2격'],['kg3','검귀 3격'],['mg1','아귀 1격'],['mg2','아귀 2격'],['mg3','아귀 3격']];/* v1254: 일반·우버 랭킹 제거 · 1·2·3격만 */
+const RK_TABS=[['m','변이 점수'],['b','보스 기록'],['w','수호전']],RK_BOSS/* v1571: 레벨 탭 → 수호전 웨이브 탭 *//* v1232: 위험도 탭 제거(4부 잠금) */=[['kg1','검귀 1격'],['kg2','검귀 2격'],['kg3','검귀 3격'],['mg1','아귀 1격'],['mg2','아귀 2격'],['mg3','아귀 3격']];/* v1254: 일반·우버 랭킹 제거 · 1·2·3격만 */
 const rkEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rkId=()=>S.rkId||(S.rkId=Math.random().toString(36).slice(2,10)+Date.now().toString(36));/* 캐릭터마다 한 번 정해 저장에 같이 들어감(슬롯이 밀려도 그대로) */
 const rkCn=c=>CLS[c]?CLS[c].n:'?';
 function rkPayload(){if(!S||!S.cls||S.test||S.demo||S.ch<NCH||curSlot===null||!window.CL||!CL.uid)return null;
   const o={u:CL.uid,n:String(S.nick||'').slice(0,20),c:S.cls,l:S.lv|0,t:Date.now()};
-  if(S.clr>0)o.d=S.clr|0;if(S.mutBest>0&&S.mutBestT>0){o.m=S.mutBest|0;o.mt=S.mutBestT|0;o.ms=o.m*o.mt}
+  if(S.clr>0)o.d=S.clr|0;if(!RK.wDeny){let w=0;try{w=(defLoad().best)|0}catch(_){}if(w>0)o.w=w}/* v1571: 수호전 최고 웨이브 */if(S.mutBest>0&&S.mutBestT>0){o.m=S.mutBest|0;o.mt=S.mutBestT|0;o.ms=o.m*o.mt}
   const b={};for(const [k] of RK_BOSS){if(RK.gDeny&&/g\d/.test(k))continue;const v=(S.bossRec||{})[k];if(v>0)b[k]=v}if(Object.keys(b).length)o.b=b;return o}
 function rkPush(){const db=window.RKDB&&window.RKDB();if(!db||RK.deny||CL.noSave||CL.locked||CL.offline)return;const o=rkPayload();if(!o)return;
   const id=CL.uid+'_'+rkId(),k=id+JSON.stringify({...o,t:0});if(k===RK.sent)return;RK.sent=k;
-  return db.collection('rk').doc(id).set(o).catch(e=>{RK.sent='';if(e&&e.code==='permission-denied'){if(!RK.gDeny&&o.b&&Object.keys(o.b).some(k=>/g\d/.test(k))){RK.gDeny=1;return rkPush()}/* v1235: 서버 규칙에 1·2격 키가 아직 없으면 그 키만 빼고 다시 올림 */RK.deny=1}})}
+  return db.collection('rk').doc(id).set(o).catch(e=>{RK.sent='';if(e&&e.code==='permission-denied'){if(!RK.gDeny&&o.b&&Object.keys(o.b).some(k=>/g\d/.test(k))){RK.gDeny=1;return rkPush()}if(!RK.wDeny&&o.w){RK.wDeny=1;return rkPush()}/* v1571: 서버 규칙에 w 키가 아직 없으면 w만 빼고 올림 *//* v1235: 서버 규칙에 1·2격 키가 아직 없으면 그 키만 빼고 다시 올림 */RK.deny=1}})}
 function rkDrop(rid){const db=window.RKDB&&window.RKDB();if(!db||!CL.uid||!rid)return;try{db.collection('rk').doc(CL.uid+'_'+rid).delete().catch(()=>{});db.collection('rke').doc(CL.uid+'_'+rid).delete().catch(()=>{})}catch(e){}}
 /* v1179: 랭킹 장비 보기 — 장비 정보는 목록(rk)과 따로 rke/{uid}_{캐릭터ID}에 문자열로 저장해 두고, 사람을 눌렀을 때만 읽음. 쓰기가 막혀도(규칙 미반영) 랭킹 갱신에는 영향 없음 */
 function rkEqPayload(){if(!rkPayload())return null;const i={},h={};
@@ -13405,7 +13405,7 @@ const rkKey=()=>RK.tab==='b'?'b.'+RK.bk:RK.tab==='m'?'ms':RK.tab;/* v1228: 'l' �
 const rkV=r=>RK.tab==='b'?(r.b||{})[RK.bk]:RK.tab==='m'?r.ms:r[RK.tab];
 function rkSorted(){const a=(RK.rows[rkKey()]||[]).filter(r=>rkV(r)>0);
   a.sort(RK.tab==='b'?(x,y)=>rkV(x)-rkV(y)||(y.l-x.l):(x,y)=>rkV(y)-rkV(x)||(y.l-x.l));return a}
-function rkFmt(r){if(RK.tab==='b'){const s=rkV(r);return{big:s.toFixed(1),u:'초'}}if(RK.tab==='d')return{big:String(r.d),u:'위험도'};if(RK.tab==='l')return{big:String(r.l|0),u:'레벨'};return{big:Number(r.ms).toLocaleString('ko-KR'),u:`변이 ${r.m} × 위험도 ${r.mt}`}}
+function rkFmt(r){if(RK.tab==='b'){const s=rkV(r);return{big:s.toFixed(1),u:'초'}}if(RK.tab==='d')return{big:String(r.d),u:'위험도'};if(RK.tab==='w')return{big:String(r.w|0),u:'웨이브'};return{big:Number(r.ms).toLocaleString('ko-KR'),u:`변이 ${r.m} × 위험도 ${r.mt}`}}
 async function rkLoad(force){const key=rkKey();if(!force&&RK.at[key]&&Date.now()-RK.at[key]<45000){rkRender();return}
   const db=window.RKDB&&window.RKDB();if(!db){RK.err='net';rkRender();return}
   RK.busy=1;RK.err='';rkRender();
@@ -13450,16 +13450,16 @@ function rkRender(){if(!rankOpen)return;$('rankSheet').classList.toggle('rkv',!!
   if(RK.err==='rules')body='<div class="rk-msg">랭킹 서버가 아직 준비되지 않았어요.<br>조금 뒤에 다시 열어 주세요.</div>';
   else if(RK.err)body='<div class="rk-msg">랭킹을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.<br><button class="close" id="rkRe">다시 불러오기</button></div>';
   else if(RK.busy&&!RK.rows[rkKey()])body='<div class="rk-msg">불러오는 중…</div>';
-  else if(!list.length)body=`<div class="rk-msg">아직 기록이 없어요.<br>${RK.tab==='b'?'보스를 처치하면 올라갑니다.':RK.tab==='d'?'위험도를 클리어하면 올라갑니다.':RK.tab==='l'?'엔드게임에 도달하면 올라갑니다.':'변이를 켜고 위험도를 클리어하면 올라갑니다.'}</div>`;
+  else if(!list.length)body=`<div class="rk-msg">아직 기록이 없어요.<br>${RK.tab==='b'?'보스를 처치하면 올라갑니다.':RK.tab==='d'?'위험도를 클리어하면 올라갑니다.':RK.tab==='w'?'수호전에서 웨이브를 클리어하면 올라갑니다.':'변이를 켜고 위험도를 클리어하면 올라갑니다.'}</div>`;
   else body=list.map(row).join('');
   let pin='';if(S&&S.cls){if(S.test||S.ch<NCH)pin=`<div class="rk-foot">${S.test?'테스트 캐릭터':'엔드게임 전 캐릭터'}는 랭킹에 오르지 않아요</div>`;
-    else{const mine={d:S.clr|0,m:S.mutBest|0,mt:S.mutBestT|0,b:S.bossRec||{},l:S.lv|0,c:S.cls};mine.ms=mine.m*mine.mt;const mv=RK.tab==='b'?mine.b[RK.bk]:RK.tab==='m'?mine.ms:RK.tab==='l'?mine.l:mine.d,mi=all.findIndex(r=>r.id===meId),f=mv>0?rkFmt(mine):{big:'—',u:'기록 없음'};
+    else{const mine={d:S.clr|0,m:S.mutBest|0,mt:S.mutBestT|0,b:S.bossRec||{},l:S.lv|0,c:S.cls,w:(()=>{try{return(defLoad().best)|0}catch(_){return 0}})()};mine.ms=mine.m*mine.mt;const mv=RK.tab==='b'?mine.b[RK.bk]:RK.tab==='m'?mine.ms:RK.tab==='w'?mine.w:mine.d,mi=all.findIndex(r=>r.id===meId),f=mv>0?rkFmt(mine):{big:'—',u:'기록 없음'};
       pin=`<div class="rk-pin"><div class="rk-r me"><div class="rk-n">${mi>=0?mi+1:mv>0&&all.length>=100?'<small>100위</small>밖':'—'}</div><div class="rk-cl">${rkEsc(rkCn(S.cls)[0])}</div><div class="rk-nm"><b>${rkEsc(S.nick||'나')}</b><span><i class="rk-lv">Lv.${S.lv|0}</i>${rkCn(S.cls)}</span></div><div class="rk-sc">${f.big}<small>${f.u}</small></div></div></div>`}}
   const chips=RK.tab==='b'?`<div class="rk-c">${RK_BOSS.map(([k,n])=>`<button class="${RK.bk===k?'on':''}" data-rb="${k}">${n}</button>`).join('')}</div>`:'';
   const y=($('rankSheet').scrollTop||0);
   $('rankSheet').innerHTML=`<div class="rk-h"><div><h2>랭킹</h2><small>${all.length?'기록 '+all.length+'명':'친구들과 기록을 겨뤄 보세요'}</small></div><button class="close" id="rkClose">닫기</button></div>
   <div class="rk-t">${RK_TABS.map(([k,n])=>`<button class="${RK.tab===k?'on':''}" data-rt="${k}">${n}</button>`).join('')}</div>${chips}
-  <div class="rk-l">${body}</div>${pin}<div class="rk-foot">${RK.tab==='b'?'같은 보스끼리 비교 · 처치 시간이 짧은 순':RK.tab==='m'?'변이 점수 = 변이 선택 점수 × 위험도 (클리어한 최고 조합)':RK.tab==='l'?'캐릭터 레벨이 높은 순':'클리어한 최고 위험도'} · 기록은 자동으로 올라가요</div>`;
+  <div class="rk-l">${body}</div>${pin}<div class="rk-foot">${RK.tab==='b'?'같은 보스끼리 비교 · 처치 시간이 짧은 순':RK.tab==='m'?'변이 점수 = 변이 선택 점수 × 위험도 (클리어한 최고 조합)':RK.tab==='w'?'수호전에서 클리어한 최고 웨이브 순':'클리어한 최고 위험도'} · 기록은 자동으로 올라가요</div>`;
   $('rankSheet').scrollTop=y}
 function openRank(){closeAllSheets();rankOpen=true;$('rankP').hidden=false;releaseAll();rkRender();Promise.resolve(rkPush()).catch(()=>{}).then(()=>{try{rkPushEq()}catch(e){}rkLoad(true)})}
 function closeRank(){rankOpen=false;RK.view=null;$('rankP').hidden=true}
