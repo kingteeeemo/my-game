@@ -6554,8 +6554,68 @@ const NM=(()=>{
       if(f){up.rotation.z=sx*.45;M(capsule(.065,.075,.22),mn,0,-.26,0,up);M(sph(.07,8,6),mn,0,-.02,0,up);const lo=G(up,0,-.27,0);lo.rotation.set(-.5,0,-sx*.45);M(capsule(.05,.06,.14),mn,0,-.17,0,lo);toes(lo,-.2,.02,1)}
       else{const th=M(sph(.2,14,10),mn,0,.02,0,up);th.scale.set(.75,.75,1.35);th.rotation.x=-.5;const sh=M(capsule(.055,.07,.32),mn,sx*.06,-.2,-.2,up);sh.rotation.x=1.35;M(sph(.075,8,6),mn,sx*.06,-.12,.17,up);toes(up,-.21,.16,1.3)}}
     R.scale.setScalar(o.sc||1.6);return {R,h:1.1,quad:1,legs:4,hop:1}}
+  /* v1598: 수호전 전용 「심연의 불씨 포식자」 — 식은 숯덩이 몸, 덩어리 사이 틈으로 안쪽 불이 샘. 기는 것(네발)·뿔숯 들이받이(네발)·화로배 뱉는 것(직립)·불 삼킨 거인(직립 보스).
+     불빛 재질(userData.ab 1=불, 2=속불)은 defBeast 가 등급별 재질로 바꿔 끼움 */
+  const abG=(k)=>{const m=mat(0x080504,{e:k===2?0xffb040:0xff6a14,r:.5,ei:1,ab:k});m.userData.ab=k;return m},abDk=()=>mat(0x1a1513,{r:.95,t:'stone'}),abHn=()=>mat(0x6a5e52,{r:.6}),abTh=()=>mat(0xd8c8a8,{r:.5});
+  let abI=0;const abCh=(p,r,x,y,z,sx=1,sy=1,sz=1,m)=>{const k=M(rock(r,abI++%7),m,x,y,z,p);k.scale.set(sx,sy,sz);k.rotation.set(R_(-.4,.4),R_(0,6.28),R_(-.4,.4));return k};
+  const abCr=(p,m,x,y,z,l,rz,ry=0,rx=0)=>{const c=M(box(l,.022,.03),m,x,y,z,p);c.rotation.set(rx,ry,rz);return c};
+  const abJaw=(hd,s,dk,bone,hot,open)=>{const jw=G(hd,0,-.07*s,.02*s);jw.rotation.x=open;abCh(jw,.11*s,0,-.02*s,.1*s,1.15,.4,1.4,dk);M(sph(.07*s,8,6),hot,0,-.03*s,.1*s,hd).scale.set(1.2,.55,1.5);
+    for(let i=0;i<4;i++){const x=(i-1.5)*.05*s;M(cone(.014*s,.07*s,4),bone,x,.04*s,.19*s,jw);const t=M(cone(.014*s,.07*s,4),bone,x+.02*s,-.05*s,.2*s,hd);t.rotation.x=Math.PI}};
+  /* 잿불 기는 것 — 바닥에 붙은 넓적한 몸, 등판 사이 틈으로 불빛, 옆으로 벌린 다리 */
+  function abCrawlT(){const sk=role('mat'),dk=abDk(),bone=abTh(),hn=abHn(),em=abG(1),hot=abG(2);const R=new THREE.Group(),body=nm(G(R,0,.36,0),'body');
+    M(sph(.2,12,8),em,0,.05,0,body).scale.set(1.25,.5,2.2);
+    for(let i=0;i<5;i++){const k=1-Math.abs(i-1.6)*.13;abCh(body,.19,0,.1+k*.05,.42-i*.21,1.75*k,.55,.78,sk)}
+    for(const sx of [-1,1])for(let i=0;i<3;i++)abCh(body,.15,sx*.29,.0,.3-i*.28,1,.85,1.3,dk);
+    abCh(body,.2,0,-.1,0,1.5,.4,2.3,dk);
+    for(let i=0;i<4;i++){const s=M(cone(.04,.2,4),dk,0,.27,.34-i*.21,body);s.rotation.x=-.6}
+    for(const sx of [-1,1]){abCr(body,em,sx*.24,.14,.2,.22,sx*.5,sx*.3);abCr(body,em,sx*.26,.12,-.2,.18,-sx*.4,sx*.2)}
+    const hd=nm(G(body,0,.0,.66),'head');abCh(hd,.17,0,.02,.02,1.35,.62,1.2,sk);abCh(hd,.09,0,.1,-.06,1.6,.5,1,dk);abJaw(hd,1.25,dk,bone,hot,.45);
+    for(const sx of [-1,1]){M(sph(.03,8,6),hot,sx*.12,.07,.13,hd);const h=M(cone(.035,.16,4),dk,sx*.17,.1,-.08,hd);h.rotation.set(-.9,0,-sx*.7)}
+    let li=0;for(const [x,z] of [[-.3,.34],[.3,.34],[-.3,-.36],[.3,-.36]]){const sx=x<0?-1:1,l=nm(G(body,x,0,z),'leg'+li++);const up=G(l);up.rotation.z=sx*1.0;abCh(up,.1,0,-.14,0,.8,1.7,.8,sk);const lo=G(up,0,-.28,0);lo.rotation.z=-sx*1.0;M(cone(.07,.36,5),dk,0,-.15,0,lo).rotation.x=Math.PI;M(sph(.035,6,4),em,0,.0,0,lo);
+      for(let k=0;k<3;k++){const c=M(cone(.02,.1,4),bone,(k-1)*.05,-.33,.06,lo);c.rotation.x=1.9}}
+    const tl=nm(G(body,0,.02,-.52),'tail');abCh(tl,.1,0,0,-.08,.8,.6,1.6,dk);M(cone(.06,.3,5),sk,0,0,-.32,tl).rotation.x=-Math.PI/2;M(sph(.05,6,4),hot,0,.02,-.48,tl);
+    return {R,h:.75,quad:1,legs:4}}
+  /* 뿔숯 들이받이 — 앞이 무거운 멧돼지 체형, 큰 어깨 혹, 굵은 뿔 두 개, 머리를 숙임 */
+  function abChargeT(){const sk=role('mat'),dk=abDk(),bone=abTh(),hn=abHn(),em=abG(1),hot=abG(2);const R=new THREE.Group(),body=nm(G(R,0,.74,0),'body');
+    M(sph(.26,12,8),em,0,.04,-.02,body).scale.set(1.05,1.05,2.0);
+    abCh(body,.42,0,.2,.3,1.15,1.1,.95,sk);abCh(body,.33,0,.06,-.14,1.08,1,.85,sk);abCh(body,.27,0,-.02,-.5,1.05,1,.9,sk);abCh(body,.26,0,-.2,.05,1.2,.6,2,dk);
+    for(const sx of [-1,1]){abCh(body,.2,sx*.36,.3,.34,.8,1.1,1,dk);abCr(body,em,sx*.43,.18,.12,.3,sx*1.0,sx*1.3);abCr(body,em,sx*.36,.0,-.34,.24,-sx*.7,sx*1.4)}
+    for(let i=0;i<6;i++){const s=M(cone(.05,.3-i*.03,4),dk,0,.66-i*.07,.42-i*.17,body);s.rotation.x=-.5-i*.08}
+    const nk=G(body,0,.0,.66);nk.rotation.x=.42;const hd=nm(G(nk,0,0,.1),'head');abCh(hd,.25,0,.04,.04,1,.9,1.2,sk);abCh(hd,.15,0,-.04,.3,1,.8,1.2,dk);abJaw(hd,1.5,dk,bone,hot,.3);
+    for(const sx of [-1,1]){M(sph(.035,8,6),hot,sx*.17,.1,.2,hd);
+      const h1=M(bend(new THREE.ConeGeometry(.13,.6,6,6),v=>{const t=(v.y+.3)/.6;v.z+=t*t*.34}),hn,sx*.3,.2,.08,hd);h1.rotation.set(.35,0,-sx*1.0);M(tor(.12,.03,4,8),em,sx*.2,.13,.06,hd).rotation.set(0,Math.PI/2,sx*.55);
+      const tk=M(cone(.035,.2,5),bone,sx*.13,-.08,.36,hd);tk.rotation.set(-.3,0,-sx*.5)}
+    let li=0;for(const [x,z,f] of [[-.27,.36,1],[.27,.36,1],[-.22,-.46,0],[.22,-.46,0]]){const l=nm(G(body,x,-.12,z),'leg'+li++);abCh(l,f?.16:.13,0,-.1,0,.9,1.5,1,sk);abCh(l,f?.1:.085,0,-.42,0,.8,1.9,.8,dk);abCh(l,.09,0,-.58,.03,1.1,.5,1.4,dk);M(sph(.04,6,4),em,0,-.27,.06,l)}
+    const tl=nm(G(body,0,.1,-.72),'tail');M(cone(.04,.3,5),dk,0,.04,-.12,tl).rotation.x=-1.9;M(cone(.05,.2,4),hot,0,.14,-.3,tl).rotation.x=-.4;
+    return {R,h:1.3,quad:1,legs:4}}
+  /* 화로배 뱉는 것 — 마르고 긴 직립, 배에 뚫린 화로 구멍, 등의 굴뚝, 긴 팔 */
+  function abSpitT(){const sk=role('mat'),dk=abDk(),bone=abTh(),hn=abHn(),em=abG(1),hot=abG(2);const R=new THREE.Group(),body=nm(G(R,0,1.02,0),'body');
+    abCh(body,.24,0,.52,0,1.25,.9,.95,sk);abCh(body,.17,0,-.12,0,1.15,.8,.95,dk);
+    M(sph(.19,12,8),em,0,.2,.02,body).scale.set(1,1.15,.8);M(sph(.11,10,8),hot,0,.2,.12,body).scale.set(1,1.1,.6);
+    const rg=M(tor(.2,.06,5,10),dk,0,.2,.14,body);rg.scale.set(1,1.15,1);abCh(body,.23,0,.2,-.13,1.05,1.3,.6,sk);
+    for(const sx of [-1,1]){abCh(body,.1,sx*.2,.2,.02,.6,1.5,1.2,sk);M(box(.03,.4,.03),dk,sx*.07,.2,.2,body)}
+    for(const [x,y,h] of [[-.14,.74,.34],[.12,.78,.42],[0,.68,.28]]){const c=M(cyl(.05,.065,h,6),dk,x,y,-.2,body);c.rotation.x=-.5;M(sph(.045,6,4),hot,x,y+h*.44,-.2-h*.24,body)}
+    const nk=G(body,0,.68,.08);nk.rotation.x=.5;M(capsule(.06,.075,.24),sk,0,0,0,nk);const hd=nm(G(body,0,.94,.26),'head');abCh(hd,.14,0,.02,0,.95,.9,1.25,sk);abJaw(hd,1.05,dk,bone,hot,.6);
+    for(const sx of [-1,1]){M(sph(.026,8,6),hot,sx*.08,.06,.12,hd);const h=M(cone(.03,.2,4),hn,sx*.09,.16,-.06,hd);h.rotation.set(-.6,0,-sx*.4)}
+    let ai=0;for(const sx of [-1,1]){const a=nm(G(body,sx*.36,.58,0),'arm'+ai++),sh=G(a);sh.rotation.z=sx*.16;abCh(sh,.12,0,0,0,1,1,1,sk);abCh(sh,.07,0,-.24,0,.8,3,.8,dk);const fo=G(sh,0,-.46,0);fo.rotation.x=-.35;M(sph(.05,6,4),em,0,0,0,fo);abCh(fo,.065,0,-.22,0,.8,3,.8,sk);
+      for(let k=0;k<3;k++){const c=M(cone(.02,.16,4),bone,(k-1)*.045,-.5,.03,fo);c.rotation.x=Math.PI-.3}}
+    for(const sx of [-1,1]){const l=nm(G(R,sx*.15,.86,0),'leg'+(sx<0?0:1));abCh(l,.11,0,-.14,0,.9,2,1,sk);M(sph(.05,6,4),em,0,-.4,.02,l);abCh(l,.075,0,-.6,0,.8,2.6,.8,dk);abCh(l,.08,0,-.81,.06,1,.5,1.7,dk)}
+    return {R,h:2.1,arms:2,legs:2}}
+  /* 불 삼킨 거인 — 가슴이 통째로 화로(쇠창살), 길고 굵은 팔, 작은 머리, 등에 굴뚝 불꽃 */
+  function abLordT(){const sk=role('mat'),dk=abDk(),bone=abTh(),hn=abHn(),metal=role('metal'),em=abG(1),hot=abG(2);const R=new THREE.Group(),body=nm(G(R,0,1.3,0),'body');
+    M(sph(.46,14,10),em,0,.34,.16,body).scale.set(1.05,1,.8);M(sph(.27,12,8),hot,0,.34,.38,body).scale.set(1,1,.6);
+    const rg=M(tor(.44,.13,6,12),dk,0,.34,.42,body);rg.scale.set(1.05,1,1);for(let i=-1;i<=1;i++)M(box(.07,.86,.07),metal,i*.21,.34,.56,body);M(box(.8,.07,.07),metal,0,.34,.58,body);
+    abCh(body,.62,0,.42,-.22,1.4,1.15,.8,sk);abCh(body,.46,0,-.3,0,1.15,.8,.95,sk);abCh(body,.4,0,-.62,0,1.2,.6,.95,dk);
+    for(const sx of [-1,1]){abCh(body,.5,sx*.66,.78,-.02,1,.85,1,sk);abCh(body,.3,sx*.52,.2,.2,.7,1.5,1,sk);abCh(body,.2,sx*.84,1.08,-.1,1,1,1,dk);abCr(body,em,sx*.7,.84,.42,.42,sx*.6,-sx*.3);abCr(body,em,sx*.42,-.2,.42,.36,-sx*.9)}
+    for(const [x,y,z,h] of [[-.42,1.12,-.4,.7],[0,1.2,-.5,.95],[.42,1.12,-.4,.7]]){const c=M(cone(.17,h,5),dk,x,y,z,body);c.rotation.x=-.4;const f=M(cone(.1,.42,5),hot,x,y+h*.52,z-h*.26,body);f.rotation.x=-.4}
+    const hd=nm(G(body,0,1.02,.3),'head');abCh(hd,.22,0,.02,0,1,.9,1.1,sk);abJaw(hd,1.5,dk,bone,hot,.4);
+    for(const sx of [-1,1])M(sph(.04,8,6),hot,sx*.11,.08,.17,hd);for(let i=0;i<5;i++){const a=(i-2)*.5,h=M(cone(.045,.3+(2-Math.abs(i-2))*.1,4),dk,Math.sin(a)*.18,.2+Math.cos(a)*.06,-.04,hd);h.rotation.z=-a*.8}
+    let ai=0;for(const sx of [-1,1]){const a=nm(G(body,sx*1.0,.74,0),'arm'+ai++),sh=G(a);sh.rotation.z=sx*.22;abCh(sh,.36,0,-.3,0,.95,1.4,.95,sk);const fo=G(sh,0,-.74,0);fo.rotation.x=-.25;abCh(fo,.4,0,-.36,0,1,1.45,1,sk);abCr(fo,em,0,-.3,.4,.5,1.2);abCr(fo,em,sx*.1,-.5,.38,.3,-.6);
+      abCh(fo,.42,0,-.98,.06,1.1,.95,1.15,dk);M(sph(.2,8,6),em,0,-.98,.3,fo).scale.set(1,.8,.5);for(let k=0;k<3;k++)abCh(fo,.13,(k-1)*.2,-1.3,.2,1,1,1,dk)}
+    for(const sx of [-1,1]){const l=nm(G(R,sx*.38,.74,0),'leg'+(sx<0?0:1));abCh(l,.36,0,-.2,0,1,1.2,1,sk);abCh(l,.36,0,-.58,.06,1.15,.62,1.4,dk);abCr(l,em,0,-.2,.34,.3,1.3)}
+    return {R,h:2.95,arms:2,legs:2}}
   /* 장(0~9)별 몬스터 종류 — grunt(근접)·runner(빠른)·brute(거구)·shooter(사수)·caster(마법사) */
-  const KD={
+  const KD={abCrawl:[()=>abCrawlT(),'stone',0x2e2420],abCharge:[()=>abChargeT(),'stone',0x2e2420],abSpit:[()=>abSpitT(),'stone',0x2e2420],abLord:[()=>abLordT(),'stone',0x241a16],
     ghoul:[()=>ghoulT(),'rot',0x7a7266],ghoulBow:[()=>ghoulT({w:'bow'}),'rot',0x9a6a4a],ghoulShaman:[()=>ghoulT({w:'staff',orb:0xff8a3a}),'rot',0x8a8476],hound:[()=>houndT(),'fur'],
     ashGolem:[()=>golemT({glow:0xff7a2a}),'stone',0x6a645e],
     skel:[()=>humanT({body:'skel',head:'skull',cap:1,scrap:0x4a3a30,w:'sword',shield:1,wm:0x8a847c,shieldM:0x5a4a3a}),'bonez'],skelBow:[()=>humanT({body:'skel',head:'skull',scrap:0x3a3a2a,w:'bow',bowM:0x5a4024}),'bonez',0xb8b0a0],
@@ -9168,8 +9228,8 @@ function riftCount(){const Z=RZ;Z.st='count';Z.t=0;Z.obj.remove(Z.obj.userData.b
   const tick=()=>{n--;if(n>0&&sp){sp.textContent=n;sp.style.animation='none';void sp.offsetWidth;sp.style.animation=''}};later(1,tick);later(2,tick);shake=Math.max(shake,.2)}
 function riftStart(){const Z=RZ;Z.st='on';Z.t=0;Z.wave=0;Z.wT=0;Z.sp=0;Z.bt=0;flash(Z.c,0xff7a30,3);shake=Math.max(shake,.35)}
 function riftMob(q,rk,hpm,G,nm){const c=RZ.c,a=Math.atan2(c.z-q.z,c.x-q.x)+rand(-.5,.5),x=q.x+Math.cos(a)*1.2,z=q.z+Math.sin(a)*1.2,r=Math.random(),type=G||rk===2?'brute':r<.35?'runner':'grunt';
-  const e=spawnEnemy(type,x,z,G?2:rk,Object.assign(G?{name:'균열 군주'}:{},nm?{noMut:1}:{}));/* v1506: 수호전은 변이 미적용 */e.rift=1;e.aggro=true;e.rk=G?3:rk;e.hp=e.mhp=e.mhp*RIFT.hpX*hpm*(G?RIFT.guardX*RIFT.bossX/RIFT.hpX:1);e.spd*=RIFT.spdX;riftBeast(e,G);
-  if(!G){e.name=rk===2?'균열 포식자':rk===1?'균열 사냥꾼':'균열 짐승';e.lab.firstChild.textContent=e.name}else e.r*=2.6;
+  const e=spawnEnemy(type,x,z,G?2:rk,Object.assign(G?{name:RZ.def?'불 삼킨 거인':'균열 군주'}:{},nm?{noMut:1}:{}));/* v1506: 수호전은 변이 미적용 */e.rift=1;e.aggro=true;e.rk=G?3:rk;e.hp=e.mhp=e.mhp*RIFT.hpX*hpm*(G?RIFT.guardX*RIFT.bossX/RIFT.hpX:1);e.spd*=RIFT.spdX;riftBeast(e,G);
+  if(!G){e.name=RZ.def&&DEFNM[e.abk]?(rk===2?'타오르는 ':rk===1?'달아오른 ':'')+DEFNM[e.abk]:rk===2?'균열 포식자':rk===1?'균열 사냥꾼':'균열 짐승';e.lab.firstChild.textContent=e.name}else e.r*=2.6;
   emit(PADD,{x,y:1,z,vy:2,life:.5,s0:2,s1:.2,c0:0xffa040,c1:0x6a10a0,a:.9,tex:1});RZ.mobs.push(e);return e}
 function riftWave(n){const Z=RZ,W=RIFT.wave[n-1];Z.wave=n;const list=[...Array(W.n0).fill(0),...Array(W.n1).fill(1),...Array(W.n2).fill(2)].sort(()=>Math.random()-.5);
   Z.wT=0;Z.sp=list.length;list.forEach((rk,i)=>later(i/list.length*4,()=>{Z.sp--;if(RZ===Z&&Z.st==='on'){const e=riftMob(Z.gates[i%Z.gates.length],rk,W.hp);e.rw=n}}));/* v459: 모든 웨이브 몹은 4초에 걸쳐 등장 */
@@ -9307,7 +9367,7 @@ function defArenaTick(dt,k){if(!DFA.on)return;DFA.et+=dt;const T=DFA.et;
    몬스터 = 그 위험도 필드 몬스터 체력 ×5, 정예·유니크 비율은 엔드게임 필드와 같음 · 5웨이브마다 보스(처치 시 정비 10초 · 화로 +30% · 상자)
    보상: 웨이브를 클리어(그 웨이브 몹을 전부 처치)하면 확보 — 마지막으로 이어서 클리어한 웨이브 위험도의 「변이 최대(8줄) 한 판 평균 재화 × 12」
    + 보스 상자(그 위험도 한 판 평균 × 1). 처치 보상(골드·재화)은 없음 · 하루 1회 입장 · 화로가 무너지거나 나가면 확보한 만큼 지급 */
-const DEF={spdK:1.4/* v1563: 몬스터 기본 이동 속도 배율 */,N:8/* 출현구 */,per:10/* 포탄 1발당 마릿수 */,wave:10/* 웨이브 간격(초) — v1547: 15→10 */,cap:160/* 동시 몬스터 상한 — 넘치면 출현구에서 대기 */,rate:40/* 초당 생성 */,t0:4/* 웨이브 n → 위험도 n+4 */,hpK:5/* 필드 대비 체력 (v1507: ×3→×5) */,bossK:1,hitK:.6/* 화로가 받는 피해 배율 */,rest:0/* v1564: 보스 뒤 정비 없앰 */,heal:0/* v1547: 보스 처치 화로 회복 없앰 */,boss:5,death:10,chE:.08,chU:.25/* v1547: 정예 8%·유니크 25%는 플레이어를 노리는 광포한 개체 */,chSpd:1.1/* 필드 이동 속도 대비 */,chDmg:1.8/* 피해 배율 */,rw:12/* 최종 보상 = 한 판 평균 × 12 */,lin:30,eK:.5/* v1588: 광휘의 파편 절반(정수는 그대로) */,linK:.8/* v1508: 30웨이브 정수·파편 −20%, 그 사이는 직선 */};
+const DEF={spdK:1.4/* v1563: 몬스터 기본 이동 속도 배율 */,N:8/* 출현구 */,per:10/* 포탄 1발당 마릿수 */,wave:10/* 웨이브 간격(초) — v1547: 15→10 */,cap:160/* 동시 몬스터 상한 — 넘치면 출현구에서 대기 */,rate:40/* 초당 생성 */,t0:4/* 웨이브 n → 위험도 n+4 */,hpK:5/* 필드 대비 체력 (v1507: ×3→×5) */,bossK:1,hitK:.6/* 화로가 받는 피해 배율 */,rest:0/* v1564: 보스 뒤 정비 없앰 */,heal:0/* v1547: 보스 처치 화로 회복 없앰 */,boss:5,death:10,chE:.08,chU:.25/* v1547: 정예 8%·유니크 25%는 플레이어를 노리는 광포한 개체 */,chSpd:1.1/* 필드 이동 속도 대비 */,chDmg:1.8/* 피해 배율 */,rw:12/* 최종 보상 = 한 판 평균 × 12 */,lin:30,eK:.5/* v1588: 광휘의 파편 절반(정수는 그대로) */,nerf:.9/* v1598: 최종 보상 전체 −10% */,linK:.8/* v1508: 30웨이브 정수·파편 −20%, 그 사이는 직선 */};
 const defT=n=>n+DEF.t0,DEF_CI=5,DEF_PU=(.008+.008*DEF_CI)*3,DEF_PR=(.06+.035*DEF_CI)*3;/* 엔드게임 필드 등급 비율 — 유니크 14.4% · 정예 70.5% */
 const defMutMax=()=>mutRw(Object.values(MUT).map(o=>o.p).sort((a,b)=>b-a).slice(0,8).reduce((a,b)=>a+b,0));/* 변이 8줄 최고 점수 조합의 재화 배율 */
 function defRun(t){/* 위험도 t · 변이 최대 한 판(일반 몹 tkFor + 관문 보스) 평균 재화 — dropEss 기대값 공식 그대로(제단·균열 제외) */
@@ -9315,7 +9375,7 @@ function defRun(t){/* 위험도 t · 변이 최대 한 판(일반 몹 tkFor + �
     ex=base*(1+.03*Math.min(oT(t),30))*.1125*defMutMax()*((1+(Math.min(D_MAX,Math.max(1,t))-1)/19)/2*dxDrop(t));
   return {e:ex,l:ex,r:ex*RR_P,s:ex*SEAL_P,b:t>=15?ex*SEAL_P:0}}
 function defRw(c){const o={e:0,l:0,r:0,s:0,b:0};if(c<1)return o;const R=defRun(defT(c)),E1=defRun(defT(1)).e*DEF.rw,E30=defRun(defT(DEF.lin)).e*DEF.rw*DEF.linK,e=Math.round(E1+(E30-E1)*(c-1)/(DEF.lin-1));/* v1588: 파편만 ×0.5(DEF.eK) */
-  o.e=e;o.l=Math.round(e*DEF.eK);o.r=Math.round(R.r*DEF.rw);o.s=o.b=Math.round(R.s*DEF.rw);return o}/* v1508: 정수·파편은 1웨이브 값 → 30웨이브(원래 값 ×0.8)를 잇는 직선(30 이후도 같은 기울기) · 불씨·인장은 위험도 공식 그대로 · 천공석 = 인장과 같은 개수 */
+  o.e=e;o.l=Math.round(e*DEF.eK);o.r=Math.round(R.r*DEF.rw);o.s=o.b=Math.round(R.s*DEF.rw);for(const k in o)o[k]=Math.round(o[k]*DEF.nerf);return o}/* v1508: 정수·파편은 1웨이브 값 → 30웨이브(원래 값 ×0.8)를 잇는 직선(30 이후도 같은 기울기) · 불씨·인장은 위험도 공식 그대로 · 천공석 = 인장과 같은 개수 */
 function defTot(Z){const o=defRw(Z.clr);for(const k in o)o[k]+=Z.box[k]||0;return o}
 const DEF_IT=[['e','잿불 정수'],['l','광휘의 파편'],['r','윤회의 불씨'],['s','성역의 인장'],['b','천공석']];
 /* v1509: 입장 — 불씨지기 카론(쉼터·루멘 중심가)에게 말을 걸면 입장 창. 하루 1회(한국 시간 새벽 5시 초기화·서버 시간 기준), 계정 공유.
@@ -9360,8 +9420,8 @@ function defOpen(run,claim){riftClear();try{brOff();BRP=null}catch(_){}defArena(
   feed(run&&run.c?`수호전 이어하기 · ${run.c+1}웨이브부터`:'수호전 시작','#ff9a4a');toast('수호전',run&&run.c?`${run.c+1}웨이브부터 다시 시작합니다`:'화로를 지키세요 · 5웨이브마다 보스가 나옵니다','#ff9a4a')}
 function defMob(q,rk,n,G){const t0=S.tier;S.tier=defT(n);let e;try{e=riftMob(q,rk,DEF.hpK/RIFT.hpX*(G?DEF.bossK:1),G,1)}finally{S.tier=t0}e.rw=n;e.spd*=DEF.spdK;return e}/* v1563: 수호전 몬스터 기본 이동 속도 +40% */ /* 그 웨이브 위험도로 잠깐 바꿔 필드 몬스터 능력치(체력·피해·위험도 21+ 보정) 그대로 생성 · 변이 미적용 */
 function defSpawn(Z,k){const q=Z.gates[k.g],e=defMob(q,k.rk,k.w);
-  if(k.rk>=1&&Math.random()<(k.rk===2?DEF.chU:DEF.chE)){e.dfp=1;e.spd=e.spd/(RIFT.spdX*DEF.spdK)*DEF.chSpd*DEF.spdK;e.dmg*=DEF.chDmg;e.mat.color.setHex(0xb0281a);e.mat.emissive=new THREE.Color(0xff3a10);e.mat.emissiveIntensity=.45;e.name=k.rk===2?'광포한 포식자':'광포한 사냥꾼';e.lab.firstChild.textContent=e.name}return e}/* v1547: 화로 대신 플레이어를 노리고, 빠르고 아프게 */
-function defWave(n){const Z=RZ,M=DEF.N*DEF.per;Z.wave=n;Z.left[n]=M;
+  if(k.rk>=1&&Math.random()<(k.rk===2?DEF.chU:DEF.chE)){e.dfp=1;e.spd=e.spd/(RIFT.spdX*DEF.spdK)*DEF.chSpd*DEF.spdK;e.dmg*=DEF.chDmg;e.mat.color.setHex(0xb0281a);e.mat.emissive=new THREE.Color(0xff3a10);e.mat.emissiveIntensity=.45;e.name='광포한 '+(DEFNM[e.abk]||(k.rk===2?'포식자':'사냥꾼'));e.lab.firstChild.textContent=e.name}return e}/* v1547: 화로 대신 플레이어를 노리고, 빠르고 아프게 */
+function defWave(n){const Z=RZ,M=DEF.N*DEF.per;Z.wave=n;defGlow(n);Z.left[n]=M;
   for(let i=0;i<M;i++){const r=Math.random();Z.q.push({rk:r<DEF_PU?2:r<DEF_PU+DEF_PR?1:0,g:i%DEF.N,w:n})}/* 출현구마다 10마리씩(포탄 1발) */
   if(n%DEF.boss===0){const q=Z.gates[(Math.random()*Z.gates.length)|0];Z.bossOut=true;Z.boss=defMob(q,2,n,true);Z.left[n]++;ringFx(q,5,0xff3a10,.8);flash(q,0xff3a10,4);shake=Math.max(shake,.5)}Z.tot[n]=Z.left[n];/* v1548: 웨이브 처치 진행도 분모 */
   for(const q of Z.gates){ringFx(q,2.4,0xff7a30,.5);flash(q,0xff7a30,2)}shake=Math.max(shake,.2);
@@ -9424,7 +9484,22 @@ function defEnd(Z,why){if(!Z||Z.done)return;Z.done=1;for(const e of [...Z.mobs])
   setTimeout(defDropPend,2000)}/* v1582: 끝나면 약 2초 뒤 보상이 바닥에 떨어짐 */
 /* v400: 균열 몬스터 외형 — 붉은 네발 괴물(사냥개 골격) + 뿔·등의 잿불 결정·붉게 빛나는 눈. 능력치는 원래 종류 그대로, 모습만 바꿈 */
 const RBM={horn:new THREE.MeshStandardMaterial({color:0x2a0806,roughness:.5,metalness:.2}),ember:new THREE.MeshBasicMaterial({color:0xff4a14}),eye:new THREE.MeshBasicMaterial({color:0xffd040})};
-function riftBeast(e,G){const M=NM.mob('runner',e.mat,e.rank,Math.min(S.ch,LAST),'hound',1);e.mat.color.setHex(G?0x6a0c0a:e.rank===2?0x8a1410:0xa8241a);
+/* v1598: 수호전 몬스터 — 심연의 불씨 포식자(코드 모델 4종). 종류는 모습만 다르고 능력치·행동은 그대로. 등급은 같은 모델에 불빛·크기만 다름(일반 약한 주황 → 정예 밝은 주황 ×1.2 → 유니크 흰빛 노랑 ×1.4 + 머리 불꽃) */
+const DEFGL={};function defGl(r,k){const key=r+'|'+k;if(DEFGL[key])return DEFGL[key];const c=[[0xb0380a,0xff7a20],[0xff6a14,0xffb040],[0xffa028,0xffe890],[0xff5a10,0xffc050]][r][k-1];
+  return DEFGL[key]=new THREE.MeshStandardMaterial({color:0x080504,emissive:c,roughness:.5,emissiveIntensity:1+Math.min(RZ&&RZ.wave||0,30)*.02})}
+const DEFNM={abCrawl:'잿불 기는 것',abCharge:'뿔숯 들이받이',abSpit:'화로배 뱉는 것'};/* v1598: 수호전 몬스터 이름(정예 「달아오른」·유니크 「타오르는」) */
+/* v1598: 웨이브가 오를수록 모든 불빛이 조금씩 밝아짐(30웨이브에서 최대 ×1.6) */
+function defGlow(n){const k=1+Math.min(n,30)*.02;for(const m of Object.values(DEFGL))m.emissiveIntensity=k}
+const DEFSZ={abCrawl:[1.35,.75],abCharge:[1.25,1.3],abSpit:[1,2.1],abLord:[2.3,2.95]};
+function defBeast(e,G){const rk=G?3:e.rank||0,k=e.abk||(e.abk=G?'abLord':e.type==='runner'?'abCharge':e.type==='brute'?['abCrawl','abCharge','abSpit'][Math.random()*3|0]:Math.random()<.55?'abCrawl':'abSpit'),Z=DEFSZ[k];
+  const M=NM.mob(G?'brute':e.type,e.mat,e.rank,Math.min(S.ch,LAST),k,1);e.mat.color.setHex(G?0x241a16:rk===2?0x2a1c16:0x2e2420);
+  const gs=e.g.scale.x,want=Z[0]*(G?1:[1,1.2,1.4][rk]);M.root.scale.setScalar(want/gs);
+  M.root.traverse(o=>{if(o.isMesh){const a=o.material.userData&&o.material.userData.ab;if(a)o.material=defGl(rk,a);o.castShadow=o.parent===M.body}});
+  if(rk===2&&M.head){const f1=defGl(2,2),f2=defGl(2,1);for(const [x,y,z,h,r,rz,m] of [[0,.3,-.04,.42,.05,0,f1],[-.07,.24,-.06,.3,.04,.35,f2],[.07,.24,-.06,.3,.04,-.35,f2],[0,.22,-.12,.26,.04,0,f2]]){const f=new THREE.Mesh(new THREE.ConeGeometry(r,h,5),m);f.position.set(x,y,z);f.rotation.set(-.25,0,rz);M.head.add(f)}
+    const fl=new THREE.Sprite(glowMat(0xffc050).clone());fl.scale.setScalar(.9);fl.position.set(0,.3,-.05);fl.material.opacity=.6;M.head.add(fl)}
+  if(rk){const gl=new THREE.Sprite(glowMat(rk===2?0xffb040:0xff5a14));gl.scale.setScalar(G?1.5:Z[1]*1.3);gl.position.y=Z[1]*.5;gl.material.opacity=G?.45:rk===2?.45:.35;M.root.add(gl)}
+  e.g.remove(e.M.root);e.g.add(M.root);e.M=M;e.h=Z[1]*want+.35;e.quad=M.quad?1:0}
+function riftBeast(e,G){if(RZ&&RZ.def)return defBeast(e,G);const M=NM.mob('runner',e.mat,e.rank,Math.min(S.ch,LAST),'hound',1);e.mat.color.setHex(G?0x6a0c0a:e.rank===2?0x8a1410:0xa8241a);
   const gs=e.g.scale.x,want=G?6.8/* v404: 군주 크기 ×2 */:e.rank===2?1.75:1.45;/* 세계 기준 크기 */M.root.scale.setScalar(want/gs);
   const hd=M.head,bd=M.body;
   if(hd){for(const sx of [-1,1]){const h=new THREE.Mesh(new THREE.ConeGeometry(.05,G?.42:.3,6),RBM.horn);h.position.set(sx*.1,.16,-.02);h.rotation.set(-.7,0,-sx*.45);hd.add(h);
@@ -11537,7 +11612,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1597';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1598';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
