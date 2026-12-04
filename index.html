@@ -8933,7 +8933,8 @@ const CUI={g:['GC','4.2 5 55.5 55.5'],e:['EA','5.2 5.4 53.6 53.6'],r:['FC','3.8 
 function ci(k,c){const x=CUI[k];return `<svg class="ci${c?' '+c:''}" viewBox="${x[1]}" aria-hidden="true"><use href="#cu${x[0]}" width="64" height="64"/></svg>`}
 let BRS=[],BRK=null,BRP=null;/* v1402: 차원 균열 상태(아래 brTick) */
 const CUR_MAX=99999/* v1141: 9,999 → 99,999 · v879: 정수·파편·불씨·인장 소지 한도 999 → 9,999 (메인 화면은 999+로 표기) */,capNoteT={};function capNote(n){const t=performance.now();if(capNoteT[n]&&t-capNoteT[n]<8000)return;capNoteT[n]=t;toast(`${n} 가득 참`,`${CUR_MAX.toLocaleString('ko-KR')}개까지만 가질 수 있어 더 이상 얻을 수 없습니다`,'#ffb070')}
-function capAdd(k,n,nm){if(!n||n<=0)return;if(BRK){const m={ess:'e',lumi:'l'}[k];if(m)BRK.acc[m]+=n}/* v1402: 균열 획득 기록 */const o=S[k]||0;if(S.test){S[k]=o+n;return}if(o>=CUR_MAX){capNote(nm);return}S[k]=Math.min(CUR_MAX,o+n);if(S[k]>=CUR_MAX)capNote(nm)}
+let CUR_RAW=0;/* v1569: 자동 사냥 재화 70% — 균열 정산처럼 이미 깎아서 쌓은 값을 다시 지급할 때는 1 */function autoCur(n){if(CUR_RAW||!autoLive())return n;const v=n*AUTO_GOLD,f=Math.floor(v);return f+(Math.random()<v-f?1:0)}
+function capAdd(k,n,nm){if(!n||n<=0)return;if(!S.test)n=autoCur(n);if(n<=0)return;if(BRK){const m={ess:'e',lumi:'l'}[k];if(m)BRK.acc[m]+=n}/* v1402: 균열 획득 기록 */const o=S[k]||0;if(S.test){S[k]=o+n;return}if(o>=CUR_MAX){capNote(nm);return}S[k]=Math.min(CUR_MAX,o+n);if(S[k]>=CUR_MAX)capNote(nm)}
 function essAdd(n){capAdd('ess',n,'잿불 정수')}
 const curFull=k=>!S.test&&(S[k]||0)>=CUR_MAX;/* v1536: 소지 한도까지 찬 재화는 드랍 자체를 안 굴림(빛기둥·라벨·연출 생략으로 렉 방지) */
 const RR_MAX=CUR_MAX,RR_TIER=40;function rrAdd(n){capAdd('rr',n,'윤회의 불씨')}
@@ -11482,7 +11483,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1568';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1569';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -12291,7 +12292,7 @@ function brMob(Z){for(let n=0;n<8;n++){let x,z;if(Z.rt){/* v1408: 영역이 막 
 const brOn=()=>BRS.some(Z=>Z.st==='on');/* 균열 진행 중(성공·실패 뒤엔 false → 균열 몹 더 안 나옴) */
 const brKG=Z=>BRC.K0+(1-BRC.K0)*Math.min(1,Z.k/BRC.need),brTG=Z=>Math.min(1,Z.t/BRC.T);
 function brKill(e){const Z=e.brz;if(!Z||Z.st!=='on')return;Z.k+=BRC.pts[Math.min(2,e.rank)]||1}
-function brWin(Z){Z.st='won';Z.end=4;const a=Z.acc;essAdd(a.e);lumiAdd(a.l);rrAdd(a.r);sealAdd(a.s);ringFx({x:Z.x,z:Z.z},Z.r,0xffd070,1);flash({x:Z.x,z:Z.z},0xffd070,4);Z.v.edge.material.color.setHex(0xffd070);save();try{hud()}catch(_){}BRQ.push({...a});if($('notice').hidden)brWinShow()}
+function brWin(Z){Z.st='won';Z.end=4;const a=Z.acc;CUR_RAW=1;try{essAdd(a.e);lumiAdd(a.l);rrAdd(a.r);sealAdd(a.s)}finally{CUR_RAW=0}ringFx({x:Z.x,z:Z.z},Z.r,0xffd070,1);flash({x:Z.x,z:Z.z},0xffd070,4);Z.v.edge.material.color.setHex(0xffd070);save();try{hud()}catch(_){}BRQ.push({...a});if($('notice').hidden)brWinShow()}
 function brWinShow(){const a=BRQ.shift();if(!a)return;
   const row=(k,n,v)=>v>0?`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 2px;border-bottom:1px solid rgba(232,220,196,.1)"><span style="display:flex;align-items:center;gap:6px">${ci(k)}${n}</span><b style="color:#ffd24a">+${Math.round(v).toLocaleString('ko-KR')}</b></div>`:'';
   const L=row('e','잿불 정수',a.e)+row('l','광휘의 파편',a.l)+row('r','윤회의 불씨',a.r)+row('s','성역의 인장',a.s);
