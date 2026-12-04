@@ -5953,7 +5953,7 @@ const npcLabs=NPCS.map(n=>{const d=document.createElement('div');d.className='nm
 /* v1526: 쓰러져서 못 먹은 빛기둥 드랍(인장·불씨·천공석·주얼·고유·1T 6L 장비)은 사라지지 않고 보관 → 다시 사냥터에 들어오면 떨어졌던 자리에 그대로 */
 function dkStash(){const a=S.dk=S.dk||[];for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];if(!(GL_K[p.kind]||p.big))continue;const o={k:p.kind,x:+p.m.position.x.toFixed(1),z:+p.m.position.z.toFixed(1)};if(p.kind==='seal'||p.kind==='rr')o.n=p.n;else if(p.kind==='uq')o.u=p.k;else if(p.kind==='jw'){o.w=p.w;o.n=p.n;o.jo=p.jo}else if(p.kind==='item')o.it=p.item;a.push(o);scene.remove(p.m);pickups.splice(i,1)}if(a.length>80)a.splice(0,a.length-80)}
 function dkRestore(){const a=S.dk;if(!a||!a.length)return;if(!ptOn()||S.duel||inArena()||inTown||mapKind==='story'||mapKind==='town')return;S.dk=[];DKQ=1;try{for(const o of a){const p={x:clamp(o.x,-B+1,B-1),z:clamp(o.z,-B+1,B-1)};if(o.k==='seal')dropSeal(p,o.n);else if(o.k==='rr')dropRr(p,o.n);else if(o.k==='uq')dropUq(p,o.u);else if(o.k==='jw')dropJw(p,o.w,o.n,o.jo);else if(o.k==='item'&&o.it){const pk=dropEq7(p,o.it);if(pk)pk.item=o.it}}}finally{DKQ=0}save()}
-function collectAll(){let fxN=0;for(const p of pickups){if(p.big)keepBeam(p);if(p.kind==='tk')setTimeout(()=>tkFx(S.tickets||0),fxN++*700);if(p.kind==='seal'){keepBeam(p);sealAdd(p.n);const n=p.n,t=S.seal||0;setTimeout(()=>sealFx(n,t),fxN++*700)}if(p.kind==='rr'){keepBeam(p);rrAdd(p.n);const n=p.n,t=S.rr||0;setTimeout(()=>rrFx(n,t),fxN++*700)}if(p.kind==='jw'){keepBeam(p);if(jwGet(p.w,p.n,p.jo)){const w=p.w,n=p.n,jo=p.jo;setTimeout(()=>jwFx(w,n,jo),fxN++*700)}}scene.remove(p.m);if(p.kind==='item')addItem(p.item);else if(p.kind==='tk')S.tickets=(S.tickets||0)+1;else if(p.kind==='ess')essAdd(p.amt);else if(p.kind==='spd')S.spdPot=(S.spdPot||0)+1;else if(p.kind==='seal'||p.kind==='rr'){}else if(S.pots[p.kind])S.pots[p.kind][p.size||'s']++}pickups.length=0}
+function collectAll(){let fxN=0;for(let i=pickups.length-1;i>=0;i--)if(pickups[i].dfk){scene.remove(pickups[i].m);pickups.splice(i,1)}/* v1582: 수호전 보상은 나가도 지급 안 함 — 보관돼서 다음 입장 때 이어 받음 */for(const p of pickups){if(p.big)keepBeam(p);if(p.kind==='tk')setTimeout(()=>tkFx(S.tickets||0),fxN++*700);if(p.kind==='seal'){keepBeam(p);sealAdd(p.n);const n=p.n,t=S.seal||0;setTimeout(()=>sealFx(n,t),fxN++*700)}if(p.kind==='rr'){keepBeam(p);rrAdd(p.n);const n=p.n,t=S.rr||0;setTimeout(()=>rrFx(n,t),fxN++*700)}if(p.kind==='jw'){keepBeam(p);if(jwGet(p.w,p.n,p.jo)){const w=p.w,n=p.n,jo=p.jo;setTimeout(()=>jwFx(w,n,jo),fxN++*700)}}scene.remove(p.m);if(p.kind==='item')addItem(p.item);else if(p.kind==='tk')S.tickets=(S.tickets||0)+1;else if(p.kind==='ess')essAdd(p.amt);else if(p.kind==='spd')S.spdPot=(S.spdPot||0)+1;else if(p.kind==='seal'||p.kind==='rr'){}else if(S.pots[p.kind])S.pots[p.kind][p.size||'s']++}pickups.length=0}
 /* v114: 맵 이동 로딩 화면 — 화면을 먼저 덮고 다음 프레임에 맵 생성 → 0.7초 뒤 페이드 아웃, 이후 안내(after) 실행 */
 let ldBusy=false;
 function mapLoad(title,sub,fn,after){
@@ -8986,7 +8986,7 @@ function uqGet(k){const u=UNQ[k];if(!S.test&&!S.demo){const a=acctRead();a.uq={.
 const rrGeo=new THREE.IcosahedronGeometry(.34,0),rrMat=new THREE.MeshStandardMaterial({color:0xff7a1a,emissive:0xc04a00,roughness:.4,metalness:.2}),rrRimM=new THREE.MeshStandardMaterial({color:0x2a1608,emissive:0x1a0c04,roughness:.6,metalness:.4});
 /* v1508: 윤회의 불씨도 성역의 인장처럼 필드에 떨어지고 주워야 획득 — 라벨은 검은 테두리·주황 배경·검은 글씨 */
 const rrLab=n=>n>1?`윤회의 불씨 ×${n}`:'윤회의 불씨';
-function dropRr(p,n){if(!DKQ&&curFull('rr'))return;if(BRK)BRK.acc.r+=n;/* v1531: 차원 균열 정산 — 불씨는 줍는 시점엔 BRK가 비어 있어 누락돼서 떨어지는 순간 기록 */ /* v1510: 근처에 아직 안 주운 불씨가 있으면 합쳐서 ×N 표기 */for(const o of pickups)if(o.kind==='rr'&&Math.hypot(o.m.position.x-p.x,o.m.position.z-p.z)<7){o.n+=n;if(o.lab)o.lab.textContent=rrLab(o.n);return}if(!DKQ)SFX.pd('loot_rr');
+function dropRr(p,n){if(!DKQ&&curFull('rr'))return;if(BRK&&!DKQ)BRK.acc.r+=n;/* v1531: 차원 균열 정산 — 불씨는 줍는 시점엔 BRK가 비어 있어 누락돼서 떨어지는 순간 기록 */ /* v1510: 근처에 아직 안 주운 불씨가 있으면 합쳐서 ×N 표기 */for(const o of pickups)if(DKQ!==2&&o.kind==='rr'&&Math.hypot(o.m.position.x-p.x,o.m.position.z-p.z)<7){o.n+=n;if(o.lab)o.lab.textContent=rrLab(o.n);return}if(!DKQ)SFX.pd('loot_rr');
   const q=scatter(p),g=new THREE.Group(),inn=new THREE.Group();inn.position.y=.45;inn.scale.setScalar(1.02);/* v1515: 인장 대비 외곽 약 28% 작게(이전 1.28에서 −20%) */g.add(inn);
   const b=new THREE.Mesh(rrGeo,rrMat);inn.add(b);const rim=new THREE.Mesh(new THREE.TorusGeometry(.45,.04,4,10),rrRimM);rim.rotation.x=Math.PI/2;inn.add(rim);
   const gw=new THREE.Sprite(glowMat(0xff9a2a));gw.scale.setScalar(1.2);inn.add(gw);
@@ -9175,7 +9175,7 @@ function riftEnd(win,why){const Z=RZ;if(!Z)return;if(Z.def){defEnd(Z,why);return
 function riftResClose(){if($('riftRes').hidden)return;$('riftRes').hidden=true;last=performance.now()}
 $('riftRes').addEventListener('click',e=>{if(e.target.id==='dfLeave'){riftResClose();goTown();return}if(e.target.id==='riftResOk'||e.target.id==='riftRes')riftResClose()});
 const RIFT_OFF=true;/* v991: 잿불 균열 이벤트 폐지 — 생성·카운트 모두 중단(남아 있던 균열은 정리) */
-function riftTick(dt){if(RZ&&RZ.def){defTick(dt);return}/* v1504: 수호전 */if(RIFT_OFF){riftNow=0;if(RZ)riftClear();return}if(testMap)return;if(!RZ&&S.ch>=NCH&&S.runClr&&!S.duel&&mapKind!=='story')return;/* v1086: 클리어 뒤엔 새 균열도 열지 않음 *//* v646 */
+function riftTick(dt){if(RZ&&RZ.def){defTick(dt);return}if(DFA&&DFA.on&&!RZ)defArenaTick(dt,.55);/* v1504: 수호전 */if(RIFT_OFF){riftNow=0;if(RZ)riftClear();return}if(testMap)return;if(!RZ&&S.ch>=NCH&&S.runClr&&!S.duel&&mapKind!=='story')return;/* v1086: 클리어 뒤엔 새 균열도 열지 않음 *//* v646 */
   if(riftNow&&riftOk()&&!(P.inv>5)){riftNow=0;riftClear();riftOpen(true);riftCount();return}/* v403: 테스트 — 위험도 입장 즉시 (지역 이동 화면이 걷힌 뒤) */
   if(!RZ){if(!riftOk())return;riftT-=dt;if(riftT<=0){riftT=rand(...RIFT.gap);riftOpen()}return}
   if(!riftOk()){if(RZ.st==='on')riftEnd(false,'균열을 벗어났습니다');riftClear();return}
@@ -9301,32 +9301,34 @@ async function defEnter(){if(!defShow())return;closeAllSheets();defRender(null,f
 function defRender(t,done){const st=defLoad(),run=st.run,un=defUnlocked(),used=!defFree()&&t!=null&&st.d===defDayK(t),best=st.best||0;let msg,btn='입장',dis=false;
   if(!un){msg='<b>위험도 10 관문 보스</b>를 쓰러뜨리면 열립니다.';dis=true}
   else if(run){msg=`진행 중이던 수호전이 있어요. <b>${run.c+1}웨이브부터</b> 다시 시작합니다. <small>(${run.c}웨이브까지 클리어 · 화로 ${Math.ceil(run.hp)}%)</small>`;btn='이어하기'}
+  else if(defPendN(st)){msg='<b>아직 받지 못한 보상</b>이 있어요. 광장에 떨어지는 보상을 직접 주워 가세요. <small>(입장 횟수는 쓰이지 않아요)</small>';btn='보상 받기'}
   else if(!done){msg='서버 시간을 확인하는 중…';dis=true}
   else if(t==null){msg='서버에 연결할 수 없어 지금은 입장할 수 없어요. 연결을 확인한 뒤 다시 열어 주세요.';dis=true}
   else if(used){const m=Math.max(1,Math.ceil((defNextMs(t)-t)/6e4));msg=`오늘은 이미 입장했어요. <b>${Math.floor(m/60)}시간 ${m%60}분 뒤</b> 다시 들어갈 수 있어요. <small>(매일 새벽 5시 초기화)</small>`;dis=true}
   else msg=defFree()?'테스트 중이라 횟수 제한 없이 입장할 수 있어요.':'하루 한 번 입장할 수 있어요.';
   const rows=[1,5,10,15,20,25,30].map(n=>{const r=defRw(n);return `<tr><td>${n}웨이브</td><td>${fmtG(r.e)}</td><td>${fmtG(r.r)}</td><td>${fmtG(r.s)}</td></tr>`}).join('');
-  const cs=!un?'잠김':run?'이어하기':!done?'확인 중':t==null?'연결 안 됨':used?'완료':defFree()?'제한 없음':'1회 가능',rs=used&&t!=null?(()=>{const m=Math.max(1,Math.ceil((defNextMs(t)-t)/6e4));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')})():'새벽 5시';/* v1578: 입장 창 포스터형 */
-  const sp=!un||run||!done||t==null||used;
+  const cs=!un?'잠김':run?'이어하기':defPendN(st)?'보상 대기':!done?'확인 중':t==null?'연결 안 됨':used?'완료':defFree()?'제한 없음':'1회 가능',rs=used&&t!=null?(()=>{const m=Math.max(1,Math.ceil((defNextMs(t)-t)/6e4));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')})():'새벽 5시';/* v1578: 입장 창 포스터형 */
+  const sp=!un||run||defPendN(st)||!done||t==null||used;
   $('noticeSheet').innerHTML=`<div class="dfa"><div class="dfart"><img src="story/def_arena.webp" alt="" draggable="false"><button class="dfx" id="dfX" aria-label="닫기">✕</button><div class="dfttl"><small>GUARD TRIAL</small><b>수호전</b><span>잿불 성소 · 화로를 지켜 내요</span></div></div>
     <div class="dfbd"><div class="dfrow"><div class="dfst"><small>오늘 입장</small><b>${cs}</b></div><div class="dfst"><small>내 최고</small><b>${best?best+'웨이브':'—'}</b></div><div class="dfst"><small>초기화</small><b>${rs}</b></div></div>
-    ${sp?`<div class="dfm">${msg}</div>`:`<p class="dftx">8개 출입구에서 <b>15초마다</b> 웨이브가 밀려와요. <b>클리어한 만큼</b> 보상이 쌓이고, 화로가 무너지거나 중간에 나가도 받아요. 쓰러지면 화로가 10% 줄고, 5웨이브마다 보스가 나와요.</p>`}${uqOn('chain')?'<div class="dfm" style="background:rgba(255,60,40,.14);border-color:rgba(255,80,60,.5);color:#ffb0a0">⚠ 폭발의 손길을 착용한 채로는 들어갈 수 없어요</div>':''}
+    ${sp?`<div class="dfm">${msg}</div>`:`<p class="dftx">8개 출입구에서 <b>15초마다</b> 웨이브가 밀려와요. <b>클리어한 만큼</b> 보상이 쌓이고, 끝나면 바닥에 떨어진 보상을 직접 주워요. 못 주웠다면 다시 들어와 받을 수 있어요. 쓰러지면 화로가 10% 줄고, 5웨이브마다 보스가 나와요.</p>`}${uqOn('chain')?'<div class="dfm" style="background:rgba(255,60,40,.14);border-color:rgba(255,80,60,.5);color:#ffb0a0">⚠ 폭발의 손길을 착용한 채로는 들어갈 수 없어요</div>':''}
     <button class="dfgo" id="dfGo2" ${dis?'disabled':''}>${btn}</button></div></div>`;
   if(!window.dfInit){window.dfInit=1;$('noticeSheet').addEventListener('click',e=>{const id=e.target.id;if(id==='dfX'||id==='dfBk0')$('notice').hidden=true;else if(id==='dfGo2'&&!e.target.disabled)defStart();})}}
 const defFree=()=>!!(S&&S.test)||(typeof CL!=='undefined'&&!!CL&&CL.id==='aaaaaa');/* v1556: 테스트 캐릭터·aaaaaa 계정은 하루 1회 제한 없음 */
 function defNoChain(){$('noticeSheet').innerHTML=`<div><div class="chap">Guard Trial</div><h2>입장할 수 없어요</h2></div><div class="dfm"><b>폭발의 손길</b>을 착용한 채로는<br>수호전에 들어갈 수 없어요.</div><p class="hint">장비창에서 폭발의 손길을 빼고 다시 입장해 주세요. 입장 횟수는 쓰이지 않았어요.</p><div class="btns"><button class="primary" id="dfBk">확인</button></div>`;$('notice').hidden=false;
   if(!window.dfBkI){window.dfBkI=1;$('noticeSheet').addEventListener('click',e=>{if(e.target.id==='dfBk')defEnter()})}}/* v1547 */
 async function defStart(){if(defBusy)return;defBusy=1;try{if(!defShow()||!defUnlocked())return;if(uqOn('chain')){defNoChain();return}const st=defLoad();let run=st.run;
+  if(!run&&defPendN(st)){$('notice').hidden=true;defGo(null,1);return}
   if(!run){const t=await defNow();if(t==null){defRender(null,true);return}if(!defFree()&&st.d===defDayK(t)){defRender(t,true);return}run={c:0,hp:RIFT.objHp};defStore({...st,d:defDayK(t),run})}
   $('notice').hidden=true;defGo(run)}finally{defBusy=0}}
-function defGo(run){if(!defShow())return;closeAllSheets();if(S.duel){collectAll();S.duel=null;bossAuto(false)}clearPools();inTown=false;$('npcAct').hidden=true;if(S.ch<NCH){S.ch=NCH;S.phase=0}riftNow=0;testMapK=1;
-  mapLoad('수호전','잿불 성소 · 화로를 지켜 웨이브를 막아 내기',()=>{setMap(true);applyTheme();resetWorld();defOpen(run)},()=>{})}
-function defOpen(run){riftClear();try{brOff();BRP=null}catch(_){}defArena();const c={x:0,z:0},obj=riftObj();obj.position.set(c.x,.16,c.z);scene.add(obj);obj.remove(obj.userData.bm);
+function defGo(run,claim){if(!defShow())return;closeAllSheets();if(S.duel){collectAll();S.duel=null;bossAuto(false)}clearPools();inTown=false;$('npcAct').hidden=true;if(S.ch<NCH){S.ch=NCH;S.phase=0}riftNow=0;testMapK=1;
+  mapLoad('수호전','잿불 성소 · 화로를 지켜 웨이브를 막아 내기',()=>{setMap(true);applyTheme();resetWorld();defOpen(run,claim)},()=>{})}
+function defOpen(run,claim){riftClear();try{brOff();BRP=null}catch(_){}defArena();if(claim){P.pos.set(3,0,0);P.mv=null;ringFx({x:0,z:0},3.4,0xff7a30,.8);flash({x:0,z:0},0xff7a30,3.5);toast('수호전','못 받은 보상을 받으러 왔어요','#ff9a4a');setTimeout(defDropPend,1500);return}const c={x:0,z:0},obj=riftObj();obj.position.set(c.x,.16,c.z);scene.add(obj);obj.remove(obj.userData.bm);
   const gates=[];for(const a of DFA.ga){const x=Math.cos(a)*(DFA.R-1.6),z=Math.sin(a)*(DFA.R-1.6),pg=riftPortal(.6);pg.position.set(x,0,z);pg.rotation.y=Math.atan2(-x,-z);scene.add(pg);gates.push({x,z,g:pg})}
   const lab=document.createElement('div');lab.className='nm r3';lab.innerHTML='<span style="color:#ffb070">수호의 화로</span><i style="width:60px;height:5px"><b style="background:#ff9a3a"></b></i>';namesEl.appendChild(lab);
   RZ={def:1,st:'on',c,obj,gates,lab,labBar:lab.querySelector('b'),hp:run?run.hp:RIFT.objHp,t:0,mobs:[],wave:run?run.c:0,wT:DEF.wave-3,sp:0,q:[],boss:null,bossOut:false,rest:0,dc:0,clr:run?run.c:0,left:{},tot:{},box:{e:0,l:0,r:0,s:0,b:0},acc:{k:0}};
   P.pos.set(c.x+3,0,c.z);P.mv=null;ringFx(c,3.4,0xff7a30,.8);flash(c,0xff7a30,3.5);shake=Math.max(shake,.25);
-  feed(run&&run.c?`수호전 이어하기 · ${run.c+1}웨이브부터`:'수호전 시작','#ff9a4a');toast('수호전',run&&run.c?`${run.c+1}웨이브부터 다시 시작합니다`:'화로를 지키세요 · 웨이브를 클리어할 때마다 보상이 쌓입니다','#ff9a4a')}
+  feed(run&&run.c?`수호전 이어하기 · ${run.c+1}웨이브부터`:'수호전 시작','#ff9a4a');toast('수호전',run&&run.c?`${run.c+1}웨이브부터 다시 시작합니다`:'화로를 지키세요 · 5웨이브마다 보스가 나옵니다','#ff9a4a')}
 function defMob(q,rk,n,G){const t0=S.tier;S.tier=defT(n);let e;try{e=riftMob(q,rk,DEF.hpK/RIFT.hpX*(G?DEF.bossK:1),G,1)}finally{S.tier=t0}e.rw=n;e.spd*=DEF.spdK;return e}/* v1563: 수호전 몬스터 기본 이동 속도 +40% */ /* 그 웨이브 위험도로 잠깐 바꿔 필드 몬스터 능력치(체력·피해·위험도 21+ 보정) 그대로 생성 · 변이 미적용 */
 function defSpawn(Z,k){const q=Z.gates[k.g],e=defMob(q,k.rk,k.w);
   if(k.rk>=1&&Math.random()<(k.rk===2?DEF.chU:DEF.chE)){e.dfp=1;e.spd=e.spd/(RIFT.spdX*DEF.spdK)*DEF.chSpd*DEF.spdK;e.dmg*=DEF.chDmg;e.mat.color.setHex(0xb0281a);e.mat.emissive=new THREE.Color(0xff3a10);e.mat.emissiveIntensity=.45;e.name=k.rk===2?'광포한 포식자':'광포한 사냥꾼';e.lab.firstChild.textContent=e.name}return e}/* v1547: 화로 대신 플레이어를 노리고, 빠르고 아프게 */
@@ -9346,13 +9348,10 @@ function defHead(Z){const n=Z.clr+1,boss=Z.bossOut,rest=Z.rest>0,st=!Z.wave?'곧
   let seg='';for(let w=b0;w<=bw;w++){const f=w<n?100:w===n?pc:0,sp=w>n&&w<=Z.wave;seg+=`<span class="${w===bw?'bs':''}${sp?' sp':''}"><i style="width:${f}%"></i></span>`}
   const c0=b0<n?(b0===n-1?`${b0} 수호`:`${b0}–${n-1} 수호`):'';
   return `<div class="dqh"><div><div class="dqt">GUARD TRIAL · 수호전</div><div class="dqn${boss?' bs':''}">${Z.wave||1}웨이브${boss?' <small>보스</small>':''}</div></div><div class="dqs"><small>${st}</small><b>${sv}</b></div></div>
-    <div class="dqseg">${seg}</div><div class="dqsl"><span>${c0}</span><span class="cur">${n} · ${tot?`${done}/${tot}`:'대기'}</span><span class="bs">${bw} 보스</span></div><button class="dqtg" data-dqtg="1">${defHid()?'▾ 보상 보기':'▴ 보상 숨기기'}</button>`}
+    <div class="dqseg">${seg}</div><div class="dqsl"><span>${c0}</span><span class="cur">${n} · ${tot?`${done}/${tot}`:'대기'}</span><span class="bs">${bw} 보스</span></div>`}
 const defHid=()=>{try{return localStorage.getItem('defHid')==='1'}catch(e){return false}};
-function defBoard(Z){if(defHid())return '';const n=Z.clr+1,T=defTot(Z),C=defRw(Z.clr),N=defRw(n),hp=Math.max(0,Math.ceil(Z.hp));/* v1553: 보상은 왼쪽 확보(꽉 찬 상자) · 오른쪽 이번 웨이브 클리어 시(금빛 점선 상자) */
-  const row=(ks,v,pl)=>`<div>${ks.map(q=>ci(q)).join('')}<b>${pl?'+':''}${fmtG(v)}</b></div>`;
-  return `<div class="dqx${Z.bdT>0?' up':''}"><div class="dqa"><em>확보${Z.clr?` (${Z.clr}웨이브까지)`:''}</em>${DEF_GR.map(([ks])=>row(ks,T[ks[0]])).join('')}</div>
-    <div class="dqb"><em>${n}웨이브 클리어 시</em>${DEF_GR.map(([ks])=>row(ks,N[ks[0]]-C[ks[0]],1)).join('')}</div></div>
-    <div class="dqhp"><div><span>수호의 화로</span><b>${hp}%</b></div><p><i style="width:${hp}%;background:${hp>25?'#c9553e':'#ff5a40'}"></i></p></div>`}
+function defBoard(Z){const hp=Math.max(0,Math.ceil(Z.hp));/* v1582: 점수판에는 보상 정보 없음 — 화로 체력만 */
+  return `<div class="dqhp"><div><span>수호의 화로</span><b>${hp}%</b></div><p><i style="width:${hp}%;background:${hp>25?'#c9553e':'#ff5a40'}"></i></p></div>`}
 function defTick(dt){const Z=RZ;if(Z.done)return;const c=Z.c,u=Z.obj.userData;Z.t+=dt;defArenaTick(dt,Z.hp/RIFT.objHp);
   u.cr.rotation.y+=dt*.8;u.cr.position.y=2.4+Math.sin(time*2)*.12;u.gl.material.opacity=.45+.15*Math.sin(time*4);if(u.hitT>0){u.hitT-=dt;if(u.hitT<=0)u.cm.emissive.setHex(0xff5a10)}
   for(const q of Z.gates){const k=q.g.userData;k.t1.rotation.z+=dt*1.6;k.t2.rotation.z-=dt*2.6;k.core.rotation.z+=dt*3}
@@ -9368,15 +9367,32 @@ function defTick(dt){const Z=RZ;if(Z.done)return;const c=Z.c,u=Z.obj.userData;Z.
   riftHud(defHead(Z)+defBoard(Z))}
 function defDie(){const Z=RZ;Z.dc++;Z.hp=Math.max(0,Z.hp-DEF.death);P.hp=P.mhp;P.mp=P.mmp;P.inv=Math.max(P.inv,3);P.mv=null;P.pos.set(Z.c.x+3,0,Z.c.z+(Math.random()<.5?-1.5:1.5));
   toast('쓰러졌습니다',`화로 곁에서 다시 일어섭니다 · 화로 −${DEF.death}%`,'#ff6a4a');shake=Math.max(shake,.3);if(Z.hp<=0)defEnd(Z,'화로가 무너졌습니다')}
-function defPay(Z){const T=defTot(Z);{const st=defLoad();defStore({...st,run:null,best:Math.max(st.best||0,Z.clr)})}/* 정상 종료(무너짐·나가기)면 이어하기 지점 삭제 */essAdd(T.e);lumiAdd(T.l);rrAdd(T.r);sealAdd(T.s);capAdd('bore',T.b,'천공석');save();return T}
+const defPendN=st=>{const p=st&&st.pend;return p?DEF_IT.reduce((a,[k])=>a+(p[k]>0?1:0),0):0};
+function defPay(Z){const T=defTot(Z),st=defLoad(),p=Object.assign({e:0,l:0,r:0,s:0,b:0},st.pend||{});for(const k in T)p[k]=(p[k]||0)+(T[k]||0);defStore({...st,run:null,best:Math.max(st.best||0,Z.clr),pend:p});return T}/* v1582: 보상은 바로 지급하지 않고 보관 — 바닥에 떨어진 것을 직접 주워야 지급(못 주우면 다음 입장 때 이어서) */
+function defTake(k,n){const st=defLoad(),p=st.pend;if(!p)return;p[k]=Math.max(0,(p[k]||0)-n);if(!DEF_IT.some(([q])=>p[q]>0))delete st.pend;defStore(st)}
+const DF_COL={e:0xff6a4a,l:0xc890ff,r:0xff9a2a,s:0xff3a0a,b:0x7ad8ff},DF_NM={e:'잿불 정수',l:'광휘의 파편',r:'윤회의 불씨',s:'성역의 인장',b:'천공석'};
+function dfxMake(p,k,n){const q=scatter(p),g=new THREE.Group(),col=DF_COL[k];
+  const m=new THREE.Mesh(new THREE.OctahedronGeometry(.3),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.8,roughness:.3,metalness:.3}));m.position.y=.55;m.scale.set(1.2,1.6,1.2);g.add(m);
+  const gw=new THREE.Sprite(glowMat(col));gw.scale.setScalar(1.3);gw.position.y=.55;g.add(gw);
+  const {bm,bms}=mkBeam(col,1);bm.position.y=11.5;g.add(bm);g.userData.bm=bm;g.userData.bms=bms;g.position.set(q.x,.2,q.z);scene.add(g);
+  const pk={m:g,t:0,kind:'dfx',k,n,big:1,dfk:k};pickups.push(pk);glMake(pk,`${DF_NM[k]} ×${n}`,k==='e'?'#c0391b':'#7a3ad0');flash(q,col,2.2);return pk}
+function dfxFx(k,n){const hx='#'+DF_COL[k].toString(16).padStart(6,'0'),el=document.createElement('div');el.className='lootfx l1';el.style.setProperty('--c',hx);el.style.setProperty('--l',hx);
+  el.innerHTML=`<div class="lr">${ci(k)}<b>${DF_NM[k]}</b><span>+${n}</span></div><small>보유 ${fmtG(S[k==='e'?'ess':'lumi']||0)}개</small>`;document.body.appendChild(el);setTimeout(()=>el.remove(),3200)}
+/* v1582: 보관된 수호전 보상을 광장 바닥에 우수수 떨어뜨림 — 종류마다 여러 더미로 나눠 하나씩 */
+function defDropPend(){if(!(DFA&&DFA.on)||RZ)return;const st=defLoad(),p=st.pend;if(!p)return;let i=0;const list=[];
+  for(const [k] of DEF_IT){const n=Math.floor(p[k]||0);if(n<=0)continue;const m=Math.min(3,n),b=Math.floor(n/m),r=n-b*m;for(let j=0;j<m;j++)list.push([k,b+(j<r?1:0)]);try{SFX.pd(({e:'loot_g',l:'loot_g',r:'loot_rr',s:'loot_seal',b:'loot_bore'})[k])}catch(_){}}
+  for(let a=list.length-1;a>0;a--){const j=(Math.random()*(a+1))|0;[list[a],list[j]]=[list[j],list[a]]}
+  if(!list.length){toast('받을 보상이 없습니다','오른쪽 위 버튼으로 나갈 수 있어요','#ffcf9a');return}
+  const c=P.pos;for(const [k,n] of list){const ang=Math.random()*6.283,rad=3.5+Math.random()*6,x=Math.cos(ang)*rad,z=Math.sin(ang)*rad;
+    setTimeout(()=>{if(!(DFA&&DFA.on)||RZ)return;const q={x,z};let pk;
+      if(k==='e'||k==='l')pk=dfxMake(q,k,n);
+      else{DKQ=2;try{if(k==='r')dropRr(q,n);else if(k==='s')dropSeal(q,n);else dropJw(q,'bore',n)}finally{DKQ=0}pk=pickups[pickups.length-1]}
+      if(pk){pk.dfk=k;pk.dfn=n}},i++*140)}
+  toast('수호전 보상','바닥에 떨어진 보상을 직접 주워 가세요','#ffb070')}
 function defEnd(Z,why){if(!Z||Z.done)return;Z.done=1;for(const e of [...Z.mobs])if(e.hp>0&&enemies.includes(e)){ringFx(e.pos,1.5,0x8a4aff,.4);dropEnemy(e,true)}
-  const R=defPay(Z),cw=Z.clr,dc=Z.dc,k=Z.acc.k;riftClear();riftT=rand(...RIFT.gap);tele('def',{w:cw,k,d:dc});
-  const col={e:'#ff8a6a',l:'#c890ff',r:'#ff9a4a',s:'#e2cc96',b:'#8fd0ff'},rows=DEF_IT.filter(([q])=>R[q]>0).map(([q,nm])=>[nm,`+${fmtG(R[q])}`,col[q]]);
-  if(!rows.length)rows.push(['보상','없음 — 1웨이브를 클리어하면 보상이 쌓입니다','#ffcf9a']);
-  setTimeout(()=>{releaseAll();$('riftResSheet').className='sheet modal rrs '+(cw>=DEF.boss?'win':'fail');
-    $('riftResSheet').innerHTML=`<div class="rh"><small>GUARD TRIAL</small><b>수호전 종료</b><span style="color:#ffd24a">${cw}웨이브 클리어 · 쓰러진 횟수 ${dc}</span><p class="rwhy">${why||''}</p><em class="rkill">몬스터 ${k}마리 처치</em></div>
-      <div class="rl">${rows.map(r=>`<div class="rr"><i>${r[0]}</i><b style="color:${r[2]}">${r[1]}</b></div>`).join('')}</div>
-      <div class="btns"><button class="ghost" id="riftResOk">닫기</button><button class="primary" id="dfLeave">나가기</button></div>`;$('riftRes').hidden=false},700)}
+  const R=defPay(Z),cw=Z.clr,dc=Z.dc,k=Z.acc.k,any=DEF_IT.some(([q])=>R[q]>0);riftClear();riftT=rand(...RIFT.gap);tele('def',{w:cw,k,d:dc});
+  riftBig(`<small>GUARD TRIAL · ${cw}웨이브 클리어</small><b style="font-size:clamp(22px,5.5vmin,36px)">${why||'수호전 종료'}</b>`,2.2);
+  setTimeout(defDropPend,2000)}/* v1582: 끝나면 약 2초 뒤 보상이 바닥에 떨어짐 */
 /* v400: 균열 몬스터 외형 — 붉은 네발 괴물(사냥개 골격) + 뿔·등의 잿불 결정·붉게 빛나는 눈. 능력치는 원래 종류 그대로, 모습만 바꿈 */
 const RBM={horn:new THREE.MeshStandardMaterial({color:0x2a0806,roughness:.5,metalness:.2}),ember:new THREE.MeshBasicMaterial({color:0xff4a14}),eye:new THREE.MeshBasicMaterial({color:0xffd040})};
 function riftBeast(e,G){const M=NM.mob('runner',e.mat,e.rank,Math.min(S.ch,LAST),'hound',1);e.mat.color.setHex(G?0x6a0c0a:e.rank===2?0x8a1410:0xa8241a);
@@ -11489,7 +11505,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1581';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1582';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -12167,7 +12183,7 @@ function showArenaFail(){if(S.rmF){$('clearSheet').innerHTML=`<div><h2>아쉬카
     <div class="btns"><button class="ghost" id="fbBack">${NCH}장으로 돌아가 성장</button><button class="primary" id="fbRetry">바로 재도전</button></div>`;
   $('clear').hidden=false;releaseAll()}
 $('bossExit').addEventListener('click',()=>{if(paused())return;const b=$('bossExit');/* v131: 확인 창(일시정지) 후 나가기 */
-  if(DFA&&DFA.on){if(RZ&&RZ.def&&!RZ.done){askConfirm('수호전을 그만둘까요?','지금까지 클리어한 웨이브의 보상은 받아요.','나가기',()=>riftEnd(false,'직접 나갔습니다'))}else askConfirm('수호전에서 나갈까요?','마을로 돌아갑니다.','나가기',()=>{b.hidden=true;goTown()});return}/* v1562 */
+  if(DFA&&DFA.on){if(RZ&&RZ.def&&!RZ.done){askConfirm('수호전을 그만둘까요?','지금까지 클리어한 웨이브의 보상이 바닥에 떨어져요.','나가기',()=>riftEnd(false,'직접 나갔습니다'))}else askConfirm('수호전에서 나갈까요?',defPendN(defLoad())?'못 주운 보상은 다시 입장해서 받을 수 있어요.':'마을로 돌아갑니다.','나가기',()=>{b.hidden=true;goTown()});return}/* v1562 */
   askConfirm('정말 나가시겠습니까?',S.rmF?'최종 결전에서 나가 엔드게임 사냥터로 돌아갑니다.':S.duel?duelMapN()+'에서 나가 엔드게임 사냥터로 돌아갑니다.':`최종 결전에서 나가 ${NCH}장으로 돌아갑니다.`,'나가기',()=>{b.hidden=true;if(S.rmF)rmLeave();else if(S.duel)duelLeave();else retreatToCh5()})});
 function retreatToCh5(){S.phase=5;save();mapLoad(`${NCH}장 · ${CH[LAST].n}`,'사냥터로 이동합니다',()=>{setMap(true);applyTheme();resetWorld()},()=>toast(`${NCH}장 · ${CH[LAST].n}`,'장비를 모으고 강화한 뒤 「최종 결전 재도전」을 누르세요'))}
 function showFinalClear(){
@@ -14271,15 +14287,16 @@ function update(dt){{const m=mutA('lhp')?1:0;if(m!==window.__lhpP){window.__lhpP
     if(p.kind==='item'){const u=p.m.userData;if(u.inner)u.inner.position.y=.45+Math.sin(time*3+p.ph)*.08;if(u.beam)u.beam.material.opacity=.3+.2*Math.sin(time*4+p.ph);
       if(u.sp&&Math.random()<dt*14*QM())emit(PADD,{x:p.m.position.x+rnd(-.4,.4),y:.2,z:p.m.position.z+rnd(-.4,.4),vy:rnd(1.5,3.5),life:rnd(.6,1),s0:.4,s1:.05,c0:0xd0fff8,c1:0x2ac8b8,a:.9,tex:3});
       else if(u.rar>=3&&Math.random()<dt*10*QM())emit(PADD,{x:p.m.position.x+rnd(-.3,.3),y:.2,z:p.m.position.z+rnd(-.3,.3),vy:rnd(1,2.5),life:rnd(.5,.9),s0:.3,s1:.05,c0:0xffd090,c1:0xff5a10,a:.8,tex:1})}const dx=P.pos.x-p.m.position.x,dz=P.pos.z-p.m.position.z,dd=Math.hypot(dx,dz)||1;
-    if(p.t>.35&&(!(GL_K[p.kind]||p.big)||p.t>10)){/* v1421: 인장·천공석·고유 장비도 떨어지고 10초 안에 줍지 않으면 날아와 자동 획득 *//* v1399: 인장·천공석·고유 장비는 안 날아옴 — v344: 몬스터가 죽으면 거리와 관계없이 캐릭터에게 날아와 자동 획득(살짝 튀어 오른 뒤 점점 빨라짐) */const sp=dt*(12+(p.t-.35)*34+heroSpd()*1.2);p.m.position.x+=dx/dd*Math.min(dd,sp);p.m.position.z+=dz/dd*Math.min(dd,sp)}
+    if(p.t>.35&&(!(GL_K[p.kind]||p.big)||(p.t>10&&!p.dfk))){/* v1421: 인장·천공석·고유 장비도 떨어지고 10초 안에 줍지 않으면 날아와 자동 획득 *//* v1399: 인장·천공석·고유 장비는 안 날아옴 — v344: 몬스터가 죽으면 거리와 관계없이 캐릭터에게 날아와 자동 획득(살짝 튀어 오른 뒤 점점 빨라짐) */const sp=dt*(12+(p.t-.35)*34+heroSpd()*1.2);p.m.position.x+=dx/dd*Math.min(dd,sp);p.m.position.z+=dz/dd*Math.min(dd,sp)}
     if(p.big||p.kind==='seal'||p.kind==='rr'||p.kind==='uq'||p.kind==='jw'){const u=p.m.userData,pl=.8+.2*Math.sin(time*5);for(const mt of u.bms)mt.opacity=mt.userData.o*pl}
     if(p.t>.35&&dd<((p.big||p.kind==='seal'||p.kind==='rr'||p.kind==='uq'||p.kind==='jw')?2:1.8)/* v1526: 빛기둥 드랍은 2m 안에 들어오면 획득 */){if(p.big||p.kind==='seal'||p.kind==='rr'||p.kind==='uq'||p.kind==='jw')keepBeam(p);scene.remove(p.m);pickups.splice(i,1);/* v58: 획득 반경 0.9→1.8m */
       if(p.kind==='item')addItem(p.item);
       else if(p.kind==='ess'){essAdd(p.amt)}
+      else if(p.kind==='dfx'){if(p.k==='e')essAdd(p.n);else lumiAdd(p.n);dfxFx(p.k,p.n);defTake(p.k,p.n);save()}
       else if(p.kind==='uq'){uqGet(p.k)}
-       else if(p.kind==='seal'){sealAdd(p.n);sealFx(p.n,S.seal||0);save()}
-       else if(p.kind==='rr'){rrAdd(p.n);rrFx(p.n,S.rr||0);save()}
-       else if(p.kind==='jw'){if(jwGet(p.w,p.n,p.jo))jwFx(p.w,p.n,p.jo);save()}
+       else if(p.kind==='seal'){sealAdd(p.n);sealFx(p.n,S.seal||0);if(p.dfk)defTake('s',p.n);save()}
+       else if(p.kind==='rr'){rrAdd(p.n);rrFx(p.n,S.rr||0);if(p.dfk)defTake('r',p.n);save()}
+       else if(p.kind==='jw'){if(jwGet(p.w,p.n,p.jo))jwFx(p.w,p.n,p.jo);if(p.dfk)defTake('b',p.n);save()}
       else if(p.kind==='spd'){S.spdPot=(S.spdPot||0)+1;save()}
       else{const z=p.size||'s';S.pots[p.kind][z]++;save()}}}
 
