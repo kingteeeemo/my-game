@@ -6878,12 +6878,12 @@ function wingTick(dt){lavaTick(dt);const L=FLY.wing?LOOKS.wings_gold:lookOk()&&S
   /* 붙는 자리: 등 뼈(Spine2)를 따라가되 방향은 몸통 방향 그대로 — 구르기·피격 때 날개가 뒤집히지 않게 */
   let tx=0,ty=WGC.y,tz=WGC.z;const u=hero.userData,K=skOf(hero);
   if(u.sk&&K&&K.st===2){if(K.spS!==u.sk){K.spS=u.sk;K.spB=u.sk.getObjectByName('mixamorigSpine2');K.spQ0=undefined}const b=K.spB;if(b){b.getWorldPosition(WG._v);hero.worldToLocal(WG._v);tx=WG._v.x;ty=WG._v.y+WGC.dy;tz=WG._v.z+WGC.dz}}
-  const k=dt>0?1-Math.exp(-dt*12):0;m.position.x+=(tx-m.position.x)*k;m.position.y+=(ty-m.position.y)*k;m.position.z+=(tz-m.position.z)*k;m.rotation.x=FLY.on?0:-hero.rotation.x;
+  const ivs0=invOpen&&IVS.on&&!S.demo&&!FLY.wing;/* v1575: 장비창 안에서는 맞을 때·움직일 때 몸이 흔들려도 날개는 가만히(아주 느리게만 따라감) */const k=dt>0?1-Math.exp(-dt*(ivs0?1.2:12)):0;m.position.x+=(tx-m.position.x)*k;m.position.y+=(ty-m.position.y)*k;m.position.z+=(tz-m.position.z)*k;m.rotation.x=FLY.on||ivs0?0:-hero.rotation.x;
   /* 이동·회전에 끌려 뒤로 젖혀짐 */
   if(dt>0){const ry=hero.rotation.y,c=Math.cos(ry),s=Math.sin(ry);let lx=0,lz=0,w=0;const ivs=invOpen&&IVS.on&&!S.demo;/* v1538: 장비창 안의 날개는 바깥 이동·회전에 끌려가지 않음 */
     if(WG.pp&&!ivs){const vx=(P.pos.x-WG.pp.x)/dt,vz=(P.pos.z-WG.pp.z)/dt;lx=vx*c-vz*s;lz=vx*s+vz*c;let d=ry-WG.pr;d=Math.atan2(Math.sin(d),Math.cos(d));w=d/dt}
     WG.pp={x:P.pos.x,z:P.pos.z};WG.pr=ry;const sp=Math.hypot(lx,lz);
-    WG._v.set(-lx*.03,sp*.012,-lz*.045);if(WG._v.length()>.5)WG._v.setLength(.5);WG.v.lerp(WG._v,1-Math.exp(-dt*5));WG.tw+=(clamp(w*.045,-.35,.35)-WG.tw)*(1-Math.exp(-dt*6));
+    WG._v.set(-lx*.03,sp*.012,-lz*.045);if(WG._v.length()>.5)WG._v.setLength(.5);if(ivs){WG._v.set(0,0,0);w=0}WG.v.lerp(WG._v,1-Math.exp(-dt*5));WG.tw+=(clamp(w*.045,-.35,.35)-WG.tw)*(1-Math.exp(-dt*6));
     const op=ivs?1:P.mv?.45:sp>1?.9:1;U.uSw.value+=((sp>1?WGC.sw+.3:WGC.sw)-U.uSw.value)*(1-Math.exp(-dt*4));WG.open+=(op-WG.open)*(1-Math.exp(-dt*(op<WG.open?10:3.2)))}
   /* 화염 날개: 날개 범위에서 불씨가 위로 날림 */
   if(L.em&&dt>0){WG.ec=Math.min(6,(WG.ec||0)+dt*26*QM())}while(L.em&&WG.ec>=1){WG.ec--;const sx=Math.random()<.5?-1:1,r=Math.random(),lx=sx*(.25+2.7*r)*WGC.S,ly=m.position.y+(.9-1.7*r*r)*WGC.S*(.4+.6*Math.random()),lz=m.position.z-.5*r*WGC.S;
@@ -11483,7 +11483,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1576';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1577';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
