@@ -6877,7 +6877,7 @@ function wingTick(dt){lavaTick(dt);const L=FLY.wing?LOOKS.wings_gold:lookOk()&&S
   if(!on){if(WG.a<=0&&m.parent)m.parent.remove(m);U.uT.value+=dt;return}
   /* 붙는 자리: 등 뼈(Spine2)를 따라가되 방향은 몸통 방향 그대로 — 구르기·피격 때 날개가 뒤집히지 않게 */
   let tx=0,ty=WGC.y,tz=WGC.z;const u=hero.userData,K=skOf(hero);
-  if(u.sk&&K&&K.st===2){const b=K.spB||(K.spB=u.sk.getObjectByName('mixamorigSpine2'));if(b){b.getWorldPosition(WG._v);hero.worldToLocal(WG._v);tx=WG._v.x;ty=WG._v.y+WGC.dy;tz=WG._v.z+WGC.dz}}
+  if(u.sk&&K&&K.st===2){if(K.spS!==u.sk){K.spS=u.sk;K.spB=u.sk.getObjectByName('mixamorigSpine2');K.spQ0=undefined}const b=K.spB;if(b){b.getWorldPosition(WG._v);hero.worldToLocal(WG._v);tx=WG._v.x;ty=WG._v.y+WGC.dy;tz=WG._v.z+WGC.dz}}
   const k=dt>0?1-Math.exp(-dt*12):0;m.position.x+=(tx-m.position.x)*k;m.position.y+=(ty-m.position.y)*k;m.position.z+=(tz-m.position.z)*k;m.rotation.x=FLY.on?0:-hero.rotation.x;
   /* 이동·회전에 끌려 뒤로 젖혀짐 */
   if(dt>0){const ry=hero.rotation.y,c=Math.cos(ry),s=Math.sin(ry);let lx=0,lz=0,w=0;const ivs=invOpen&&IVS.on&&!S.demo;/* v1538: 장비창 안의 날개는 바깥 이동·회전에 끌려가지 않음 */
@@ -7043,7 +7043,7 @@ function lavaTick(dt){const L=lookOk()&&S.look&&LOOKS[S.look],on=!!(L&&L.lava)&&
   let tx=0,ty=LWC.y,tz=LWC.z;const u=hero.userData,K=skOf(hero),v=LV._v;
   /* v487: 등 뼈의 위치뿐 아니라 기울기·비틀림까지 따라감(달리기 숙임, 베기 회전, 구르기) — 기준은 뼈의 바인드 자세 */
   const D=LV._q.identity();let by=ty;
-  if(u.sk&&K&&K.st===2){const b=K.spB||(K.spB=u.sk.getObjectByName('mixamorigSpine2'));if(b){
+  if(u.sk&&K&&K.st===2){if(K.spS!==u.sk){K.spS=u.sk;K.spB=u.sk.getObjectByName('mixamorigSpine2');K.spQ0=undefined}const b=K.spB;if(b){
     if(K.spQ0===undefined){K.spQ0=null;let sk=null;u.sk.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});const i=sk?sk.skeleton.bones.indexOf(b):-1;
       if(i>=0){const m=sk.skeleton.boneInverses[i].clone().invert();K.spQ0=new THREE.Quaternion();m.decompose(new THREE.Vector3(),K.spQ0,new THREE.Vector3())}}
     b.getWorldPosition(v);hero.worldToLocal(v);tx=v.x;by=ty=v.y;tz=v.z;
@@ -11483,7 +11483,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1570';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1571';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
