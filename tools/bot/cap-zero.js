@@ -33,11 +33,11 @@ const rs=m=>require.resolve(m,{paths:[__dirname]});
   const adv=n=>p.evaluate(n=>{for(let i=0;i<n;i++){T=(window._T=(window._T||(performance.now()+5000))+33);step(window._T);if(window._void){camera.layers.set(1);scene.background=new THREE.Color(0);if(scene.fog)scene.fog.far=1e5;hero.traverse(x=>x.layers.enable(1));scene.traverse(o=>{const m=o.material,ms=m?(Array.isArray(m)?m:[m]):[];const add=ms.some(q=>q.blending===THREE.AdditiveBlending),fresh=!window._pre.has(o);if(fresh||(o.isInstancedMesh&&add)||(o.isPoints&&add)){if(fresh||add||(o.isInstancedMesh))o.layers.enable(1)}});document.querySelectorAll('.hud,#mini,.feed,.vig,#flash').forEach(e=>e.style.display='none')}for(const id of ['notice','guide','lvl','clear'])if($(id)&&!$(id).hidden)$(id).hidden=true}},n);
   await adv(150);console.log('fix2',await fix());
   const WL=process.env.WL||'wsk_zero';
-  await p.evaluate(WL=>{S.wlook=WL;(S.lkOwn=S.lkOwn||{})[WL]=1;wskLoad(WL,()=>{})},WL);
+  await p.evaluate((WL,BL)=>{if(BL){S.blook=BL;(S.lkOwn=S.lkOwn||{})[BL]=1}S.wlook=WL;(S.lkOwn=S.lkOwn||{})[WL]=1;wskLoad(WL,()=>{})},WL,process.env.BL||'');
   for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,500));const st=await p.evaluate(WL=>wskS(WL).st,WL);if(st>=2){console.log('loaded',st);break}}
   await p.evaluate(()=>{const K=skOf(hero);K.wsk=undefined;wskSync(K)});await adv(10);
   console.log('sync',await p.evaluate(()=>{const K=skOf(hero);return JSON.stringify({wsk:K.wsk,g:K.wskG&&K.wskG.length})}));
-  await p.evaluate((R)=>{openInv();IVS.rot=R;IVS.zoom=+(window._Z||3.2);IVS.py=-0.6},+(process.env.ROT||-1.5708));await adv(30);
+  await p.evaluate((R,Z,PY)=>{openInv();IVS.rot=R;IVS.zoom=Z;IVS.py=PY},+(process.env.ROT||-1.5708),+(process.env.Z||3.2),+(process.env.PY||-0.6));await adv(30);
   for(let i=0;i<8;i++){await adv(4);await fix2()}
   console.log('pv',await p.evaluate(()=>{try{const g=wlookPv('wsk_zero');let n=0;g.traverse(o=>{if(o.isMesh)n++});lookShots();return 'ok '+n}catch(e){return 'ERR '+e}}));await adv(20);console.log('img',await p.evaluate(()=>!!(LKIMG&&LKIMG.wsk_zero)));
   await p.screenshot({path:'/tmp/cap/zero_inv_'+CLS+'.png'});
