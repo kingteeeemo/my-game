@@ -2474,6 +2474,17 @@ function nsMakeItem(slot,tier,opt={}){tier=Math.max(1,Math.min(6,tier||6));const
   it.name=nItemName(it);return it}
 /* 장비 합산 — 기본옵만 강화 반영. 직업 전용 옵션은 해당 직업만 */
 const NS_CDMG={warrior:'mdmg',archer:'pdmg',mage:'sdmg',musa:'mdmg',priest:'sdmg',rogue:'mdmg'};
+/* v1603: 펫 장비(테스트 전용) — 광휘의 파편 소모처. 슬롯 3(목걸이·방울·깃) × 등급 3(희귀·영웅·전설), 레벨 1~10. 뽑기 300파편(천장 없음)·같은 장비가 또 나오면 레벨 +1(10레벨이면 초과 조각)·파편 직접 강화는 Lv3까지.
+   효과는 전부 곱연산이고 슬롯마다 가장 센 장비 하나만 적용: 목걸이 최종 피해 · 방울 공격·시전 속도 · 깃 쿨타임 회복 속도. 전설 Lv10 = 슬롯당 +4.8%(실측: 방울·깃은 스킬마다 한쪽만 먹어서 전 스킬 평균 합 약 +9.8%).
+   나중에 신규 보스 재화가 생기면 PQ_UPC(강화에 쓰는 재화)만 바꿔서 Lv4 이상 강화를 그 재화로 옮길 수 있게 둠 */
+const PQ_SL=[{k:'neck',n:'불씨 목걸이',st:'최종 피해',c:'#ff9a4a',e:'fd'},{k:'bell',n:'메아리 방울',st:'공격·시전 속도',c:'#7ad0ff',e:'as'},{k:'plume',n:'재의 깃',st:'쿨타임 회복 속도',c:'#c8a8ff',e:'cr'}],
+  PQ_GR=[{k:'r',n:'희귀',c:'#6aa8ff',p:.70,mx:1.5},{k:'e',n:'영웅',c:'#c080ff',p:.25,mx:3.2},{k:'l',n:'전설',c:'#ffb040',p:.05,mx:4.8}],
+  PQ_PULL=300,PQ_LV=10,PQ_DIRECT=3,PQ_UPC='lumi',PQ_UP=l=>Math.round(250*Math.pow(1.32,l-1));
+const pqOn=()=>!!S&&!!S.test,pqV=(sl,g,lv)=>g.mx*lv/PQ_LV/100;
+function pqBest(sl){const P=S&&S.pq&&S.pq.it;let b=null;if(!P)return b;for(const g of PQ_GR){const it=P[sl.k+'_'+g.k];if(it){const v=pqV(sl,g,it.lv);if(!b||v>b.v)b={g,it,v,key:sl.k+'_'+g.k}}}return b}
+function pqEff(){const o={fd:0,as:0,cr:0};if(!pqOn())return o;for(const sl of PQ_SL){const b=pqBest(sl);if(b)o[sl.e]=b.v}return o}
+function pqPull(){const r=Math.random();let a=0,g=PQ_GR[0];for(const x of PQ_GR){a+=x.p;if(r<a){g=x;break}}const sl=PQ_SL[Math.floor(Math.random()*PQ_SL.length)],k=sl.k+'_'+g.k,P=(S.pq=S.pq||{it:{}}).it=S.pq.it||{};let t;if(!P[k]){P[k]={lv:1,x:0};t='신규'}else if(P[k].lv<PQ_LV){P[k].lv++;t='Lv'+P[k].lv}else{P[k].x=(P[k].x||0)+1;t='초과 조각 +1'}return {sl,g,t}}
+function pqUp(k){const P=S.pq&&S.pq.it,it=P&&P[k];if(!it||it.lv>=PQ_DIRECT)return;const c=PQ_UP(it.lv);if(PQ_UPC==='lumi'){if(lookCoin()<c){toast('재화 부족',`${LCUR} ${fmtG(c)}개가 필요합니다`);return}if(!TCUR())S.lumi-=c}it.lv++}
 function nsGear(){const g={wd:0,def:0,eva:0,es:0,cc:0,cdm:0,aspd:0,cspd:0,inc:0,mdmg:0,pdmg:0,sdmg:0,amp:0,bcrit:0,cdr:0,hp:0,mp:0,hpp:0,defp:0,evap:0,esp:0,mspd:0,regen:0,mreg:0,mcr:0,res:0,bossd:0,area:0,killH:0,killM:0,esrc:0,projr:0,dr:0,gold:0,find:0};
   for(const k of EQS){const it=S.eq&&S.eq[k];if(!it||!it.ns)continue;if(it.slot==='weapon'&&it.wc&&it.wc!==bc(S.cls))continue;const L=enhL(k),bm=bsMul(k);for(const l of it.lines)if(l.k in g)g[l.k]+=l.v*nLineMul(l,L)*bm;jwAdd(g,it)}/* v1253: 보스 단련석 배율 */
   /* 공격/시전 속도: 마법사는 시전 속도, 전사·궁수는 공격 속도만 · 직업 피해(근접·투사체·주문)는 피해 증가와 같은 묶음 */
@@ -2483,6 +2494,7 @@ function nsGear(){const g={wd:0,def:0,eva:0,es:0,cc:0,cdm:0,aspd:0,cspd:0,inc:0,
   if(mutA('slow'))g.aspd=((1+g.aspd/100)*.75-1)*100;/* v1176: 변이 감속 — 공격·시전 속도 −25% */
   if(uqOn('storm'))g.aspd=((1+g.aspd/100)*1.8-1)*100;/* v967: 1.5→1.8 · v936: 폭풍 소환사의 장갑 */
   {const b=typeof P!=='undefined'&&P&&P.xb;if(b){if(xpOn('def'))g.defp+=xpE('def');if(xpOn('eva'))g.evap+=xpE('eva');if(xpOn('es'))g.esp+=xpE('es');if(xpOn('dmg'))g.inc+=xpE('dmg');if(xpOn('crit'))g.bcrit+=xpE('crit')}}/* v987: 특수 물약 효과 */
+  {const q=pqEff();if(q.as)g.aspd=((1+g.aspd/100)*(1+q.as)-1)*100;if(q.cr)g.cdr=((1+g.cdr/100)*(1+q.cr)-1)*100}/* v1603: 펫 장비(테스트 전용) */
   if(typeof S!=='undefined'&&S&&S.demo){g.cdr=344;g.aspd=37.2}/* v1396: 스킬 선택 시연은 장비 운에 따라 속도가 달라지지 않게 고정 — 가속 1차 10+2차 5단계에서 쿨타임 0.292초·시전 0.15초(테스트 기준 스펙) */
   g.wdmg=g.wd;g.armor=0;g.dmgPct=0;g.crit=0;g.fdmg=0;g.leech=0;g.spd=g.mspd;return g}
 /* 자주 쓰는 장비 효과(보스 피해·스킬 범위·투사체 피해 감소·처치 회복·보호막 재충전) — 장비가 바뀔 때(refreshMax) 갱신 */
@@ -2821,7 +2833,7 @@ function lvConvert(s){const o=s.lv;let tot=Math.max(0,s.xp||0);for(let l=1;l<o;l
   s.lvConv={from:o,to:n,gr,er,eb,ea:{...s.enh},st:ex*STAT_PER_LV,dmg:[d0,d1],ess:[es0,s.ess],tier:[t0,T],v438:1}}
 const lvBase=lv=>lv<=30?10+3*lv:lv<=50?100*Math.pow(1.023,lv-30):100*Math.pow(1.023,20)*(lv<=70?Math.pow(1.01,lv-50):Math.pow(1.01,20)*(lv<=90?Math.pow(1.005,lv-70):Math.pow(1.005,20)*Math.pow(1.003,lv-90)));/* v68: 30lv 이후 레벨당 +2.3% 복리 · v260: 50lv 이후 +1% · 70lv 이후 +0.5% · 90lv 이후 +0.3% (복리) */
 const CURSE_FD=.8,curseOn=()=>false/* v1342: 우버 입장 저주(최종 피해 −20%) 제거 */,curseName=()=>S.duel&&S.duel.b==='maw'?'심연의 저주':'잿불의 저주';/* v227: 우버 결투 — 입장 시 저주 발동, 최종 피해 −20% */
-const baseDmg=()=>{const g=gear();if(NS())return (lvBase(S.lv)+g.wd)*C().dmg*(1+.5*g.inc/100)*(1+.5*g.amp/100)*nsBloodMul()*(uqOn('glass')?1.2:1)*(uqOn('giant')?.8:1)/* v1460: 유리 대포·거인의 심장 */*(curseOn()&&!dpsRaw?CURSE_FD:1);return (lvBase(S.lv)+g.wdmg)*C().dmg*(1+g.dmgPct/100)*(1+g.fdmg/100)*(curseOn()&&!dpsRaw?CURSE_FD:1)};
+const baseDmg=()=>{const g=gear();if(NS())return (lvBase(S.lv)+g.wd)*C().dmg*(1+.5*g.inc/100)*(1+.5*g.amp/100)*(1+pqEff().fd)/* v1603: 펫 목걸이 */*nsBloodMul()*(uqOn('glass')?1.2:1)*(uqOn('giant')?.8:1)/* v1460: 유리 대포·거인의 심장 */*(curseOn()&&!dpsRaw?CURSE_FD:1);return (lvBase(S.lv)+g.wdmg)*C().dmg*(1+g.dmgPct/100)*(1+g.fdmg/100)*(curseOn()&&!dpsRaw?CURSE_FD:1)};
 const heroMax=()=>NS()?(g=>Math.round((100+(S.lv-1)*7.5+g.hp)*(1+g.hpp/100)*(mutA('lhp')?.7:1)*(uqOn('giant')?1.35:1)))(gear()):Math.round(((100+(S.lv-1)*14)*C().hp*(1+.08/3*stN('str'))+gear().hp)*(uqOn('giant')?1.35:1));
 const heroMp=()=>NS()?Math.round((60+(S.lv-1)*4.1+gear().mp)*(mutA('lhp')?.7:1)):Math.round(((60+(S.lv-1)*2.5)*C().mpm+gear().mp)*(1+.08/3*stN('int')));
 /* 기본 재생 없음: 힘·지능 스탯과 장비 옵션으로만 재생 */
@@ -10557,14 +10569,29 @@ function lkView(k){if(LKV)lkViewClose();const W=WLOOKS[k];if(!W)return;const el=
   requestAnimationFrame(build)}
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-lkv]');if(t&&!LKV)lkView(t.dataset.lkv)});
 /* v739: 외형 상인 — 먼저 분류(등 부착물 · 무기)를 고르고 들어가면 그 분류만. 무기는 모든 직업 것을 보여 주되 다른 직업 무기는 구매·착용 불가 */
+/* v1603: 펫 장비 창(외형 장비 → 펫 장비, 테스트 전용) */
+let PQLOG=[];
+function renderPetEq(){const cur=TCUR()?'∞':fmtG(S.lumi||0)+' / '+fmtG(CUR_MAX),E=pqEff(),P=(S.pq&&S.pq.it)||{},pc2=x=>(x*100).toFixed(2)+'%';
+  let h=`<div class="shead"><div class="lkhd"><button class="lkbk" data-lkc="">‹</button><h2>펫 장비</h2></div><button class="close" data-ns="close">닫기</button></div>
+  <div class="lkcur">${ci('l')}<span>보유 ${LCUR}</span><b>${cur}</b></div>
+  <div style="padding:6px 14px 2px;font-size:12px;line-height:1.5;color:#d8d0c0">적용 중 합계 — 최종 피해 +${pc2(E.fd)} · 공격·시전 속도 +${pc2(E.as)} · 쿨타임 회복 속도 +${pc2(E.cr)}<br><span style="color:#9a9488">슬롯마다 가장 센 장비 하나만 적용됩니다. 같은 장비가 또 나오면 레벨 +1(최대 ${PQ_LV}) · 파편 직접 강화는 Lv${PQ_DIRECT}까지</span></div>`;
+  for(const sl of PQ_SL){const b=pqBest(sl);h+=`<div style="margin:8px 14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#1b1b22"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="color:${sl.c}">${sl.n}</b><span style="font-size:12px;color:#d8d0c0">${sl.st} +${pc2(b?b.v:0)}</span></div>`;
+    for(const g of PQ_GR){const k=sl.k+'_'+g.k,it=P[k],on=b&&b.key===k;h+=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:5px 8px;border-radius:8px;background:${on?'#262033':'#15151b'};${on?'box-shadow:inset 0 0 0 1px '+g.c:''}"><span style="color:${g.c};font-size:13px;min-width:34px">${g.n}</span><span style="flex:1;font-size:12px;color:${it?'#e8e0d0':'#6a665e'}">${it?`Lv${it.lv}/${PQ_LV} · +${pc2(pqV(sl,g,it.lv))}`+(it.x?` · 초과 조각 ${it.x}`:''):'미보유'} <i style="color:#8a8478;font-style:normal">(최대 +${pc2(pqV(sl,g,PQ_LV))})</i></span>${it&&it.lv<PQ_DIRECT?`<button class="tbtn" data-pq="u:${k}">강화 ${fmtG(PQ_UP(it.lv))}</button>`:''}</div>`}
+    h+='</div>'}
+  h+=`<div style="margin:10px 14px;display:flex;gap:8px"><button class="tbtn" style="flex:1" data-pq="p1">뽑기 1회 · ${fmtG(PQ_PULL)}</button><button class="tbtn" style="flex:1" data-pq="p10">뽑기 10회 · ${fmtG(PQ_PULL*10)}</button></div>
+  <div style="padding:0 14px 14px;font-size:12px;color:#c8c0b0;line-height:1.55">확률 희귀 70% · 영웅 25% · 전설 5% (천장 없음) · 슬롯은 같은 확률${PQLOG.length?'<br><b style="color:#e8e0d0">최근 결과</b><br>'+PQLOG.map(r=>`<span style="color:${r.g.c}">${r.g.n} ${r.sl.n}</span> ${r.t}`).join('<br>'):''}</div>`;
+  $('nsBody').innerHTML=h}
+function pqAct(a){if(!pqOn())return;if(a==='p1'||a==='p10'){const n=a==='p1'?1:10,c=PQ_PULL*n;if(lookCoin()<c){toast('재화 부족',`${LCUR} ${fmtG(c)}개가 필요합니다`);return}if(!TCUR())S.lumi-=c;PQLOG=[];for(let i=0;i<n;i++)PQLOG.push(pqPull())}else if(a.startsWith('u:'))pqUp(a.slice(2));save();renderPetEq()}
 let LKCAT=null;const LKCATS={back:{n:'등 부착물',ks:()=>Object.keys(LOOKS).filter(k=>!LOOKS[k].tst||S.test)/* 테스트 모드 전용 외형(tst) */},weapon:{n:'무기',ks:()=>Object.keys(WLOOKS).filter(k=>!WLOOKS[k].tst||S.test)/* v1608: 테스트 모드 전용 무기 외형 */.sort((a,b)=>(!!WLOOKS[a].boss-!!WLOOKS[b].boss)||(wlookOk(b,S.cls)-wlookOk(a,S.cls)))}/* v1: 보스 보상(카이렌 대검)은 맨 뒤 */,body:{n:'캐릭터',ks:()=>Object.keys(BLOOKS).filter(k=>!BLOOKS[k].tst||S.test)/* v1532 */.sort((a,b)=>blookOk(b,S.cls)-blookOk(a,S.cls))},skill:{n:'스킬 이펙트',ks:()=>Object.keys(SLOOKS).sort((a,b)=>slookOk(b,S.cls)-slookOk(a,S.cls))},boss:{n:'보스 전리품',ks:()=>[...Object.keys(BTITLE),...Object.keys(BFOOT),...Object.keys(BPET)]}};/* v886: 칭호·발밑 효과·작은 보스 동반 — 판매 없음, 보스로만 */
 function renderLooks(){lookShots();
   const cur=TCUR()?'∞':fmtG(S.lumi||0)+' / '+fmtG(CUR_MAX);
   if(LKCAT==='dex')return renderDex();
+  if(LKCAT==='petq'&&pqOn())return renderPetEq();
   if(!LKCAT||!LKCATS[LKCAT]){let h=`<div class="shead"><div><h2>외형 장비</h2></div><button class="close" data-ns="close">닫기</button></div>
     <div class="lkcur">${ci('l')}<span>보유 ${LCUR}</span><b>${cur}</b></div><div class="lkcats">`;
     for(const c in LKCATS){if(c==='boss')continue;const ks=LKCATS[c].ks(),on=c==='boss'?null:c==='back'?S.look:c==='skill'?(S.slook&&slookOk(S.slook,S.cls)?S.slook:null):c==='body'?(S.blook&&blookOk(S.blook,S.cls)?S.blook:null):(S.wlook&&wlookOk(S.wlook,S.cls)?S.wlook:null),pk=on||ks.find(k=>lkImg(k));
       h+=`<button class="lkcat" data-lkc="${c}" style="${pk&&lkImg(pk)?`background-image:url(${lkImg(pk)})`:''}"><b>${LKCATS[c].n}</b><i>${ks.length}종${on?' · '+lookGet(on).n+' 착용 중':''}</i></button>`}
+    if(pqOn())h+=`<button class="lkcat" data-lkc="petq"><b>펫 장비</b><i>테스트 전용 · 광휘의 파편 소모처</i></button>`;
     $('nsBody').innerHTML=h+'</div>';return}
   if(LKCAT==='boss'||LKCAT==='dex')return renderDex();
   let h=`<div class="shead"><div class="lkhd"><button class="lkbk" data-lkc="">‹</button><h2>${LKCATS[LKCAT].n}</h2></div><button class="close" data-ns="close">닫기</button></div>
@@ -11037,6 +11064,7 @@ function nsClick(b){const a=b.dataset.ns;
   if(b.dataset.dxu!==undefined&&nsKind==='look'){const k=b.dataset.dxu;if(S.uniq===k)uqSet(1,null);else if(S.uniq2===k)uqSet(2,null);else uqSet(S.uniq&&S.uq2o&&!S.uniq2?2:1,k);renderDex();return}
   if(b.dataset.dxs!==undefined&&nsKind==='look'){DXSEL=b.dataset.dxs;renderDex();return}
   if(b.dataset.bc!==undefined&&nsKind==='look'){const [kd,k]=b.dataset.bc.split(',');S[kd]=k||null;save();renderLooks();return}
+  if(b.dataset.pq!==undefined&&nsKind==='look'){pqAct(b.dataset.pq);return}
   if(b.dataset.lkc!==undefined&&nsKind==='look'){LKCAT=b.dataset.lkc||null;renderLooks();const bd=$('nsBody');if(bd)bd.scrollTop=0;return}
   if(b.dataset.lk!==undefined&&nsKind==='look'){const [ac,k]=b.dataset.lk.split(',');if(SLOOKS[k]){if(!slookOk(k,S.cls)){renderLooks();return}if(ac==='buy'){if(lookBuy(k)){S.slook=k;save()}}else{S.slook=ac==='off'?null:k;save()}renderLooks();return}if(BLOOKS[k]){if(!blookOk(k,S.cls)){renderLooks();return}if(ac==='buy'){if(lookBuy(k)){S.blook=k;save()}}else{S.blook=ac==='off'?null:k;save()}renderLooks();return}if(WLOOKS[k]){if(!wlookOk(k,S.cls)){renderLooks();return}if(ac==='buy'){if(lookBuy(k)&&wlookOk(k,S.cls)){S.wlook=k;save()}}else{S.wlook=ac==='off'?null:k;save()}renderLooks();return}if(ac==='buy'){if(lookBuy(k))lookSet(k)}else lookSet(ac==='off'?null:k);renderLooks();return}
   if(nsKind==='xchg'&&(b.dataset.xpk||b.dataset.xs)){xcClick(b);return}
@@ -11640,7 +11668,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1608';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1609';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
