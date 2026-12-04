@@ -603,7 +603,7 @@ button.gsel{width:100%;text-align:left;color:var(--ink);font:inherit}.gselp{flex
 .setx .sx-ver{margin-top:auto;text-align:center;font-size:10px;color:#6b6670;padding:6px 0}
 .setx .sx-pane{flex:1;min-width:0;overflow-y:auto;padding:14px 16px 18px;-webkit-overflow-scrolling:touch}
 .setx .sx-sec{font-size:10px;color:var(--muted);margin:6px 0 10px}.setx section>.sx-sec:not(:first-child){margin-top:18px}
-.setx .sx-q{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.setx .sx-q.two{grid-template-columns:1fr 1fr}
+.setx .sx-q{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.setx .sx-q.two{grid-template-columns:1fr 1fr}.sx-q.four{grid-template-columns:repeat(4,1fr)}.sx-q.four button{padding:11px 7px 10px}
 .setx .sx-q button{border:1px solid var(--line);border-radius:12px;padding:11px 9px 10px;text-align:left;background:#1a1a20;color:var(--ink);display:block;min-height:0;width:auto}
 .setx .sx-q b{display:block;font:800 17px var(--ko);margin-bottom:3px}.setx .sx-q small{font-size:11px;color:var(--muted);line-height:1.35;display:block}
 .setx .sx-q button.on{border-color:var(--ember);background:linear-gradient(160deg,rgba(232,220,196,.16),rgba(232,220,196,.04))}.setx .sx-q button.on b{color:var(--ember)}
@@ -1785,6 +1785,10 @@ body.demo .hud,body.demo .pchint,body.demo .acts{visibility:hidden}
       <div class="sx-sec">Graphics</div>
       <div class="sx-q" id="gfxSeg"><button data-q="0"><i class="sx-bars"><u class="f"></u><u></u><u></u></i><b>하</b><small>오래된 기기</small></button><button data-q="1"><i class="sx-bars"><u class="f"></u><u class="f"></u><u></u></i><b>중</b><small>휴대폰 권장</small></button><button data-q="2"><i class="sx-bars"><u class="f"></u><u class="f"></u><u class="f"></u></i><b>상</b><small>PC · 고사양</small></button></div>
       <p class="sx-note" id="gfxHint"></p>
+      <div class="sx-sec">Frame rate</div>
+      <div class="sx-rh"><b>프레임 제한</b><output id="fpsO">60</output></div>
+      <div class="sx-q four" id="fpsSeg"><button data-f="30"><b>30</b><small>발열 최소</small></button><button data-f="45"><b>45</b><small>절전</small></button><button data-f="60"><b>60</b><small>권장</small></button><button data-f="0"><b>최대</b><small>제한 없음</small></button></div>
+      <p class="sx-note">낮출수록 발열과 배터리 소모가 줄지만 움직임은 덜 부드럽습니다. 120Hz 폰에서 60으로 제한하면 부하가 약 절반입니다. 자동 사냥 절전 중에는 설정과 상관없이 20으로 낮아집니다.</p>
       <div class="sx-sec">Camera</div>
       <div class="sx-rh"><b>카메라 확대 잠금</b><output id="camZO">기본</output></div>
       <div class="sx-q two" id="camLk"><button data-l="0"><b>끄기</b><small>휠 · 두 손가락으로 확대</small></button><button data-l="1"><b>켜기</b><small>지금 시점 고정</small></button></div>
@@ -2924,6 +2928,7 @@ const GFX_KEY='ember-sanctum-gfx';
 const GQS=[{n:'하',pr:1,sh:0,post:0,mist:0,fl:1,pt:50},{n:'중',pr:1.5,sh:1024,post:1,mist:1,fl:2,pt:110},{n:'상',pr:2,sh:2048,post:1,mist:1,fl:3,pt:180}];
 let SH_ON=(()=>{try{return localStorage.getItem('gfxShadow')!=='0'}catch(e){return true}})();/* v1276: 그림자 끄기/켜기 */
 let GUQ=(()=>{try{const v=localStorage.getItem(GFX_KEY);if(v!==null&&GQS[+v])return +v}catch(e){}return matchMedia('(pointer:coarse)').matches?1:2})();
+/* v1579: 프레임 제한(0=제한 없음) — 터치 기기 기본 60 */ let FPS_CAP=(()=>{try{const v=localStorage.getItem('gfxFps');if(v!==null&&[0,30,45,60].includes(+v))return +v}catch(e){}return matchMedia('(pointer:coarse)').matches?60:0})(),_fpsLast=0; function fpsUi(){document.querySelectorAll('#fpsSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.f===FPS_CAP));const o=document.getElementById('fpsO');if(o)o.textContent=FPS_CAP?FPS_CAP+' fps':'최대'}
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 const TKM={},TKPIC=new WeakMap();/* v906: 대사 화자 → 메시 */
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,GQS[GUQ].pr));
@@ -11483,7 +11488,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1578';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1579';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -14556,6 +14561,7 @@ function autoGfx(now){if(document.hidden||ecoOn||ldBusy||paused()){afLast=0;afT=
 function loop(now){
   requestAnimationFrame(loop);try{autoGfx(now)}catch(e){}/* v594: 다음 프레임을 먼저 예약 — 한 프레임에서 오류가 나도 게임이 멈추지 않음 */
   if(document.hidden&&bgRun())return;/* v1201: 가려진 동안은 아래 백그라운드 타이머가 대신 돌림 */
+   {const lim=ecoOn?20:FPS_CAP;if(lim){const iv=1000/lim;if(now-_fpsLast<iv*.92)return;_fpsLast=now}}/* v1579: 프레임 제한 — 자동 사냥 절전 중에는 20fps(전투 계산 포함) */
   step(now)}
 function step(now){
   if(innerWidth!==_vwW||innerHeight!==_vwH)dispatchEvent(new Event('resize'));
@@ -14565,7 +14571,7 @@ function step(now){
   const fo=paused()&&fxOnly();
   if(!paused()){update(dt);updDmg(dt);hud();cdLabels(dt);if(S.cls&&!S.demo&&!S.test&&curSlot!==null)S.playSec=(S.playSec||0)+dt}else{if(fo)fxTick(dt);else if(cineFocus)drgCineTick(dt);hudMoney();hudBars()}
   updLabels();if(++miniT%2===0)drawMini();
-  if(cineFocus)frameCam(dt*.35,cineFocus);else frameCam(paused()&&!fo?0:dt);atmos(paused()&&!fo?0:dt);wingTick(paused()&&!fo&&!invOpen?0:dt);if(invOpen&&IVS.on){skwTick(dt);if(IVS.hf!=null){hero.rotation.set(0,IVS.hf,0)}}/* v1200: 장비창 캐릭터 — 회전·구르기·회전베기·피격 기울임 없이 열 때 방향의 대기 자세 */if(!document.hidden&&(!ecoOn||++ecoF%12===0))renderFrame(now/1000);/* v1200: 절전 중엔 그리기 1/12 — 전투 계산은 그대로 */
+  if(cineFocus)frameCam(dt*.35,cineFocus);else frameCam(paused()&&!fo?0:dt);atmos(paused()&&!fo?0:dt);wingTick(paused()&&!fo&&!invOpen?0:dt);if(invOpen&&IVS.on){skwTick(dt);if(IVS.hf!=null){hero.rotation.set(0,IVS.hf,0)}}/* v1200: 장비창 캐릭터 — 회전·구르기·회전베기·피격 기울임 없이 열 때 방향의 대기 자세 */if(!document.hidden&&(!ecoOn||++ecoF%4===0))renderFrame(now/1000);/* v1200: 절전 중엔 그리기 1/12 — 전투 계산은 그대로 */
   _lpErrN=0}catch(e){if(now-_lpErrT>3000){_lpErrT=now;console.error('[loop]',e)}if(++_lpErrN===45)lpErrShow(e)}
 }
 
@@ -14573,7 +14579,8 @@ function step(now){
 camT.set(0,0,0);frameCam(1);
 applyTheme();applyGfx();
 document.querySelectorAll('#shSeg button').forEach(b=>b.addEventListener('click',()=>{SH_ON=b.dataset.s==='1';try{localStorage.setItem('gfxShadow',SH_ON?'1':'0')}catch(e){}applyGfx()}));
-document.querySelectorAll('#gfxSeg button').forEach(b=>b.addEventListener('click',()=>{GUQ=+b.dataset.q;try{localStorage.setItem(GFX_KEY,String(GUQ))}catch(e){}applyGfx()}));
+document.querySelectorAll('#fpsSeg button').forEach(b=>b.addEventListener('click',()=>{FPS_CAP=+b.dataset.f;try{localStorage.setItem('gfxFps',String(FPS_CAP))}catch(e){}fpsUi()})); fpsUi();
+ document.querySelectorAll('#gfxSeg button').forEach(b=>b.addEventListener('click',()=>{GUQ=+b.dataset.q;try{localStorage.setItem(GFX_KEY,String(GUQ))}catch(e){}applyGfx()}));
 function camSegUI(){const o=$('camZO');if(o)o.textContent=CAM_LOCK?'잠김':CAM_Z===0?'기본':(CAM_Z>0?'확대 ':'축소 ')+Math.round(Math.abs(CAM_Z)/(CAM_Z>0?CZ_MAX:-CZ_MIN)*100)+'%';document.querySelectorAll('#camLk button').forEach(b=>b.classList.toggle('on',(b.dataset.l==='1')===CAM_LOCK))}
 function rngPc(r){r.style.setProperty('--pc',((+r.value-+r.min)/(+r.max-+r.min)*100)+'%')}
 document.querySelectorAll('#camLk button').forEach(b=>b.addEventListener('click',()=>{CAM_LOCK=b.dataset.l==='1';try{localStorage.setItem('camLock',CAM_LOCK?'1':'0')}catch(_){}camSegUI()}));$('camRst').onclick=()=>{if(knAppr){toast('카메라','입장하는 동안은 바꿀 수 없습니다');return}camSet(0);camSegUI()};camSegUI();
