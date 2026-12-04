@@ -6639,16 +6639,18 @@ const SKW=skMk('warrior');skMk('mage');skMk('archer');skMk('musa');skMk('rogue')
 const INVU={value:0};
 /* v990: 필드 캐릭터 밝기 — 필드(장비창·초상화 제외)에서만 몸·무기(외형 스킨 포함)에 자기 빛(텍스처 색 HG_A배) + 가장자리 테두리 빛(HG_R) → 어두운 맵에서도 캐릭터가 빛나 보이게 */
 const HGLOW={value:0},HG_A=.31,HG_R=.19,HG_K={priest:.8};/* v990: 다른 직업은 절반, 사제는 기존 세기 유지(.62*.4) */
-function heroGlow(m,k){if(!m||!m.isMeshStandardMaterial||m.transparent||m.userData.hg)return;m.userData.hg=1;k=k||1;const ob=m.onBeforeCompile,ok=m.customProgramCacheKey;
+function heroGlow(m,k){if(!m||!m.isMeshStandardMaterial||m.transparent||m.userData.hg)return;m.userData.hg=1;k=k||1;const ob=m.onBeforeCompile,ok=pkBase(m);
   m.onBeforeCompile=(sh,r)=>{if(ob)ob.call(m,sh,r);sh.uniforms.uHG=HGLOW;sh.fragmentShader='uniform float uHG;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(uHG>0.){vec3 hgV=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);float hgF=pow(1.-clamp(dot(normal,hgV),0.,1.),2.5);totalEmissiveRadiance+=uHG*(diffuseColor.rgb*'+(HG_A*k).toFixed(3)+'+vec3(1.,.88,.7)*hgF*'+(HG_R*k).toFixed(3)+');}')};
-  m.customProgramCacheKey=()=>(ok?ok.call(m):'')+'|hg'+k;m.needsUpdate=true}
+  m.customProgramCacheKey=()=>ok()+'|hg'+k;m.needsUpdate=true}
+/* v1592: 셰이더 캐시 키 — 감싸기 전의 키를 그 자리에서 고정. 전에는 기본 키(= onBeforeCompile 소스)를 감싼 뒤에 읽어서, 감싼 함수 소스가 모든 재질에 똑같이 나와 서로 다른 셰이더(수정 날개·용사냥꾼 날개·무기)가 같은 프로그램을 나눠 씀 → 먼저 컴파일된 쪽 셰이더를 받은 재질은 필요한 값이 0이 되어 검게 나옴(상점 사진을 찍은 순서 등에 따라) */
+const PK_ID=new Map();let PK_N=0;function pkBase(m){const f=m.customProgramCacheKey;if(f!==THREE.Material.prototype.customProgramCacheKey)return ()=>f.call(m);const src=m.onBeforeCompile.toString();let id=PK_ID.get(src);if(id===undefined)PK_ID.set(src,id=PK_N++);const key='ob'+id;return ()=>key}
 function heroGlowAll(){if(!hero)return;const K=skOf(hero),k=K&&HG_K[K.cls]||1;hero.traverse(o=>{if(o.isMesh&&o.visible!==false)for(const m of [].concat(o.material))if(!m.userData.hg)heroGlow(m,k)})}
-function skInv(m,hd){const ob=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(ob)ob(sh,r);sh.uniforms.uInv=INVU;sh.fragmentShader='uniform float uInv;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\nif(uInv>.5){'+(hd?'diffuseColor.rgb*='+hd.toFixed(3)+';':'float tn=min(min(texelColor.r,texelColor.g),texelColor.b),tx=max(max(texelColor.r,texelColor.g),texelColor.b);diffuseColor.rgb*=1.-.34*smoothstep(.12,.3,tn)*smoothstep(.3,.14,(tx-tn)/max(tx,.001));')+'}\n#endif').replace('#include <tonemapping_fragment>','if(uInv>.5){vec3 xo=max(gl_FragColor.rgb-.62,0.);gl_FragColor.rgb=min(gl_FragColor.rgb,.62)+xo/(1.+xo/.38);}\n#include <tonemapping_fragment>')};m.customProgramCacheKey=()=>'inv'+hd;m.needsUpdate=true}
+function skInv(m,hd){const ob=m.onBeforeCompile,ok=pkBase(m);m.onBeforeCompile=(sh,r)=>{if(ob)ob(sh,r);sh.uniforms.uInv=INVU;sh.fragmentShader='uniform float uInv;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\nif(uInv>.5){'+(hd?'diffuseColor.rgb*='+hd.toFixed(3)+';':'float tn=min(min(texelColor.r,texelColor.g),texelColor.b),tx=max(max(texelColor.r,texelColor.g),texelColor.b);diffuseColor.rgb*=1.-.34*smoothstep(.12,.3,tn)*smoothstep(.3,.14,(tx-tn)/max(tx,.001));')+'}\n#endif').replace('#include <tonemapping_fragment>','if(uInv>.5){vec3 xo=max(gl_FragColor.rgb-.62,0.);gl_FragColor.rgb=min(gl_FragColor.rgb,.62)+xo/(1.+xo/.38);}\n#include <tonemapping_fragment>')};m.customProgramCacheKey=()=>ok()+'|inv'+hd;m.needsUpdate=true}
 /* v1001: 사제 장비창 밝기 — 장비창(invOpen)에서만 얼굴(머리 뼈 가중치)은 k[0]배, 나머지(몸·성서)는 k[1]배. 필드·초상화는 그대로 */
-function prInv(o,k){const m=o.material;if(!m||m.userData.pi)return;m.userData.pi=1;const hi=o.isSkinnedMesh&&o.skeleton?o.skeleton.bones.findIndex(b=>/Head$/.test(b.name)):-1,ob=m.onBeforeCompile,ok=m.customProgramCacheKey;
+function prInv(o,k){const m=o.material;if(!m||m.userData.pi)return;m.userData.pi=1;const hi=o.isSkinnedMesh&&o.skeleton?o.skeleton.bones.findIndex(b=>/Head$/.test(b.name)):-1,ob=m.onBeforeCompile,ok=pkBase(m);
   m.onBeforeCompile=(sh,r)=>{if(ob)ob.call(m,sh,r);sh.uniforms.uInv=INVU;sh.vertexShader='varying float vHd;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHd=0.;'+(hi>=0?'\n#ifdef USE_SKINNING\nvHd=dot(skinWeight,vec4(equal(skinIndex,vec4('+hi+'.))));\n#endif':''));
     sh.fragmentShader='uniform float uInv;varying float vHd;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nif(uInv>.5)gl_FragColor.rgb*=mix('+k[1].toFixed(3)+','+k[0].toFixed(3)+',clamp(vHd,0.,1.));'+(k[2]?'\nelse gl_FragColor.rgb*=mix(1.,'+k[2].toFixed(3)+',clamp(vHd,0.,1.));':''))};/* v1108: k[2] = 필드 얼굴 밝기 */
-  m.customProgramCacheKey=()=>(ok?ok.call(m):'')+'|pi'+hi+'|'+k.join(',');m.needsUpdate=true}
+  m.customProgramCacheKey=()=>ok()+'|pi'+hi+'|'+k.join(',');m.needsUpdate=true}
 function skKnee(m,k){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\ndiffuseColor.rgb=diffuseColor.rgb*'+k.toFixed(3)+'/(1.+diffuseColor.rgb*'+(k-1).toFixed(3)+');\n#endif').replace('#include <tonemapping_fragment>','{vec3 xo=max(gl_FragColor.rgb-.62,0.);gl_FragColor.rgb=min(gl_FragColor.rgb,.62)+xo/(1.+xo/.38);}\n#include <tonemapping_fragment>')};m.customProgramCacheKey=()=>'knee'+k;m.needsUpdate=true}
 function skwLoad(cls='warrior'){const K=skMk(cls),C=K.C;if(K.st||!THREE.GLTFLoader){if(!THREE.GLTFLoader)K.st=3;return}K.st=1;K.try=K.try||0;
   new THREE.GLTFLoader().load(C.file+'?'+APP_VER+(K.try?'&r='+K.try:''),g=>{try{const r=g.scene;r.scale.setScalar(K.S);let sw=null;
@@ -6670,7 +6672,7 @@ function skwLoad(cls='warrior'){const K=skMk(cls),C=K.C;if(K.st||!THREE.GLTFLoad
     K.tip=new THREE.Object3D();K.tip.position.set(...C.tip);K.tip.scale.setScalar(1/K.S);(sw||r).add(K.tip);
     K.mx=new THREE.AnimationMixer(r);K.acts={};for(const c of g.animations){const a=K.mx.clipAction(c);a.play();a.paused=true;a.setEffectiveWeight(0);K.acts[c.name]=a}
     if(bc(cls)==='mage'&&sw){K.hand=sw.parent;K.root=r;if(!C.book)skmGrip(K,r)}/* v999: 사제 성서(book)는 지팡이 잡기·세우기를 쓰지 않음 — 손 기준 자리·손가락 굽힘이 모델에 들어 있음 */
-    if(cls==='archer'&&sw){K.hand=sw.parent;K.bowQ0=sw.quaternion.clone();K.bowP0=sw.position.clone();K.bowBk=r.getObjectByName('archer_bow_back');K.bowA=1}/* v380: 활 — 쏠 때 방향(손 기준) 기억, 등에 멜 자리 *//* v342: 지팡이를 주먹 안에 고정하고 손가락을 쥐게 함 */
+    if(cls==='archer'&&sw){K.hand=sw.parent;K.bowQ0=sw.quaternion.clone();K.bowP0=sw.position.clone();K.bowS0=sw.scale.clone();K.bowBk=r.getObjectByName('archer_bow_back');K.bowA=1}/* v380: 활 — 쏠 때 방향(손 기준) 기억, 등에 멜 자리 *//* v342: 지팡이를 주먹 안에 고정하고 손가락을 쥐게 함 */
     K.root=r;K.st=2;portOk[cls]=0;hdSync(K);skwWarm(K);if(hero)skwAttach(hero);if(!$('classSel').hidden&&!portQ){portQ=1;requestAnimationFrame(portFill)}}catch(e){skwFail(cls,K,e);return}skwNext()},undefined,e=>skwFail(cls,K,e))}
 /* v1125: 캐릭터 모델(GLB) 받기·해석이 한 번 실패하면 기본 도형 모델로 굳던 문제(폰 네트워크·메모리 일시 오류로 궁수·무사 외형이 풀림) → 자동 재시도 3회(1.5·4·8초 뒤, 주소에 재시도 표식을 붙여 깨진 캐시 우회). 3회 모두 실패해도 직업 선택창을 열 때마다 다시 시도 */
 function skwFail(cls,K,e){try{console.warn('model load fail',cls,e)}catch(_){}if((K.try||0)<3){K.try=(K.try||0)+1;K.st=0;setTimeout(()=>{if(!K.st)skwLoad(cls)},[0,1500,4000,8000][K.try]);skwNext()}else{K.st=3;skwNext()}}
@@ -7041,7 +7043,7 @@ function cwBuild(C0){const g=new THREE.Group(),C=C0||CWC,U={uK:{value:0}},piv=[]
 const LV={g:null,a:0,bk:0,spd:0,pp:null,T:0,ec:0,_v:new THREE.Vector3(),q:new THREE.Quaternion(),_q:new THREE.Quaternion(),_q2:new THREE.Quaternion(),_o:new THREE.Vector3(),yl:null,bob:0,yawL:null,tw:0};
 function lavaTick(dt){const L=lookOk()&&S.look&&LOOKS[S.look],on=!!(L&&L.lava)&&hero&&!S.demo&&P.hp>0;let g=LV.g;
   if(!on&&!(g&&g.parent))return;
-  const bk=L&&L.lava?(L.cw?(L.cwc||'cw'):L.mdl?'tw':'lw'):g&&g.userData.bk;if(g&&on&&g.userData.bk!==bk){if(g.parent)g.parent.remove(g);const t0=g.userData.trail;if(t0&&t0.parent)t0.parent.remove(t0);g=LV.g=(LV.gs||{})[bk]||null}/* v1027: 날개 종류가 바뀌면 그 종류로(한 번 만든 건 보관) */
+  const bk=L&&L.lava?(L.cw?(L.cwc||'cw'):L.mdl?'tw':'lw'):g&&g.userData.bk;if(g&&on&&g.userData.bk!==bk){if(g.parent)g.parent.remove(g);const t0=g.userData.trail;if(t0&&t0.parent)t0.parent.remove(t0);gpuFree(g);if(t0)gpuFree(t0);/* v1592: 벗은 날개는 GPU 메모리 해제(보관은 그대로, 다시 끼면 자동으로 다시 올림) */g=LV.g=(LV.gs||{})[bk]||null}/* v1027: 날개 종류가 바뀌면 그 종류로(한 번 만든 건 보관) */
   if(!g){g=LV.g=(bk==='sw'?()=>cwBuild(SWC):bk==='cw'?cwBuild:bk==='tw'?twBuild:lwBuild)();g.userData.bk=bk;(LV.gs=LV.gs||{})[bk]=g;g.traverse(o=>{if(o.isMesh&&!o.material.isShaderMaterial)o.castShadow=true})}
   const tr=g.userData.trail;
   if(on&&g.parent!==hero){if(g.parent)g.parent.remove(g);hero.add(g);g.position.set(0,LWC.y,LWC.z);if(tr.parent!==scene)scene.add(tr);LV.a=0;LV.bk=0;LV.spd=0;LV.pp=null;LV.q.identity();LV.yl=null;LV.yawL=null;LV.bob=0;LV.tw=0}
@@ -7071,7 +7073,12 @@ function skOf(g){const u=g&&g.userData;if(!u||!SKC[u.cls])return null;const K=sk
 function skwAttach(g){const K=skOf(g);if(!K)return;const u=g.userData;if(!K.st){K.st=.5;setTimeout(()=>{K.st=0;skwLoad(K.cls)},0)}if(K.st!==2)return;hdSync(K);
   const r=K.root;if(u.sk&&u.sk!==r&&u.sk.parent===g)g.remove(u.sk);if(r.parent)r.parent.remove(r);g.add(r);u.sk=r;u.body.visible=false;
   for(const c of [...K.tip.children])K.tip.remove(c);
-  K.cur='idle';K.prev=null;K.fadeT=0;K.tm={};K.hitT=0;K.pp=null;K.stQ=null;P.flinch=false;skwGear()}
+  K.cur='idle';K.prev=null;K.fadeT=0;K.tm={};K.hitT=0;K.pp=null;K.stQ=null;P.flinch=false;skwGear();skvFree(K)}
+/* v1592: 안 쓰는 캐릭터 모델의 GPU 메모리 해제 — 직업·슬롯·외형을 바꿔 가며 받은 모델(제로 프로토콜은 한 벌 12MB·텍스처 9장)이 전부 GPU에 남아 쌓이면, 폰에서 메모리가 차서 그 뒤에 올리는 텍스처(날개 등)가 검게 나옴.
+   지금 몸에 붙은 모델만 남기고, 어디에도 붙어 있지 않은 모델은 지오메트리·재질·텍스처를 해제(three.js는 다시 쓰면 자동으로 다시 올림). 외형 모델(직업@외형)은 목록에서도 지워 메모리를 돌려줌 — 다시 입으면 새로 받음 */
+function gpuFree(root){const T=new Set();root.traverse(o=>{if(o.geometry&&o.geometry.dispose)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(!m||!m.isMaterial)continue;for(const k in m){const v=m[k];if(v&&v.isTexture)T.add(v)}if(m.uniforms)for(const k in m.uniforms){const v=m.uniforms[k]&&m.uniforms[k].value;if(v&&v.isTexture)T.add(v)}m.dispose()}});for(const t of T)t.dispose()}
+function skvFree(keep){for(const id in SKV){const K=SKV[id];if(K===keep||K.st!==2||!K.root||K.root.parent)continue;gpuFree(K.root);
+  if(id.includes('@')){delete SKV[id];for(const c in SKN)if(SKN[c]===K)delete SKN[c];portOk[K.cls]=0}}}
 /* v336: 초상화 — 대검을 손에서 떼어 등 뒤에 비스듬히 멘 모습(손잡이는 오른 어깨 위, 칼끝은 왼쪽 엉덩이 쪽). 되돌리는 함수를 반환 */
 const SKB={gx:.42,up:.24,bk:.3,dx:.5,dz:0};
 function skwBack(r,K=SKW){const sw=K.sw,sp=r.getObjectByName('mixamorigSpine2'),nk=r.getObjectByName('mixamorigNeck'),sh=r.getObjectByName('mixamorigRightShoulder'),hp=r.getObjectByName('mixamorigHips');if(!sw||!sp||!nk||!sh||!hp)return null;
@@ -7135,14 +7142,14 @@ function skwGem(K,wr,k,boost){if(!K.gemM)return;const c=GEMC[wr]||GEMC[0],pl=1+.
    손에 든 활: 쏘기·화살비·구르기·사망은 손을 그대로 따라가고(GLB에 맞춘 쏘는 방향), 평소(대기·달리기·피격)에는 세계 기준으로 세워 듦(활대 수직, 배가 앞쪽) — 둘 사이는 부드럽게 전환 */
 const SKA={col:1.6,tilt:.12,rate:12},PORT_S={warrior:1.48,mage:1.355,archer:1.415,musa:1.4,priest:1.549,rogue:1.35}/* v975: 사제 초상화 배율 1.355→1.64 — 모델 파일 원본이 작아 필드 S(2.057)에 맞춰 키움 */ /* v384: 직업 선택 초상화 배율 — 머리 꼭대기 높이 전사 > 마법사(-5%) > 궁수(마법사의 -5%) */,SKA_D=1.033;/* SKA_D: shot·sky 클립에서 완전히 당긴 시점(당기기 끝 = 놓기 시작) */
 function skaBow(K,mode,dt){const sw=K.sw;if(!sw||!K.hand)return;if(K.wskM){/* v777: 외형 활을 등에 멜 때 자리(bk) — 시위 쪽으로 무게가 쏠린 활을 등 가운데로 */const b=WLOOKS[K.wsk]&&WLOOKS[K.wsk].bk;if(mode==='back'&&b)K.wskM.position.set(...b);else K.wskM.position.set(0,0,0)}
-  if(mode==='back'&&K.bowBk){if(sw.parent!==K.bowBk){K.bowBk.add(sw);sw.quaternion.identity()}if(K.wskM)sw.position.set(0,(K.C&&K.C.bkUp)||0,0);else sw.position.set(-.037,.006,-.003);/* v1108: bkUp — 스킨별 외형 활 등 높이 *//* v1042: 기본 활도 등 가운데로(외형 활은 bk로 따로) */return}
-  if(sw.parent!==K.hand){K.hand.add(sw);sw.position.copy(K.bowP0);sw.quaternion.copy(K.bowQ0);K.bowA=1}
+  if(mode==='back'&&K.bowBk){if(sw.parent!==K.bowBk){K.hand.updateWorldMatrix(true,false);K.bowBk.updateWorldMatrix(true,false);const hs=K.hand.getWorldScale(new THREE.Vector3()).x,bs=K.bowBk.getWorldScale(new THREE.Vector3()).x;K.bowBk.add(sw);sw.quaternion.identity();if(K.bowS0)sw.scale.copy(K.bowS0).multiplyScalar(hs/bs)}/* v1592: 등에 멜 때도 손에 들 때와 같은 크기 — 옮겨 담은 몸 파일(제로 프로토콜 궁수)은 손 뼈 배율 0.01을 활 노드 배율 ~108이 상쇄해서, 그대로 등 자리로 옮기면 100배로 커지던 것 */if(K.wskM)sw.position.set(0,(K.C&&K.C.bkUp)||0,0);else sw.position.set(-.037,.006,-.003);/* v1108: bkUp — 스킨별 외형 활 등 높이 *//* v1042: 기본 활도 등 가운데로(외형 활은 bk로 따로) */return}
+  if(sw.parent!==K.hand){K.hand.add(sw);sw.position.copy(K.bowP0);sw.quaternion.copy(K.bowQ0);if(K.bowS0)sw.scale.copy(K.bowS0);K.bowA=1}
   const want=mode==='aim'?1:0;K.bowA+=(want-K.bowA)*(dt>=1?1:1-Math.exp(-dt*SKA.rate));
   if(K.bowA>.999){sw.quaternion.copy(K.bowQ0);return}
   const fw=new THREE.Vector3(Math.sin(P.face),0,Math.cos(P.face)),Y=new THREE.Vector3(0,1,0).addScaledVector(fw,SKA.tilt).normalize(),X=fw.clone().addScaledVector(Y,-fw.dot(Y)).normalize(),Z=new THREE.Vector3().crossVectors(X,Y);
   K.hand.updateWorldMatrix(true,false);const hq=K.hand.getWorldQuaternion(new THREE.Quaternion()).invert(),qc=hq.multiply(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z)));
   sw.quaternion.copy(qc).slerp(K.bowQ0,K.bowA)}
-function skaBack(K){const sw=K.sw;if(!sw||!K.bowBk)return null;const sv={par:sw.parent,p:sw.position.clone(),q:sw.quaternion.clone()};skaBow(K,'back',1);return ()=>{sv.par.add(sw);sw.position.copy(sv.p);sw.quaternion.copy(sv.q)}}
+function skaBack(K){const sw=K.sw;if(!sw||!K.bowBk)return null;const sv={par:sw.parent,p:sw.position.clone(),q:sw.quaternion.clone(),s:sw.scale.clone()};skaBow(K,'back',1);return ()=>{sv.par.add(sw);sw.position.copy(sv.p);sw.quaternion.copy(sv.q);sw.scale.copy(sv.s)}}
 function skwGear(){if(!hero)return;const K=skOf(hero);if(!K||!K.swM||!hero.userData.sk)return;const wr=hero.userData.wRar||0,m=K.swM;if(K.gemM)skwGem(K,wr,gemLv(),0);
   if(K.C.bl){/* v658: 매화 검객 대검 — v659: 칼 전체가 아니라 칼의 붉은 무늬만 어둡게 빛남(발광 맵 = 색 텍스처), 검은 쇠 느낌 유지 */if(m.emissiveMap!==m.map){m.emissiveMap=m.map;m.needsUpdate=true}const k=gemLv();m.emissive.setHex(0xfff0ec);/* v660: 붉은 색 대신 텍스처 본래 색으로 빛남 — 매화 문양·꽃 장식이 어두운 곳에서도 보이게 */m.emissiveIntensity=(.3+.3*k)*(1+.1*Math.sin(time*3.2));return}
   if(bc(K.cls)==='warrior'){/* v339: 대검도 무기 강화 단계에 비례해 밝아짐(지팡이 보석과 같은 곡선) + 맥동 */const k=gemLv(),pl=1+.1*Math.sin(time*3.2);m.emissiveIntensity=1.6*(.4+1.3*k)*pl*(K.C.dgE||1)}
@@ -10441,7 +10448,7 @@ function lookShots(){if(!hero||!S.cls||S.demo)return;if(LKIMG._c!==S.cls)LKIMG={
       renderFrame(performance.now()/1000);cx.clearRect(0,0,360,360);cx.drawImage(cv,(Wd-sz)/2,(Hd-sz)/2,sz,sz,0,0,360,360);LKIMG[k]=o.toDataURL('image/jpeg',.9)}
   }catch(e){hero.visible=true}
   CWPV.value=1;if(u.bgU)u.bgU.lt.value=0;u.dk.visible=false;S.look=sl;S.wlook=swl;if(KW)wskSync(KW);camera.layers.mask=cm.m;camera.fov=cm.fov;camera.aspect=cm.asp;camera.position.copy(cm.p);camera.quaternion.copy(cm.q);if(fg){scene.fog.near=fg.n;scene.fog.far=fg.f}camera.updateProjectionMatrix();
-  for(let i=0;i<14;i++)wingTick(.1)}
+  for(let i=0;i<14;i++)wingTick(.1);for(const k in LV.gs||{}){const w=LV.gs[k];if(w!==LV.g){gpuFree(w);if(w.userData.trail)gpuFree(w.userData.trail)}}/* v1592: 상점 사진 찍느라 만든 다른 날개들 GPU 메모리 해제 */}
 /* v1533: 외형 상점 무기 사진을 누르면 큰 화면에서 돌려 보고 확대 — 드래그 회전 · 휠/두 손가락 확대 · 두 번 누르면 처음 상태 */
 let LKV=null;
 function lkViewClose(){const v=LKV;if(!v)return;LKV=null;cancelAnimationFrame(v.raf);try{v.ro&&v.ro.disconnect()}catch(e){}try{if(v.rd){v.rd.dispose();v.rd.forceContextLoss&&v.rd.forceContextLoss()}}catch(e){}v.el.remove()}
@@ -11527,7 +11534,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1591';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1592';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
