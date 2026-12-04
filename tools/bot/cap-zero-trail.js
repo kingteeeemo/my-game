@@ -39,7 +39,7 @@ const rs=m=>require.resolve(m,{paths:[__dirname]});
   console.log('sync',await p.evaluate(()=>{const K=skOf(hero);return JSON.stringify({wsk:K.wsk,g:K.wskG&&K.wskG.length})}));
   await p.evaluate((R,Z,PY)=>{openInv();IVS.rot=R;IVS.zoom=Z;IVS.py=PY},+(process.env.ROT||-1.5708),+(process.env.Z||3.2),+(process.env.PY||-0.6));await adv(30);
   for(let i=0;i<8;i++){await adv(4);await fix2()}
-  for(let r=0;r<3;r++){await p.evaluate(()=>{if(invOpen)closeInv();invStudioOff();input.x=1;input.z=-.4});await adv(+(process.env.RUNF||24)+r*6);
+  for(let r=0;r<3;r++){await p.evaluate((DX,DZ)=>{if(invOpen)closeInv();invStudioOff();input.x=DX;input.z=DZ},+(process.env.DX||1),+(process.env.DZ||-.4));await adv(+(process.env.RUNF||24)+r*6);
     await p.evaluate(()=>{camera.zoom=2.6;camera.updateProjectionMatrix()});await adv(1);
     console.log('dbg',await p.evaluate(()=>{const K=skOf(hero);return JSON.stringify({inv:invOpen,ivs:IVS.on,m:!!K.wskM,par:!!(K.wskM&&K.wskM.parent),inp:[input.x,input.z],pos:[+P.pos.x.toFixed(1),+P.pos.z.toFixed(1)]})}));console.log('tr',await p.evaluate(()=>{const h=LZT.h,f=v=>[+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(2)];const cs=LZT.m.geometry.attributes.color.array;return JSON.stringify({lay:camera.layers.test(LZT.m.layers),inScene:LZT.m.parent===scene,c0:[...cs.slice(0,6)].map(x=>+x.toFixed(2)),n:h.length,amp:+LZT.amp.toFixed(2),b0:f(h[0].b),e0:f(h[0].e),eN:f(h[h.length-1].e),dt:+(h[0].t-h[h.length-1].t).toFixed(3),hero:f(hero.position)})}));
     await p.screenshot({path:'/tmp/cap/zero_trail_'+CLS+'_'+r+'.png'})}
