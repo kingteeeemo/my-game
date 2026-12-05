@@ -11307,7 +11307,7 @@ function shdDet(d){if(d.dead)return;d.dead=true;scene.remove(d.m);const i=SHD.in
   streaks(c,14,{dir:Math.random()*6.28,cone:3.14,sp:[10,20],up:[0,.6],y:[.4,1.2],life:[.15,.3],w:.07,len:1.6,c0:0xffffff,c1:0x7a3aff,drag:3});shake=Math.max(shake,.25)}
 function shdBoom(){const L=SHD.slice();L.forEach((d,i)=>{later(i*.1,()=>shdDet(d));if(i>0){const a=L[i-1],dist=Math.hypot(d.x-a.x,d.z-a.z)||1;streaks({x:a.x,z:a.z},2,{dir:Math.atan2(d.x-a.x,d.z-a.z),cone:.02,sp:[dist*9,dist*11],up:[0,.1],y:[.7,.9],life:[.1,.12],w:.07,len:2,c0:0xffffff,c1:0x9a5aff,drag:0})}})}
 /* v1683 그림자 함정: 점멸한 자리로 주변 적(보스 제외)을 끌어당김 — 분신 베기가 뭉친 적을 한꺼번에 침 */
-function shdPull(cx,cz,T){const R=9,c={x:cx,z:cz};for(const e of enemies){if(!e||e.hp<=0||e.boss||e.air||e.dummy)continue;const dx=cx-e.pos.x,dz=cz-e.pos.z,d=Math.hypot(dx,dz);if(d>R+e.r||d<1.4)continue;const sp=Math.min(60,(d-1.2)/.25);e.kbT=.25;e.kbx=dx/d*sp;e.kbz=dz/d*sp}
+function shdPull(cx,cz,T){const R=9,RP=R*1.15/* v1693: 끌려오는 범위만 15% 확대, 이펙트 크기(R)는 그대로 */,c={x:cx,z:cz};for(const e of enemies){if(!e||e.hp<=0||e.boss||e.air||e.dummy)continue;const dx=cx-e.pos.x,dz=cz-e.pos.z,d=Math.hypot(dx,dz);if(d>RP+e.r||d<1.4)continue;const sp=Math.min(60,(d-1.2)/.25);e.kbT=.25;e.kbx=dx/d*sp;e.kbz=dz/d*sp}
   /* v1684 소용돌이를 크고 밝게: 바닥을 덮는 검은 원판 + 밝은 보랏빛 기둥 + 분신 공격이 끝날 때까지 계속 도는 나선 빨려듦 */
   groundFx(c,inkTex,0x10061c,R*.5,R*1.1,T+.4,.95,false,.045);decalFx(c,clawTex,0xc8a0ff,R*.9,T+.4,.6,true);decalFx(c,clawTex,0x9a5aff,R*.6,T+.4,.6,true);flash(c,0xb27aff,3.6);
   emit(PADD,{x:cx,y:1.2,z:cz,life:T+.2,s0:1.2,s1:4.6,c0:0xb898ff,c1:0x7a3aff,a:.6,tex:1});emit(PADD,{x:cx,y:1.2,z:cz,life:T+.2,s0:.6,s1:2.4,c0:0x000000,c1:0x05010a,a:1,tex:1});
@@ -11801,7 +11801,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1692';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1693';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
