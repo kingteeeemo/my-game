@@ -3094,9 +3094,9 @@ const SFX=(()=>{
   return{p,pd,stopLoot,lootSet,lootClear,lootPrev,setLootVol,setMuteL,get mutedL(){return mL},get lootVol(){return lv0},lootSlot:k=>LR[k],setLootSlot,lootInfoOf:k=>LI[k],swing,hit,setVol,bgm,duck,setBgmVol,setMute,setMuteB,setMuteS,get muted(){return mB&&mS},get mutedB(){return mB},get mutedS(){return mS},o:0,get vol(){return vol},get bgmVol(){return bgmVol}}
 })();
 /* v779: 카메라 확대 — 0 = 기본(예전 −15% 거리), −15까지 멀리, +45까지 가까이. 가까워질수록 낮게 내려와 등 뒤에서 보는 백뷰 쪽으로 기움 */
-const CZ_MIN=-15,CZ_MAX=45;let CAM_Z=0,CAM_LOCK=false;try{const v=localStorage.getItem('camZ3');if(v!==null&&v!==''&&!isNaN(+v))CAM_Z=Math.max(CZ_MIN,Math.min(CZ_MAX,+v));CAM_LOCK=localStorage.getItem('camLock')==='1'}catch(e){}
+const CZ_MIN=-15,CZ_T=45/* 확대 비율 기준 */,CZ_MAX=49.5/* v1661: 최대 확대 +10% */;let CAM_Z=0,CAM_LOCK=false;try{const v=localStorage.getItem('camZ3');if(v!==null&&v!==''&&!isNaN(+v))CAM_Z=Math.max(CZ_MIN,Math.min(CZ_MAX,+v));CAM_LOCK=localStorage.getItem('camLock')==='1'}catch(e){}
 const CZE=()=>(typeof S!=='undefined'&&S&&S.demo)?0:CAM_Z;/* v963: 주력 스킬 시연(캐릭터 만들기)은 저장된 확대·축소와 상관없이 항상 기본 시점 */
-const camT01=()=>CZE()>0?CZE()/CZ_MAX:0;
+const camT01=()=>CZE()>0?CZE()/CZ_T:0;
 const camK=()=>CZE()<=0?1.15-CZE()/100:1.15-.6*camT01();
 const camFK=()=>Math.max(1.15,camK())*(inTown&&propTheme==='lumen'?2.2:1);/* v1316: 루멘 중심가는 맑은 낮이라 안개를 멀리(북쪽 성채·성문이 하얗게 비쳐 보이던 문제) *//* 안개는 기본 거리보다 가까워지지 않게 — 낮은 시점에서 먼 곳이 뿌옇게 막히지 않도록 */
 const CAM_A0=Math.atan2(17,12),CAM_A1=.36;const camA=()=>{const t=camT01();return CAM_A0-(CAM_A0-CAM_A1)*Math.pow(t,1.15)};
@@ -3383,7 +3383,7 @@ return function(dt){const show=S&&S.cls&&!S.demo&&hero&&P.hp>0&&KEYS.some(k=>aur
   if(!G){G=new THREE.Group();FX=[makeSeal(),makeRings(),makeBlood(),makeVeil(),makeCrystal(),makeEdge(()=>camera),makeExpand()];FX.forEach(f=>{f.visible=false;G.add(f)})}
   if(G.parent!==scene)scene.add(G);G.visible=true;G.position.set(P.pos.x,P.pos.y,P.pos.z);G.scale.setScalar(hero.scale.x||1);/* v977: 혈조의 인장으로 커진 캐릭터 크기에 맞춰 오라도 같이 커짐 */T+=dt;
   KEYS.forEach((k,i)=>{const on=auraAct(k);FX[i].visible=on;if(on)FX[i].userData.tick(dt,T)})}})();
-function renderFrame(t){const LT=inTown&&propTheme==='lumen';/* v1655: 루멘 중심가는 맑은 낮이라 블룸·캐릭터 발광을 낮춤 */INVU.value=invOpen?1:0;HGLOW.value=invOpen?0:(LT?.4:1);heroGlowAll();{/* v938: 무기 외형 필드 밝기(fb배) — 장비창·초상화는 그대로 */const K=hero&&skOf(hero),mt=K&&K.wskM&&K.swM,u=mt&&mt.userData;if(u&&u.wcol)mt.color.setScalar(u.wcol*(invOpen?1:u.wf||1))}ipFlush();novaFlush();fireFlush();
+function renderFrame(t){const LT=inTown&&propTheme==='lumen';/* v1655: 루멘 중심가는 맑은 낮이라 블룸·캐릭터 발광을 낮춤 */INVU.value=invOpen?1:0;HGLOW.value=invOpen?0:(LT?.6:1);heroGlowAll();{/* v938: 무기 외형 필드 밝기(fb배) — 장비창·초상화는 그대로 */const K=hero&&skOf(hero),mt=K&&K.wskM&&K.swM,u=mt&&mt.userData;if(u&&u.wcol)mt.color.setScalar(u.wcol*(invOpen?1:u.wf||1))}ipFlush();novaFlush();fireFlush();
   if(!GQS[GUQ].post){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
   if(!PP.rt)ppSize();
   renderer.setRenderTarget(PP.rt);renderer.render(scene,camera);
@@ -11773,7 +11773,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1666';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1667';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
