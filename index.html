@@ -2505,12 +2505,18 @@ const PQ_SL=[{k:'neck',n:'불씨 목걸이',st:'최종 피해',c:'#ff9a4a',e:'fd
 const FP_PULL=200,FP_P=[0,0,.05,.10,.15,.25,.45]/* 원단 티어 확률(2~6T) */,FP_CH=[0,1000,300,100,30,10,0]/* 티어별 매력 */,FP_SP=[0,.01,.007,.004,.002,.001,0]/* 티어별 스펙업(최종 피해 등) */,FP_KD=['wlook','look','blook','slook','pet'];
 const PQ_IC={neck:'<path d="M5 4c0 7 3 10 7 10s7-3 7-10M12 14v1.5"/><path d="M12 15.5l2.5 3L12 22l-2.5-3.5z"/>',bell:'<path d="M6 17h12l-1.5-2v-5a4.5 4.5 0 0 0-9 0v5zM10.5 20a1.5 1.5 0 0 0 3 0M12 4.5V3"/>',plume:'<path d="M20 4C11 4 6 9 6 15l-2 5M6 15c5 0 10-3 14-11M9 12l5 1M8 15h5"/>'};
 const pqOn=()=>!!S&&!!S.test;const pqHas=k=>!!(S&&S.pqo&&S.pqo[k]);const PQ_BP={n:.03,u:.06,g1:.09,g2:.12,g3:.15},PQ_BB={k:'neck',m:'bell'},PQ_AP=.10;/* v1634: 펫 장비는 보스 드랍 — 별도 굴림, 이미 가진 것은 안 나옴 · 카이렌=목걸이 / 아귀=방울 (일반3·우버6·1격9·2격12·3격15%) · 아쉬카르 해방=재의 깃 10% */
-function faCur(kd){if(!S)return null;try{if(kd==='wlook')return S.wlook&&wlookOk(S.wlook,S.cls)?S.wlook:null;if(kd==='look')return S.look&&LOOKS[S.look]?S.look:null;if(kd==='blook')return S.blook&&blookOk(S.blook,S.cls)?S.blook:null;if(kd==='slook')return S.slook&&slookOk(S.slook,S.cls)?S.slook:null;if(kd==='pet')return S.pet&&BPET[S.pet]&&S.bcos&&S.bcos[S.pet]?S.pet:null}catch(e){}return null}
+/* v1651: 펫 뽑기(테스트) — 고양이·아기용·슬라임·불의정령. 뽑기는 6~2티어, 1티어는 합성. 합성 결과는 종류 무작위. 능력치 = 티어별 공통 피해 + 종별 특수(값은 임시) */
+const GPK=['pet_ct','pet_dg','pet_sl','pet_em'],GP_N={pet_ct:'고양이',pet_dg:'아기용',pet_sl:'슬라임',pet_em:'불의정령'},GP_DM=[0,.10,.07,.05,.035,.02,.01],GP_SH_T=12/* 보호막 재생 주기(초) */,
+GP_SP={pet_ct:{n:'스킬 쿨타임 감소',v:[0,12,9,7,5,3,2]},pet_dg:{n:'치명타 피해 증가',v:[0,30,23,17,12,8,5]},pet_sl:{n:'주기적 보호막(최대 체력 비율·즉사기에도 적용)',v:[0,20,15,11,8,5,3]},pet_em:{n:'적이 받는 피해 증가',v:[0,10,8,6,4,2.5,1.5]}};
+const gpN=(k,t)=>((S&&S.gp&&S.gp[k])||{})[t]|0,gpHas=k=>!!(S&&S.gp&&S.gp[k]&&Object.values(S.gp[k]).some(v=>v>0)),gpBest=k=>{for(let t=1;t<=6;t++)if(gpN(k,t)>0)return t;return 0},petOwn=k=>GPK.includes(k)?gpHas(k):!!(S&&S.bcos&&S.bcos[k]);
+function gpEff(k,t){const o={fd:GP_DM[t]||0,cdr:0,cdm:0,sh:0},v=((GP_SP[k]||{v:[]}).v[t])||0;if(k==='pet_ct')o.cdr=v;else if(k==='pet_dg')o.cdm=v;else if(k==='pet_sl')o.sh=v/100;else if(k==='pet_em')o.fd=(1+o.fd)*(1+v/100)-1;return o}
+function gpTxt(k,t){const sp=GP_SP[k];return `최종 피해 +${(GP_DM[t]*100).toFixed(1).replace(/\.0$/,'')}% · ${sp.n} ${sp.v[t]}%`}
+function faCur(kd){if(!S)return null;try{if(kd==='wlook')return S.wlook&&wlookOk(S.wlook,S.cls)?S.wlook:null;if(kd==='look')return S.look&&LOOKS[S.look]?S.look:null;if(kd==='blook')return S.blook&&blookOk(S.blook,S.cls)?S.blook:null;if(kd==='slook')return S.slook&&slookOk(S.slook,S.cls)?S.slook:null;if(kd==='pet')return S.pet&&BPET[S.pet]&&petOwn(S.pet)?S.pet:null}catch(e){}return null}
 function faPetOn(){try{return !!(S&&S.bcos&&Object.keys(BPET).some(k=>S.bcos[k]))}catch(e){return false}}
-function ftier(kd,k){const v=S&&S.ftr?(S.ftr[kd+','+k]|0):0;return v>=1&&v<=6?v:6}
+function ftier(kd,k){if(kd==='pet'&&GPK.includes(k))return gpBest(k)||6;const v=S&&S.ftr?(S.ftr[kd+','+k]|0):0;return v>=1&&v<=6?v:6}
 function faEqList(){const A=[];if(!S)return A;for(const kd of FP_KD){const k=faCur(kd);if(k)A.push({kd,key:k,t:ftier(kd,k),e:'fd'})}if(faPetOn())for(const sl of PQ_SL)if(pqHas(sl.k))A.push({kd:'pq',key:sl.k,t:ftier('pq',sl.k),e:sl.e});return A}
 const faCharm=()=>faEqList().reduce((a,x)=>a+FP_CH[x.t],0);
-function pqEff(){const o={fd:0,as:0,cr:0};if(!pqOn())return o;let m=1;for(const x of faEqList()){const p=FP_SP[x.t];if(!p)continue;if(x.e==='fd')m*=1+p;else o[x.e]=p}o.fd=m-1;return o}/* v1632: 외형·펫 장비 티어 스펙업(테스트) */
+function pqEff(){const o={fd:0,as:0,cr:0,cdr:0,cdm:0,sh:0};if(!pqOn())return o;let m=1;for(const x of faEqList()){if(x.kd==='pet'&&GPK.includes(x.key)){const g=gpEff(x.key,x.t);m*=1+g.fd;o.cdr+=g.cdr;o.cdm+=g.cdm;o.sh+=g.sh;continue}const p=FP_SP[x.t];if(!p)continue;if(x.e==='fd')m*=1+p;else o[x.e]=p}o.fd=m-1;return o}/* v1632: 외형·펫 장비 티어 스펙업(테스트) */
 function nsGear(){const g={wd:0,def:0,eva:0,es:0,cc:0,cdm:0,aspd:0,cspd:0,inc:0,mdmg:0,pdmg:0,sdmg:0,amp:0,bcrit:0,cdr:0,hp:0,mp:0,hpp:0,defp:0,evap:0,esp:0,mspd:0,regen:0,mreg:0,mcr:0,res:0,bossd:0,area:0,killH:0,killM:0,esrc:0,projr:0,dr:0,gold:0,find:0};
   for(const k of EQS){const it=S.eq&&S.eq[k];if(!it||!it.ns)continue;if(it.slot==='weapon'&&it.wc&&it.wc!==bc(S.cls))continue;const L=enhL(k),bm=bsMul(k);for(const l of it.lines)if(l.k in g)g[l.k]+=l.v*nLineMul(l,L)*bm;jwAdd(g,it)}/* v1253: 보스 단련석 배율 */
   /* 공격/시전 속도: 마법사는 시전 속도, 전사·궁수는 공격 속도만 · 직업 피해(근접·투사체·주문)는 피해 증가와 같은 묶음 */
@@ -2520,7 +2526,7 @@ function nsGear(){const g={wd:0,def:0,eva:0,es:0,cc:0,cdm:0,aspd:0,cspd:0,inc:0,
   if(mutA('slow'))g.aspd=((1+g.aspd/100)*.75-1)*100;/* v1176: 변이 감속 — 공격·시전 속도 −25% */
   if(uqOn('storm'))g.aspd=((1+g.aspd/100)*1.8-1)*100;/* v967: 1.5→1.8 · v936: 폭풍 소환사의 장갑 */
   {const b=typeof P!=='undefined'&&P&&P.xb;if(b){if(xpOn('def'))g.defp+=xpE('def');if(xpOn('eva'))g.evap+=xpE('eva');if(xpOn('es'))g.esp+=xpE('es');if(xpOn('dmg'))g.inc+=xpE('dmg');if(xpOn('crit'))g.bcrit+=xpE('crit')}}/* v987: 특수 물약 효과 */
-  {const q=pqEff();if(q.as)g.aspd=((1+g.aspd/100)*(1+q.as)-1)*100;if(q.cr)g.cdr=((1+g.cdr/100)*(1+q.cr)-1)*100}/* v1603: 펫 장비(테스트 전용) */
+  {const q=pqEff();if(q.cdr)g.cdr+=q.cdr;if(q.cdm)g.cdm+=q.cdm;/* v1651: 펫 특수 */if(q.as)g.aspd=((1+g.aspd/100)*(1+q.as)-1)*100;if(q.cr)g.cdr=((1+g.cdr/100)*(1+q.cr)-1)*100}/* v1603: 펫 장비(테스트 전용) */
   if(typeof S!=='undefined'&&S&&S.demo){g.cdr=344;g.aspd=37.2}/* v1396: 스킬 선택 시연은 장비 운에 따라 속도가 달라지지 않게 고정 — 가속 1차 10+2차 5단계에서 쿨타임 0.292초·시전 0.15초(테스트 기준 스펙) */
   g.wdmg=g.wd;g.armor=0;g.dmgPct=0;g.crit=0;g.fdmg=0;g.leech=0;g.spd=g.mspd;return g}
 /* 자주 쓰는 장비 효과(보스 피해·스킬 범위·투사체 피해 감소·처치 회복·보호막 재충전) — 장비가 바뀔 때(refreshMax) 갱신 */
@@ -8972,15 +8978,17 @@ function hurtPlayer(d){
 }
 /* v484 NS: 회피(엔트로피) → 방어 감소 → 에너지 쉴드 → 생명력 */
 /* v484 NS: 보스 % 피해 — 방어 적용(구르기 무적 무시 패턴 포함). 최대 생명력 15% 이상은 위험 패턴: 회피가 같은 비율의 피해 감소로 바뀜(스쳐 맞음) */
+function gpAbs(d){if(P.gps>0&&d>0){const a=Math.min(P.gps,d);P.gps-=a;d-=a;dmgNum(P.pos,'보호막','')}return d}/* v1651: 슬라임 보호막 */
+function gpShTick(dt){if(!S||!S.test||!S.pet||S.pet!=='pet_sl'||!petOwn('pet_sl')){P.gps=0;return}const sh=pqEff().sh;if(!sh){P.gps=0;return}P.gpT=(P.gpT||0)-dt;if(P.gpT<=0){P.gpT=GP_SH_T;P.gps=Math.round(P.mhp*sh)}}
 function nsHurtPct(pct,raw,dot){const D=nsDef();let d=P.mhp*pct*(uqOn('glass')?3:1)*(1-NSX.dr)/* v903: 피해 감소 */*(NSX.jdr||1)*(1-shDR())/* v1319: 주얼 피해 감소(곱) / v1497: 그림자 난무 */*(gkNow()?gkNow().a:1)/* v1235: 1격·2격·3격 공격력 ×2.5·5·8 */;if(P.zBlessU>time)d*=1-(P.zBlessV||0);
   if(pct>=.15)d*=1-D.def-D.eva;
   else{if(!raw&&!dot&&D.eva>0){if(P.evG===undefined)P.evG=Math.random()*100;P.evG+=D.eva*100;if(P.evG>=100){P.evG-=100;P.inv=.15;dmgNum(P.pos,'회피','');return}}d*=1-D.def}
-  d=Math.max(1,Math.round(d));P.esT=1.5/NSX.esrc;if(P.es>0){const a=Math.min(P.es,d);P.es-=a;d-=a}
+  d=Math.max(1,Math.round(d));d=gpAbs(d);P.esT=1.5/NSX.esrc;if(P.es>0){const a=Math.min(P.es,d);P.es-=a;d-=a}
   P.inv=raw?Math.max(P.inv,.15):.15;if(!dot)P.flinch=true;if(d>0){P.hp-=d;dmgNum(P.pos,d,'hurt');bloodHit()}
   const f=$('flash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),60);if(P.hp<=0)die()}
 function nsHurt(d,raw){const D=nsDef();d*=(1-NSX.dr)*(NSX.jdr||1)*(uqOn('glass')?3:1)*(1-shDR());/* v1460: 유리 대포 / v1497: 그림자 난무 피해 감소 *//* v903: 피해 감소 */if(gkNow())d*=gkNow().a;/* v1235: 1격·2격·3격 공격력 */if(P.zBlessU>time)d*=1-(P.zBlessV||0);/* v882: 성역 축복 */
   if(!raw&&D.eva>0){if(P.evG===undefined)P.evG=Math.random()*100;P.evG+=D.eva*100;if(P.evG>=100){P.evG-=100;P.inv=.15;dmgNum(P.pos,'회피','');return}}
-  d=Math.max(1,Math.round(d*(1-D.def)*(raw?1:rand(.9,1.1))));P.esT=1.5/NSX.esrc;
+  d=Math.max(1,Math.round(d*(1-D.def)*(raw?1:rand(.9,1.1))));d=gpAbs(d);P.esT=1.5/NSX.esrc;
   if(P.es>0){const a=Math.min(P.es,d);P.es-=a;d-=a}
   P.inv=.15;P.flinch=true;if(d>0){P.hp-=d;dmgNum(P.pos,d,'hurt');bloodHit()}
   const f=$('flash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),60);
@@ -10632,12 +10640,12 @@ let LKCAT=null;const LKCATS={back:{n:'등 부착물',ks:()=>Object.keys(LOOKS).f
 function renderLooks(){lookShots();
   const cur=TCUR()?'∞':fmtG(S.lumi||0)+' / '+fmtG(CUR_MAX);
   if(LKCAT==='dex')return renderDex();
-  if(LKCAT==='fab'&&pqOn())return renderFab();
+  if((LKCAT==='fab'||LKCAT==='gpet')&&pqOn())return renderFab();
   if(!LKCAT||!LKCATS[LKCAT]){let h=`<div class="shead"><div><h2>외형 장비</h2></div><button class="close" data-ns="close">닫기</button></div>
     <div class="lkcur">${ci('l')}<span>보유 ${LCUR}</span><b>${cur}</b></div><div class="lkcats">`;
     for(const c in LKCATS){if(c==='boss')continue;const ks=LKCATS[c].ks(),on=c==='boss'?null:c==='back'?S.look:c==='skill'?(S.slook&&slookOk(S.slook,S.cls)?S.slook:null):c==='body'?(S.blook&&blookOk(S.blook,S.cls)?S.blook:null):(S.wlook&&wlookOk(S.wlook,S.cls)?S.wlook:null),pk=on||ks.find(k=>lkImg(k));
       h+=`<button class="lkcat" data-lkc="${c}" style="${pk&&lkImg(pk)?`background-image:url(${lkImg(pk)})`:''}"><b>${LKCATS[c].n}</b><i>${ks.length}종${on?' · '+lookGet(on).n+' 착용 중':''}</i></button>`}
-    if(pqOn())h+=`<button class="lkcat" data-lkc="fab" style="background-image:url(${FAB_BG()})"><b>원단 뽑기</b><i>등급업 재료 · ${FP_PULL}</i></button>`;
+    if(pqOn())h+=`<button class="lkcat" data-lkc="fab" style="background-image:url(${FAB_BG()})"><b>원단 뽑기</b><i>등급업 재료 · ${FP_PULL}</i></button><button class="lkcat" data-lkc="gpet" style="background-image:url(${PET_BG()})"><b>펫 뽑기</b><i>고양이·아기용·슬라임·불의정령 · ${FP_PULL}</i></button>`;
     $('nsBody').innerHTML=h+'</div>';return}
   if(LKCAT==='boss'||LKCAT==='dex')return renderDex();
   let h=`<div class="shead"><div class="lkhd"><button class="lkbk" data-lkc="">‹</button><h2>${LKCATS[LKCAT].n}</h2></div><button class="close" data-ns="close">닫기</button></div>
@@ -10744,11 +10752,12 @@ function xcClick(b){const d=b.dataset;
 function openXchg(){closeAllSheets();nsSheet();rrOpen=true;nsKind='xchg';xcMsg='';xcA=null;xcB=null;xcPick=null;renderXchg();$('nsSheet').hidden=false;releaseAll()}
 
 /* v944: 장비 분해·합성 — 분류(무기·방어구·장신구)별 조각. 분해하면 그 티어의 분류 조각 1개, 조각 3개를 합치면 한 티어 위 같은 분류 장비 하나(부위 무작위) — 성공 확률은 DIS_P(임시), 실패하면 조각 3개만 사라짐 */
-const DIS_CAT={weapon:{n:'무기',sl:['weapon']},armor:{n:'방어구',sl:['helm','armor','gloves','boots']},acc:{n:'장신구',sl:['amulet','ring','belt']},jw:{n:'주얼',sl:[],jw:1},fab:{n:'원단',sl:[],fab:1}},DIS_N=3,disN=(c,t)=>c==='fab'&&t===2?2:3/* v1638: 원단 2→1은 2개 */,DIS_TG=t=>Math.max(1,t-1)/* v1160: 합성 결과 티어(1티어는 1티어 승급 조각) */,DIS_P={6:.9,5:.8,4:.5,3:.4,2:.1,1:.1},JW_P=DIS_P/* v1349: 주얼 합성 성공률은 장비 합성과 동일 */,disPr=t=>disCat==='jw'?(JW_P[t]||0):(DIS_P[t]||0)/* 임시: 합치는 조각의 티어 → 한 티어 위 성공 확률 */;
-const disPc=(c,t)=>c==='fab'?((S.fpc||{})[t]|0):c==='jw'?(S.jwb||[]).filter(x=>x.t===t&&!x.lock).length:((S.shd||{})[c]||[])[t]||0,disAdd=(c,t,n)=>{if(c==='fab'){S.fpc=S.fpc||{};S.fpc[t]=Math.max(0,(S.fpc[t]|0)+n);return}if(c==='jw'){S.jwb=S.jwb||[];if(n>0){for(let i=0;i<n;i++)S.jwb.push(jwMake(t))}else if(n<0){const rm=new Set(S.jwb.filter(x=>x.t===t&&!x.lock).sort((x,y)=>x.id-y.id).slice(0,-n));S.jwb=S.jwb.filter(x=>!rm.has(x))}return}/* v1328: 주얼 합성 — 정리·합성 창의 「주얼」 칸, 오래된 주얼부터 */S.shd=S.shd||{};const a=S.shd[c]=S.shd[c]||[0,0,0,0,0,0,0];a[t]=Math.max(0,(a[t]||0)+n)};
+const disXj=c=>c==='jw'||c==='fab'||c==='gpt';
+const DIS_CAT={weapon:{n:'무기',sl:['weapon']},armor:{n:'방어구',sl:['helm','armor','gloves','boots']},acc:{n:'장신구',sl:['amulet','ring','belt']},jw:{n:'주얼',sl:[],jw:1},fab:{n:'원단',sl:[],fab:1},gpt:{n:'펫',sl:[],fab:1,gpt:1}},DIS_N=3,disN=(c,t)=>(c==='fab'||c==='gpt')&&t===2?2:3/* v1638: 원단 2→1은 2개 */,DIS_TG=t=>Math.max(1,t-1)/* v1160: 합성 결과 티어(1티어는 1티어 승급 조각) */,DIS_P={6:.9,5:.8,4:.5,3:.4,2:.1,1:.1},JW_P=DIS_P/* v1349: 주얼 합성 성공률은 장비 합성과 동일 */,disPr=t=>disCat==='jw'?(JW_P[t]||0):(DIS_P[t]||0)/* 임시: 합치는 조각의 티어 → 한 티어 위 성공 확률 */;
+const disPc=(c,t)=>c==='gpt'?GPK.reduce((a,k)=>a+gpN(k,t),0):c==='fab'?((S.fpc||{})[t]|0):c==='jw'?(S.jwb||[]).filter(x=>x.t===t&&!x.lock).length:((S.shd||{})[c]||[])[t]||0,disAdd=(c,t,n)=>{if(c==='gpt'){S.gp=S.gp||{};if(n>0){for(let i=0;i<n;i++){const k=GPK[Math.floor(Math.random()*GPK.length)];(S.gp[k]=S.gp[k]||{})[t]=(S.gp[k][t]|0)+1;window.__gpLast=k}}else if(n<0){const pool=[];for(const k of GPK)for(let i=0;i<gpN(k,t);i++)pool.push(k);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}for(const k of pool.slice(0,-n))S.gp[k][t]--}return}if(c==='fab'){S.fpc=S.fpc||{};S.fpc[t]=Math.max(0,(S.fpc[t]|0)+n);return}if(c==='jw'){S.jwb=S.jwb||[];if(n>0){for(let i=0;i<n;i++)S.jwb.push(jwMake(t))}else if(n<0){const rm=new Set(S.jwb.filter(x=>x.t===t&&!x.lock).sort((x,y)=>x.id-y.id).slice(0,-n));S.jwb=S.jwb.filter(x=>!rm.has(x))}return}/* v1328: 주얼 합성 — 정리·합성 창의 「주얼」 칸, 오래된 주얼부터 */S.shd=S.shd||{};const a=S.shd[c]=S.shd[c]||[0,0,0,0,0,0,0];a[t]=Math.max(0,(a[t]||0)+n)};
 /* v1116: 승급 조각 — 합성에 성공하면 장비가 아니라 「승급 조각」이 나옴. 승급 조각만 같은 분류 안에서 원하는 부위 장비로 바꿀 수 있고(분해로 얻은 조각은 합성 재료로만), 승급 조각도 다시 합성 재료로 쓸 수 있음.
    S.shd[분류][티어]=조각 총 개수, S.shp[분류][티어]=그 중 승급 조각(★) 개수. 합성 재료로 쓸 때는 분해 조각을 먼저 소모 */
-const disCv=(c,t)=>c==='jw'||c==='fab'?0:Math.min(disPc(c,t),((S.shp||{})[c]||[])[t]||0),disAddCv=(c,t,n)=>{if(c==='jw'||c==='fab')return;S.shp=S.shp||{};const a=S.shp[c]=S.shp[c]||[0,0,0,0,0,0,0];a[t]=Math.max(0,Math.min(disPc(c,t),(a[t]||0)+n))};
+const disCv=(c,t)=>disXj(c)?0:Math.min(disPc(c,t),((S.shp||{})[c]||[])[t]||0),disAddCv=(c,t,n)=>{if(disXj(c))return;S.shp=S.shp||{};const a=S.shp[c]=S.shp[c]||[0,0,0,0,0,0,0];a[t]=Math.max(0,Math.min(disPc(c,t),(a[t]||0)+n))};
 const disTake=(c,t,n)=>{const raw=disPc(c,t)-disCv(c,t);disAdd(c,t,-n);const u=Math.max(0,n-raw);if(u)disAddCv(c,t,-u);else disAddCv(c,t,0)};
 const DIS_COST=100;/* v950: 승급(합성) 1회 골드 */
 let disDlg=null,disTiers=new Set(),disCat='weapon',disSub=null,disDd=null,disTab='br',disMk=0,disSel=new Set(),disMsg='',disIn=false,disRes=null;
@@ -10763,10 +10772,10 @@ const disCbTot=()=>disCv(disCat,disMk);/* v1150: 선택한 티어만 */
 function disCbPlan(){let free=Math.max(0,bagCap()-S.inv.length),tot=0,need=0;const rows=[];for(let t=disMk;t>=disMk;t--){const have=disCv(disCat,t),n=have,run=Math.min(n,free);free-=run;tot+=run;need+=n;rows.push({t,have,n,run})}return{rows,tot,need,free:Math.max(0,bagCap()-S.inv.length)}}
 function disCbRun(){const C=DIS_CAT[disCat],by={};let n=0,full=0;for(let t=disMk;t>=disMk;t--){const q=[];for(const k of Object.keys(disCb.al))for(let i=0;i<disCb.al[k];i++)q.push(k);for(const k of q){if(disCv(disCat,t)<1)break;if(S.inv.length>=bagCap()){full=1;break}const sl=C.sl.includes(k)?k:C.sl[Math.floor(Math.random()*C.sl.length)],it=nsMakeItem(sl,t,{wc:bc(S.cls)});S.inv.push(it);disAdd(disCat,t,-1);disAddCv(disCat,t,-1);const b=by[t]=by[t]||{n:0,sl:{}};b.n++;b.sl[sl]=(b.sl[sl]||0)+1;n++}if(full)break}return{by,n,full}}
 function disBkPlan(){const T=TCUR();let left=T?1e9:Math.floor((S.gold||0)/DIS_COST),tot=0,need=0;const rows=[];
-  for(let t=disMk;t>=disMk&&t>=1;t--){const have=disPc(disCat,t),n=(disCat==='jw'||disCat==='fab')&&t<2?0:Math.floor(have/disN(disCat,t)),mx=Math.min(n,left),run=disBk.n?Math.min(disBk.n,mx):mx;left-=run;tot+=run;need+=n;rows.push({t,have,n,mx,run})}
+  for(let t=disMk;t>=disMk&&t>=1;t--){const have=disPc(disCat,t),n=(disXj(disCat))&&t<2?0:Math.floor(have/disN(disCat,t)),mx=Math.min(n,left),run=disBk.n?Math.min(disBk.n,mx):mx;left-=run;tot+=run;need+=n;rows.push({t,have,n,mx,run})}
   return{rows,tot,need}}
 function disBkRun(){const T=TCUR(),by={};let ok=0,no=0,spent=0;
-  for(let t=disMk;t>=disMk&&t>=1;t--){let n=(disCat==='jw'||disCat==='fab')&&t<2?0:Math.floor(disPc(disCat,t)/disN(disCat,t));if(disBk.n)n=Math.min(n,disBk.n);
+  for(let t=disMk;t>=disMk&&t>=1;t--){let n=(disXj(disCat))&&t<2?0:Math.floor(disPc(disCat,t)/disN(disCat,t));if(disBk.n)n=Math.min(n,disBk.n);
     while(n>0&&disPc(disCat,t)>=disN(disCat,t)&&(T||(S.gold||0)>=DIS_COST)){if(!T){S.gold-=DIS_COST;spent+=DIS_COST}disTake(disCat,t,disN(disCat,t));n--;const b=by[t]=by[t]||{ok:0,no:0};
       if(Math.random()<(disPr(t))){disAdd(disCat,DIS_TG(t),1);disAddCv(disCat,DIS_TG(t),1);b.ok++;ok++}else{b.no++;no++}
       if(disBk.chain&&n===0)n=Math.floor(disPc(disCat,t)/disN(disCat,t))}}
@@ -10802,15 +10811,15 @@ let _fk=0;const fabCloth=c=>{const k='f'+(++_fk);return `<defs>
 <path d="M9 15C17 10 25 20 33 15S49 10 57 15L55 49C47 54 41 44 33 49S17 54 9 49Z" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1" stroke-linejoin="round"/>
 <g stroke="${c}" stroke-width=".8" stroke-linecap="round"><path d="M11 50.6L11.2 55M14 50.6L14.2 55M17 50.6L17.2 55M20 50.6L20.2 55M23 50.6L23.2 55M26 50.6L26.2 55M29 50.6L29.2 55M32 50.6L32.2 55M35 50.2L35.2 55M38 50.2L38.2 55M41 50.2L41.2 55M44 50.2L44.2 55M47 50.2L47.2 55M50 50.2L50.2 55M53 50.2L53.2 55"/></g>
 `};
-const pcIco=rs=>{if(rs==='fab')return `<svg class="pcr" viewBox="0 0 64 64" aria-hidden="true">${fabCloth('var(--tc,#cbbd9f)')}</svg>`;if(rs==='jw')return `<i class="jwg jwp" style="--jc:var(--tc,var(--c,#cbbd9f))"></i>`;const g=PCR[rs]||PCR.weapon;return `<svg class="pcr" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3L57.1 17.5V46.5L32 61L6.9 46.5V17.5Z" fill="#1d1d26" stroke="var(--tc,#cbbd9f)" stroke-width="3" stroke-linejoin="round"/><path d="${g}"${rs==='fab'?' transform="translate(9.6 9.6) scale(.7)"':''} fill="none" stroke="var(--tc,#cbbd9f)" stroke-width="${rs==='fab'?4.6:3.6}" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
-const disPicH=()=>{const C=DIS_CAT[disCat],rs=(C.fab?'fab':C.jw?'jw':C.sl[0]==='weapon'?'weapon':C.sl[0]==='helm'?'armor':'amulet');return pcIco(rs)};
+const pcIco=rs=>{if(rs==='gpt')return `<svg class="pcr" viewBox="0 0 64 64" aria-hidden="true"><g fill="var(--tc,#cbbd9f)" stroke="#000" stroke-opacity=".5" stroke-width="1.2"><ellipse cx="32" cy="42" rx="13" ry="11"/><ellipse cx="15" cy="28" rx="5.5" ry="7"/><ellipse cx="26" cy="17" rx="5.5" ry="7.5"/><ellipse cx="38" cy="17" rx="5.5" ry="7.5"/><ellipse cx="49" cy="28" rx="5.5" ry="7"/></g></svg>`;if(rs==='fab')return `<svg class="pcr" viewBox="0 0 64 64" aria-hidden="true">${fabCloth('var(--tc,#cbbd9f)')}</svg>`;if(rs==='jw')return `<i class="jwg jwp" style="--jc:var(--tc,var(--c,#cbbd9f))"></i>`;const g=PCR[rs]||PCR.weapon;return `<svg class="pcr" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3L57.1 17.5V46.5L32 61L6.9 46.5V17.5Z" fill="#1d1d26" stroke="var(--tc,#cbbd9f)" stroke-width="3" stroke-linejoin="round"/><path d="${g}"${rs==='fab'?' transform="translate(9.6 9.6) scale(.7)"':''} fill="none" stroke="var(--tc,#cbbd9f)" stroke-width="${rs==='fab'?4.6:3.6}" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
+const disPicH=()=>{const C=DIS_CAT[disCat],rs=(C.gpt?'gpt':C.fab?'fab':C.jw?'jw':C.sl[0]==='weapon'?'weapon':C.sl[0]==='helm'?'armor':'amulet');return pcIco(rs)};
 function disDlgHtml(){if(!disDlg)return'';const C=DIS_CAT[disCat],pic=disPicH();
   if(disDlg.t==='cv'){const t=disMk;return `<div class="dov"><div class="dask"><h3><span style="color:${NT_C[t]}">${t}티어 ${C.n}</span> 승급 조각을<br>장비로 변환합니다</h3><div class="dinfo"><div><span>${C.sl.length>1?'부위를 고르세요 · ':''}옵션은 무작위</span></div></div><div class="dcvs" style="grid-template-columns:${C.sl.length===1?'minmax(0,104px);justify-content:center':'repeat('+Math.min(C.sl.length,4)+',1fr)'}">${C.sl.map(x=>`<button class="rrgo dcvsb${disCvSl===x?' on':''}" data-dcvs="${x}">${ico(icoSlot(x),'dcvi')}${C.sl.length>1?`<span>${SLOTN[x]}</span>`:''}</button>`).join('')}</div><div class="dab"><button class="dno" data-dcancel="1">취소</button><button class="dyes" data-dcvnx="1" ${disCvSl?'':'disabled'}>다음</button></div></div></div>`}
-  if(disDlg.t==='bk'){const P=disBkPlan(),T=TCUR(),r=P.rows[0]||{t:disMk,have:0,n:0,run:0},rs0=(C.fab?'fab':C.jw?'jw':C.sl[0]==='weapon'?'weapon':C.sl[0]==='helm'?'armor':'amulet');/* v1151: 선택한 티어만 — 조각 → ? · 큰 횟수 */
+  if(disDlg.t==='bk'){const P=disBkPlan(),T=TCUR(),r=P.rows[0]||{t:disMk,have:0,n:0,run:0},rs0=(C.gpt?'gpt':C.fab?'fab':C.jw?'jw':C.sl[0]==='weapon'?'weapon':C.sl[0]==='helm'?'armor':'amulet');/* v1151: 선택한 티어만 — 조각 → ? · 큰 횟수 */
     return `<div class="dov"><div class="dask"><h3>일괄 합성 · ${C.n}</h3><div class="bkflow"><div class="bkpc" style="--c:${NT_C[r.t]}">${pcIco(rs0).replace(/var\(--tc,#cbbd9f\)/g,NT_C[r.t])}<b>×${r.run*disN(disCat,r.t)}</b></div><div class="bkarr"></div><div class="bkpc q" style="--c:${NT_C[DIS_TG(r.t)]||'#888'}">?</div></div>
     <div class="bkstep"><button data-dbn="-1" ${r.run>1?'':'disabled'}>−</button><div class="bkbig">${r.run}<small>회</small></div><button data-dbn="1" ${r.run<r.mx?'':'disabled'}>+</button></div>
     <div class="bkslots">${[1,10,r.mx].filter((v,i,a)=>v>=1&&v<=r.mx&&a.indexOf(v)===i).map(v=>`<button class="${r.run===v?'on':''}" data-dbn="=${v}">${v===r.mx?'최대 '+v:v}</button>`).join('')}</div>
-    <div class="dinfo" style="margin-top:16px"><div><span>성공률</span><b>${Math.round((disPr(r.t))*100)}%</b></div><div><span>필요 ${disCat==='fab'?'원단':'조각'}</span><b>${r.run*disN(disCat,r.t)}개</b></div><div class="dgold"><span>골드</span><b>${ci('g')} ${T?'∞':fmtG(P.tot*DIS_COST)}</b></div>${P.need>r.mx&&!disBk.n?`<div><span style="color:#ffb3a8">골드가 모자라 ${P.need-P.tot}회는 할 수 없어요</span></div>`:''}</div>
+    <div class="dinfo" style="margin-top:16px"><div><span>성공률</span><b>${Math.round((disPr(r.t))*100)}%</b></div><div><span>필요 ${disCat==='gpt'?'펫':disCat==='fab'?'원단':'조각'}</span><b>${r.run*disN(disCat,r.t)}개</b></div><div class="dgold"><span>골드</span><b>${ci('g')} ${T?'∞':fmtG(P.tot*DIS_COST)}</b></div>${P.need>r.mx&&!disBk.n?`<div><span style="color:#ffb3a8">골드가 모자라 ${P.need-P.tot}회는 할 수 없어요</span></div>`:''}</div>
     <div class="dab"><button class="dno" data-dcancel="1">취소</button><button class="dyes" data-dbgo="1" ${P.tot?'':'disabled'}>일괄 합성</button></div></div></div>`}
   if(disDlg.t==='cn'){/* v1159: 장비로 변환 — 2단계(개수 고르기, 일괄 합성 창과 같은 모양) */
     const L=disCvCap(),n=Math.max(1,Math.min(disCvN,L||1)),one=C.sl.length===1,tc=NT_C[disMk],
@@ -10826,7 +10835,7 @@ function disDlgHtml(){if(!disDlg)return'';const C=DIS_CAT[disCat],pic=disPicH();
     <div class="cvgrid">${R.items.map((it,i)=>`<button class="tile cvt" data-cvi="${i}" style="border-color:${NT_C[it.tier]};--tc:${NT_C[it.tier]};--i:${Math.min(i,40)}">${it.lock?'<span class="lk">'+LKI()+'</span>':''}${ico(icoSlot(it.slot,it))}<small>${it.tier}티어${it.bound?' 귀속':''}</small></button>`).join('')}</div>
     <p class="cvhint">장비를 누르면 옵션 줄 수를 보고 잠글 수 있어요</p>
     <button class="dyes dok" data-dok="1">확인</button></div></div>`}
-  if(disDlg.t==='cb'){const P=disCbPlan(),r=P.rows[0]||{t:disMk,have:0,run:0},rs0=(C.fab?'fab':C.jw?'jw':C.sl[0]==='weapon'?'weapon':C.sl[0]==='helm'?'armor':'amulet');
+  if(disDlg.t==='cb'){const P=disCbPlan(),r=P.rows[0]||{t:disMk,have:0,run:0},rs0=(C.gpt?'gpt':C.fab?'fab':C.jw?'jw':C.sl[0]==='weapon'?'weapon':C.sl[0]==='helm'?'armor':'amulet');
     const star=`<svg class="pcr" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3L57.1 17.5V46.5L32 61L6.9 46.5V17.5Z" fill="#1d1d26" stroke="${NT_C[r.t]}" stroke-width="3" stroke-linejoin="round"/><path d="M32 18l4.2 8.8 9.6 1.2-7 6.6 1.8 9.5L32 39.4l-8.6 4.7 1.8-9.5-7-6.6 9.6-1.2z" fill="${NT_C[r.t]}"/></svg>`;
     return `<div class="dov"><div class="dask"><h3>장비로 일괄 변환 · ${C.n}</h3><div class="bkflow"><div class="bkpc" style="--c:${NT_C[r.t]}">${star}<b>×${r.run}</b></div><div class="bkarr"></div><div class="bkpc q" style="--c:${NT_C[r.t]}">?</div></div>
     <div class="bkbig cbtot">${disCbSum()}<small> / ${P.tot}개</small></div>
@@ -10851,12 +10860,12 @@ function disDlgHtml(){if(!disDlg)return'';const C=DIS_CAT[disCat],pic=disPicH();
     return `<div class="dov"><div class="dask"><h3>선택한 장비를<br>${sell?'판매':'분해'}하시겠습니까?</h3><div class="dinfo">${Object.keys(by).sort((a,b)=>b-a).map(t=>`<div><span style="color:${NT_C[t]}">${t}티어 ${C.n}</span><b>${by[t]}개</b></div>`).join('')}<div class="dtot"><span>합계</span><b>${n}개</b></div>${sell?`<div class="dtot dgold"><span>받는 골드</span><b>${ci('g')} ${fmtG(g)}</b></div>`:''}</div><div class="dab"><button class="dno" data-dcancel="1">취소</button><button class="dyes" data-dyes="${sell?'sell':'1'}">${sell?'판매':'분해'}</button></div></div></div>`}
   const by=disDlg.by||{},ks=Object.keys(by).sort((a,b)=>b-a);
   return `<div class="dov dovr"><div class="drw"><div class="drt"><svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><path d="M32 4l5 17 17 5-17 5-5 17-5-17-17-5 17-5z" fill="#f4f0e6"/><path d="M50 40l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#e8dcc4"/></svg><h2>${sell?'판매':'분해'} 완료</h2><small>장비 ${disDlg.n}개를 ${sell?'판매':'분해'}했습니다</small></div><div class="dritems">${sell?`<div class="dri" style="--tc:#ffd24a;--i:0"><div class="dib dcoin">${ci('g')}</div><em style="color:#ffd24a">획득 골드</em><b>+${fmtG(disDlg.g)}</b></div>`:ks.map((t,i)=>`<div class="dri" style="--tc:${NT_C[t]};--i:${i}"><div class="dib">${pic}</div><em style="color:${NT_C[t]}">${t}티어 ${C.jw?C.n:C.n+' 조각'}</em><b>×${by[t]}</b></div>`).join('')}</div><button class="dyes dok" data-dok="1">확인</button></div></div>`}
-const dgrp=k=>!pqOn()?'*':k==='fab'?'f':k==='jw'?'j':'e';/* v1645: 합성창은 들어온 곳에 따라 장비(무기·방어구·장신구) / 주얼 / 원단만 보임 */
+const dgrp=k=>!pqOn()?'*':k==='fab'||k==='gpt'?'f':k==='jw'?'j':'e';/* v1645: 합성창은 들어온 곳에 따라 장비(무기·방어구·장신구) / 주얼 / 원단만 보임 */
 function renderDis(){const C=DIS_CAT[disCat],elig=k=>S.inv.filter(x=>x.ns&&DIS_CAT[k].sl.includes(x.slot)&&!x.lock),base=elig(disCat).filter(x=>!disSub||x.slot===disSub),inv=base.filter(x=>disTiers.has(x.tier)),br=disTab==='br',T=TCUR();
   disSel=new Set([...disSel].filter(id=>inv.some(x=>x.id===id)));
   const catTab=k=>{const on=disCat===k,sl=DIS_CAT[k].sl,dd=br&&sl.length>1;
     return `<div class="iv2tab${on?' on':''}"><button class="lb" data-dc="${k}">${DIS_CAT[k].n}${on&&disSub&&dd?' · '+SLOTN[disSub]:''}${br?`<i>${elig(k).length}</i>`:''}</button>${dd?`<button class="dd" data-ddd="${k}" aria-label="${DIS_CAT[k].n} 부위 고르기">▼</button>`:''}${disDd===k&&dd?`<div class="iv2menu">${[[null,'전체'],...sl.map(x=>[x,SLOTN[x]])].map(([x,nm])=>`<button data-dsub="${k},${x||''}" class="${on&&(disSub||null)===x?'on':''}">${nm}<i>${x?elig(k).filter(y=>y.slot===x).length:elig(k).length}</i></button>`).join('')}</div>`:''}</div>`};
-  let left='',right=`<div class="iv2tabs">${Object.keys(DIS_CAT).filter(k=>dgrp(k)===dgrp(disCat)).filter(k=>k==='fab'?(!br&&pqOn()):k!=='jw'||(!br&&JW_ON)).map(catTab).join('')}${br?`<button class="dall${inv.length&&inv.every(x=>disSel.has(x.id))?' on':''}" data-dall="1" ${inv.length?'':'disabled'}>전체 선택</button>`:''}</div>`;
+  let left='',right=`<div class="iv2tabs">${Object.keys(DIS_CAT).filter(k=>dgrp(k)===dgrp(disCat)).filter(k=>k==='fab'||k==='gpt'?(!br&&pqOn()):k!=='jw'||(!br&&JW_ON)).map(catTab).join('')}${br?`<button class="dall${inv.length&&inv.every(x=>disSel.has(x.id))?' on':''}" data-dall="1" ${inv.length?'':'disabled'}>전체 선택</button>`:''}</div>`;
   if(br){
     const by={};for(const x of inv)if(disSel.has(x.id))by[x.tier]=(by[x.tier]||0)+1;
     left=`<div class="xcl">티어 선택</div><div class="xcrow">${[6,5,4,3,2,1].map(t=>{const n=base.filter(x=>x.tier===t).length;return `<button class="dtb${disTiers.has(t)?' on':''}" data-dt="${t}" ${n?'':'disabled'} style="--tc:${NT_C[t]}">${t}티어</button>`}).join('')}</div>
@@ -10866,15 +10875,15 @@ function renderDis(){const C=DIS_CAT[disCat],elig=k=>S.inv.filter(x=>x.ns&&DIS_C
     right+=`</div>`;if(!inv.length)right+=`<div class="iv2empty">${disTiers.size?`선택한 티어의 ${disSub?SLOTN[disSub]:C.n}이(가) 가방에 없습니다`:'위에서 티어를 선택하세요'}</div>`}
   else{
     if(!disMk||disMk<1||disMk>6)disMk=[6,5,4,3,2,1].find(t=>disPc(disCat,t)>=disN(disCat,t))||6;
-    const t=disMk,have=disPc(disCat,t),cvN=disCv(disCat,t),isJ=disCat==='jw'||disCat==='fab',isF=disCat==='fab',NN=disN(disCat,t),top1=isJ&&t<2,pr=Math.round((disPr(t))*1000)/10,rs=(C.fab?'fab':C.jw?'jw':C.sl[0]==='weapon'?'weapon':C.sl[0]==='helm'?'armor':'amulet'),pic=pcIco(rs),goldOk=T||(S.gold||0)>=DIS_COST,rit=null;
+    const t=disMk,have=disPc(disCat,t),cvN=disCv(disCat,t),isJ=disXj(disCat),isF=C.fab,FN=C.gpt?'펫':'원단',NN=disN(disCat,t),top1=isJ&&t<2,pr=Math.round((disPr(t))*1000)/10,rs=(C.gpt?'gpt':C.fab?'fab':C.jw?'jw':C.sl[0]==='weapon'?'weapon':C.sl[0]==='helm'?'armor':'amulet'),pic=pcIco(rs),goldOk=T||(S.gold||0)>=DIS_COST,rit=null;
     left=`<div class="dmk"><div class="dmslots">${Array.from({length:NN},(_,i)=>i).map(i=>disFill>i?`<button class="dmslot on" data-dslot="${i}" aria-label="빼기" style="--tc:${NT_C[t]};--i:${i}"><span class="dmi">${pic}</span></button>`:`<div class="dmslot" style="--tc:${NT_C[t]};--i:${i}"><span class="dmi"></span></div>`).join('')}</div><div class="dmarr">▶</div><div class="dmslot dmres${disRes?' done':''}" style="--tc:${disRes&&disRes.pc?NT_C[disRes.pc]:disRes?'#ff6a5a':NT_C[DIS_TG(t)]||'#888'}"><span class="dmi">${disRes&&disRes.pc?pic:disRes?'<b>✕</b>':'<b>?</b>'}</span></div></div>
-    <div class="dmlab"><span style="color:${NT_C[t]}">${t}티어 ${isF?'원단':isJ?'주얼':C.n+' 조각'} ${NN}개</span><span style="color:${NT_C[DIS_TG(t)]||'#888'}">${top1?'1티어는 합성할 수 없어요':isF?`${t-1}티어 원단`:isJ?`${t-1}티어 주얼 · 옵션 무작위`:`${DIS_TG(t)}티어 ${C.n} 승급 조각`}</span></div>
+    <div class="dmlab"><span style="color:${NT_C[t]}">${t}티어 ${isF?FN:isJ?'주얼':C.n+' 조각'} ${NN}개</span><span style="color:${NT_C[DIS_TG(t)]||'#888'}">${top1?'1티어는 합성할 수 없어요':isF?`${t-1}티어 ${FN}${C.gpt?' · 종류 무작위':''}`:isJ?`${t-1}티어 주얼 · 옵션 무작위`:`${DIS_TG(t)}티어 ${C.n} 승급 조각`}</span></div>
     <div class="dmrate">합성 성공률 <b>${pr}%</b></div>
-    <div class="dbtns"><button class="rrgo" data-dpin="1" ${have>=NN&&disFill<NN&&!top1?'':'disabled'}>${isF?'원단':isJ?'주얼':'조각'} 모두 넣기</button><button class="dgo" data-dup="1" ${disIn&&goldOk&&!top1?'':'disabled'}><span class="dc">${ci('g')}<b>${T?'∞':fmtG(DIS_COST)}</b></span><span>승급</span></button><div class="dbt3${isJ?' one':''}"><button class="dbb" data-dbulk="1" ${!dtutOn()&&!disIn&&!top1&&have>=NN?'':'disabled'}>${DBI.bulk}<span>일괄 합성</span></button>${isJ?'':`<button class="dbb" data-dcv="1" ${cvN>0&&!dtutOn()?'':'disabled'}>${DBI.conv}<span>장비로 변환</span></button>`}</div></div>`;
-    right+=`<div class="bag dbag">${[6,5,4,3,2,1].map(k=>`<button class="tile${k===t?' sel':''}" data-dmt="${k}" style="border-color:${NT_C[k]};--tc:${NT_C[k]}">${pcIco(rs)}<b class="dcnt">${disPc(disCat,k)}</b>${disCv(disCat,k)?`<em class="dcvb">★${disCv(disCat,k)}</em>`:''}<small>${k}티어</small></button>`).join('')}</div>${isF?`<p class="dcvh">원단 — 같은 티어 3개(2티어는 2개)를 합쳐 한 티어 위로 · 뽑기는 외형 상점, 입히기는 패션 탭</p>`:isJ?`<p class="dcvh">주얼 ${(S.jwb||[]).length}개 · 같은 티어 3개 → 한 티어 위 주얼(옵션 무작위)</p>`:'<p class="dcvh">★ 승급 조각 — 장비로 변환할 수 있어요</p>'}`}
+    <div class="dbtns"><button class="rrgo" data-dpin="1" ${have>=NN&&disFill<NN&&!top1?'':'disabled'}>${isF?FN:isJ?'주얼':'조각'} 모두 넣기</button><button class="dgo" data-dup="1" ${disIn&&goldOk&&!top1?'':'disabled'}><span class="dc">${ci('g')}<b>${T?'∞':fmtG(DIS_COST)}</b></span><span>승급</span></button><div class="dbt3${isJ?' one':''}"><button class="dbb" data-dbulk="1" ${!dtutOn()&&!disIn&&!top1&&have>=NN?'':'disabled'}>${DBI.bulk}<span>일괄 합성</span></button>${isJ?'':`<button class="dbb" data-dcv="1" ${cvN>0&&!dtutOn()?'':'disabled'}>${DBI.conv}<span>장비로 변환</span></button>`}</div></div>`;
+    right+=`<div class="bag dbag">${[6,5,4,3,2,1].map(k=>`<button class="tile${k===t?' sel':''}" data-dmt="${k}" style="border-color:${NT_C[k]};--tc:${NT_C[k]}">${pcIco(rs)}<b class="dcnt">${disPc(disCat,k)}</b>${disCv(disCat,k)?`<em class="dcvb">★${disCv(disCat,k)}</em>`:''}<small>${k}티어</small></button>`).join('')}</div>${isF?`<p class="dcvh">${FN} — 같은 티어 3개(2티어는 2개)를 합쳐 한 티어 위로${C.gpt?' · 나오는 펫 종류는 무작위 · 입은 펫은 패션 탭':' · 뽑기는 외형 상점, 입히기는 패션 탭'}</p>`:isJ?`<p class="dcvh">주얼 ${(S.jwb||[]).length}개 · 같은 티어 3개 → 한 티어 위 주얼(옵션 무작위)</p>`:'<p class="dcvh">★ 승급 조각 — 장비로 변환할 수 있어요</p>'}`}
   const bd=$('nsBody'),dr0=bd.querySelector('.dright'),top=dr0?dr0.scrollTop:0;
   bd.classList.add('dismode');
-  bd.innerHTML=`<div class="shead"><h2>${pqOn()&&disCat==='fab'?'원단 합성':pqOn()&&disCat==='jw'?'주얼 합성':'장비 정리 · 합성'}</h2>${dgrp(disCat)==='e'||dgrp(disCat)==='*'?`<div class="dtabs"><button class="${br?'on':''}" data-dtab="br">정리</button><button class="${br?'':'on'}" data-dtab="mk">합성</button></div>`:'<div></div>'}<button class="close" data-ns="close">닫기</button></div><div class="dleft">${left}${disMsg?`<div class="xcmsg">${disMsg}</div>`:''}</div><div class="dright">${right}</div>${disDlgHtml()}`;
+  bd.innerHTML=`<div class="shead"><h2>${pqOn()&&(disCat==='fab'||disCat==='gpt')?'원단 · 펫 합성':pqOn()&&disCat==='jw'?'주얼 합성':'장비 정리 · 합성'}</h2>${dgrp(disCat)==='e'||dgrp(disCat)==='*'?`<div class="dtabs"><button class="${br?'on':''}" data-dtab="br">정리</button><button class="${br?'':'on'}" data-dtab="mk">합성</button></div>`:'<div></div>'}<button class="close" data-ns="close">닫기</button></div><div class="dleft">${left}${disMsg?`<div class="xcmsg">${disMsg}</div>`:''}</div><div class="dright">${right}</div>${disDlgHtml()}`;
   bd.style.setProperty('--ts',window.DIS_TS||1);const dr=bd.querySelector('.dright');if(dr)dr.scrollTop=top}
 /* v1130: 장비로 변환 연출 — 조각이 달아올라 장비로 바뀌고, 가운데 결과 창에 뽑은 장비(옵션 공개)가 나옴 */
 window.cvOv=null;
@@ -10900,10 +10909,10 @@ function disClick(b){const d=b.dataset;if(d.dauto&&disAuto){disAutoStop();return
   if(d.dauto){if(disAuto){disAutoStop();return true}const t=disMk,T=TCUR();if(dtutOn()||disPc(disCat,t)<disN(disCat,t)||(!T&&(S.gold||0)<DIS_COST)||disMk<2)return true;
     disAuto={cat:disCat,t,last:0,ts0:window.DIS_TS,tm:setInterval(disAutoStep,150)};window.DIS_TS=(window.DIS_TS||1)/1.5;/* v1115: 자동 승급은 연출 1.5배 빠르게 */renderDis();return true}
   if(disAuto&&!disAutoDrv)disAutoStop();
-  if(d.dc){if((d.dc==='jw'||d.dc==='fab')&&disTab==='br')return true;if(disCat!==d.dc){disCat=d.dc;disSub=null;disSel.clear();disMsg='';disMk=0;disRst()}disDd=null;renderDis();return true}
+  if(d.dc){if((disXj(d.dc))&&disTab==='br')return true;if(disCat!==d.dc){disCat=d.dc;disSub=null;disSel.clear();disMsg='';disMk=0;disRst()}disDd=null;renderDis();return true}
   if(d.ddd){disDd=disDd===d.ddd?null:d.ddd;renderDis();return true}
   if(d.dsub!==undefined){const [k,x]=d.dsub.split(',');if(disCat!==k){disCat=k;disSel.clear();disMsg='';disMk=0;disRst()}disSub=x||null;disDd=null;disSel.clear();renderDis();return true}
-  if(d.dtab){if(d.dtab==='br'&&(dgrp(disCat)==='j'||dgrp(disCat)==='f'))return true;disTab=d.dtab;if(disTab==='br'&&disCat==='fab')disCat='weapon';disMsg='';disDd=null;disRst();renderDis();return true}
+  if(d.dtab){if(d.dtab==='br'&&(dgrp(disCat)==='j'||dgrp(disCat)==='f'))return true;disTab=d.dtab;if(disTab==='br'&&(disCat==='fab'||disCat==='gpt'))disCat='weapon';disMsg='';disDd=null;disRst();renderDis();return true}
   if(d.dp){const id=+d.dp;if(disSel.has(id))disSel.delete(id);else disSel.add(id);renderDis();return true}
   if(d.dt){const t=+d.dt;disTiers.has(t)?disTiers.delete(t):disTiers.add(t);disMsg='';renderDis();return true}
   if(d.dall){const C=DIS_CAT[disCat],L=S.inv.filter(x=>x.ns&&C.sl.includes(x.slot)&&!x.lock&&(!disSub||x.slot===disSub)&&disTiers.has(x.tier)),all=L.length&&L.every(x=>disSel.has(x.id));for(const x of L)all?disSel.delete(x.id):disSel.add(x.id);renderDis();return true}
@@ -10952,15 +10961,15 @@ function disClick(b){const d=b.dataset;if(d.dauto&&disAuto){disAutoStop();return
     jwFree(L);S.inv=S.inv.filter(x=>!L.includes(x));if(L.some(x=>x.id===invSel))invSel=null;disSel.clear();
     disDlg={t:'res',by,n:L.length};disMsg='';save();if(typeof refreshUpBtn==='function')refreshUpBtn();renderDis();return true}
   if(d.dmt){const k=+d.dmt;disMsg='';if(k!==disMk){disMk=k;disRst()}else disRes=null;
-    if(disFill<disN(disCat,k)&&disPc(disCat,k)>disFill&&!((disCat==='jw'||disCat==='fab')&&k<2)){/* v966: 3개가 안 모여도 가진 만큼은 한 개씩 넣을 수 있음 */const i=disFill++;disIn=disFill>=disN(disCat,k);renderDis();const el=$('nsBody').querySelectorAll('.dmslots .dmslot')[i];if(el)el.classList.add('hit')}else renderDis();return true}
+    if(disFill<disN(disCat,k)&&disPc(disCat,k)>disFill&&!((disXj(disCat))&&k<2)){/* v966: 3개가 안 모여도 가진 만큼은 한 개씩 넣을 수 있음 */const i=disFill++;disIn=disFill>=disN(disCat,k);renderDis();const el=$('nsBody').querySelectorAll('.dmslots .dmslot')[i];if(el)el.classList.add('hit')}else renderDis();return true}
   if(d.dslot!==undefined){if(disFill>0){disFill--;disIn=false;disRes=null;disMsg=''}renderDis();return true}
-  if(d.dpin){const NN=disN(disCat,disMk);if(disPc(disCat,disMk)<NN||disFill>=NN||(disCat==='jw'||disCat==='fab')&&disMk<2)return true;
+  if(d.dpin){const NN=disN(disCat,disMk);if(disPc(disCat,disMk)<NN||disFill>=NN||(disXj(disCat))&&disMk<2)return true;
     disBusy=true;disRes=null;disMsg='';renderDis();
     const bd=$('nsBody'),sl=[...bd.querySelectorAll('.dmslots .dmslot')],pic=disPicH(),f0=disFill;
     sl.slice(f0).forEach((el,i)=>disLater(80+i*170,()=>{el.classList.add('on','hit');el.querySelector('.dmi').innerHTML=pic}));
     disLater(80+(NN-f0)*170+210,()=>{disFill=NN;disIn=true;disBusy=false;renderDis()});return true}
   if(d.dup){const t=disMk,C=DIS_CAT[disCat],T=TCUR();
-    if(!disIn||disPc(disCat,t)<disN(disCat,t)||(disCat==='jw'||disCat==='fab')&&t<2){disRst();renderDis();return true}
+    if(!disIn||disPc(disCat,t)<disN(disCat,t)||(disXj(disCat))&&t<2){disRst();renderDis();return true}
     if(!T&&(S.gold||0)<DIS_COST){toast('골드 부족',`${fmtG(DIS_COST)}G가 필요합니다`);return true}
     if(!T)S.gold-=DIS_COST;disTake(disCat,t,disN(disCat,t));
     let out;const frc=dtForce(t);if(frc||Math.random()<(disPr(t))){disAdd(disCat,DIS_TG(t),1);disAddCv(disCat,DIS_TG(t),1);out={pc:DIS_TG(t)};if(frc)S.dtut.ok=1}else out={};/* v1116: 성공하면 승급 조각 *//* v1097: 튜토리얼 승급은 반드시 성공 */
@@ -10974,7 +10983,7 @@ function disClick(b){const d=b.dataset;if(d.dauto&&disAuto){disAutoStop();return
     disLater(1060,()=>{res.classList.remove('charge');const ok=!!out.pc,dmi=res.querySelector('.dmi');
       res.classList.add('done','reveal',ok?'ok':'bad');res.style.setProperty('--tc',ok?NT_C[out.pc]:'#ff6a5a');dmi.innerHTML=ok?disPicH():'<b>✕</b>';
       for(let k=0;k<(ok?14:7);k++){const e=document.createElement('i');e.className='dmsp'+(ok?'':' g');e.style.setProperty('--a',(k*360/(ok?14:7)+Math.random()*20)+'deg');e.style.setProperty('--d',(40+Math.random()*34)+'px');res.appendChild(e)}
-      const bn=document.createElement('div');bn.className='dmban '+(ok?'ok':'bad');bn.innerHTML=`<b>${ok?'승급 성공':'승급 실패'}</b><small>${ok?`${out.pc}티어 ${C.n}${C.fab?'':' 승급 조각'} 획득`:C.fab?'원단이 사라졌습니다':'조각이 사라졌습니다'}</small>`;bd.appendChild(bn)});
+      const bn=document.createElement('div');bn.className='dmban '+(ok?'ok':'bad');bn.innerHTML=`<b>${ok?'승급 성공':'승급 실패'}</b><small>${ok?`${out.pc}티어 ${C.gpt&&window.__gpLast?GP_N[window.__gpLast]:C.n}${C.fab?'':' 승급 조각'} 획득`:C.gpt?'펫이 사라졌습니다':C.fab?'원단이 사라졌습니다':'조각이 사라졌습니다'}</small>`;bd.appendChild(bn)});
     const fin=()=>{disAbort();disIn=false;disFill=0;disRes=out;renderDis()},t0=Date.now();
     disSkipF=e=>{if(e.target.closest&&e.target.closest('.close,.dauto'))return;e.stopPropagation();e.preventDefault();if(Date.now()-t0<250)return;
       bd.removeEventListener('click',disSkipF,true);disSkipF=null;disT.forEach(clearTimeout);disT.length=0;
@@ -11129,7 +11138,7 @@ function nsClick(b){const a=b.dataset.ns;
   if(b.dataset.dxs!==undefined&&nsKind==='look'){DXSEL=b.dataset.dxs;renderDex();return}
   if(b.dataset.bc!==undefined&&nsKind==='look'){const [kd,k]=b.dataset.bc.split(',');S[kd]=k||null;save();renderLooks();return}
   if(b.dataset.fp&&nsKind==='look'){fpAct(b.dataset.fp);return}
-  if(b.dataset.fpdis&&nsKind==='look'){disTab='mk';openDis('fab');return}
+  if(b.dataset.fpdis&&nsKind==='look'){disTab='mk';openDis(b.dataset.fpdis==='gpt'?'gpt':'fab');return}
   if(b.dataset.lkc!==undefined&&nsKind==='look'){LKCAT=b.dataset.lkc||null;renderLooks();const bd=$('nsBody');if(bd)bd.scrollTop=0;return}
   if(b.dataset.lk!==undefined&&nsKind==='look'){const [ac,k]=b.dataset.lk.split(',');if(SLOOKS[k]){if(!slookOk(k,S.cls)){renderLooks();return}if(ac==='buy'){if(lookBuy(k)){S.slook=k;save()}}else{S.slook=ac==='off'?null:k;save()}renderLooks();return}if(BLOOKS[k]){if(!blookOk(k,S.cls)){renderLooks();return}if(ac==='buy'){if(lookBuy(k)){S.blook=k;save()}}else{S.blook=ac==='off'?null:k;save()}renderLooks();return}if(WLOOKS[k]){if(!wlookOk(k,S.cls)){renderLooks();return}if(ac==='buy'){if(lookBuy(k)&&wlookOk(k,S.cls)){S.wlook=k;save()}}else{S.wlook=ac==='off'?null:k;save()}renderLooks();return}if(ac==='buy'){if(lookBuy(k))lookSet(k)}else lookSet(ac==='off'?null:k);renderLooks();return}
   if(nsKind==='xchg'&&(b.dataset.xpk||b.dataset.xs)){xcClick(b);return}
@@ -11733,7 +11742,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1651';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1652';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13003,7 +13012,7 @@ function faItems(){const L=[];if(!S)return L;
   for(const k in LOOKS)if(lookOwn(k)&&(!LOOKS[k].tst||S.test))L.push({kd:'look',key:k,n:LOOKS[k].n,im:lkImg(k),on:S.look===k,t:ftier('look',k)});
   for(const k in BLOOKS)if(lookOwn(k)&&blookOk(k,S.cls)&&(!BLOOKS[k].tst||S.test))L.push({kd:'blook',key:k,n:BLOOKS[k].n,im:lkImg(k),on:S.blook===k,t:ftier('blook',k)});
   for(const k in SLOOKS)if(lookOwn(k)&&slookOk(k,S.cls)&&(!SLOOKS[k].tst||S.test))L.push({kd:'slook',key:k,n:SLOOKS[k].n,im:lkImg(k),on:S.slook===k,t:ftier('slook',k)});
-  for(const k in BPET)if(S.bcos&&S.bcos[k])L.push({kd:'pet',key:k,n:BPET[k].n,im:'',on:S.pet===k,t:ftier('pet',k)});
+  for(const k in BPET)if(petOwn(k))L.push({kd:'pet',key:k,n:BPET[k].n,im:'',on:S.pet===k,t:ftier('pet',k)});
   return L}
 function faSlot(kd,key,sub){let cur=null,c=NT_C[6],lab=FA_N[kd],inner='',t=6;
   if(kd==='pq'){const sl=PQ_SL.find(x=>x.k===sub);lab=sl.n;t=ftier('pq',sub);c=NT_C[t];cur=sub;inner=`<svg viewBox="0 0 24 24">${PQ_IC[sub]}</svg><span class="lv">${t}T</span>`}
@@ -13014,9 +13023,9 @@ function faChips(){const A=[['all','전체'],['wlook','무기'],['look','날개'
 function faBag(){const L=faItems().filter(x=>invFa==='all'||x.kd===invFa);let h='';
   for(const x of L){const c=NT_C[x.t||6];h+=`<button class="iv2it" data-fai="${x.kd},${x.key}"><span class="tile fz${x.on?' sel':''}" style="border-color:${c};--tc:${c}"><svg viewBox="0 0 24 24">${FA_IC[x.kd]}</svg><span class="lv">${x.t||6}T</span><em class="fnm">${x.n}</em>${x.on?'<small class="eqb">착용</small>':''}</span></button>`}
   return h||`<div class="iv2empty">${invFa==='all'?'외형':FA_N[invFa]}이(가) 없습니다 · 재단사 세라에게서 광휘의 파편으로 살 수 있습니다</div>`}
-const fpC=()=>S.fpc||(S.fpc={}),fpPc=x=>(x*100).toFixed(1).replace(/\.0$/,'')+'%';
+const gpC=()=>S.gp||(S.gp={});const fpC=()=>S.fpc||(S.fpc={}),fpPc=x=>(x*100).toFixed(1).replace(/\.0$/,'')+'%';
 let FPLOG='';
-function faEffTxt(kd,k,t){const sl=kd==='pq'?PQ_SL.find(x=>x.k===k):null;return `${sl?sl.st:'최종 피해'} +${fpPc(FP_SP[t])}`}
+function faEffTxt(kd,k,t){if(kd==='pet'&&GPK.includes(k))return gpTxt(k,t);const sl=kd==='pq'?PQ_SL.find(x=>x.k===k):null;return `${sl?sl.st:'최종 피해'} +${fpPc(FP_SP[t])}`}
 function faPop(){if(!faSel)return '';const [kd,k]=faSel.split(',');let x;
   if(kd==='pq'){const sl=PQ_SL.find(v=>v.k===k);if(!sl||!faPetOn()||!pqHas(k)){faSel=null;return ''}x={kd:'pq',key:k,n:sl.n,on:true}}
   else x=faItems().find(v=>v.kd===kd&&v.key===k);if(!x){faSel=null;return ''}
@@ -13024,11 +13033,11 @@ function faPop(){if(!faSel)return '';const [kd,k]=faSel.split(',');let x;
   const cn=L&&L.cn?L.cn:'모든 직업',ap=[1,2,3,4,5].filter(q=>q<t).map(q=>`<button class="fpa" data-fpa="${q}" ${(C[q]|0)>0?'':'disabled'} style="--tc:${NT_C[q]}"><b>${q}T</b><small>원단 ${C[q]|0}개</small><i>→ 매력 ${FP_CH[q]}</i></button>`).join('');
   return `<div class="iv2dim"><div class="iv2pop"><button class="pclose" id="iPopX" aria-label="닫기">✕</button><div class="ivcmp one"><div class="ivc ns3 sel" style="--tc:${c}"><span class="k">${FA_N[kd]} ${kd==='pq'?'':'외형 '}· ${t}티어</span><b class="ivn" style="color:#fff">${x.n}</b><span class="ivs">${kd==='pq'?'펫이 있으면 항상 적용':x.on?'착용 중':'미착용'}</span>
     <div class="fapv" style="--rc:${c}">${im?`<i style="background-image:url(${im})"></i>`:`<svg viewBox="0 0 24 24">${kd==='pq'?PQ_IC[k]:FA_IC[kd]}</svg>`}</div>
-    <div class="ivl"><span>매력</span><b>${FP_CH[t]}</b></div><div class="ivl"><span>능력치</span><b>${faEffTxt(kd,k,t)}</b></div>${kd==='pq'?'':`<div class="ivl"><span>직업</span><b>${cn}</b></div>`}
-    ${t>1?`<div class="fpap"><div class="fpt">원단 입히기 <small>입힌 원단은 사라지고 그 티어가 됩니다</small></div><div class="fpas">${ap}</div></div>`:'<div class="ivhint">최고 티어입니다</div>'}
-    <div class="ivhint">${kd==='pq'?'원단은 캐릭터별 · 부위 공용입니다.':'외형은 계정 공용, 원단과 등급은 이 캐릭터에서만 쓰입니다.'}</div></div></div>
+    <div class="ivl"><span>매력</span><b>${FP_CH[t]}</b></div><div class="ivl"><span>능력치</span><b>${faEffTxt(kd,k,t)}</b></div>${kd==='pq'||kd==='pet'&&GPK.includes(k)?'':`<div class="ivl"><span>직업</span><b>${cn}</b></div>`}
+    ${t>1&&!(kd==='pet'&&GPK.includes(k))?`<div class="fpap"><div class="fpt">원단 입히기 <small>입힌 원단은 사라지고 그 티어가 됩니다</small></div><div class="fpas">${ap}</div></div>`:'<div class="ivhint">최고 티어입니다</div>'}
+    <div class="ivhint">${kd==='pq'?'원단은 캐릭터별 · 부위 공용입니다.':kd==='pet'&&GPK.includes(k)?'가진 같은 종류 중 가장 높은 티어가 적용됩니다 · 펫은 이 캐릭터에서만 모입니다.':'외형은 계정 공용, 원단과 등급은 이 캐릭터에서만 쓰입니다.'}</div></div></div>
     ${kd==='pq'?'':`<div class="ivact"><div class="btns etcbt"><button class="primary" id="iFaEq">${x.on?'해제':'착용'}</button></div></div>`}</div></div>`}
-function fpPull(){const r=Math.random();let a=0,t=6;for(let q=2;q<=6;q++){a+=FP_P[q];if(r<a){t=q;break}}const C=fpC();C[t]=(C[t]|0)+1;return t}
+function fpRoll(){const r=Math.random();let a=0,t=6;for(let q=2;q<=6;q++){a+=FP_P[q];if(r<a){t=q;break}}return t}
 let FPRES=null,FPBUSY=0,FPTOK=0,FPRT=0;
 function fpPlay(){const tok=++FPTOK,cards=[...document.querySelectorAll('.fz .fbc')];if(!cards.length)return;const fin=()=>{if(tok!==FPTOK)return;const R={};FPRES.res.forEach(t=>R[t]=(R[t]|0)+1);const sm=document.querySelector('.fz .fzv .sm'),yy=document.querySelector('.fz .fzy');if(sm)sm.innerHTML=Object.keys(R).sort().map(t=>`<span style="color:${NT_C[t]}">${t}T ×${R[t]}</span>`).join(' · ');if(yy)yy.classList.add('on')};
   let n=0;const op=c=>{if(c.classList.contains('fl'))return;c.classList.add('fl');if(++n===cards.length)setTimeout(fin,350)};cards.forEach(c=>c.onclick=()=>op(c));cards.forEach((c,i)=>setTimeout(()=>{if(tok===FPTOK)op(c)},700+i*220));window.__fpSkip=()=>{cards.forEach(c=>c.classList.add('fl'));n=cards.length;fin()}}
@@ -13037,20 +13046,28 @@ function fpAct(a){if(!pqOn())return;
   if(a==='sk'){if(window.__fpSkip)window.__fpSkip();return}
   if(a==='ok'){FPRES=null;FPTOK++;renderFab();return}
   if(a==='ag'){const n=FPRES?FPRES.res.length:1;FPRES=null;FPTOK++;fpAct(n===1?'p1':'p10');return}
-  if(a==='p1'||a==='p10'){if(FPBUSY||FPRES)return;const n=a==='p1'?1:10,c=FP_PULL*n;if(lookCoin()<c){toast('재화 부족',`${LCUR} ${fmtG(c)}개가 필요합니다`);return}if(!TCUR())S.lumi-=c;const res=[];for(let i=0;i<n;i++)res.push(fpPull());save();FPBUSY=1;const rl=document.querySelector('.fz .fzr');if(rl)rl.classList.add('shk');setTimeout(()=>{FPBUSY=0;FPRES={res};renderFab();fpPlay()},900);return}
+  if(a==='p1'||a==='p10'){if(FPBUSY||FPRES)return;const n=a==='p1'?1:10,c=FP_PULL*n;if(lookCoin()<c){toast('재화 부족',`${LCUR} ${fmtG(c)}개가 필요합니다`);return}if(!TCUR())S.lumi-=c;const res=[],rk=[],PM=LKCAT==='gpet';for(let i=0;i<n;i++){const t=fpRoll();res.push(t);if(PM){const k=GPK[Math.floor(Math.random()*GPK.length)];rk.push(k);(gpC()[k]=gpC()[k]||{})[t]=(gpC()[k][t]|0)+1}else{const C=fpC();C[t]=(C[t]|0)+1}}save();FPBUSY=1;const rl=document.querySelector('.fz .fzr');if(rl)rl.classList.add('shk');setTimeout(()=>{FPBUSY=0;FPRES={res,rk};renderFab();fpPlay()},900);return}
   save();renderLooks()}
 /* v1638: 원단 뽑기 — 외형 상점의 「원단 뽑기」 칸. 합성은 정리·합성 창의 「원단」 칸, 입히기는 패션 탭 */
 const FAB_BG=()=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 136' preserveAspectRatio='xMidYMid slice'><rect width='100' height='136' fill='#17151e'/><g transform='translate(16 10) scale(1.1)'>${fabCloth(NT_C[1])}</g></svg>`).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29');
+const PET_BG=()=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 136' preserveAspectRatio='xMidYMid slice'><rect width='100' height='136' fill='#17151e'/><g transform='translate(16 8) scale(1.1)'>${PET_EGG}</g></svg>`).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29');
+const PET_IC={
+pet_ct:c=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 27 17 8l11 11h8L47 8l4 19c2 15-7 26-19 26S11 42 13 27Z" fill="${c}" stroke="#000" stroke-opacity=".55" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 15l-1 8 6-5zM45 15l1 8-6-5z" fill="#000" opacity=".28"/><ellipse cx="24" cy="32" rx="3.2" ry="4" fill="#1b1410"/><ellipse cx="40" cy="32" rx="3.2" ry="4" fill="#1b1410"/><circle cx="25" cy="30.5" r="1.1" fill="#fff"/><circle cx="41" cy="30.5" r="1.1" fill="#fff"/><path d="M30 39h4l-2 2.6z" fill="#d9707c"/><path d="M32 41.6v3M28 45c2 1.6 6 1.6 8 0" stroke="#1b1410" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M12 38l9 1M12 43l9-2M52 38l-9 1M52 43l-9-2" stroke="#1b1410" stroke-opacity=".6" stroke-width="1"/></svg>`,
+pet_dg:c=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 24 11 8l14 9zM46 24l7-16-14 9z" fill="${c}" stroke="#000" stroke-opacity=".55" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="32" cy="36" rx="19" ry="17" fill="${c}" stroke="#000" stroke-opacity=".55" stroke-width="1.6"/><ellipse cx="32" cy="44" rx="11" ry="7.5" fill="#fff" fill-opacity=".28"/><circle cx="24" cy="32" r="3.6" fill="#1b1410"/><circle cx="40" cy="32" r="3.6" fill="#1b1410"/><circle cx="25.2" cy="30.8" r="1.2" fill="#fff"/><circle cx="41.2" cy="30.8" r="1.2" fill="#fff"/><circle cx="29" cy="44" r="1.2" fill="#1b1410"/><circle cx="35" cy="44" r="1.2" fill="#1b1410"/><path d="M22 20c3-3 6-3 8 0" stroke="#000" stroke-opacity=".3" stroke-width="1.4" fill="none"/></svg>`,
+pet_sl:c=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 46C8 28 19 12 32 12s24 16 22 34c0 6-9 8-22 8S10 52 10 46Z" fill="${c}" stroke="#000" stroke-opacity=".55" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 22c3-4 7-6 11-6" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse cx="25" cy="36" rx="3" ry="4" fill="#1b1410"/><ellipse cx="39" cy="36" rx="3" ry="4" fill="#1b1410"/><circle cx="26" cy="34.6" r="1.1" fill="#fff"/><circle cx="40" cy="34.6" r="1.1" fill="#fff"/><path d="M28 43c2.4 2 5.6 2 8 0" stroke="#1b1410" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M32 12c0-4 2-6 6-6-.5 4-2.5 6-6 6Z" fill="#5fcf6a" stroke="#000" stroke-opacity=".5" stroke-width="1.2"/></svg>`,
+pet_em:c=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5C35 16 49 22 47 38c-1 11-8 18-15 18S18 49 17 38c-1-9 6-12 7-19 4 4 6 1 8-14Z" fill="${c}" stroke="#000" stroke-opacity=".55" stroke-width="1.6" stroke-linejoin="round"/><path d="M32 26c2 7 9 9 8 18-1 6-4 9-8 9s-7-3-8-9c-1-7 6-11 8-18Z" fill="#fff" fill-opacity=".35"/><ellipse cx="26" cy="40" rx="2.6" ry="3.4" fill="#1b1410"/><ellipse cx="38" cy="40" rx="2.6" ry="3.4" fill="#1b1410"/><path d="M29 47c2 1.4 4 1.4 6 0" stroke="#1b1410" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>`};
+const PET_EGG=`<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="33" cy="57" rx="19" ry="3.6" fill="#000" opacity=".3"/><path d="M32 6C44 6 53 26 53 40c0 11-9 17-21 17S11 51 11 40C11 26 20 6 32 6Z" fill="#e8dcc0" stroke="#000" stroke-opacity=".5" stroke-width="1.4"/><path d="M32 6C44 6 53 26 53 40c0 11-9 17-21 17" fill="#000" opacity=".14"/><path d="M19 26c2-8 6-14 11-17" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round" fill="none"/><g fill="#b9a67c" opacity=".7"><circle cx="24" cy="38" r="3"/><circle cx="40" cy="31" r="2.4"/><circle cx="36" cy="46" r="3.4"/><circle cx="28" cy="49" r="1.8"/></g></svg>`;
 const fabSvg=c=>`<svg viewBox="0 0 64 64" aria-hidden="true">${fabCloth(c)}</svg>`;
-function renderFab(){const C=fpC(),own=TCUR()?'∞':fmtG(S.lumi||0)+' / '+fmtG(CUR_MAX);
-  const owned=[1,2,3,4,5,6].map(t=>`<div style="--tc:${NT_C[t]}">${fabSvg(NT_C[t])}<i>${t}T</i><b>${C[t]|0}</b></div>`).join('');
-  const rates=[2,3,4,5,6].map(t=>`<div style="--tc:${NT_C[t]}"><b>${t}T</b><u><i style="width:${FP_P[t]*200}%"></i></u><span>${Math.round(FP_P[t]*100)}%</span></div>`).join('')+'<p>원단은 캐릭터별로 모이고, 같은 티어 3개(2티어는 2개)를 합쳐 한 티어 위로 올립니다. 1티어는 합성으로만 얻습니다. 천장은 없습니다.<br>합성은 정리·합성 창 ‘원단’, 외형과 펫 장비 8부위에 입히기는 패션 탭에서 합니다.</p>';
-  const ov=FPRES?`<div class="fzv"><button class="fzk" data-fp="sk">건너뛰기</button><h4>${FPRES.res.length===1?'뽑기 결과':'10회 뽑기 결과'}</h4><div class="sm">카드를 눌러 한 장씩 열거나 건너뛰기로 한 번에 보세요</div><div class="fzg${FPRES.res.length===1?' one':''}">${FPRES.res.map(t=>`<div class="fbc" style="--tc:${NT_C[t]}"><div><div class="fbb">?</div><div class="fbf">${fabSvg(NT_C[t])}<i>${t}T</i></div></div></div>`).join('')}</div><div class="fzy"><button data-fp="ok">확인</button><button class="ag" data-fp="ag">한 번 더</button></div></div>`:'';
-  $('nsBody').innerHTML=`<div class="shead"><div class="lkhd"><button class="lkbk" data-lkc="">‹</button><h2>원단 뽑기</h2></div><button class="close" data-ns="close">닫기</button></div>
+function renderFab(){const PM=LKCAT==='gpet',C=fpC(),own=TCUR()?'∞':fmtG(S.lumi||0)+' / '+fmtG(CUR_MAX),cn=t=>PM?GPK.reduce((a,k)=>a+gpN(k,t),0):(C[t]|0),NM=PM?'펫':'원단';
+  const owned=[1,2,3,4,5,6].map(t=>`<div style="--tc:${NT_C[t]}">${PM?PET_IC.pet_ct(NT_C[t]):fabSvg(NT_C[t])}<i>${t}T</i><b>${cn(t)}</b></div>`).join('');
+  const rates=[2,3,4,5,6].map(t=>`<div style="--tc:${NT_C[t]}"><b>${t}T</b><u><i style="width:${FP_P[t]*200}%"></i></u><span>${Math.round(FP_P[t]*100)}%</span></div>`).join('')+(PM?'<p>고양이 · 아기용 · 슬라임 · 불의정령이 같은 확률로 나옵니다. 같은 티어 3개(2티어는 2개)를 합치면 한 티어 위 펫이 나오지만 종류는 무작위입니다. 1티어는 합성으로만 얻습니다. 천장은 없습니다.<br>합성은 정리·합성 창 ‘펫’, 입히기는 패션 탭에서 합니다. 펫은 이 캐릭터에서만 모입니다.</p>':'<p>원단은 캐릭터별로 모이고, 같은 티어 3개(2티어는 2개)를 합쳐 한 티어 위로 올립니다. 1티어는 합성으로만 얻습니다. 천장은 없습니다.<br>합성은 정리·합성 창 ‘원단’, 외형과 펫 장비 8부위에 입히기는 패션 탭에서 합니다.</p>');
+  const face=(t,i)=>PM?`${PET_IC[FPRES.rk[i]](NT_C[t])}<i>${t}T</i><em>${GP_N[FPRES.rk[i]]}</em>`:`${fabSvg(NT_C[t])}<i>${t}T</i>`;
+  const ov=FPRES?`<div class="fzv"><button class="fzk" data-fp="sk">건너뛰기</button><h4>${FPRES.res.length===1?'뽑기 결과':'10회 뽑기 결과'}</h4><div class="sm">카드를 눌러 한 장씩 열거나 건너뛰기로 한 번에 보세요</div><div class="fzg${FPRES.res.length===1?' one':''}">${FPRES.res.map((t,i)=>`<div class="fbc" style="--tc:${NT_C[t]}"><div><div class="fbb">?</div><div class="fbf">${face(t,i)}</div></div></div>`).join('')}</div><div class="fzy"><button data-fp="ok">확인</button><button class="ag" data-fp="ag">한 번 더</button></div></div>`:'';
+  $('nsBody').innerHTML=`<div class="shead"><div class="lkhd"><button class="lkbk" data-lkc="">‹</button><h2>${NM} 뽑기</h2></div><button class="close" data-ns="close">닫기</button></div>
   <div class="lkcur">${ci('l')}<span>보유 ${LCUR}</span><b>${own}</b></div>
-  <div class="fz"><div class="fzst"><div class="fzh"></div><button class="fzr" data-fp="p1" aria-label="1회 뽑기">${fabSvg(NT_C[6])}</button><div class="fzt">천을 눌러도 1회 뽑기</div></div>
+  <div class="fz"><div class="fzst"><div class="fzh"></div><button class="fzr" data-fp="p1" aria-label="1회 뽑기">${PM?PET_EGG:fabSvg(NT_C[6])}</button><div class="fzt">${PM?'알':'천'}을 눌러도 1회 뽑기</div></div>
     <div class="fzb"><button class="a" data-fp="p1"><small>1회</small><span>${FP_PULL}</span></button><button class="b" data-fp="p10"><small>10회</small><span>${FP_PULL*10}</span></button></div>
-    <div class="fzl"><button data-fp="rt">${FPRT?'확률 접기':'확률 보기'}</button><button data-fpdis="1">원단 합성하러 가기 ›</button></div>
+    <div class="fzl"><button data-fp="rt">${FPRT?'확률 접기':'확률 보기'}</button><button data-fpdis="${PM?'gpt':'fab'}">${NM} 합성하러 가기 ›</button></div>
     <div class="fzp${FPRT?' on':''}">${rates}</div>${ov}</div>`}
 function renderInv(){/* v511: 새 장비창 UI는 일반 모드에도 적용 (장비 시스템만 테스트 캐릭터 전용) */
   /* v484 장비창 개편 — 세로: 위 캐릭터·장착 칸 / 아래 가방, 가로·PC: 왼쪽 캐릭터·장착 칸 / 오른쪽 가방 */
@@ -14383,7 +14400,7 @@ function petMk(id){const d=BPET[id];let M,sc,y0;
 const PSG={};/* v1645: 정적 GLB 펫(키 1·바닥 y=0)을 코드로 통통 튀게 — 새싹 슬라임·자수정 새끼용 */
 function petStLoad(f){const o=PSG[f]||(PSG[f]={st:0,r:null});if(o.st||!THREE.GLTFLoader)return o;o.st=1;const L=new THREE.GLTFLoader();if(THREE.MeshoptDecoder)L.setMeshoptDecoder(THREE.MeshoptDecoder);L.load('models/'+f+'.glb?'+APP_VER,g=>{try{g.scene.traverse(m=>{if(m.isMesh){m.frustumCulled=false;m.castShadow=true;if(m.material){m.material.metalness=Math.min(m.material.metalness||0,.15);m.material.roughness=Math.min(m.material.roughness??1,.4)}}});o.r=g.scene;o.st=2}catch(_){o.st=3}},undefined,()=>{o.st=3});return o}
 const PETDS=.3,PETKS=.4;
-function cosTick(dt){footTick(dt);const id=S&&S.pet&&BPET[S.pet]&&S.bcos&&S.bcos[S.pet]?S.pet:null;
+function cosTick(dt){footTick(dt);gpShTick(dt);const id=S&&S.pet&&BPET[S.pet]&&petOwn(S.pet)?S.pet:null;
   if(PET&&(PET.id!==id||!PET.g.parent)){if(PET.g.parent)scene.remove(PET.g);PET=null}
   if(!id)return;if(!PET){PET=petMk(id);if(!PET)return}
   const g=PET.g,dx=P.pos.x-g.position.x,dz=P.pos.z-g.position.z,d=Math.hypot(dx,dz);let mv=0;
