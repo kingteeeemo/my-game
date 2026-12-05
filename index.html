@@ -11299,36 +11299,41 @@ function bladeTick(dt){if(!BLD.length)return;for(let j=BLD.length-1;j>=0;j--){co
 /* v1497: 그림자 난무 피해 감소 — 점멸 후 0.2초 50% · 0.4초 30% · 0.5초 10%, 이동 잠금이 끝나면 없음 */const shDR=()=>{if(!(time<P.shU)||P.shT0===undefined)return 0;const a=time-P.shT0;return a<.2?.5:a<.4?.3:.1};
 /* v1674 그림자 뇌관: 꽂힌 단검 관리 — 기폭 시 단검 위치 반경 4.2m 폭발(피해는 꽂을 때 저장한 분신 1회 몫) */
 const SHD=[],SHD_G=new THREE.ConeGeometry(.13,1.7,4),SHD_M=new THREE.MeshBasicMaterial({color:0xd8c0ff});
+function shdGlow(d){if(d.dead||!S)return;emit(PADD,{x:d.x,y:.25,z:d.z,life:.5,s0:3.2,s1:3.2,c0:0xe8d0ff,c1:0x7a3aff,a:.55,tex:1});emit(PADD,{x:d.x,y:2.1,z:d.z,life:.5,s0:1,s1:1,c0:0xffffff,c1:0xb27aff,a:.9,tex:1});later(.4,()=>shdGlow(d))}
 function shdDet(d){if(d.dead)return;d.dead=true;scene.remove(d.m);const i=SHD.indexOf(d);if(i>=0)SHD.splice(i,1);if(!S||P.hp<=0)return;const c={x:d.x,z:d.z};
-  aoe(c,4.2,d.dm,{spark:1});shadowBurst(c,2.4,()=>{});emit(PADD,{x:d.x,y:1,z:d.z,life:.3,s0:.6,s1:3.6,c0:0xffffff,c1:0x7a3aff,a:1,tex:1});
-  streaks(c,8,{dir:Math.random()*6.28,cone:3.14,sp:[8,16],up:[0,.6],y:[.4,1.2],life:[.15,.3],w:.07,len:1.6,c0:0xffffff,c1:0x7a3aff,drag:3});shake=Math.max(shake,.15)}
-function shdBoom(){const L=SHD.slice();L.forEach((d,i)=>{later(i*.07,()=>shdDet(d));if(i>0){const a=L[i-1],dist=Math.hypot(d.x-a.x,d.z-a.z)||1;streaks({x:a.x,z:a.z},2,{dir:Math.atan2(d.x-a.x,d.z-a.z),cone:.02,sp:[dist*9,dist*11],up:[0,.1],y:[.7,.9],life:[.1,.12],w:.07,len:2,c0:0xffffff,c1:0x9a5aff,drag:0})}})}
+  aoe(c,4.2,d.dm,{spark:1});flash(c,0xe8d0ff,4);shadowBurst(c,3.8,()=>{});emit(PADD,{x:d.x,y:1,z:d.z,life:.35,s0:.8,s1:6,c0:0xffffff,c1:0x7a3aff,a:1,tex:1});for(let h=0;h<5;h++)emit(PADD,{x:d.x,y:.8+h*1.4,z:d.z,life:.45+h*.05,s0:2.2-h*.3,s1:.5,c0:0xffffff,c1:0x8a4aff,a:.95,tex:1});
+  streaks(c,14,{dir:Math.random()*6.28,cone:3.14,sp:[10,20],up:[0,.6],y:[.4,1.2],life:[.15,.3],w:.07,len:1.6,c0:0xffffff,c1:0x7a3aff,drag:3});shake=Math.max(shake,.25)}
+function shdBoom(){const L=SHD.slice();L.forEach((d,i)=>{later(i*.1,()=>shdDet(d));if(i>0){const a=L[i-1],dist=Math.hypot(d.x-a.x,d.z-a.z)||1;streaks({x:a.x,z:a.z},2,{dir:Math.atan2(d.x-a.x,d.z-a.z),cone:.02,sp:[dist*9,dist*11],up:[0,.1],y:[.7,.9],life:[.1,.12],w:.07,len:2,c0:0xffffff,c1:0x9a5aff,drag:0})}})}
 /* v1683 그림자 함정: 점멸한 자리로 주변 적(보스 제외)을 끌어당김 — 분신 베기가 뭉친 적을 한꺼번에 침 */
-function shdPull(cx,cz){const R=9;for(const e of enemies){if(!e||e.hp<=0||e.boss||e.air||e.dummy)continue;const dx=cx-e.pos.x,dz=cz-e.pos.z,d=Math.hypot(dx,dz);if(d>R+e.r||d<1.4)continue;const sp=Math.min(60,(d-1.2)/.25);e.kbT=.25;e.kbx=dx/d*sp;e.kbz=dz/d*sp}
-  emit(PADD,{x:cx,y:1.1,z:cz,life:.6,s0:.5,s1:3.4,c0:0x7a3aff,c1:0x05010a,a:.95,tex:1});emit(PADD,{x:cx,y:1.1,z:cz,life:.5,s0:.3,s1:1.6,c0:0xffffff,c1:0x6a2ad0,a:.8,tex:1});
-  for(let k=0;k<18;k++){const a=k*.349,x=cx+Math.sin(a)*R,z=cz+Math.cos(a)*R;streaks({x,z},1,{dir:Math.atan2(cx-x,cz-z),cone:.06,sp:[R*3.2,R*4],up:[0,.2],y:[.5,1.2],life:[.2,.26],w:.07,len:2.6,c0:0x9a5aff,c1:0xffffff,drag:0})}}
-function shadowDance(st,base){const n=st.hits,gap=st.step||.18,T=.16+n*gap+.25;
+function shdPull(cx,cz,T){const R=9,c={x:cx,z:cz};for(const e of enemies){if(!e||e.hp<=0||e.boss||e.air||e.dummy)continue;const dx=cx-e.pos.x,dz=cz-e.pos.z,d=Math.hypot(dx,dz);if(d>R+e.r||d<1.4)continue;const sp=Math.min(60,(d-1.2)/.25);e.kbT=.25;e.kbx=dx/d*sp;e.kbz=dz/d*sp}
+  /* v1684 소용돌이를 크고 밝게: 바닥을 덮는 검은 원판 + 밝은 보랏빛 기둥 + 분신 공격이 끝날 때까지 계속 도는 나선 빨려듦 */
+  groundFx(c,inkTex,0x10061c,R*.5,R*1.1,T+.4,.95,false,.045);decalFx(c,clawTex,0xc8a0ff,R*.9,T+.4,1,true);decalFx(c,clawTex,0x9a5aff,R*.6,T+.4,1,true);flash(c,0xb27aff,6);
+  emit(PADD,{x:cx,y:1.2,z:cz,life:T+.2,s0:1.2,s1:4.6,c0:0xffffff,c1:0x7a3aff,a:1,tex:1});emit(PADD,{x:cx,y:1.2,z:cz,life:T+.2,s0:.6,s1:2.4,c0:0x000000,c1:0x05010a,a:1,tex:1});
+  for(let h=0;h<6;h++)emit(PADD,{x:cx,y:1+h*1.3,z:cz,life:T*.8+h*.04,s0:2.4-h*.25,s1:.5,c0:0xffffff,c1:0x8a4aff,a:.8,tex:1});
+  const N=Math.ceil(T/.06);for(let i=0;i<N;i++)later(i*.06,()=>{if(P.hp<=0)return;for(let k=0;k<8;k++){const a=i*.55+k*.785,x=cx+Math.sin(a)*R,z=cz+Math.cos(a)*R,ta=a+.9;streaks({x,z},1,{dir:Math.atan2(cx+Math.sin(ta)*1.5-x,cz+Math.cos(ta)*1.5-z),cone:.05,sp:[R*3.4,R*4.2],up:[0,.2],y:[.4,1.4],life:[.2,.28],w:.1,len:3.2,c0:0xffffff,c1:0x9a5aff,drag:0})}})}
+function shdPullEnd(cx,cz){const c={x:cx,z:cz};flash(c,0xe8d0ff,7);shadowBurst(c,6,()=>{});emit(PADD,{x:cx,y:1.2,z:cz,life:.4,s0:2,s1:11,c0:0xffffff,c1:0x7a3aff,a:1,tex:1});for(let k=0;k<20;k++)streaks(c,1,{dir:k*.314,cone:.03,sp:[30,50],up:[0,.4],y:[.4,1.4],life:[.2,.35],w:.12,len:4,c0:0xffffff,c1:0x7a3aff,drag:3});shake=Math.max(shake,.5)}
+function shadowDance(st,base){const sub=cuOn('rogue1')||cuOn('rogue2')/* v1684: 고유 아이템 낀 동안은 기본 분신 이펙트를 줄여 아이템 효과가 잘 보이게 */,n=st.hits,gap=st.step||.18,T=.16+n*gap+.25;
   const e=shadowPick(P.pos,null,st.rng);if(!e){P.shU=0;return}
   P.shU=time+.5;P.shT0=time/* v1497: 점멸 후 0.5초 이동 잠금 — 그동안만 피해 감소(무적 아님). 다음 발동은 쿨타임만 되면 가능 */;P.mv=null;P.swing=T;SFX.p('whirl');
   const ax=P.pos.x,az=P.pos.z;let dx=e.pos.x-ax,dz=e.pos.z-az;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
   const tx=e.pos.x+dx*(e.r+1.1),tz=e.pos.z+dz*(e.r+1.1),dm=base*st.dmg;
-  for(let k=0;k<12;k++){const f=k/11;emit(PADD,{x:ax+(tx-ax)*f,y:.9+Math.random()*.5,z:az+(tz-az)*f,life:.4,s0:1.7,s1:.2,c0:0xc8a8ff,c1:0x2a1250,a:.9,tex:1})}
-  streaks({x:ax,z:az},10,{dir:Math.atan2(dx,dz),cone:.12,sp:[10,18],up:[0,.6],y:[.8,1.4],life:[.12,.24],w:.05,len:1.1,c0:0xe8d8ff,c1:0x5a2aa0,drag:3});
+  for(let k=0;k<12;k++){const f=k/11;if(!sub||k%3===0)emit(PADD,{x:ax+(tx-ax)*f,y:.9+Math.random()*.5,z:az+(tz-az)*f,life:.4,s0:sub?1:1.7,s1:.2,c0:0xc8a8ff,c1:0x2a1250,a:sub?.5:.9,tex:1})}
+  streaks({x:ax,z:az},sub?3:10,{dir:Math.atan2(dx,dz),cone:.12,sp:[10,18],up:[0,.6],y:[.8,1.4],life:[.12,.24],w:.05,len:1.1,c0:0xe8d8ff,c1:0x5a2aa0,drag:3});
   P.pos.x=tx;P.pos.z=tz;P.face=Math.atan2(dx,dz);
   if(st.web)shadowLine({x:ax,z:az},{x:tx,z:tz},st.web.w*NSX.area,dm*st.web.m);
   hitSpark(e.pos,0xffffff,0xb08aff,3);SFX.p('swing');aoe(e.pos,2.1,dm,{spark:1});shake=Math.max(shake,.12);
   const cx=tx,cz=tz,cr=3.2,ang=[],tw=cuOn('rogue1');/* 응축된 그림자: 분신 베기마다 따로 피해를 주는 대신 중심에 그림자를 응축시키다가, 마지막에 베기 피해 전부(×n)를 모아 거대한 폭발 한 번으로 터뜨림 — 총 피해량은 그대로 */
   if(tw)shdBoom()/* v1674: 이전에 꽂아 둔 그림자 단검 연쇄 기폭 */;
-  if(cuOn('rogue2')){shdPull(cx,cz);later(.16+n*gap,()=>{if(P.hp<=0)return;shadowBurst({x:cx,z:cz},4,()=>{});shake=Math.max(shake,.3)})}/* v1683: 그림자 함정 */
+  if(cuOn('rogue2')){const T=.16+n*gap;shdPull(cx,cz,T);later(T,()=>{if(P.hp<=0)return;shdPullEnd(cx,cz)})}/* v1683: 그림자 함정 */
   /* v1500: 분신 방향 무작위 — 이전 분신과 57° 이상 어긋난 임의 방향(같은 적을 여러 번 칠 때 앞뒤로만 오가던 것 방지) */{let pv=Math.random()*6.28;for(let i=0;i<n;i++){pv+=1+Math.random()*4.28;ang.push(pv)}}
   for(let i=0;i<n;i++)later(.16+i*gap,()=>{if(P.hp<=0)return;
     const a=ang[i],sx=Math.sin(a),sz=Math.cos(a),cp={x:cx+sx*cr,z:cz+sz*cr};
     /* 분신: 어둠 기둥이 솟아 가운데를 향해 베고 사라짐 */
-    emit(PADD,{x:cp.x,y:1.1,z:cp.z,life:.3,s0:2.6,s1:.8,c0:0xe8d8ff,c1:0x5a2aa0,a:.85,tex:1});
-    spray(PNRM,cp,7,{sp:[.3,1],up:[1,3],y:[.2,1.6],life:[.5,.8],s0:[1,1.6],s1:[1.8,2.6],c0:0x2a1440,c1:0x07040c,a:.7,drag:2,rv:1,tex:2,r0:.5});
-    streaks(cp,8,{dir:Math.atan2(-sx,-sz),cone:.2,sp:[14,24],up:[0,.4],y:[.8,1.4],life:[.12,.22],w:.06,len:1.5,c0:0xffffff,c1:0x6a2ad0,drag:3});
+    emit(PADD,{x:cp.x,y:1.1,z:cp.z,life:.3,s0:sub?1.2:2.6,s1:.8,c0:0xe8d8ff,c1:0x5a2aa0,a:sub?.35:.85,tex:1});
+    if(!sub)spray(PNRM,cp,7,{sp:[.3,1],up:[1,3],y:[.2,1.6],life:[.5,.8],s0:[1,1.6],s1:[1.8,2.6],c0:0x2a1440,c1:0x07040c,a:.7,drag:2,rv:1,tex:2,r0:.5});
+    streaks(cp,sub?3:8,{dir:Math.atan2(-sx,-sz),cone:.2,sp:[14,24],up:[0,.4],y:[.8,1.4],life:[.12,.22],w:.06,len:1.5,c0:0xffffff,c1:0x6a2ad0,drag:3});
     hitSpark({x:cx,z:cz},0xffffff,0xb08aff,3);SFX.p('swing');/* v1599: 분신 범위 링 제거 */
-    if(tw){/* v1674 그림자 뇌관: 분신 베기는 피해 대신 그 자리에 그림자 단검을 꽂아 둠 — 다음 그림자 난무(또는 8초 뒤)에 연쇄 기폭, 총 피해는 그대로 */const d={x:cp.x,z:cp.z,dm:base*st.dmg,dead:false,m:new THREE.Mesh(SHD_G,SHD_M)};d.m.rotation.x=Math.PI;d.m.rotation.z=(Math.random()-.5)*.5;d.m.position.set(cp.x,.85,cp.z);scene.add(d.m);SHD.push(d);later(8,()=>shdDet(d));
+    if(tw){/* v1674 그림자 뇌관: 분신 베기는 피해 대신 그 자리에 그림자 단검을 꽂아 둠 — 다음 그림자 난무(또는 8초 뒤)에 연쇄 기폭, 총 피해는 그대로 */const d={x:cp.x,z:cp.z,dm:base*st.dmg,dead:false,m:new THREE.Mesh(SHD_G,SHD_M)};d.m.rotation.x=Math.PI;d.m.rotation.z=(Math.random()-.5)*.5;d.m.position.set(cp.x,1.2,cp.z);d.m.scale.setScalar(1.7);scene.add(d.m);SHD.push(d);later(8,()=>shdDet(d));shdGlow(d);
       emit(PADD,{x:cp.x,y:.2,z:cp.z,life:.5,s0:2.4,s1:.6,c0:0xb27aff,c1:0x1a0838,a:.7,tex:1})}
     else aoe({x:cx,z:cz},3.6,base*st.dmg,{spark:1});
     const dm=base*st.dmg;
@@ -11780,7 +11785,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1684';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1685';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
