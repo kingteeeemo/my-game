@@ -9118,7 +9118,7 @@ function dropPot(p,k){const q=scatter(p),c=chE(),r=Math.random(),z=S.ch>=NCH?(oT
 /* 골드: 몬스터 최대 체력에 비례해서 떨어짐 (자동 습득) */
 const coinGeo=new THREE.CylinderGeometry(.2,.2,.06,12),coinMat=new THREE.MeshBasicMaterial({color:0xffd24a});
 /* v1467: 자동 사냥 중에는 골드 획득량 70% (직접 사냥 100%) */
-const AUTO_GOLD=.7,autoGold=a=>autoLive()?a*AUTO_GOLD:a;
+const AUTO_GOLD=.85,autoGold=a=>autoLive()?a*AUTO_GOLD:a;
 function dropGold(p,amt){if(defNoG())return;/* v1555: 수호전은 골드 없음 */const g=autoGold(amt*nsGain('gGold'));S.gold=S.test?S.gold+g:Math.min(GOLD_MAX,S.gold+g);if(BRK)BRK.acc.g+=g}/* v410: 골드는 필드에 떨어지지 않고 처치 즉시 자동 획득 */
 /* 잿불 정수: 40레벨부터 떨어짐. 엔드게임 위험도가 높을수록 조금씩 더 잘 나옴 */
 const essGeo=new THREE.OctahedronGeometry(.2,0),essMat=new THREE.MeshBasicMaterial({color:0xff5a3a});
@@ -10742,7 +10742,7 @@ function xcQ(n){const r=xcR(xcA,xcB),hv=xcHave(xcA),rm=xcRoom(xcB);
 /* v1220: 시안 A 그대로 — 위=받고 싶은 것(수량 입력·−/+·빠른 버튼), 아래=내가 낼 것(계산값). xcN=받을 수량 */
 const XCCOL={ess:'#ffb066',rr:'#ff7a5c',seal:'#e2cc96',bore:'#8fd0ff'};
 /* v1466: 거래 수수료(골드) = 기본골드 200 × 낼 재화의 정수 환산 개수 × 최고 위험도³ — 정수 400개→인장 1개면 400, 불씨든 인장이든 정수로 환산해서 계산 */
-const XC_BASE=200,xcT=()=>Math.max(1,Math.round(S.maxTier||S.tier||1)),xcAshOk=()=>{try{return !!S.rmClr||(acctRead().maxTier||0)>20}catch(e){return !!S.rmClr}},/* v1657: 아쉬카르를 한 번도 해방하지 못한 계정(계정 단위 — 위험도 21+ 개방 기록)은 수수료 1/5 */xcFee=p=>TCUR()?0:Math.ceil(XC_BASE*p*xcV(xcA)*Math.pow(xcT(),3)*(xcAshOk()?1:.2)-1e-6);
+const XC_BASE=160,xcT=()=>Math.max(1,Math.round(S.maxTier||S.tier||1)),xcAshOk=()=>{try{return !!S.rmClr||(acctRead().maxTier||0)>20}catch(e){return !!S.rmClr}},/* v1657: 아쉬카르를 한 번도 해방하지 못한 계정(계정 단위 — 위험도 21+ 개방 기록)은 수수료 1/5 */xcFee=p=>TCUR()?0:Math.ceil(XC_BASE*p*xcV(xcA)*Math.pow(xcT(),3)*(xcAshOk()?1:.2)-1e-6);
 const xcU=r=>r<1?Math.max(1,Math.ceil(1/r-1e-9)):1;/* v1530: 비싼 화폐로 싼 화폐를 받을 때는 1개당 받는 수(표시와 같은 올림값)의 배수로만 — 인장 1개로 불씨 16개처럼 손해 보는 교환 방지 */
 function xcPv(){if(!xcA||!xcB)return [0,0,xcB?'낼 화폐를 고르세요':'받고 싶은 것을 먼저 고르세요',0];const r=xcR(xcA,xcB);let q=Math.max(0,Math.floor(xcN)||0),p;if(r<1){const u=xcU(r);p=q>0?Math.max(1,Math.round(q/u)):0;q=p*u;xcN=q}else p=Math.ceil(q*r-1e-9);let w='';
   if(!q)w='수량을 입력하세요';else if(p>xcHave(xcA))w=`${xcNm(xcA)}이(가) ${fmtG(p-xcHave(xcA))}개 모자랍니다`;else if(q>xcRoom(xcB))w=`${xcNm(xcB)} 보유 한도(${fmtG(CUR_MAX)}개)를 넘습니다`;
@@ -12341,7 +12341,7 @@ const LOAD_TIPS=['화면을 가로로도, 세로로도 플레이할 수 있습�
   '마우스 휠이나 두 손가락으로 화면을 확대·축소합니다.',
   '진행 내용은 자동으로 저장됩니다.',
   '최대 소지 골드는 5조입니다.',
-  '자동 사냥 중에는 골드 획득량이 70%로 줄어듭니다.'];
+  '자동 사냥 중에는 골드 획득량이 85%로 줄어듭니다.'];
 let loadTipI=-1;
 function showLoading(cb,msg,o){o=o||{};try{SFX.stopLoot()}catch(e){}const L=$('loadScr'),bar=$('loadBar'),T=o.T||1300;delete L.dataset.busy;bar.className='';
   const tn=!!o.sub;L.classList.toggle('town',tn);$('loadTitle').hidden=!tn;$('loadTitle').textContent=o.title||'';const sb=$('loadSub');sb.hidden=!o.sub;sb.textContent=o.sub||'';
@@ -13506,7 +13506,7 @@ function renderStageB(){const t=stSel,me=skillDps(C().skills[0]).main,req=stageR
 /* v1176: 변이 — 불씨로 4~8줄 랜덤 굴림. 굴린 변이는 이번 입장에만 적용(다음 입장은 다시 비어 있음). 사냥 중·진행 중인 도전은 변경 불가 */
 const MUT_LN=[[4,30],[5,25],[6,20],[7,15],[8,10]];/* v1209: 최대 8줄 */
 const mutBlock=t=>t===S.tier&&S.ch>=NCH&&!S.duel&&((!inTown&&!S.runClr)||(inTown&&egRun()&&!ptOut(t))),mutShow=t=>mutBlock(t)?(S.mutRun||{}):(S.mut||{}),mutKeyOf=o=>Object.keys(o||{}).filter(k=>o[k]&&MUT[k]),
-  mutRollCost=(d=S.tier)=>{/* v1206: 굴릴 때마다 골드 — 예전 변이 9종을 전부 켰을 때(점수 200)의 입장 골드와 같은 값(그 위험도 한 판 기본 골드 × 0.9), 불씨는 쓰지 않음 */const v=runGold(d)*.9,u=v>=1e6?1e4:v>=1e3?10:1;return Math.max(1,Math.round(v/u)*u)};
+  mutRollCost=(d=S.tier)=>{/* v1206: 굴릴 때마다 골드 — 예전 변이 9종을 전부 켰을 때(점수 200)의 입장 골드와 같은 값(그 위험도 한 판 기본 골드 × 0.9), 불씨는 쓰지 않음 */const v=runGold(d)*.72,u=v>=1e6?1e4:v>=1e3?10:1;return Math.max(1,Math.round(v/u)*u)};
 const mutSum=(ks,pts,nm)=>ks.length?`<b>${ks.length}줄 · 점수 ${pts}</b>${nm===false?'':`<small>${ks.slice(0,3).map(k=>MUT[k].n).join(' · ')}${ks.length>3?' 외 '+(ks.length-3):''}</small>`}`:`<b>변이 없음</b>${nm===false?'':'<small>골드로 굴려서 몬스터를 강하게 만들고 보상을 늘립니다</small>'}`;
 function mutCard(t){if(!mutOpen())return '';
   const mb=mutBlock(t);if(!mb)return '';/* v1179: 새로 입장할 때는 입장 준비 창에서 굴림 — 지도 창에는 진행 중인 변이 현황만 */
