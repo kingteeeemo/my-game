@@ -40,7 +40,7 @@ const rs=m=>require.resolve(m,{paths:[__dirname]});
   await p.evaluate((R,Z,PY)=>{openInv();IVS.rot=R;IVS.zoom=Z;IVS.py=PY},+(process.env.ROT||-1.5708),+(process.env.Z||3.2),+(process.env.PY||-0.6));await adv(30);
   for(let i=0;i<8;i++){await adv(4);await fix2()}
   await p.evaluate(()=>{if(invOpen)closeInv();invStudioOff();input.x=0;input.z=0;for(const e of (window.enemies||[]))e.hp=1e12});await adv(10);
-  for(let r=0;r<4;r++){await p.evaluate(()=>{P.mp=1e6;castSkill('s1')});await adv(+(process.env.SF||8)+r*3);
+  for(let r=0;r<4;r++){await p.evaluate(()=>{P.mp=1e6;castSkill('s1')});await adv(+(process.env.SF||8)+r*2);
     await p.evaluate(()=>{camera.zoom=2.6;camera.updateProjectionMatrix()});await adv(1);
     console.log('sp',await p.evaluate(()=>JSON.stringify({spin:+(P.spin||0).toFixed(2),n:LZT&&LZT.h.length,amp:LZT&&+LZT.amp.toFixed(2)})));
     await p.screenshot({path:'/tmp/cap/zero_spin_'+CLS+'_'+r+'.png'})}
