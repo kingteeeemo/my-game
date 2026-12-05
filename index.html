@@ -10627,7 +10627,7 @@ function renderLooks(){lookShots();
     <div class="lkcur">${ci('l')}<span>보유 ${LCUR}</span><b>${cur}</b></div><div class="lkcats">`;
     for(const c in LKCATS){if(c==='boss')continue;const ks=LKCATS[c].ks(),on=c==='boss'?null:c==='back'?S.look:c==='skill'?(S.slook&&slookOk(S.slook,S.cls)?S.slook:null):c==='body'?(S.blook&&blookOk(S.blook,S.cls)?S.blook:null):(S.wlook&&wlookOk(S.wlook,S.cls)?S.wlook:null),pk=on||ks.find(k=>lkImg(k));
       h+=`<button class="lkcat" data-lkc="${c}" style="${pk&&lkImg(pk)?`background-image:url(${lkImg(pk)})`:''}"><b>${LKCATS[c].n}</b><i>${ks.length}종${on?' · '+lookGet(on).n+' 착용 중':''}</i></button>`}
-    if(pqOn())h+=`<button class="lkcat" data-lkc="fab"><b>원단 뽑기</b><i>등급업 재료 · ${FP_PULL}</i></button>`;
+    if(pqOn())h+=`<button class="lkcat" data-lkc="fab" style="background-image:url(${FAB_BG()})"><b>원단 뽑기</b><i>등급업 재료 · ${FP_PULL}</i></button>`;
     $('nsBody').innerHTML=h+'</div>';return}
   if(LKCAT==='boss'||LKCAT==='dex')return renderDex();
   let h=`<div class="shead"><div class="lkhd"><button class="lkbk" data-lkc="">‹</button><h2>${LKCATS[LKCAT].n}</h2></div><button class="close" data-ns="close">닫기</button></div>
@@ -10774,7 +10774,7 @@ function disAutoStep(){const a=disAuto;if(!a)return;if(!(rrOpen&&nsKind==='dis')
 let disBusy=false;const disT=[],disLater=(ms,f)=>{disT.push(setTimeout(()=>{try{f()}catch(e){}},ms*(window.DIS_TS||1)))};
 let disSkipF=null;function disAbort(){disT.forEach(clearTimeout);disT.length=0;disBusy=false;disDlg=null;if(window.cvOv){window.cvOv.remove();window.cvOv=null}if(disSkipF){const b=$('nsBody');b&&b.removeEventListener('click',disSkipF,true);disSkipF=null}}
 /* v1015: 분해 조각 아이콘 — 장비 모양 대신 룬석(부위별 룬 문양, 테두리·문양 색은 티어색) */
-const PCR={'fab':'M18 22H46M18 32H46M18 42H46M24 17V47M40 17V47','weapon':'M27 15V49M20 21H27M27 22L41 30L27 38M27 49L40 42M33 15L38 19','armor':'M32 16L45 32L32 48L19 32ZM32 24L38 32L32 40L26 32Z','amulet':'M22 19L42 45V19L22 45Z'};
+const PCR={'fab':'M17 21C23 16 29 26 35 21S44 16 47 20V43C41 48 35 38 29 43S20 48 17 44ZM17 32C23 27 29 37 35 32S44 27 47 31M23 18V45M41 20V47','weapon':'M27 15V49M20 21H27M27 22L41 30L27 38M27 49L40 42M33 15L38 19','armor':'M32 16L45 32L32 48L19 32ZM32 24L38 32L32 40L26 32Z','amulet':'M22 19L42 45V19L22 45Z'};
 const pcIco=rs=>{if(rs==='jw')return `<i class="jwg jwp" style="--jc:var(--tc,var(--c,#cbbd9f))"></i>`;const g=PCR[rs]||PCR.weapon;return `<svg class="pcr" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3L57.1 17.5V46.5L32 61L6.9 46.5V17.5Z" fill="#1d1d26" stroke="var(--tc,#cbbd9f)" stroke-width="3" stroke-linejoin="round"/><path d="${g}" fill="none" stroke="var(--tc,#cbbd9f)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
 const disPicH=()=>{const C=DIS_CAT[disCat],rs=(C.fab?'fab':C.jw?'jw':C.sl[0]==='weapon'?'weapon':C.sl[0]==='helm'?'armor':'amulet');return pcIco(rs)};
 function disDlgHtml(){if(!disDlg)return'';const C=DIS_CAT[disCat],pic=disPicH();
@@ -13005,6 +13005,7 @@ function fpAct(a){if(!pqOn())return;
   if(a==='p1'||a==='p10'){const n=a==='p1'?1:10,c=FP_PULL*n;if(lookCoin()<c){toast('재화 부족',`${LCUR} ${fmtG(c)}개가 필요합니다`);return}if(!TCUR())S.lumi-=c;const R={};for(let i=0;i<n;i++){const t=fpPull();R[t]=(R[t]|0)+1}FPLOG='뽑기 결과 · '+Object.keys(R).sort().map(t=>`<span style="color:${NT_C[t]}">${t}T ×${R[t]}</span>`).join(' ')}
   save();renderLooks()}
 /* v1638: 원단 뽑기 — 외형 상점의 「원단 뽑기」 칸. 합성은 정리·합성 창의 「원단」 칸, 입히기는 패션 탭 */
+const FAB_BG=()=>{const c=[6,5,4,3,2,1].map(t=>NT_C[t]),r=c.map((k,i)=>{const y=20+i*38,d=i%2?14:-14;return `<path d='M-10 ${y+8}C60 ${y-14+d} 110 ${y+30-d} 180 ${y+8}S300 ${y-14+d} 410 ${y+10}V${y+38}C300 ${y+16-d} 250 ${y+50+d} 180 ${y+36}S60 ${y+14-d} -10 ${y+34}Z' fill='${k}' fill-opacity='.62' stroke='${k}' stroke-width='2'/><path d='M-10 ${y+21}C60 ${y-1+d} 110 ${y+43-d} 180 ${y+21}S300 ${y-1+d} 410 ${y+23}' fill='none' stroke='#fff' stroke-opacity='.28' stroke-width='1.5' stroke-dasharray='5 6'/>`}).join('');return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260' preserveAspectRatio='xMidYMid slice'><rect width='400' height='260' fill='#17151e'/>${r}</svg>`).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29')};
 function renderFab(){const C=fpC(),own=TCUR()?'∞':fmtG(S.lumi||0)+' / '+fmtG(CUR_MAX);
   const cnt=[1,2,3,4,5,6].map(t=>`<div class="fpc" style="--tc:${NT_C[t]}"><b>${t}T</b><span>${C[t]|0}</span></div>`).join('');
   $('nsBody').innerHTML=`<div class="shead"><div class="lkhd"><button class="lkbk" data-lkc="">‹</button><h2>원단 뽑기</h2></div><button class="close" data-ns="close">닫기</button></div>
