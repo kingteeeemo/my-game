@@ -89,6 +89,13 @@ body.invmode .hud,body.invmode .acts,body.invmode .pchint,body.invmode #topStack
 .pgtr{position:absolute;left:4px;top:-6px;z-index:2;background:rgba(0,0,0,.78);color:var(--tc);border-radius:9px;padding:1px 7px;font:800 12px var(--en,var(--ko))}.pgn{position:absolute;right:3px;top:calc(100% - 44px);z-index:2;font:800 12px var(--en,var(--ko));font-style:normal;background:rgba(0,0,0,.72);color:#fff;border-radius:8px;padding:0 5px}
 .pgban{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:20;min-width:200px;text-align:center;padding:16px 26px;border-radius:18px;background:rgba(10,12,16,.92);border:2px solid #46c47a;animation:pgpop .35s ease-out}.pgban.bad{border-color:#ff6a5a}.pgban b{display:block;font:800 22px var(--ko);color:#7fe07a}.pgban.bad b{color:#ff8a7a}.pgban small{font:600 13px var(--ko);color:#dfe4ee}
 @keyframes pgpop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.iv2.l.pg .iv2panel.pgp{padding-top:calc(env(safe-area-inset-top,0px) + 54px)!important}
+.iv2.l.pg .pgv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr);column-gap:14px;padding:0 14px 8px}
+.iv2.l.pg .pgh{grid-column:1/-1;margin:0 0 6px}.iv2.l.pg .pgback{left:0;top:-8px}
+.iv2.l.pg .pgmain{grid-column:1;grid-row:2;height:auto;min-height:0;overflow:auto;justify-content:center;padding:4px 8px 44px}
+.iv2.l.pg .pgsheet{grid-column:2;grid-row:2;border-radius:16px;margin:0;padding:10px 12px 0;min-height:0}.iv2.l.pg .pgbar{display:none}
+.iv2.l.pg .pgl{padding-bottom:10px}.iv2.l.pg .pgtop{width:84px;height:84px}.iv2.l.pg .pgs{width:62px;height:62px}.iv2.l.pg .pgsl{margin:2px 0}.iv2.l.pg .pgrate b{font-size:28px}.iv2.l.pg .pggo{height:42px;width:min(90%,320px)}
+.iv2.l.pg .pgau{left:12px;bottom:4px}
 .pgv.busy .pgtop{animation:pgsh .5s 2}@keyframes pgsh{50%{transform:scale(1.08)}}
 .iv2nav{flex:none;display:flex;margin:0 -12px calc(-10px - env(safe-area-inset-bottom,0px));padding:6px 0 calc(var(--sab,env(safe-area-inset-bottom,0px))*.2 + 2px);/* v1628: 아래 여백을 기존의 20% 수준으로 */background:rgba(8,8,12,.98);border-top:1px solid rgba(255,255,255,.08)}
 .iv2nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:#8a8a96;font:700 12px var(--ko);padding:4px 0}
@@ -10896,7 +10903,7 @@ function renderDis(){const C=DIS_CAT[disCat],elig=k=>S.inv.filter(x=>x.ns&&DIS_C
   disSel=new Set([...disSel].filter(id=>inv.some(x=>x.id===id)));
   const catTab=k=>{const on=disCat===k,sl=DIS_CAT[k].sl,dd=br&&sl.length>1;
     return `<div class="iv2tab${on?' on':''}"><button class="lb" data-dc="${k}">${DIS_CAT[k].n}${on&&disSub&&dd?' · '+SLOTN[disSub]:''}${br?`<i>${elig(k).length}</i>`:''}</button>${dd?`<button class="dd" data-ddd="${k}" aria-label="${DIS_CAT[k].n} 부위 고르기">▼</button>`:''}${disDd===k&&dd?`<div class="iv2menu">${[[null,'전체'],...sl.map(x=>[x,SLOTN[x]])].map(([x,nm])=>`<button data-dsub="${k},${x||''}" class="${on&&(disSub||null)===x?'on':''}">${nm}<i>${x?elig(k).filter(y=>y.slot===x).length:elig(k).length}</i></button>`).join('')}</div>`:''}</div>`};
-  let left='',right=`<div class="iv2tabs">${Object.keys(DIS_CAT).filter(k=>dgrp(k)===dgrp(disCat)).filter(k=>k==='fab'||k==='gpt'?(!br&&pqOn()):k!=='jw'||(!br&&JW_ON)).map(catTab).join('')}${br?`<button class="dall${inv.length&&inv.every(x=>disSel.has(x.id))?' on':''}" data-dall="1" ${inv.length?'':'disabled'}>전체 선택</button>`:''}</div>`;
+  let left='',right=`<div class="iv2tabs">${Object.keys(DIS_CAT).filter(k=>dgrp(k)===dgrp(disCat)).filter(k=>k==='gpt'?false:k==='fab'?(!br&&pqOn()):k!=='jw'||(!br&&JW_ON)).map(catTab).join('')}${br?`<button class="dall${inv.length&&inv.every(x=>disSel.has(x.id))?' on':''}" data-dall="1" ${inv.length?'':'disabled'}>전체 선택</button>`:''}</div>`;
   if(br){
     const by={};for(const x of inv)if(disSel.has(x.id))by[x.tier]=(by[x.tier]||0)+1;
     left=`<div class="xcl">티어 선택</div><div class="xcrow">${[6,5,4,3,2,1].map(t=>{const n=base.filter(x=>x.tier===t).length;return `<button class="dtb${disTiers.has(t)?' on':''}" data-dt="${t}" ${n?'':'disabled'} style="--tc:${NT_C[t]}">${t}티어</button>`}).join('')}</div>
@@ -10914,7 +10921,7 @@ function renderDis(){const C=DIS_CAT[disCat],elig=k=>S.inv.filter(x=>x.ns&&DIS_C
     right+=`<div class="bag dbag">${[6,5,4,3,2,1].map(k=>`<button class="tile${k===t?' sel':''}" data-dmt="${k}" style="border-color:${NT_C[k]};--tc:${NT_C[k]}">${pcIco(rs)}<b class="dcnt">${disPc(disCat,k)}</b>${disCv(disCat,k)?`<em class="dcvb">★${disCv(disCat,k)}</em>`:''}<small>${k}티어</small></button>`).join('')}</div>${isF?`<p class="dcvh">${FN} — 같은 티어 3개(2티어는 2개)를 합쳐 한 티어 위로${C.gpt?' · 나오는 펫 종류는 무작위 · 입은 펫은 패션 탭':' · 뽑기는 외형 상점, 입히기는 패션 탭'}</p>`:isJ?`<p class="dcvh">주얼 ${(S.jwb||[]).length}개 · 같은 티어 3개 → 한 티어 위 주얼(옵션 무작위)</p>`:'<p class="dcvh">★ 승급 조각 — 장비로 변환할 수 있어요</p>'}`}
   const bd=$('nsBody'),dr0=bd.querySelector('.dright'),top=dr0?dr0.scrollTop:0;
   bd.classList.add('dismode');
-  bd.innerHTML=`<div class="shead"><h2>${pqOn()&&(disCat==='fab'||disCat==='gpt')?'원단 · 펫 합성':pqOn()&&disCat==='jw'?'주얼 합성':'장비 정리 · 합성'}</h2>${dgrp(disCat)==='e'||dgrp(disCat)==='*'?`<div class="dtabs"><button class="${br?'on':''}" data-dtab="br">정리</button><button class="${br?'':'on'}" data-dtab="mk">합성</button></div>`:'<div></div>'}<button class="close" data-ns="close">닫기</button></div><div class="dleft">${left}${disMsg?`<div class="xcmsg">${disMsg}</div>`:''}</div><div class="dright">${right}</div>${disDlgHtml()}`;
+  bd.innerHTML=`<div class="shead"><h2>${pqOn()&&(disCat==='fab'||disCat==='gpt')?'원단 합성':pqOn()&&disCat==='jw'?'주얼 합성':'장비 정리 · 합성'}</h2>${dgrp(disCat)==='e'||dgrp(disCat)==='*'?`<div class="dtabs"><button class="${br?'on':''}" data-dtab="br">정리</button><button class="${br?'':'on'}" data-dtab="mk">합성</button></div>`:'<div></div>'}<button class="close" data-ns="close">닫기</button></div><div class="dleft">${left}${disMsg?`<div class="xcmsg">${disMsg}</div>`:''}</div><div class="dright">${right}</div>${disDlgHtml()}`;
   bd.style.setProperty('--ts',window.DIS_TS||1);const dr=bd.querySelector('.dright');if(dr)dr.scrollTop=top}
 /* v1130: 장비로 변환 연출 — 조각이 달아올라 장비로 바뀌고, 가운데 결과 창에 뽑은 장비(옵션 공개)가 나옴 */
 window.cvOv=null;
@@ -11169,7 +11176,7 @@ function nsClick(b){const a=b.dataset.ns;
   if(b.dataset.dxs!==undefined&&nsKind==='look'){DXSEL=b.dataset.dxs;renderDex();return}
   if(b.dataset.bc!==undefined&&nsKind==='look'){const [kd,k]=b.dataset.bc.split(',');S[kd]=k||null;save();renderLooks();return}
   if(b.dataset.fp&&nsKind==='look'){fpAct(b.dataset.fp);return}
-  if(b.dataset.fpdis&&nsKind==='look'){disTab='mk';openDis(b.dataset.fpdis==='gpt'?'gpt':'fab');return}
+  if(b.dataset.fpdis&&nsKind==='look'){if(b.dataset.fpdis==='gpt'){nsClose();openInv();invFilter='pet';pgMode=true;pgReset();renderInv();return}disTab='mk';openDis('fab');return}
   if(b.dataset.lkc!==undefined&&nsKind==='look'){LKCAT=b.dataset.lkc||null;renderLooks();const bd=$('nsBody');if(bd)bd.scrollTop=0;return}
   if(b.dataset.lk!==undefined&&nsKind==='look'){const [ac,k]=b.dataset.lk.split(',');if(SLOOKS[k]){if(!slookOk(k,S.cls)){renderLooks();return}if(ac==='buy'){if(lookBuy(k)){S.slook=k;save()}}else{S.slook=ac==='off'?null:k;save()}renderLooks();return}if(BLOOKS[k]){if(!blookOk(k,S.cls)){renderLooks();return}if(ac==='buy'){if(lookBuy(k)){S.blook=k;save()}}else{S.blook=ac==='off'?null:k;save()}renderLooks();return}if(WLOOKS[k]){if(!wlookOk(k,S.cls)){renderLooks();return}if(ac==='buy'){if(lookBuy(k)&&wlookOk(k,S.cls)){S.wlook=k;save()}}else{S.wlook=ac==='off'?null:k;save()}renderLooks();return}if(ac==='buy'){if(lookBuy(k))lookSet(k)}else lookSet(ac==='off'?null:k);renderLooks();return}
   if(nsKind==='xchg'&&(b.dataset.xpk||b.dataset.xs)){xcClick(b);return}
@@ -11773,7 +11780,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1669';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1670';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
