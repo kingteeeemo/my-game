@@ -13106,7 +13106,7 @@ function renderInv(){/* v511: 새 장비창 UI는 일반 모드에도 적용 (�
     <div class="iv2low L">${lockSlot('고유 아이템 (추가 예정)')}${lockSlot('고유 아이템 (추가 예정)')}</div><div class="iv2low R">${lockSlot('외형 (추가 예정)')}${lockSlot('외형 (추가 예정)')}</div>`
     :`<div class="iv2col L">${FAM?faCol('L',lockSlot):`${slot('weapon')}${slot('gloves')}${slot('amulet')}${slot('ring')}${slot('ring2')}${cuSlot()}`}</div>
     <div class="iv2col R">${FAM?faCol('R',lockSlot):`${slot('helm')}${slot('armor')}${slot('belt')}${slot('boots')}${uqSlot(1)}${uqSlot(2)}`}</div>`}
-    <div class="iv2sum${NEWINV?' tp':''}"><span>DPS <b>${fmtKM(dps)}</b></span>${NEWINV?`<span>EHP <b>${fmtKM((P.mhp+nsShieldMax())/Math.max(1e-6,1-(nsDef().def+nsDef().eva))/(1-Math.min(.4,(g.dr||0)/100)))}</b></span>`:NS()?`<span>${NBT[nsDef().main]} <b>${(nsDef().total*100).toFixed(1)}%</b></span>`:`<span>방어력 <b>${fmtN(g.armor)}</b></span>`}</div></div>`;
+    ${NEWINV?'':`<div class="iv2sum"><span>DPS <b>${fmtKM(dps)}</b></span>${NEWINV?`<span>EHP <b>${fmtKM((P.mhp+nsShieldMax())/Math.max(1e-6,1-(nsDef().def+nsDef().eva))/(1-Math.min(.4,(g.dr||0)/100)))}</b></span>`:NS()?`<span>${NBT[nsDef().main]} <b>${(nsDef().total*100).toFixed(1)}%</b></span>`:`<span>방어력 <b>${fmtN(g.armor)}</b></span>`}</div>`}</div>`;
   const nU=S.inv.filter(x=>x.uid).length;
   const top=`<div class="iv2top"><span class="iv2acts"><button class="iv2auto" id="iAuto" ${ups.length?'':'disabled'}>⟳ 자동 장착${ups.length?` <b>${ups.length}</b>`:''}</button>${NS()?`<button class="iv2auto iv2con${EQCON[S.eqCon]?' on':''}" id="iCon" title="자동 장착 방어구 컨셉 고정 (누를 때마다 끔 → 방어 → 회피 → 쉴드)">방어구 ${EQCON[S.eqCon]?`<b>${EQCON[S.eqCon]}</b> 고정`:'자동'}</button>`:''}${nU?`<button class="iv2auto iv2id" id="iIdAll">🔍 모두 감정 <b>${nU}</b></button>`:''}</span>
     <span class="iv2money"><span class="cg">${ci('g')}${fmtG4(S.gold||0)}</span><span class="cl">${ci('l')}${TCUR()?'∞':fmtC(S.lumi||0)}</span>${refOn()?`<span class="ce">${ci('e')}${TCUR()?'∞':fmtC(S.ess||0)}</span><span class="cf">${ci('r')}${TCUR()?'∞':fmtC(S.rr||0)}</span><span class="cs">${ci('s')}${TCUR()?'∞':fmtC(S.seal||0)}</span>${JW_ON&&S.ch>=NCH?`<span class="cb">${ci('b')}${TCUR()?'∞':fmtC(S.bore||0)}</span>`:''}`:''}</span><button class="iv2x" id="iClose" aria-label="닫기">✕</button></div>`;
@@ -14699,6 +14699,11 @@ function ivBlackChk(){if(!invOpen||!IVS.on||!hero||(IVS.bk||0)>=4)return;IVS.fc=
       const px=Math.round((_ivP.x+1)/2*cv.width)-1,py=Math.round((_ivP.y+1)/2*cv.height)-1;gl.readPixels(px,py,3,3,gl.RGBA,gl.UNSIGNED_BYTE,_ivB);let sum=0;for(let i=0;i<36;i+=4)sum+=_ivB[i]+_ivB[i+1]+_ivB[i+2];n++;if(sum/27>5)lit++}
     if(n>=2&&!lit){IVS.bk=(IVS.bk||0)+1;hero.traverse(o=>{if(o.isMesh||o.isSkinnedMesh)for(const m of [].concat(o.material||[]))for(const t of [m.map,m.normalMap,m.metalnessMap,m.roughnessMap,m.emissiveMap,m.aoMap])if(t)t.needsUpdate=true})}}catch(e){}}
 {const _rf0=renderFrame;renderFrame=function(t){_rf0(t);ivBlackChk()}}
+/* v1659: 장비창 — 펫을 캐릭터 옆에 세움(테스트). 공중 펫(부엉이)은 오른쪽 위, 나머지는 오른쪽 아래 바닥. 화면 기준이라 돌려도 같은 자리 */
+const PET_ST={rx:1.15,bz:.9,fy:2.3};
+function petStTick(dt){try{if(!S||!S.pet)return;cosTick(dt);if(!PET)return;const g=PET.g;if(!PET._l1){g.traverse(o=>o.layers.enable(1));PET._l1=1}
+  const f=(IVS.hf||0)+(IVS.ra||0),dx=Math.sin(f),dz=Math.cos(f),K=hero.scale.x||1,Y=P.mv?(P.pos.y||0):hero.position.y,gy=groundH?groundH(g.position.x,g.position.z):0,off=g.position.y-gy,fly=PET.id==='pet_ow',rx=PET_ST.rx*K,bz=(fly?0:PET_ST.bz)*K;
+  g.position.set(P.pos.x+dz*rx-dx*bz,Y+off+(fly?PET_ST.fy*K:0),P.pos.z-dx*rx-dz*bz);g.rotation.y=f-.5}catch(e){}}
 function invStudioOff(){if(!IVS.on)return;IVS.on=false;IVS.hf=null;camera.layers.set(0);camera.far=120;camera.clearViewOffset();resize()}
 /* v490: 세로 모드 게임 카메라(시야각 73°)를 그대로 기울여 쓰면 화면 위쪽에서 위아래로 늘어나 보임 → 장비창은 좁은 시야각(망원)으로 정면에서 찍고, 카메라를 기울이지 않고 화면을 평행 이동해 캐릭터 자리를 잡음 */
 function invCam(){if(IVS.hf==null)IVS.hf=P.face||0;/* v1200: 장비창 캐릭터는 월드와 분리 — 열 때의 방향으로 고정(자동 사냥으로 게임이 돌아가도 방향·자세가 따라 변하지 않음) */if(IVS.snap||IVS.ra==null)IVS.ra=IVS.rot;else IVS.ra+=(IVS.rot-IVS.ra)*.35;if(IVS.snap)IVS.pa=IVS.pit;else IVS.pa+=(IVS.pit-IVS.pa)*.35;/* v1010: 위아래 시점 — 카메라를 캐릭터 둘레 구 위에서 위아래로 돌림 *//* v532: 각도를 부드럽게 따라가고 카메라는 항상 같은 거리의 원 위에 — 빨리 돌려도 캐릭터가 커지지 않음(전에는 위치를 직선으로 따라가 원 안쪽을 가로질렀음) */const f=IVS.hf+IVS.ra,dx=Math.sin(f),dz=Math.cos(f),W=innerWidth,Hh=innerHeight,port=W<Hh;
@@ -14939,7 +14944,7 @@ function step(now){
   const fo=paused()&&fxOnly();
   if(!paused()){update(dt);updDmg(dt);hud();cdLabels(dt);if(S.cls&&!S.demo&&!S.test&&curSlot!==null)S.playSec=(S.playSec||0)+dt}else{if(fo)fxTick(dt);else if(cineFocus)drgCineTick(dt);hudMoney();hudBars()}
   updLabels();if(++miniT%2===0)drawMini();
-  if(cineFocus)frameCam(dt*.35,cineFocus);else frameCam(paused()&&!fo?0:dt);atmos(paused()&&!fo?0:dt);wingTick(paused()&&!fo&&!invOpen?0:dt);if(invOpen&&IVS.on){skwTick(dt);if(IVS.hf!=null){hero.rotation.set(0,IVS.hf,0)}}/* v1200: 장비창 캐릭터 — 회전·구르기·회전베기·피격 기울임 없이 열 때 방향의 대기 자세 */if(!document.hidden&&(!ecoOn||++ecoF%4===0))renderFrame(now/1000);/* v1200: 절전 중엔 그리기 1/12 — 전투 계산은 그대로 */
+  if(cineFocus)frameCam(dt*.35,cineFocus);else frameCam(paused()&&!fo?0:dt);atmos(paused()&&!fo?0:dt);wingTick(paused()&&!fo&&!invOpen?0:dt);if(invOpen&&IVS.on){skwTick(dt);petStTick(dt);if(IVS.hf!=null){hero.rotation.set(0,IVS.hf,0)}}/* v1200: 장비창 캐릭터 — 회전·구르기·회전베기·피격 기울임 없이 열 때 방향의 대기 자세 */if(!document.hidden&&(!ecoOn||++ecoF%4===0))renderFrame(now/1000);/* v1200: 절전 중엔 그리기 1/12 — 전투 계산은 그대로 */
   _lpErrN=0}catch(e){if(now-_lpErrT>3000){_lpErrT=now;console.error('[loop]',e)}if(++_lpErrN===45)lpErrShow(e)}
 }
 
