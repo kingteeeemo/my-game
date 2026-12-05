@@ -14325,14 +14325,19 @@ function footTick(dt){const k=S&&S.foot;if(!k||!BFOOT[k]||!S.bcos||!S.bcos[k])re
     const m=flatMesh(discGeo,0xff6a20,.5);m.position.set(x+rand(-.1,.1),.05,z+rand(-.1,.1));m.scale.set(.16,.16,1);scene.add(m);fx.push({cos:1,m,t:0,dur:1.3,upd(k){m.material.opacity=.5*(1-k)*(1-k)}})}
   else{FT.t=.08;emit(PNRM,{x:x+rand(-.25,.25),y:.15,z:z+rand(-.25,.25),vx:rand(-.15,.15),vy:rand(.15,.4),vz:rand(-.15,.15),c0:0xa078ff,c1:0x40207a,life:rand(1,1.5),s0:.45,s1:1.4,a:.6,drag:.8,tex:2});
     if(Math.random()<.5)emit(PADD,{x:x+rand(-.2,.2),y:.12,z:z+rand(-.2,.2),vy:rand(.3,.8),c0:0xc090ff,c1:0x6030c0,life:.7,s0:.12,s1:.03,tex:1})}}
+const PKN={st:0,g:null,r:null,mats:[]};/* v1636: 작은 카이렌 동반 — 보스와 같은 모델(knight.glb)을 따로 한 번 더 불러 작게 씀 */
+function petKnLoad(){if(PKN.st||!THREE.GLTFLoader)return;PKN.st=1;new THREE.GLTFLoader().load(BKC.file+'?'+APP_VER,g=>{try{const r=g.scene;r.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=true;o.material=o.material.clone();PKN.mats.push(o.material)}});PKN.sw=r.getObjectByName('knight_sword');PKN.r=r;PKN.g=g;PKN.st=2}catch(_){PKN.st=3}},undefined,()=>{PKN.st=3})}
+function petKnMk(U){const r=PKN.r,K={};for(const m of PKN.mats){const isw=PKN.sw&&PKN.sw.material===m;m.color.setRGB(...(isw?[2.2,1.9,1.8]:U?[2.5,1.9,2.9]:[2.8,2.55,2.45]));m.emissive.set(U?0xff2a9a:0xff5a18);m.emissiveIntensity=isw?2:1.7}if(r.parent)r.parent.remove(r);r.scale.setScalar(BKC.S);K.mx=new THREE.AnimationMixer(r);K.acts={};for(const c of PKN.g.animations){if(c.name!=='idle'&&c.name!=='walk')continue;const a=K.mx.clipAction(c);a.play();a.setEffectiveWeight(c.name==='idle'?1:0);K.acts[c.name]=a}return {r,K}}
 const PDN={st:0};/* v1299: 작은 아쉬카르 동반 — 용 모델을 따로 한 번 더 불러 작게 씀 */
 function petDrgLoad(){if(PDN.st||!THREE.GLTFLoader)return;PDN.st=1;new THREE.GLTFLoader().load(DGC.file+'?'+APP_VER,g=>{try{const w=g.scene;let mesh=null;w.traverse(o=>{if(o.isSkinnedMesh)mesh=o});mesh.frustumCulled=false;mesh.castShadow=true;const m=mesh.material;m.metalness=0;m.emissive.setScalar(DGC.glow);m.color.setScalar(DGC.col);PDN.w=w;PDN.K=DRK.setup(w);for(const [b,x,y,z,sc,op] of [['head',-.047,.022,.09,.07,.9],['head',.022,.016,.09,.07,.9],['chest',0,-.035,.135,.34,.5]]){const o=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:0xff7a20,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}));o.position.set(x,y,z);o.scale.setScalar(sc);PDN.K.B[b].add(o)}/* 눈·가슴 불빛 */PDN.st=2}catch(_){PDN.st=3}},undefined,()=>{PDN.st=3})}
 function petMk(id){const d=BPET[id];let M,sc,y0;
   if(d.b==='ashkar'){if(PDN.st<2){petDrgLoad();return null}const w=PDN.w;if(w.parent)w.parent.remove(w);w.scale.setScalar(DGC.S);w.position.set(0,-DRK.DG.gy*DGC.S,0);const root=new THREE.Group();root.add(w);const g=new THREE.Group();g.add(root);g.scale.setScalar(PETDS);g.position.set(P.pos.x-1.4,P.pos.y||0,P.pos.z-1.4);scene.add(g);return {id,g,M:{root,legs:[]},y0:0,ph:0,wk:0,maw:false,dr:{K:PDN.K,S:{},wk:0,fl:0,mv:0,px:g.position.x,pz:g.position.z}}}
   if(d.b==='maw'){if(MWN.st<2){mawLoad();if(MWN.st<2)return null}M=mawModel(!!d.U);sc=.17;y0=.55;if(M.body&&M.body.material){M.body.material.emissiveIntensity=1.1}}
+  else if(PKN.st!==3&&!(PKN.st===2)){petKnLoad();return null}
+  else if(PKN.st===2){const q=petKnMk(!!d.U),g=new THREE.Group(),root=new THREE.Group();root.add(q.r);g.add(root);g.scale.setScalar(PETKS);g.position.set(P.pos.x-1.4,P.pos.y||0,P.pos.z-1.4);scene.add(g);return {id,g,M:{root,legs:[]},y0:0,ph:0,wk:0,maw:false,kn:q.K}}
   else{M=knightModel();sc=.55;y0=0;M.root.traverse(o=>{if(o.isMesh&&o.material){o.castShadow=true;if(d.U&&o.material.emissive&&o.material.emissive.getHex()){o.material.emissive.setHex(0xff2a9a);if(o.material.color.r>o.material.color.b*1.5&&o.material.emissiveIntensity>.5)o.material.color.setHex(0xff7ad0)}}})}
   const g=new THREE.Group();M.root.scale.multiplyScalar(sc);g.add(M.root);g.position.set(P.pos.x-1.4,P.pos.y||0,P.pos.z-1.4);scene.add(g);return {id,g,M,y0,ph:0,wk:0,maw:d.b==='maw'}}
-const PETDS=.3;
+const PETDS=.3,PETKS=.4;
 function cosTick(dt){footTick(dt);const id=S&&S.pet&&BPET[S.pet]&&S.bcos&&S.bcos[S.pet]?S.pet:null;
   if(PET&&(PET.id!==id||!PET.g.parent)){if(PET.g.parent)scene.remove(PET.g);PET=null}
   if(!id)return;if(!PET){PET=petMk(id);if(!PET)return}
@@ -14342,6 +14347,7 @@ function cosTick(dt){footTick(dt);const id=S&&S.pet&&BPET[S.pet]&&S.bcos&&S.bcos
   PET.ph+=dt;const gy=groundH?groundH(g.position.x,g.position.z):0;
   if(PET.maw){g.position.y=gy+PET.y0+Math.sin(PET.ph*2.2)*.1;try{mawPose(PET.M,PET.ph*1.6,0)}catch(_){}}
   else if(PET.dr){const D=PET.dr,S2=D.S,G=DRK.DG,sc=g.scale.x*DGC.S;g.position.y=gy;const mvd=Math.hypot(g.position.x-D.px,g.position.z-D.pz);D.px=g.position.x;D.pz=g.position.z;D.mv+=((mv?1:0)-D.mv)*Math.min(1,dt*7);if(mv)D.wk+=mvd/(sc*G.stride/G.stn)*6.2832;D.fl+=dt*1.6;S2.t=time;S2.walk=D.wk;S2.mv=D.mv;S2.fly=0;S2.flap=D.fl;S2.spread=.25;S2.rear=0;S2.wup=.2;S2.reach=0;S2.breath=0;S2.chg=0;S2.crouch=0;S2.atk=0;S2.look=0;S2.o=null;try{DRK.pose(D.K,S2)}catch(_){}}
+  else if(PET.kn){g.position.y=gy;const K=PET.kn,a=K.acts;if(a.walk&&a.idle){const w=a.walk.getEffectiveWeight(),tw=mv?1:0;const nw=w+(tw-w)*Math.min(1,dt*8);a.walk.setEffectiveWeight(nw);a.idle.setEffectiveWeight(1-nw);a.walk.timeScale=1.6}K.mx.update(dt)}
   else{g.position.y=gy;PET.wk+=dt*(mv?11:0);const w=mv?Math.sin(PET.wk)*.6:PET.wk=0,L=PET.M.legs||[];if(L[0])L[0].rotation.x=w;if(L[1])L[1].rotation.x=-w}}
 const CHX=[];let uqLblT=0,chOne=null,chMassT=-1;
 function shadowFx(x0,z0,x1,z1){const c=0x8a6aff;ringFx({x:x0,z:z0},1.2,c,.35);ringFx({x:x1,z:z1},1.4,c,.3);
