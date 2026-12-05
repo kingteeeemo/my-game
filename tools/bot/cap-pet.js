@@ -32,14 +32,14 @@ const rs=m=>require.resolve(m,{paths:[__dirname]});
   let T=1000;
   const adv=n=>p.evaluate(n=>{for(let i=0;i<n;i++){T=(window._T=(window._T||(performance.now()+5000))+33);step(window._T);if(window._void){camera.layers.set(1);scene.background=new THREE.Color(0);if(scene.fog)scene.fog.far=1e5;hero.traverse(x=>x.layers.enable(1));scene.traverse(o=>{const m=o.material,ms=m?(Array.isArray(m)?m:[m]):[];const add=ms.some(q=>q.blending===THREE.AdditiveBlending),fresh=!window._pre.has(o);if(fresh||(o.isInstancedMesh&&add)||(o.isPoints&&add)){if(fresh||add||(o.isInstancedMesh))o.layers.enable(1)}});document.querySelectorAll('.hud,#mini,.feed,.vig,#flash').forEach(e=>e.style.display='none')}for(const id of ['notice','guide','lvl','clear'])if($(id)&&!$(id).hidden)$(id).hidden=true}},n);
   await adv(150);console.log('fix2',await fix());
-  await p.evaluate(()=>{cosTestFill();S.pet='pet_sl'});
-  for(let i=0;i<40;i++){await adv(5);await new Promise(r=>setTimeout(r,400));const st=await p.evaluate(()=>PSL.st);if(st>=2){console.log('loaded',st);break}if(st===3){console.log('FAIL load');break}}
+  const PID=process.env.PET||'pet_sl';await p.evaluate(PID=>{cosTestFill();S.pet=PID},PID);
+  for(let i=0;i<40;i++){await adv(5);await new Promise(r=>setTimeout(r,400));const st=await p.evaluate(PID=>{const o=PSG[BPET[PID].f];return o?o.st:0},PID);if(st>=2){console.log('loaded',st);break}if(st===3){console.log('FAIL load');break}}
   await adv(60);await fix();
   await p.evaluate(()=>{camera.zoom=2.6;camera.updateProjectionMatrix&&camera.updateProjectionMatrix()});await adv(5);
   console.log('pet',await p.evaluate(()=>PET?JSON.stringify({id:PET.id,y:PET.g.position.y,px:PET.g.position.x,pp:P.pos.x}):'none'));
-  await p.screenshot({path:'/tmp/cap/pet_idle.png'});
+  await p.screenshot({path:'/tmp/cap/'+PID+'_idle.png'});
   for(let k=0;k<4;k++){await p.evaluate(()=>{window._mv=1;});for(let j=0;j<3;j++){await p.evaluate(()=>{P.pos.x+=1.2;P.pos.z+=.3});await adv(3)}
     console.log('mv',await p.evaluate(()=>JSON.stringify({y:+PET.g.position.y.toFixed(3),sx:+PET.sl.r.scale.x.toFixed(3),sy:+PET.sl.r.scale.y.toFixed(3),d:+Math.hypot(P.pos.x-PET.g.position.x,P.pos.z-PET.g.position.z).toFixed(2)})));
-    await p.screenshot({path:'/tmp/cap/pet_mv'+k+'.png'})}
+    await p.screenshot({path:'/tmp/cap/'+PID+'_mv'+k+'.png'})}
   await b.close();
 })();
