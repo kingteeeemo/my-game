@@ -10841,11 +10841,12 @@ function disDlgHtml(){if(!disDlg)return'';const C=DIS_CAT[disCat],pic=disPicH();
     return `<div class="dov"><div class="dask"><h3>선택한 장비를<br>${sell?'판매':'분해'}하시겠습니까?</h3><div class="dinfo">${Object.keys(by).sort((a,b)=>b-a).map(t=>`<div><span style="color:${NT_C[t]}">${t}티어 ${C.n}</span><b>${by[t]}개</b></div>`).join('')}<div class="dtot"><span>합계</span><b>${n}개</b></div>${sell?`<div class="dtot dgold"><span>받는 골드</span><b>${ci('g')} ${fmtG(g)}</b></div>`:''}</div><div class="dab"><button class="dno" data-dcancel="1">취소</button><button class="dyes" data-dyes="${sell?'sell':'1'}">${sell?'판매':'분해'}</button></div></div></div>`}
   const by=disDlg.by||{},ks=Object.keys(by).sort((a,b)=>b-a);
   return `<div class="dov dovr"><div class="drw"><div class="drt"><svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><path d="M32 4l5 17 17 5-17 5-5 17-5-17-17-5 17-5z" fill="#f4f0e6"/><path d="M50 40l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#e8dcc4"/></svg><h2>${sell?'판매':'분해'} 완료</h2><small>장비 ${disDlg.n}개를 ${sell?'판매':'분해'}했습니다</small></div><div class="dritems">${sell?`<div class="dri" style="--tc:#ffd24a;--i:0"><div class="dib dcoin">${ci('g')}</div><em style="color:#ffd24a">획득 골드</em><b>+${fmtG(disDlg.g)}</b></div>`:ks.map((t,i)=>`<div class="dri" style="--tc:${NT_C[t]};--i:${i}"><div class="dib">${pic}</div><em style="color:${NT_C[t]}">${t}티어 ${C.jw?C.n:C.n+' 조각'}</em><b>×${by[t]}</b></div>`).join('')}</div><button class="dyes dok" data-dok="1">확인</button></div></div>`}
+const dgrp=k=>k==='fab'?'f':k==='jw'?'j':'e';/* v1645: 합성창은 들어온 곳에 따라 장비(무기·방어구·장신구) / 주얼 / 원단만 보임 */
 function renderDis(){const C=DIS_CAT[disCat],elig=k=>S.inv.filter(x=>x.ns&&DIS_CAT[k].sl.includes(x.slot)&&!x.lock),base=elig(disCat).filter(x=>!disSub||x.slot===disSub),inv=base.filter(x=>disTiers.has(x.tier)),br=disTab==='br',T=TCUR();
   disSel=new Set([...disSel].filter(id=>inv.some(x=>x.id===id)));
   const catTab=k=>{const on=disCat===k,sl=DIS_CAT[k].sl,dd=br&&sl.length>1;
     return `<div class="iv2tab${on?' on':''}"><button class="lb" data-dc="${k}">${DIS_CAT[k].n}${on&&disSub&&dd?' · '+SLOTN[disSub]:''}${br?`<i>${elig(k).length}</i>`:''}</button>${dd?`<button class="dd" data-ddd="${k}" aria-label="${DIS_CAT[k].n} 부위 고르기">▼</button>`:''}${disDd===k&&dd?`<div class="iv2menu">${[[null,'전체'],...sl.map(x=>[x,SLOTN[x]])].map(([x,nm])=>`<button data-dsub="${k},${x||''}" class="${on&&(disSub||null)===x?'on':''}">${nm}<i>${x?elig(k).filter(y=>y.slot===x).length:elig(k).length}</i></button>`).join('')}</div>`:''}</div>`};
-  let left='',right=`<div class="iv2tabs">${Object.keys(DIS_CAT).filter(k=>k==='fab'?(!br&&pqOn()):k!=='jw'||(!br&&JW_ON)).map(catTab).join('')}${br?`<button class="dall${inv.length&&inv.every(x=>disSel.has(x.id))?' on':''}" data-dall="1" ${inv.length?'':'disabled'}>전체 선택</button>`:''}</div>`;
+  let left='',right=`<div class="iv2tabs">${Object.keys(DIS_CAT).filter(k=>dgrp(k)===dgrp(disCat)).filter(k=>k==='fab'?(!br&&pqOn()):k!=='jw'||(!br&&JW_ON)).map(catTab).join('')}${br?`<button class="dall${inv.length&&inv.every(x=>disSel.has(x.id))?' on':''}" data-dall="1" ${inv.length?'':'disabled'}>전체 선택</button>`:''}</div>`;
   if(br){
     const by={};for(const x of inv)if(disSel.has(x.id))by[x.tier]=(by[x.tier]||0)+1;
     left=`<div class="xcl">티어 선택</div><div class="xcrow">${[6,5,4,3,2,1].map(t=>{const n=base.filter(x=>x.tier===t).length;return `<button class="dtb${disTiers.has(t)?' on':''}" data-dt="${t}" ${n?'':'disabled'} style="--tc:${NT_C[t]}">${t}티어</button>`}).join('')}</div>
@@ -10863,7 +10864,7 @@ function renderDis(){const C=DIS_CAT[disCat],elig=k=>S.inv.filter(x=>x.ns&&DIS_C
     right+=`<div class="bag dbag">${[6,5,4,3,2,1].map(k=>`<button class="tile${k===t?' sel':''}" data-dmt="${k}" style="border-color:${NT_C[k]};--tc:${NT_C[k]}">${pcIco(rs)}<b class="dcnt">${disPc(disCat,k)}</b>${disCv(disCat,k)?`<em class="dcvb">★${disCv(disCat,k)}</em>`:''}<small>${k}티어</small></button>`).join('')}</div>${isF?`<p class="dcvh">원단 — 같은 티어 3개(2티어는 2개)를 합쳐 한 티어 위로 · 뽑기는 외형 상점, 입히기는 패션 탭</p>`:isJ?`<p class="dcvh">주얼 ${(S.jwb||[]).length}개 · 같은 티어 3개 → 한 티어 위 주얼(옵션 무작위)</p>`:'<p class="dcvh">★ 승급 조각 — 장비로 변환할 수 있어요</p>'}`}
   const bd=$('nsBody'),dr0=bd.querySelector('.dright'),top=dr0?dr0.scrollTop:0;
   bd.classList.add('dismode');
-  bd.innerHTML=`<div class="shead"><h2>장비 정리 · 합성</h2><div class="dtabs"><button class="${br?'on':''}" data-dtab="br">정리</button><button class="${br?'':'on'}" data-dtab="mk">합성</button></div><button class="close" data-ns="close">닫기</button></div><div class="dleft">${left}${disMsg?`<div class="xcmsg">${disMsg}</div>`:''}</div><div class="dright">${right}</div>${disDlgHtml()}`;
+  bd.innerHTML=`<div class="shead"><h2>${disCat==='fab'?'원단 합성':disCat==='jw'?'주얼 합성':'장비 정리 · 합성'}</h2>${dgrp(disCat)==='e'?`<div class="dtabs"><button class="${br?'on':''}" data-dtab="br">정리</button><button class="${br?'':'on'}" data-dtab="mk">합성</button></div>`:'<div></div>'}<button class="close" data-ns="close">닫기</button></div><div class="dleft">${left}${disMsg?`<div class="xcmsg">${disMsg}</div>`:''}</div><div class="dright">${right}</div>${disDlgHtml()}`;
   bd.style.setProperty('--ts',window.DIS_TS||1);const dr=bd.querySelector('.dright');if(dr)dr.scrollTop=top}
 /* v1130: 장비로 변환 연출 — 조각이 달아올라 장비로 바뀌고, 가운데 결과 창에 뽑은 장비(옵션 공개)가 나옴 */
 window.cvOv=null;
@@ -10892,7 +10893,7 @@ function disClick(b){const d=b.dataset;if(d.dauto&&disAuto){disAutoStop();return
   if(d.dc){if((d.dc==='jw'||d.dc==='fab')&&disTab==='br')return true;if(disCat!==d.dc){disCat=d.dc;disSub=null;disSel.clear();disMsg='';disMk=0;disRst()}disDd=null;renderDis();return true}
   if(d.ddd){disDd=disDd===d.ddd?null:d.ddd;renderDis();return true}
   if(d.dsub!==undefined){const [k,x]=d.dsub.split(',');if(disCat!==k){disCat=k;disSel.clear();disMsg='';disMk=0;disRst()}disSub=x||null;disDd=null;disSel.clear();renderDis();return true}
-  if(d.dtab){disTab=d.dtab;if(disTab==='br'&&disCat==='fab')disCat='weapon';disMsg='';disDd=null;disRst();renderDis();return true}
+  if(d.dtab){if(d.dtab==='br'&&dgrp(disCat)!=='e')return true;disTab=d.dtab;if(disTab==='br'&&disCat==='fab')disCat='weapon';disMsg='';disDd=null;disRst();renderDis();return true}
   if(d.dp){const id=+d.dp;if(disSel.has(id))disSel.delete(id);else disSel.add(id);renderDis();return true}
   if(d.dt){const t=+d.dt;disTiers.has(t)?disTiers.delete(t):disTiers.add(t);disMsg='';renderDis();return true}
   if(d.dall){const C=DIS_CAT[disCat],L=S.inv.filter(x=>x.ns&&C.sl.includes(x.slot)&&!x.lock&&(!disSub||x.slot===disSub)&&disTiers.has(x.tier)),all=L.length&&L.every(x=>disSel.has(x.id));for(const x of L)all?disSel.delete(x.id):disSel.add(x.id);renderDis();return true}
@@ -10977,7 +10978,7 @@ function disDragSetup(){if(disDragInit)return;const bd=$('nsBody');if(!bd)return
   window.addEventListener('pointermove',e=>{if(!el)return;const dy=e.clientY-sy;if(!mv&&Math.abs(dy)>5){mv=true;el.classList.add('dgrab')}if(mv)el.scrollTop=st-dy});
   window.addEventListener('pointerup',()=>{if(!el)return;if(mv){disDragged=true;setTimeout(()=>{disDragged=false},0)}el.classList.remove('dgrab');el=null;mv=false});
   bd.addEventListener('click',e=>{if(disDragged){e.stopPropagation();e.preventDefault()}},true)}
-function openDis(cat){if(disAuto){clearInterval(disAuto.tm);window.DIS_TS=disAuto.ts0;disAuto=null}disDragSetup();disAbort();closeAllSheets();nsSheet();rrOpen=true;nsKind='dis';if(cat)disCat=cat;disSub=null;disDd=null;disMsg='';disSel.clear();disTiers.clear();disDlg=null;disRst();renderDis();$('nsSheet').hidden=false;releaseAll()}
+function openDis(cat){if(disAuto){clearInterval(disAuto.tm);window.DIS_TS=disAuto.ts0;disAuto=null}disDragSetup();disAbort();closeAllSheets();nsSheet();rrOpen=true;nsKind='dis';if(cat)disCat=cat;if(dgrp(disCat)!=='e')disTab='mk';disSub=null;disDd=null;disMsg='';disSel.clear();disTiers.clear();disDlg=null;disRst();renderDis();$('nsSheet').hidden=false;releaseAll()}
 function openRR(){closeAllSheets();nsSheet();rrOpen=true;rrSock=false;nsKind=null;rrSel=null;rrLine=null;rrPrev=null;rrPw0=null;rrTab='rr';rrDrUp=true;$('nsBody')&&$('nsBody').replaceChildren();renderRR();$('nsSheet').hidden=false;releaseAll()}
 
 /* v1063: 엔드게임 조율 튜토리얼 — 하란이 조율사 오린에게 보냄 → 오린 머리 위 「!」 → 말을 걸면 연습 장비(4티어 반지, 나머지 줄 5티어)와 불씨·인장을 주고
@@ -11722,7 +11723,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1644';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1645';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13154,7 +13155,7 @@ $('invSheet').addEventListener('click',e=>{
   if(b.id==='iSock'){const it=S.eq[eqSel];if(it&&it.ns)openSock(it);return}
   if(b.id==='iDrop'){const it=S.inv.find(x=>x.id===invSel);if(it&&!it.lock){S.gold+=sellPrice(it);jwFree([it]);S.inv=S.inv.filter(x=>x!==it)}invSel=null;save();renderInv();refreshUpBtn();return}
   if(b.id==='iBagUp'){if(NS()&&(S.bagX||0)<BAG_N)bagUpWin();return}
-  if(b.id==='iDis'){openDis(invFilter==='weapon'?'weapon':invFilter==='armor'?'armor':invFilter==='acc'?'acc':undefined);return}
+  if(b.id==='iDis'){openDis(invFilter==='jw'?'jw':invFilter==='armor'?'armor':invFilter==='acc'?'acc':'weapon');return}
   if(b.id==='iSellLow'){const g=S.inv.filter(x=>x.rar<=1&&!x.lock).reduce((a,x)=>a+sellPrice(x),0);jwFree(S.inv.filter(x=>!(x.rar>=2||x.lock)));S.inv=S.inv.filter(x=>x.rar>=2||x.lock);S.gold+=g;invSel=null;save();renderInv();refreshUpBtn();if(g)toast('판매 완료',`+${fmtG(g)} 골드`);return}
   if(b.id==='iSellAll'){if(clearArm&&Date.now()-clearArm<3000){const g=S.inv.filter(x=>!x.lock).reduce((a,x)=>a+sellPrice(x),0);jwFree(S.inv.filter(x=>!x.lock));S.inv=S.inv.filter(x=>x.lock);S.gold+=g;clearArm=0;invSel=null;save();renderInv();refreshUpBtn();if(g)toast('모두 판매',`+${fmtG(g)} 골드`);return}clearArm=Date.now();renderInv();return}
   if(b.id==='iIdent'){const it=S.inv.find(x=>x.id===invSel);if(!it||!it.uid||window.__idBusy)return;const card=document.querySelector('.ivc.ns3.sel')||document.querySelector('.ivc.ns3');const fin=()=>{window.__idBusy=0;if(identify(it)){save();renderInv()}};
