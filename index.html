@@ -97,7 +97,9 @@ body.invmode .hud,body.invmode .acts,body.invmode .pchint,body.invmode #topStack
 .iv2.l.pg .pgl{padding-bottom:10px}.iv2.l.pg .pgtop{width:84px;height:84px}.iv2.l.pg .pgs{width:62px;height:62px}.iv2.l.pg .pgsl{margin:2px 0}.iv2.l.pg .pgrate b{font-size:28px}.iv2.l.pg .pggo{height:42px;width:min(90%,320px)}
 .iv2.l.pg .pgau{left:12px;bottom:4px}
 .dismode .pgmain.pgd{height:372px;padding:6px 8px 46px;justify-content:flex-start}.dismode .pgmain.pgd.a{justify-content:center}.dismode .pgau{left:8px}.dismode .pgdb .iv2it .tile{width:100%}.dismode .pgdb .iv2it.dim{opacity:.4}.dismode .pgdb .iv2it .inm{font-size:10.5px}.dismode .pgdb .pgc{position:absolute;right:4px;bottom:3px}.pgmain.pgd.busy .pgtop{animation:pgsh .5s 2}
-.pgv.busy .pgtop{animation:pgsh .5s 2}@keyframes pgsh{50%{transform:scale(1.08)}}
+.pgv.busy .pgtop{animation:pgsh .5s 2}
+/* v1689: 승급 연출 */@keyframes pgrl{0%,100%{transform:translate(0,0) scale(1);filter:brightness(1)}25%{transform:translate(-3px,1px) scale(1.04);filter:brightness(1.4)}75%{transform:translate(3px,-1px) scale(1.04);filter:brightness(1.4)}}@keyframes pgrs{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}@keyframes pgwn{0%{transform:scale(.6);filter:brightness(3)}60%{transform:scale(1.18)}100%{transform:scale(1);filter:brightness(1)}}@keyframes pgls{0%{transform:scale(1)}40%{transform:scale(.7);opacity:.2}100%{transform:scale(.4);opacity:0}}@keyframes pgsk{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}60%{transform:translateX(7px)}}
+.pgmain.pgd.roll .pgtop{animation:pgrl .32s linear infinite;box-shadow:0 0 34px var(--tc)}.pgmain.pgd.roll .pgs{animation:pgrs .28s linear infinite;border-color:var(--tc)}.pgmain.pgd.roll .pgrate,.pgmain.pgd.roll .pggo{opacity:.5}.pgtop.win{animation:pgwn .6s ease-out;box-shadow:0 0 40px var(--tc)}.pgmain.pgd.won .pgs{opacity:0}.pgmain.pgd.lost .pgtop{animation:pgsk .45s ease-out}.pgmain.pgd.lost .pgs{animation:pgls .7s ease-in forwards}@keyframes pgsh{50%{transform:scale(1.08)}}
 .iv2nav{flex:none;display:flex;margin:0 -12px calc(-10px - env(safe-area-inset-bottom,0px));padding:6px 0 calc(var(--sab,env(safe-area-inset-bottom,0px))*.2 + 2px);/* v1628: 아래 여백을 기존의 20% 수준으로 */background:rgba(8,8,12,.98);border-top:1px solid rgba(255,255,255,.08)}
 .iv2nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:#8a8a96;font:700 12px var(--ko);padding:4px 0}
 .iv2nav button svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -11024,7 +11026,7 @@ function disClick(b){const d=b.dataset;if(d.dauto&&disAuto){disAutoStop();return
     disLater(1060,()=>{res.classList.remove('charge');const ok=!!out.pc,dmi=res.querySelector('.dmi');
       res.classList.add('done','reveal',ok?'ok':'bad');res.style.setProperty('--tc',ok?NT_C[out.pc]:'#ff6a5a');dmi.innerHTML=ok?disPicH():'<b>✕</b>';
       for(let k=0;k<(ok?14:7);k++){const e=document.createElement('i');e.className='dmsp'+(ok?'':' g');e.style.setProperty('--a',(k*360/(ok?14:7)+Math.random()*20)+'deg');e.style.setProperty('--d',(40+Math.random()*34)+'px');res.appendChild(e)}
-      const bn=document.createElement('div');bn.className='dmban '+(ok?'ok':'bad');bn.innerHTML=`<b>${ok?'승급 성공':'승급 실패'}</b><small>${ok?`${out.pc}티어 ${C.gpt&&window.__gpLast?GP_N[window.__gpLast]:C.n}${C.fab?'':' 승급 조각'} 획득`:C.gpt?'펫이 사라졌습니다':C.fab?'원단이 사라졌습니다':'조각이 사라졌습니다'}</small>`;bd.appendChild(bn)});
+      const bn=document.createElement('div');bn.className='dmban '+(ok?'ok':'bad');bn.innerHTML=`<b>${ok?'승급 성공':'승급 실패'}</b><small>${ok?`${out.pc}티어 ${C.gpt&&window.__gpLast?GP_N[window.__gpLast]:C.n}${C.fab?'':' 승급 조각'} 획득`:C.gpt?'재료 펫이 사라졌습니다':C.fab?'원단이 사라졌습니다':'조각이 사라졌습니다'}</small>`;bd.appendChild(bn)});
     const fin=()=>{disAbort();disIn=false;disFill=0;disRes=out;renderDis()},t0=Date.now();
     disSkipF=e=>{if(e.target.closest&&e.target.closest('.close,.dauto'))return;e.stopPropagation();e.preventDefault();if(Date.now()-t0<250)return;
       bd.removeEventListener('click',disSkipF,true);disSkipF=null;disT.forEach(clearTimeout);disT.length=0;
@@ -11799,7 +11801,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1688';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1689';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -13213,7 +13215,7 @@ function renderInv(){/* v511: 새 장비창 UI는 일반 모드에도 적용 (�
 }
 
 /* v1661: 펫 탭 — 승급할 펫을 고르고 같은 등급 재료를 넣는 승급 화면(테스트) */
-const pgAv=(k,t)=>gpN(k,t)-(pgT&&pgT.k===k&&pgT.t===t?1:0)-pgM.filter(m=>m.k===k&&m.t===t).length;
+const pgAv=(k,t)=>pgBusy?gpN(k,t):gpN(k,t)-(pgT&&pgT.k===k&&pgT.t===t?1:0)-pgM.filter(m=>m.k===k&&m.t===t).length;
 const pgNeed=t=>2/* v1685: 2티어→1티어도 재료 2마리 */;
 function pgFill(){if(!pgT)return;pgM=[];const t=pgT.t,need=pgNeed(t),L=GPK.map(k=>({k,n:pgAv(k,t),eq:S.pet===k?1:0})).filter(x=>x.n>0).sort((a,b)=>a.eq-b.eq||b.n-a.n);for(const x of L){while(pgM.length<need&&pgAv(x.k,t)>0)pgM.push({k:x.k,t})}}
 function pgReset(){pgT=null;pgM=[];pgRes=null;pgOk=false}
@@ -13243,19 +13245,22 @@ function pgGo(){
   if(pgBusy||!pgT||pgM.length<pgNeed(pgT.t))return;
   const t=pgT.t,k=pgT.k,T=TCUR();if(!T&&(S.gold||0)<DIS_COST){toast('골드 부족',`${fmtG(DIS_COST)}G가 필요합니다`);return}
   if(!T)S.gold-=DIS_COST;
-  const use=[{k,t},...pgM];for(const u of use){if(gpN(u.k,u.t)>0)S.gp[u.k][u.t]--}
-  const ok=Math.random()<(DIS_P[t]||0);if(ok){S.gp=S.gp||{};(S.gp[k]=S.gp[k]||{})[t-1]=(S.gp[k][t-1]|0)+1}
+  const ok=Math.random()<(DIS_P[t]||0);
+  /* v1689: 성공하면 승급할 펫까지 소모(한 티어 위 펫으로 바뀜), 실패하면 재료 펫만 사라지고 승급할 펫은 그대로 남음 */
+  const use=ok?[{k,t},...pgM]:[...pgM];for(const u of use){if(gpN(u.k,u.t)>0)S.gp[u.k][u.t]--}
+  if(ok){S.gp=S.gp||{};(S.gp[k]=S.gp[k]||{})[t-1]=(S.gp[k][t-1]|0)+1}
   if(S.pet&&GPK.includes(S.pet)&&!gpHas(S.pet))S.pet=null;
   save();if(typeof refreshUpBtn==='function')refreshUpBtn();
-  pgBusy=true;pgRes={ok,k,t:ok?t-1:t};pgRe();
-  setTimeout(()=>{pgBusy=false;pgT=null;pgM=[];pgOk=false;pgRe()},1500);
-  setTimeout(()=>{if(pgRes&&!pgT){pgRes=null;pgRe()}},4200)}
+  /* v1689: 결과는 정해졌지만 바로 보여주지 않고 두근두근 연출(1.7초) → 결과 공개(1.6초) */
+  pgBusy=true;pgRes=null;pgRe();
+  setTimeout(()=>{if(!pgBusy)return;pgRes={ok,k,t:ok?t-1:t};try{if(ok)SFX.pd('loot_rr')}catch(_){}pgRe()},1700);
+  setTimeout(()=>{pgBusy=false;pgRes=null;if(ok){pgT=null;pgM=[];pgOk=false}else{pgM=[];if(pgAuto)pgFill()}pgRe()},3300)}
 function pgLeftD(){const t=pgT?pgT.t:null,need=t?pgNeed(t):2,ph=pgOk&&pgT?'b':'a',full=ph==='b'&&pgM.length>=need,pr=t?Math.round((DIS_P[t]||0)*100):null,T=TCUR();
   const tile=(k,tt)=>`<span class="pgi" style="--tc:${NT_C[tt]}">${pgIc(k,NT_C[tt])}</span>`;
-  const top=pgT?`<button class="pgtop on${ph==='a'?' pick':''}" data-pgtop="1" style="--tc:${NT_C[t]}">${tile(pgT.k,t)}</button><div class="pgnm" style="color:${NT_C[t]}">${t}티어 ${GP_N[pgT.k]}</div>`:`<button class="pgtop pick" disabled><span class="pgi paw">${pcIco('gpt')}</span></button><div class="pgnm dim">승급할 펫</div>`;
+  const W=pgRes&&pgRes.ok?pgRes:null,top=W?`<button class="pgtop on win" style="--tc:${NT_C[W.t]}">${tile(W.k,W.t)}</button><div class="pgnm" style="color:${NT_C[W.t]}">${W.t}티어 ${GP_N[W.k]}</div>`:pgT?`<button class="pgtop on${ph==='a'?' pick':''}" data-pgtop="1" style="--tc:${NT_C[t]}">${tile(pgT.k,t)}</button><div class="pgnm" style="color:${NT_C[t]}">${t}티어 ${GP_N[pgT.k]}</div>`:`<button class="pgtop pick" disabled><span class="pgi paw">${pcIco('gpt')}</span></button><div class="pgnm dim">승급할 펫</div>`;
   let sl='';for(let i=0;i<need;i++){const m=pgM[i];sl+=m?`<div class="pgsw"><button class="pgs on" data-pgmi="${i}" style="--tc:${NT_C[m.t]}">${tile(m.k,m.t)}</button><small>${GP_N[m.k]}</small></div>`:`<div class="pgsw"><div class="pgs${i===pgM.length?' next':''}" style="--tc:${NT_C[t]}"><span class="pgi paw">${pcIco('gpt')}</span></div><small>${t}티어 재료 펫</small></div>`}
-  const ban=pgRes?`<div class="pgban ${pgRes.ok?'ok':'bad'}"><b>${pgRes.ok?'승급 성공':'승급 실패'}</b><small>${pgRes.ok?`${pgRes.t}티어 ${GP_N[pgRes.k]} 획득`:'펫이 사라졌습니다'}</small></div>`:'';
-  return `<div class="pgmain pgd${ph==='a'?' a':''}${pgBusy?' busy':''}">${top}${ph==='a'?`<div class="pgtip">${pgT?'칸을 눌러 승급을 시작하세요':'목록에서 승급할 펫을 고르세요'}</div>`:`<div class="pgsl">${sl}</div><div class="pgrate"><span>승급 성공률</span><b>${pr}%</b></div><button class="pggo" id="pgGo" ${full&&!pgBusy?'':'disabled'}>승급${full&&!T?` <small>${DIS_COST}G</small>`:''}</button>`}
+  const ban=pgRes&&!pgRes.ok?`<div class="pgban ${pgRes.ok?'ok':'bad'}"><b>${pgRes.ok?'승급 성공':'승급 실패'}</b><small>${pgRes.ok?`${pgRes.t}티어 ${GP_N[pgRes.k]} 획득`:'재료 펫이 사라졌습니다'}</small></div>`:'';
+  return `<div class="pgmain pgd${ph==='a'?' a':''}${pgBusy&&!pgRes?' roll':''}${pgRes?(pgRes.ok?' won':' lost'):''}">${top}${ph==='a'?`<div class="pgtip">${pgT?'칸을 눌러 승급을 시작하세요':'목록에서 승급할 펫을 고르세요'}</div>`:`<div class="pgsl">${sl}</div><div class="pgrate"><span>승급 성공률</span><b>${pr}%</b></div><button class="pggo" id="pgGo" ${full&&!pgBusy?'':'disabled'}>승급${full&&!T?` <small>${DIS_COST}G</small>`:''}</button>`}
     <label class="pgau"><button id="pgAuto" class="pgsw2${pgAuto?' on':''}" aria-label="펫 자동 넣기"><i></i></button><span>펫 자동 넣기</span></label>${ban}</div>`}
 function pgRightD(){const t=pgT?pgT.t:null,ph=pgOk&&pgT?'b':'a',rows=pgRows();
   const lst=rows.map(r=>{const a=pgAv(r.k,r.t),isT=pgT&&pgT.k===r.k&&pgT.t===r.t,dim=pgT&&r.t===pgT.t&&a<=0&&!isT,c=NT_C[r.t];
@@ -13281,7 +13286,7 @@ function pgView(){
   const lst=rows.map(r=>{const a=pgAv(r.k,r.t),isT=pgT&&pgT.k===r.k&&pgT.t===r.t,dim=(pgT&&r.t!==pgT.t&&false)||(pgT&&r.t===pgT.t&&a<=0&&!isT);
     return `<button class="pgit${isT?' sel':''}${dim?' dim':''}${r.t<2?' top1':''}" data-pgt="${r.k},${r.t}" style="--tc:${NT_C[r.t]}"><b class="pgtr">${r.t}T</b>${tile(r.k,r.t)}${a>0?`<em class="pgn">×${a}</em>`:''}<span>${GP_N[r.k]}</span></button>`}).join('');
   const total=rows.reduce((a,r)=>a+r.n,0);
-  const ban=pgRes?`<div class="pgban ${pgRes.ok?'ok':'bad'}"><b>${pgRes.ok?'승급 성공':'승급 실패'}</b><small>${pgRes.ok?`${pgRes.t}티어 ${GP_N[pgRes.k]} 획득`:'펫이 사라졌습니다'}</small></div>`:'';
+  const ban=pgRes&&!pgRes.ok?`<div class="pgban ${pgRes.ok?'ok':'bad'}"><b>${pgRes.ok?'승급 성공':'승급 실패'}</b><small>${pgRes.ok?`${pgRes.t}티어 ${GP_N[pgRes.k]} 획득`:'재료 펫이 사라졌습니다'}</small></div>`:'';
   return `<div class="pgv${pgBusy?' busy':''}"><button class="pgback" id="pgBack" aria-label="뒤로">‹</button><h3 class="pgh">펫 승급</h3>
     <div class="pgmain${ph==='a'?' a':''}">${top}${ph==='a'?`<div class="pgtip">${pgT?'칸을 눌러 승급을 시작하세요':'목록에서 승급할 펫을 고르세요'}</div>`:`<div class="pgsl">${sl}</div>
     <div class="pgrate"><span>승급 성공률</span><b>${pr}%</b></div>
