@@ -8429,7 +8429,7 @@ function spawnGate(){if(S.rmF||S.duel)return;/* v1432: 최종 결전(아쉬카�
   const e=spawnEnemy('boss',x,z,3,{name:`심연의 관문지기 · 위험도 ${S.tier}`,aggro:!rt||Math.hypot(P.pos.x-x,P.pos.z-z)<20});e.gate=S.tier;e.hp=e.mhp=e.mhp*(NS()?3:4)/* v1075: 엔드게임 관문 보스 = 메아리 보스 ×3 (구울 ×30) */;e.dmg*=1.2*(S.tier===5?.78:S.tier===6?.88:1)/* v866: 구간이 바뀌는 위험도 5·6 관문 보스 피해 −22%·−12% (봇 측정: 전 직업 최저 체력이 가장 낮은 지점) */;e.g.scale.multiplyScalar(1.2);e.r*=1.2;e.h*=1.2;try{altGateBuff(e,S.altB&&S.altB.t===S.tier?S.altB:null)}catch(_){}e.mat.color.setHex(0x2a8a8a);
   toast("관문 보스 출현",`${e.name} · 쓰러뜨리면 위험도 ${S.tier} 클리어`)}
 function gateClear(e){const t=e.gate;if(S.runClr)return;S.runClr=1;if(!S.test){const mp=mutPts(S.mutRun||{});if(mp>0&&mp*t>(S.mutBest||0)*(S.mutBestT||0)){S.mutBest=mp;S.mutBestT=t}}/* v1138·v1139: 랭킹용 — 변이 점수 = 변이 선택 점수 × 위험도, 클리어한 것 중 가장 큰 조합 */const first=!(S.gates||[]).includes(t);if(first)S.gates=(S.gates||[]).concat(t);
-  for(let i=0;i<(first?2:1);i++)dropItem(e.pos,true,3);dropGold(e.pos,goldOf(e)*2);tele('gate',{g:t});
+  dropGold(e.pos,goldOf(e)*2);tele('gate',{g:t});/* v1703: 관문 보스 장비 보상(일반 1개·첫 클리어 2개) 폐지 */
   let fb=null,fn=0;if(t>=10){fb=t>=15&&Math.random()<.5?'maw':'knight';S.frag=S.frag||{};S.frag[fragK(fb)]=(S.frag[fragK(fb)]||0)+1;fn=S.frag[fragK(fb)];feed(`${fragNm(fb)} +1 (${fn}개)`,fb==='maw'?'#b890ff':'#ffb050')}/* v1145: 보스 조각 — 위험도 10부터 검귀 조각, 15부터 아귀 조각도(검귀·아귀 반반) */
   let msg='';if(t>=D_MAX){if(!S.d20){S.d20=1;msg='최고 위험도를 처음 돌파했습니다.'}if(infLk(S))msg=(msg?msg+' ':'')+'';else if(S.maxTier<t+1){S.maxTier=t+1;msg=(msg?msg+' ':'')+`위험도 ${t+1}이(가) 열렸습니다.`}}/* v1137: 일반 모드도 · v1135: 위험도 20 이후는 끝없이 — 관문 보스를 넘을 때마다 다음 위험도 열림 */
   else if(lockNeed(t)){S.maxTier=Math.max(S.maxTier,t);msg=`위험도 ${t+1}은(는) <b style="color:${BLK[t].m==='u'?'#c890ff':'#ffd24a'}">${blkName(BLK[t])}</b>를 처치하면 열립니다.`}
@@ -9011,8 +9011,8 @@ function kill(e){
   /* 물약 드롭률은 기존의 30% */
   const MD=S.ch<4?2:1,M3=S.ch<NCH?3:1;/* v115: 1~4장 마나 물약 드롭 ×2 / v124: 1~7장은 추가로 ×3 */
   const PD=NS()?0:S.ch>=NCH?(oT(S.tier)>=31?0:.054):.3;/* v358: 엔드게임은 등급별 물약 판정 폐지 → 아래 고정 0.7% *//* v75: 엔드게임 ×0.6 *//* v58: 엔드게임은 그 30%(70% 감소) */
-  if(e.final){for(let i=0;i<3;i++)dropItem(e.pos,true,3);dropGold(e.pos,goldOf(e)*2)}
-  else if(e.rank===3){for(let i=0;i<2;i++)if(Math.random()<.5)dropItem(e.pos,true);if(Math.random()<PD*2)potDrop(e.pos,'hp');if(Math.random()<PD*2*MD*M3)potDrop(e.pos,'mp')}
+  if(e.final){dropGold(e.pos,goldOf(e)*2)}/* v1703: 최종 보스 장비 보상 폐지 */
+  else if(e.rank===3){/* v1703: 보스 장비 드랍 폐지 */if(Math.random()<PD*2)potDrop(e.pos,'hp');if(Math.random()<PD*2*MD*M3)potDrop(e.pos,'mp')}
   else if(e.rank===2){if(Math.random()<.5)dropItem(e.pos,true);if(Math.random()<PD)potDrop(e.pos,Math.random()<.5?'hp':'mp');if(MD>1&&Math.random()<PD*.5)potDrop(e.pos,'mp');if(M3>1&&Math.random()<(PD*.5+(MD>1?PD*.5:0))*(M3-1))potDrop(e.pos,'mp')}
   else if(e.rank===1){if(Math.random()<.15)dropItem(e.pos,false);if(Math.random()<.3*PD)potDrop(e.pos,Math.random()<.55?'hp':'mp');if(MD>1&&Math.random()<.3*PD*.45)potDrop(e.pos,'mp');if(M3>1&&Math.random()<.3*PD*.45*(1+(MD>1?1:0))*(M3-1))potDrop(e.pos,'mp')}
   else{const q=Math.random(),ic=e.type==='brute'?.035:.0125;
@@ -9065,7 +9065,7 @@ function ptDie(){if(ptDy)return;ptDy=1;dkStash();if(mapKind==='route')rtDieMark(
   ptDeathBanner(t,l,loss,()=>{ptDy=0;P.inv=1.5;if(!ptOn()||inTown){return}goTown()},()=>{ptDy=0;P.inv=1.5;if(inTown)return;if(!ptUse(t)){goTown();return}/* v1088: 쓰러진 자리에서 바로 재도전 — 도전 횟수 1 차감, 처치 수 등 진행은 그대로 */mapLoad(`위험도 ${t}`,'다시 도전합니다',()=>{resetWorld();if(NS())nsPotInit(true)/* v1089: 제자리 재도전도 물약 충전 */},()=>stageBanner(true))})}
 /* v1077: 위험도 클리어 배너 — 스토리 장 완료·쓰러짐 배너와 같은 형식(가운데 띠 + 아래 문구·버튼). 떠 있는 동안 게임 멈춤 */
 function gateBanner(t,msg,fb,fn,first){cinePause++;releaseAll();let done=0;const nm=EGMAPS[egMapFor(t)]?EGMAPS[egMapFor(t)].n:'',fc=fb==='maw'?'#b890ff':'#ffb050';
-  $('clearSheet').innerHTML=`<div class="cban"><div class="cb-band"><div class="cb-l">${nm}${tpn(t)?' · '+tpn(t):''}</div><h1>위험도 ${t} 클리어</h1><div class="cb-s">${first?'첫 클리어 · 장비 2개':'관문 보스 처치'}</div></div>
+  $('clearSheet').innerHTML=`<div class="cban"><div class="cb-band"><div class="cb-l">${nm}${tpn(t)?' · '+tpn(t):''}</div><h1>위험도 ${t} 클리어</h1><div class="cb-s">${first?'첫 클리어':'관문 보스 처치'}</div></div>
     <div class="cb-low">${msg?`<p>${msg}</p>`:''}${fb?`<p><b style="color:${fc}">${fragNm(fb)} +1</b> · 보유 <b>${fn}</b>${fn>=BFRAG_N?'개 — 보스에 입장할 수 있습니다':` / ${BFRAG_N}개`}</p>`:''}<p class="nx">재도전하면 처음부터 다시 · 보상도 다시 받습니다</p>
     <div class="cb-2"><button class="ghost" id="gcRe">재도전</button><button class="primary" id="gcTown">마을로 이동</button></div></div></div>`;
   $('clear').hidden=false;const go=f=>{if(done)return;done=1;cinePause=Math.max(0,cinePause-1);$('clear').hidden=true;f()};
