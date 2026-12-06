@@ -11807,25 +11807,25 @@ if(TELE_URL){setInterval(()=>{tele('hb');teleFlush()},60000);document.addEventLi
    어느 세션이 올리든 커밋 메시지만 「vNNN: …」로 시작하면 자동으로 잡힘. 3분마다 + 앱으로 돌아올 때 확인(GitHub 무인증 한도 시간당 60회 안) */
 let verNote=null,verLast=0,verSeen=0;
 function verApply(){try{if(!inTown&&ptOn()&&S.pt)S.vfree={t:S.tier,at:Date.now()}}catch(e){}try{save()}catch(e){}location.replace(location.pathname+'?u='+Date.now())}
-function verShow(vn,msgs){if(verNote&&verNote.v>=vn)return;if(verNote)verNote.d.remove();const d=document.createElement('div');d.id='verBox';
-  d.innerHTML=`<b>새 버전 v${vn} 업데이트</b><span class="vc">적용하면 저장 후 다시 시작합니다</span><button class="va">적용하기</button><button class="vl" style="background:#3a3a46;color:#d8d0c0">나중에</button>`;
-  document.body.appendChild(d);d.querySelector('.va').onclick=verApply;d.querySelector('.vl').onclick=()=>d.remove();/* v1333: 자동 새로고침 없음 — 같은 버전은 다시 띄우지 않고, 더 높은 버전이 나오면 다시 띄움 */
+function verShow(vn,msgs,force){if(verNote&&verNote.v>=vn)return;if(verNote)verNote.d.remove();const d=document.createElement('div');d.id='verBox';
+  d.innerHTML=`<b>새 버전 v${vn} 업데이트</b><span class="vc">${force?'<i class="vcd">10</i>초 후 저장하고 자동으로 다시 시작합니다':'적용하면 저장 후 다시 시작합니다'}</span><button class="va">${force?'지금 적용':'적용하기'}</button>${force?'':'<button class="vl" style="background:#3a3a46;color:#d8d0c0">나중에</button>'}`;
+  document.body.appendChild(d);d.querySelector('.va').onclick=verApply;if(force){let n=10;const cd=d.querySelector('.vcd'),iv=setInterval(()=>{n--;if(cd)cd.textContent=Math.max(0,n);if(n<=0){clearInterval(iv);verApply()}},1000)/* v1712: 강제 업데이트 — 10초 뒤 자동 적용 */}else d.querySelector('.vl').onclick=()=>d.remove();/* v1333: 자동 새로고침 없음 — 같은 버전은 다시 띄우지 않고, 더 높은 버전이 나오면 다시 띄움 */
   verNote={v:vn,d}}
 let verTag='';
 async function verCheck(){const now=Date.now();if(now-verLast<15000)return;verLast=now;const cur=+APP_VER.slice(1);
   try{/* 같은 주소를 조건부로 요청 — 바뀌지 않았으면 서버가 304로 가볍게 답함. 바뀌었을 때만 내용을 읽어 버전 확인 */
     const h=await fetch('index.html',{cache:'no-cache'});if(!h.ok)return;const tag=h.headers.get('etag')||h.headers.get('last-modified')||'';if(tag&&tag===verTag)return;
-    const tx=await h.text(),x=/APP_VER='v(\d+)'/.exec(tx),im=/APP_IMP=(\d+)/.exec(tx);const live=x?+x[1]:0,imp=im?+im[1]:0;verTag=tag;if(live<=cur||imp<=cur||verNote&&verNote.v>=live)return;/* v1436: 중요 업데이트(APP_IMP가 내 버전보다 높음)일 때만 알림 */
-    verShow(live,[])}catch(e){}}
+    const tx=await h.text(),x=/APP_VER='v(\d+)'/.exec(tx),im=/APP_IMP=(\d+)/.exec(tx),fm=/APP_FORCE=(\d+)/.exec(tx);const live=x?+x[1]:0,imp=im?+im[1]:0,fo=fm?+fm[1]:0;verTag=tag;if(live<=cur||imp<=cur||verNote&&verNote.v>=live)return;/* v1436: 중요 업데이트(APP_IMP가 내 버전보다 높음)일 때만 알림 */
+    verShow(live,[],fo>cur)}catch(e){}}
 /* v1436: 알림은 「중요 업데이트」에서만 — 평소 배포는 조용히(v1398 방침 유지). 알림을 보내려면 배포하는 버전에서 APP_IMP를 그 버전 번호로 올릴 것(사용자가 요청할 때만). 확인은 이 코드가 들어 있는 버전부터 작동 */
-const APP_IMP=1707;
+const APP_IMP=1712;/* v1712: 강제 적용은 APP_FORCE가 내 버전보다 높을 때(10초 카운트다운 후 자동 재시작) — 쓰지 않을 땐 0 */const APP_FORCE=1712;
 setTimeout(verCheck,5000);setInterval(verCheck,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id==='xcIn'){const v=e.target.value.replace(/[^0-9]/g,'');xcN=v===''?0:Math.min(CUR_MAX,+v);e.target.value=v===''?'':String(xcN);xcUpd()}});/* v1219 */
 /* v1272: 가벼운 개발자 도구 차단 — F12·Ctrl+Shift+I/J/C·Ctrl+U·오른쪽 클릭. 완전한 보안이 아니라 일반 사용자용 억제. 개발자는 주소 끝에 #dev 를 붙이거나 테스트 모드면 예외 */
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1711';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1712';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
