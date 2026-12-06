@@ -2581,7 +2581,7 @@ function nsGear(){const g={wd:0,def:0,eva:0,es:0,cc:0,cdm:0,aspd:0,cspd:0,inc:0,
 let NSX={msk:0,bossd:0,area:1,projr:0,killH:0,killM:0,esrc:1,dr:0,gold:0,find:0};
 function nsxUpd(){if(!NS()||!S||!S.eq){NSX={jsk:{},jdr:1,bossd:0,area:1,projr:0,killH:0,killM:0,esrc:1,dr:0,gold:0,find:0};return}const g=gear(),je=jwEff();NSX={jsk:je.sk,jdr:je.dr,bossd:g.bossd/100,area:S.demo&&S.main==='purge'?1.2:1+g.area/100/* v984: 시연 영상의 정화의 빛은 효과 범위 +20%로 보여줌 */,projr:Math.min(.4,g.projr/100),killH:g.killH/100,killM:g.killM/100,esrc:1+g.esrc/100,dr:Math.min(.4,g.dr/100),gold:g.gold/100,find:g.find/100}}
 /* 방어 유형 혼합: 주력 100% · 나머지 35%, 합산 후 x/(x+K) (상한 90%), 비율대로 배분 · v603: K 60,000 → 3,000, 상한 85% → 90%, 증가% 옵션은 오라와 더해서 곱함 */
-const NS_K=3000,NS_DCAP=.999999;/* v1253: 99% 상한 제거 — 곡선(y/(y+1))은 수식상 100%에 닿지 않으며, 이 값은 부동소수점 0 나눗셈 방지용 안전값일 뿐 */const nsDefK=()=>{const B=S.duel?nsBossCfg():null;return B?B.K:NS_K};
+const NS_K=3000,NS_DCAP=.999999;/* v1253: 99% 상한 제거 — 곡선(y/(y+1))은 수식상 100%에 닿지 않으며, 이 값은 부동소수점 0 나눗셈 방지용 안전값일 뿐 */const nsDefK=()=>NS_K;/* v1702: 보스전도 필드와 같은 방어 상수(3,000) — 보스별 K 폐지 */
 /* v907·v909: 방어 곡선 — 감소율 = ρ^0.66/(ρ^0.66+1) (1티어 +22 최적 + 오라 10단계 ≈ 90%), ρ = 방어 합계 ÷ 기준값. 낮은 구간은 거의 그대로, 최상위(1티어 +22 최적)는 약 85%로 눌러 상한(90%)까지 여유를 둠 */
 const NS_DEXP=.66,NS_DEXP2=.87,nsDefCurve=x=>{const y=x<=1?Math.pow(x,NS_DEXP):Math.pow(x,NS_DEXP2);return y/(y+1)};/* v1251: ρ>1 구간 지수 .66→.87 — 1티어 +22 최적 + 오라 ≈ 90%→95%(+30 ≈ 98%), 100%에는 닿지 않고 강화할수록 계속 상승. ρ≤1(낮은 구간)은 그대로 */
 function nsDef(){const g=gear(),mw=mutA('def')?.5:1,am=k=>(1+(g[k+'p']||0)/100)*(1+(auraOn(k)?.03*auraLe(k):0))*mw/* v908: 오라는 장비 % 옵션과 따로 곱함(증폭) */,v={def:g.def*am('def'),eva:g.eva*am('eva'),es:g.es*am('es')},m=Object.keys(v).reduce((a,b)=>v[b]>v[a]?b:a,'def');
@@ -11821,7 +11821,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1701';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1702';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -12931,7 +12931,7 @@ function nsRenderStat(){const g=gear(),am=k=>1+(auraOn(k)?.03*auraL(k):0)+(g[k+'
   ${nstList('공격 · 이동',[['치명타 확률',nsCritCh()>1?`<span style="color:#ff4a3a">${pc(nsCritCh()*100)}</span>`:pc(nsCritCh()*100)],['치명타 피해',pc(nsCritMul()*100,0)],[bc(S.cls)==='mage'?'시전 속도':'공격 속도',sp(g.aspd||0)],['주력 스킬 쿨타임',cdT+(cdLim?' <small>(공격 속도 한계)</small>':'')],['기본 공격 간격',acT],['쿨타임 감소',g.cdr>0?`−${pc((1-Math.exp(-g.cdr/358))*100)} <small>(${n(g.cdr)})</small>`:'0%'],['이동 속도',sp(spdEff(spdRaw()))]]/* v848: 쿨타임 감소 — 장비 수치 합계를 실제 감소율로 환산(0.15초 위 구간) */)}
   ${nstList('자원',[['생명력',n(P.mhp),'tH'],['마나',n(P.mmp),'tM'],['에너지 쉴드',n(sh),'tS'],['생명력 재생',rg(hpRegen())+'<small>/초</small>','tH'],['마나 재생',rg(mpRegen())+'<small>/초</small>','tM']])}
   ${(()=>{const X=[['보스 피해 증가',g.bossd,'+'],['스킬 범위 증가',g.area,'+'],['투사체 피해 감소',Math.min(40,g.projr),'−'],['피해 감소',Math.min(40,g.dr),'−'],['처치 시 생명력 회복',g.killH,'+'],['처치 시 마나 회복',g.killM,'+'],['보호막 재충전 속도',g.esrc,'+'],['스킬 마나 소모 감소',g.mcr,'−'],['마나 점유 효율',g.res,'+'],['골드 획득량',g.gold,'+'],['아이템 발견량',g.find,'+']].filter(x=>x[1]>0);return X.length?nstList('보조',X.map(([a,v,sg])=>[a,sg+(+v).toFixed(v<10?1:0)+'%'])):''})()}
-  ${S.duel?'<p class="nhint">보스전 기준(보스 방어 상수) 수치입니다</p>':''}</div>`}
+  </div>`}
 /* v645 상태창 — 한 줄 목록(라벨 왼쪽 · 값 오른쪽 끝) + 방어 원그래프 */
 function nstList(t,rows){return `<div class="nls"><div class="nlt">${t}</div>${rows.map(([a,v,c])=>`<div class="nlr"><span>${a}</span><b${c?` class="${c}"`:''}>${v}</b></div>`).join('')}</div>`}
 function nstDonut(D,raw,esP,hp,sh,n,pc){const R=34,C=2*Math.PI*R;let o=0,seg='';
