@@ -2568,7 +2568,7 @@ function faCur(kd){if(!S)return null;try{if(kd==='wlook')return S.wlook&&wlookOk
 function faPetOn(){try{return !!(S&&Object.keys(BPET).some(k=>petOwn(k)))}catch(e){return false}}
 function ftier(kd,k){if(kd==='pet'&&GPK.includes(k))return gpBest(k)||6;const v=S&&S.ftr?(S.ftr[kd+','+k]|0):0;return v>=1&&v<=6?v:6}
 function faEqList(){const A=[];if(!S)return A;for(const kd of FP_KD){const k=faCur(kd);if(k)A.push({kd,key:k,t:ftier(kd,k),e:'fd'})}if(faPetOn())for(const sl of PQ_SL)if(pqHas(sl.k)&&!(S.pqx&&S.pqx[sl.k]))A.push({kd:'pq',key:sl.k,t:ftier('pq',sl.k),e:sl.e});return A}
-const faCharm=()=>faEqList().reduce((a,x)=>a+FP_CH[x.t],0);
+const faCharm=()=>{let c=faEqList().reduce((a,x)=>a+FP_CH[x.t],0);try{const pk=faCur('pet');if(pk)c+=FP_CH[ftier('pet',pk)]||0}catch(e){}return c};/* v1711: 장착한 펫도 매력에 포함 */
 function pqEff(){const o={fd:0,as:0,cr:0,cdr:0,cdm:0,sh:0,dr:0};if(!pqOn())return o;let m=0;for(const x of faEqList()){const p=FP_SP[x.t];if(p)m+=p}o.fd=m;const pk=faCur('pet');if(pk&&GPK.includes(pk)){const g=gpEff(pk,ftier('pet',pk));o.fd=(1+o.fd)*(1+g.fd)-1;o.cdr+=g.cdr;o.cdm+=g.cdm;o.dr+=g.dr;o.sh+=g.sh}return o}/* v1632: 외형·펫 장비 티어 스펙업(테스트) */
 function nsGear(){const g={wd:0,def:0,eva:0,es:0,cc:0,cdm:0,aspd:0,cspd:0,inc:0,mdmg:0,pdmg:0,sdmg:0,amp:0,bcrit:0,cdr:0,hp:0,mp:0,hpp:0,defp:0,evap:0,esp:0,mspd:0,regen:0,mreg:0,mcr:0,res:0,bossd:0,area:0,killH:0,killM:0,esrc:0,projr:0,dr:0,gold:0,find:0};
   for(const k of EQS){const it=S.eq&&S.eq[k];if(!it||!it.ns)continue;if(it.slot==='weapon'&&it.wc&&it.wc!==bc(S.cls))continue;const L=enhL(k),bm=bsMul(k);for(const l of it.lines)if(l.k in g)g[l.k]+=l.v*nLineMul(l,L)*bm;jwAdd(g,it)}/* v1253: 보스 단련석 배율 */
@@ -11825,7 +11825,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1710';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1711';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
