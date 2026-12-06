@@ -11852,7 +11852,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1727';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1728';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -14643,7 +14643,12 @@ function petMk(id){const d=BPET[id];let M,sc,y0;
 const PSG={};/* v1645: 정적 GLB 펫(키 1·바닥 y=0)을 코드로 통통 튀게 — 새싹 슬라임·자수정 새끼용 */
 function petStLoad(f){const o=PSG[f]||(PSG[f]={st:0,r:null});if(o.st||!THREE.GLTFLoader)return o;o.st=1;const L=new THREE.GLTFLoader();if(THREE.MeshoptDecoder)L.setMeshoptDecoder(THREE.MeshoptDecoder);L.load('models/'+f+'.glb?'+APP_VER,g=>{try{g.scene.traverse(m=>{if(m.isMesh){m.frustumCulled=false;m.castShadow=true;if(m.material){m.material.metalness=Math.min(m.material.metalness||0,.15);m.material.roughness=Math.min(m.material.roughness??1,.4)}}});o.r=g.scene;o.st=2}catch(_){o.st=3}},undefined,()=>{o.st=3});return o}
 const PETDS=.3,PETKS=.4;
-function cosTick(dt){footTick(dt);gpShTick(dt);if(S&&S.pet&&BPET[S.pet]&&BPET[S.pet].bs){S.vpet=S.pet;S.pet=null}/* 예전에 착용한 보스 펫은 모습 슬롯으로 */const id=S&&S.vpet&&BPET[S.vpet]&&BPET[S.vpet].bs&&petOwn(S.vpet)?S.vpet:S&&S.pet&&BPET[S.pet]&&petOwn(S.pet)?S.pet:null;
+/* v1726: 주인 없는 보스 모델 청소 — 보스(검귀·아귀·관문 보스) 모델은 하나를 돌려 쓰는데, 연출·전환이 꼬여 맵에 모델만 덩그러니 남는 경우가 있어 살아 있는 보스·쓰러짐 연출 어디에도 속하지 않은 채 1.5초 이상 장면에 있으면 치움 */
+let orphT=0;function orphanTick(dt){orphT+=dt;if(orphT<1.5)return;orphT=0;try{const L=[];if(typeof BKN!=='undefined'&&BKN.root)L.push(BKN.root);if(typeof MWN!=='undefined'&&MWN.root)L.push(MWN.root);if(typeof SBN!=='undefined')for(const k in SBN)if(SBN[k]&&SBN[k].root)L.push(SBN[k].root);
+  for(const r of L){let top=r;while(top.parent&&top.parent!==scene)top=top.parent;if(top.parent!==scene||top===hero||(typeof PET!=='undefined'&&PET&&PET.g===top)){r.userData.orph=0;continue}
+    const own=enemies.some(e=>e.g===top)||fx.some(f=>f.m===top||(f.m&&f.m.getObjectById&&f.m.getObjectById(r.id)));if(own){r.userData.orph=0;continue}
+    if(r.userData.orph>=1){scene.remove(top);try{console.warn('orphan boss model removed',top.name||r.name)}catch(_){}r.userData.orph=0}else r.userData.orph=(r.userData.orph||0)+1}}catch(e){}}
+function cosTick(dt){orphanTick(dt);footTick(dt);gpShTick(dt);if(S&&S.pet&&BPET[S.pet]&&BPET[S.pet].bs){S.vpet=S.pet;S.pet=null}/* 예전에 착용한 보스 펫은 모습 슬롯으로 */const id=S&&S.vpet&&BPET[S.vpet]&&BPET[S.vpet].bs&&petOwn(S.vpet)?S.vpet:S&&S.pet&&BPET[S.pet]&&petOwn(S.pet)?S.pet:null;
   if(PET&&(PET.id!==id||!PET.g.parent)){if(PET.g.parent)scene.remove(PET.g);PET=null}
   if(!id)return;if(!PET){PET=petMk(id);if(!PET)return}
   const g=PET.g,dx=P.pos.x-g.position.x,dz=P.pos.z-g.position.z,d=Math.hypot(dx,dz);let mv=0;
