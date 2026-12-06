@@ -9008,8 +9008,9 @@ function aoe(c,r,dmg,o={}){r*=NSX.area;/* v603: 스킬 범위 증가 (판정 범
     if(d<r+e.r*.6){if(o.knock&&!e.boss){e.kbT=.22;e.kbx=dx/(d||1)*16;e.kbz=dz/(d||1)*16}if(o.slow)e.slowT=2;if(o.spark&&Math.random()<.7)hitSpark(e.pos,0xffffff,0x6a9aff,2);hurt(e,(o.bm&&(e.boss||e.duel||e.final)?dmg*o.bm:dmg)*ovlC(e,o.ov),o.quiet,o.so)}}
 }
 function kill(e){
+  /* v1723: 관문 보스는 쓰러지는 순간 바로 클리어 확정 — 남은 투사체로 플레이어가 죽거나 쓰러짐 연출에서 오류가 나도 클리어가 날아가지 않음 */if(e.gate&&S.ch>=NCH&&!S.duel&&!S.demo){try{gateClear(e)}catch(_){}}
   if(NS()&&!S.demo&&(NSX.killH||NSX.killM)&&P.hp>0){if(NSX.killH)P.hp=Math.min(P.mhp,P.hp+P.mhp*NSX.killH);if(NSX.killM)P.mp=Math.min(P.mmp,P.mp+P.mmp*NSX.killM)}/* v603: 처치 시 생명력·마나 회복 */
-  if(e.boss||e.duel||e.final){bossFall(e)}else{
+  if(e.boss||e.duel||e.final){try{bossFall(e)}catch(err){/* v1723: 쓰러짐 연출 오류가 클리어·보상 처리를 막지 않게 */try{e.lab.remove();const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);if(e.g)scene.remove(e.g)}catch(_){}}}else{
   dropEnemy(e,hitKind!=='ice'&&hitKind!=='rock'&&hitKind!=='zap');
   if(hitKind==='ice')shatterFx(e);else if(hitKind==='rock')rockShatter(e);else if(hitKind==='zap')zapDeath(e)}
   if(!chainUq()&&!pgCorpse(e))ringFx(e.pos,e.r*2.2,RANK[e.rank].hex,.3);/* v942: 연쇄 폭발 중엔 처치 고리 없음 */
