@@ -20,7 +20,7 @@ const rs=m=>require.resolve(m,{paths:[__dirname]});
   await p.addScriptTag({content:fs.readFileSync(path.join(__dirname,'bot-page.js'),'utf8')});
   const info=await p.evaluate(async (pal,CUP)=>{try{
     BOT.setup({cls:'priest',main:'purge',ch:7,lv:30,tier:5,enh:4,q:.5,skill:'good'});BOT.on=false;
-    if(pal==='blue'){S.lkOwn=S.lkOwn||{};S.lkOwn.ssk_purge_blue=1;S.slook='ssk_purge_blue'}else S.slook=null;S.sk2=Object.assign(S.sk2||{},{pcorpse:5});S.sk.purge=Object.assign(S.sk.purge||{},{pnova:5,purad:5});
+    if(pal!=='gold'){S.lkOwn=S.lkOwn||{};S.lkOwn['ssk_purge_'+pal]=1;S.slook='ssk_purge_'+pal}else S.slook=null;S.sk2=Object.assign(S.sk2||{},{pcorpse:5});S.sk.purge=Object.assign(S.sk.purge||{},{pnova:5,purad:5});
     if(CUP){S.test=1;S.cu='priest1'}
     {const st=document.createElement('style');st.textContent='.scrim,#cl{display:none!important}';document.head.appendChild(st);for(const e of document.querySelectorAll('.scrim'))e.hidden=true}
     for(const id of ['guide','notice','bossAsk','resume','title','slots','classSel','nick','cine'])if($(id))$(id).hidden=true;
