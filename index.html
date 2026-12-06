@@ -2682,7 +2682,7 @@ const NS_STG=[500,1008,1516,2024,2532,3040,3548,4056,4564,5072]/* v853: 1장 500
 const NS_STK=.5915/* v1106: 스토리 일반 몬스터 체력 ×0.696 — 10장 구울 4,311 → 3,000 (장 보스는 그대로) */ /* v860: 스토리 일반 몬스터 체력 −15% (장 보스는 그대로) */ /* v853: 체력 표(NS_STG)에 직접 반영 — */ /* v850: 스토리 일반 몬스터 체력 전체 −20% (장 보스·골드는 그대로) */,nsHpMul=(ch=S.ch,t=S.tier)=>ch<NCH?NS_STK*NS_STG[ch]/(ETYPES.grunt.hp*CH[ch].hp):S.duel?nLerpLog(S.duel.tier,NS_HPM):dGH(t)/(ETYPES.grunt.hp*egHp(oT(t)));/* v621: 구울 체력을 표에 맞춤 */
 const nsDmMul=(ch=S.ch,t=S.tier)=>ch<NCH?NS_STDM[ch]:S.duel?nLerpLog(S.duel.tier,NS_DMM):dBR(t)/(ETYPES.brute.dmg*RANK[2].dmg*1.2*egDmg(oT(t)));/* v621: 유니크 브루트 1타를 표에 맞춤 */
 /* 보스 체력·기준 수치 (기준 강화: 검귀 +20 · 아귀 +32 · 우버 검귀 +35 · 우버 아귀 +43) */
-const NS_BOSS={knight:{n:{hp:D_GH[9]*100,K:3440},u:{hp:D_GH[19]*100,K:8000}},maw:{n:{hp:D_GH[14]*150,K:5230},u:{hp:D_GH[19]*120,K:13480}}};/* v1148: 체력 = 일반 검귀 위험도 10 구울 ×100 · 일반 아귀 위험도 15 구울 ×150 · 우버 검귀 위험도 20 구울 ×100 · 우버 아귀 위험도 20 구울 ×120 *//* v1091: 체력 — 일반 검귀 1,000만 · 일반 아귀 3,500만 · 우버 검귀 1억 · 우버 아귀 1.2억 *//* v826: 체력 = 기존 목표 시간(12.5·51·38·70초) × 새 적정 DPS × 0.75, 기준 수치 = 새 방어 비율(×0.77·0.89·0.82·0.98) *//* v621: 체력 = 목표 처치 시간 × 담당 위험도(5·10·15·20) 적정 DPS × 0.75 *//* v603: 기준 수치를 방어 상수 3,000 스케일로 (담당 위험도 5·10·15·20 표준 스펙 = 50%) — 체력은 3단계(위험도 20단계)에서 */
+const NS_BOSS={knight:{n:{hp:D_GH[9]*100,K:3440},u:{hp:D_GH[19]*120/* v1692: 우버 검귀 체력을 우버 아귀와 동일하게(×100→×120) */,K:8000}},maw:{n:{hp:D_GH[14]*150,K:5230},u:{hp:D_GH[19]*120,K:13480}}};/* v1148: 체력 = 일반 검귀 위험도 10 구울 ×100 · 일반 아귀 위험도 15 구울 ×150 · 우버 검귀 위험도 20 구울 ×100 · 우버 아귀 위험도 20 구울 ×120 *//* v1091: 체력 — 일반 검귀 1,000만 · 일반 아귀 3,500만 · 우버 검귀 1억 · 우버 아귀 1.2억 *//* v826: 체력 = 기존 목표 시간(12.5·51·38·70초) × 새 적정 DPS × 0.75, 기준 수치 = 새 방어 비율(×0.77·0.89·0.82·0.98) *//* v621: 체력 = 목표 처치 시간 × 담당 위험도(5·10·15·20) 적정 DPS × 0.75 *//* v603: 기준 수치를 방어 상수 3,000 스케일로 (담당 위험도 5·10·15·20 표준 스펙 = 50%) — 체력은 3단계(위험도 20단계)에서 */
 const nsBossCfg=()=>{if(!S.duel)return null;const c=NS_BOSS[S.duel.b==='maw'?'maw':'knight'][S.duel.uber?'u':'n'],g=gkNow();return g?{...c,hp:c.hp*g.h}:c};/* v1234: 1격·2격·3격은 우버 체력 ×10·50·400 */
 /* 원거리 몬스터(사수) 투사체 — 이동·구르기로 피할 수 있음, 회피 판정 */
 const nsShots=[];const shotMat=new THREE.MeshBasicMaterial({color:0xff9a4a}),shotGeo=new THREE.SphereGeometry(.18,6,5);
@@ -7853,10 +7853,10 @@ const DUEL_MAW={n:{tier:40,b:40},u:{tier:70,b:50}};/* v247: 아귀 환경 위험
 const duelCfg=(m,b)=>{m=bmB(m);return b==='maw'?{...DUEL_M[m],...DUEL_MAW[m]}:DUEL_M[m]};
 const duelReq=(m)=>{const D=m?DUEL_M[bmB(m)]:(S.duel&&duelCfg(S.duel.m||'n',S.duel.b))||DUEL_M.n;return stageReq(NCH,D.b)};
 /* v1234: 우버 위 보스 난이도 1격·2격·3격 — 체력 = 우버의 10·50·400배, 보상 굴림 횟수 = 우버의 2·5·10배(외형 확률 포함) · v1235: 받는 피해(공격력) = 우버의 2.5·5·8배. 모양·패턴은 우버와 같음 */
-const GK={g1:{n:'1격',h:10,a:2.5},g2:{n:'2격',h:50,a:5},g3:{n:'3격',h:400,a:8}}/* v1256: 보상 굴림 폐지 — 모든 보스 클리어당 1회 */,bmB=m=>m&&m[0]==='g'?'u':m,gkNow=()=>S.duel&&S.duel.m&&GK[S.duel.m]||(S.rmF?GK.g1:null)||null,/* v1269: 왕좌 재대결 = 1격 수준 */GKPRE={g1:'u',g2:'g1',g3:'g2'};
+const GK={g1:{n:'1격',h:10,a:5},g2:{n:'2격',h:50,a:15},g3:{n:'3격',h:400,a:45}}/* v1692: 공격 배율 ×5·×15·×45 *//* v1256: 보상 굴림 폐지 — 모든 보스 클리어당 1회 */,bmB=m=>m&&m[0]==='g'?'u':m,gkNow=()=>S.duel&&S.duel.m&&GK[S.duel.m]||(S.rmF?GK.g1:null)||null,/* v1269: 왕좌 재대결 = 1격 수준 */GKPRE={g1:'u',g2:'g1',g3:'g2'};
 const DUEL_HPX={n:3,u:10};/* v231: 보스 체력 배수 — 일반 ×3 · 우버 ×10 (검귀·아귀 공통) */
 const uberKnightHp=()=>Math.round(stageReq(NCH,DUEL_M.u.b)*DUEL.t*2.5*1.96);/* 우버 검귀 카이렌 체력 */
-const dh=p=>hurtPct(p*(S.duel&&S.duel.uber?1.15:1));
+const dh=p=>hurtPct(p);/* v1692: 패턴 피해 통합 — 큰 패턴 45% · 중형 25% · 틱 10% · 기믹 80% (우버 기준, 우버 ×1.15 보정 폐지) */
 function knightModel(){const g=NM.hero('warrior'),u=g.userData;for(const c of [...g.children])if(c.isMesh&&!c.userData.pv&&c!==u.body)g.remove(c);
   const mats=new Map();let armor=null;
   g.traverse(o=>{if(!o.isMesh&&!o.isSprite)return;if(o.isSprite){o.visible=false;return}const m0=o.material;if(!mats.has(m0)){const m=m0.clone();
@@ -7966,15 +7966,15 @@ function knightWaveFx(p0,a,half,len){const U=S.duel&&S.duel.uber,c=U?0xe0308a:0x
     end(){geo.dispose();geo2.dispose()}})}
 function duelStart(e,k){const a=Math.atan2(P.pos.x-e.pos.x,P.pos.z-e.pos.z),p0={x:e.pos.x,z:e.pos.z},R=e.rage,U=S.duel&&S.duel.uber,sp=U?.85:1;
   if(k==='wave'){const W=(R?.85:1.05)*sp;e.dA={k,t:0,a,dur:W+.35,hit:W};const fans=R?[-.6,0,.6]:[0];
-    for(const o of fans)fanTele(p0,a+o,.3,24,W,()=>{waveFx(p0,a+o,.3,24);knightWaveFx(p0,a+o,.3,24);shake=Math.max(shake,.25);if(P.hp>0&&inFan(P.pos,p0,a+o,.3,24))dh(.4)})}
+    for(const o of fans)fanTele(p0,a+o,.3,24,W,()=>{waveFx(p0,a+o,.3,24);knightWaveFx(p0,a+o,.3,24);shake=Math.max(shake,.25);if(P.hp>0&&inFan(P.pos,p0,a+o,.3,24))dh(.45)})}
   else if(k==='swing'){const W=(R?.55:.7)*sp;e.dA={k,t:0,a,dur:W+.35,hit:W};fanTele(p0,a,1.2,8,W,()=>{shake=Math.max(shake,.3);
       for(let i=0;i<14;i++){const t=a-1.2+i/13*2.4;emit(PADD,{x:p0.x+Math.sin(t)*6,y:1.6,z:p0.z+Math.cos(t)*6,vy:rnd(0,1),life:.35,s0:1.4,s1:.3,c0:0xffd0a0,c1:0xff4a10,a:.8,tex:1})}
-      if(P.hp>0&&inFan(P.pos,p0,a,1.2,8)){dh(.35);const d=Math.hypot(P.pos.x-p0.x,P.pos.z-p0.z)||1;P.pos.x+=(P.pos.x-p0.x)/d*3;P.pos.z+=(P.pos.z-p0.z)/d*3}})}
+      if(P.hp>0&&inFan(P.pos,p0,a,1.2,8)){dh(.45);const d=Math.hypot(P.pos.x-p0.x,P.pos.z-p0.z)||1;P.pos.x+=(P.pos.x-p0.x)/d*3;P.pos.z+=(P.pos.z-p0.z)/d*3}})}
   else if(k==='slam'){const to={x:P.pos.x,z:P.pos.z},dd=Math.hypot(to.x,to.z);if(dd>ARENA_R-3){to.x*=(ARENA_R-3)/dd;to.z*=(ARENA_R-3)/dd}const W=(R?1.05:1.25)*sp,rr=6.5;
     e.dA={k,t:0,a,dur:W+.5,hit:W,from:p0,to};circTele(to,rr,W,()=>{shake=Math.max(shake,.5);blastFx(to,rr*.6);ringFx(to,rr,0xff6a2a,.5);groundFx(to,shockTex,0xffb070,1,rr*1.3,.4,.8,true,.08);
       for(let i=0;i<10;i++){const t=i/10*6.28;decalFx({x:to.x+Math.cos(t)*rr*.5,z:to.z+Math.sin(t)*rr*.5},crackTex,0xff7a2a,1.6,1.6,.8,true)}
-      if(P.hp>0&&Math.hypot(P.pos.x-to.x,P.pos.z-to.z)<rr)dh(.55);
-      if(R)later(.25,()=>{for(let i=0;i<4;i++){const t=i/4*6.28+rand(0,1),q={x:to.x+Math.cos(t)*8,z:to.z+Math.sin(t)*8};circTele(q,3.2,.8,()=>{blastFx(q,2.2);if(P.hp>0&&Math.hypot(P.pos.x-q.x,P.pos.z-q.z)<3.2)dh(.3)})}})})}
+      if(P.hp>0&&Math.hypot(P.pos.x-to.x,P.pos.z-to.z)<rr)dh(.45);
+      if(R)later(.25,()=>{for(let i=0;i<4;i++){const t=i/4*6.28+rand(0,1),q={x:to.x+Math.cos(t)*8,z:to.z+Math.sin(t)*8};circTele(q,3.2,.8,()=>{blastFx(q,2.2);if(P.hp>0&&Math.hypot(P.pos.x-q.x,P.pos.z-q.z)<3.2)dh(.25)})}})})}
   else if(k==='charge'){bossCharge(e);e.dA={k,t:0,a,dur:9,hit:9,n:R?3:1}}
   /* v97 추가 패턴 */
   else if(k==='whirl'){/* 회전 베기: 경고 후 2초간 회전하며 다가옴. 반경 5.5 안이면 0.45초마다 피해 */
@@ -7982,15 +7982,15 @@ function duelStart(e,k){const a=Math.atan2(P.pos.x-e.pos.x,P.pos.z-e.pos.z),p0={
   else if(k==='barrage'){/* 연속 검기: 좁은 검기 3~5발을 내 위치로 연달아 */
     const n=R?5:3,gap=.42*sp;e.dA={k,t:0,a,dur:.5+n*gap+.3,hit:.5};
     for(let i=0;i<n;i++)later(.1+i*gap,()=>{if(!e.dA||e.dA.k!=='barrage'||e.hp<=0)return;const q={x:e.pos.x,z:e.pos.z},b=Math.atan2(P.pos.x-q.x,P.pos.z-q.z);e.dA.a=b;
-      fanTele(q,b,.13,24,.45*sp,()=>{waveFx(q,b,.13,24);if(P.hp>0&&inFan(P.pos,q,b,.13,24))dh(.22)})})}
+      fanTele(q,b,.13,24,.45*sp,()=>{waveFx(q,b,.13,24);if(P.hp>0&&inFan(P.pos,q,b,.13,24))dh(.25)})})}
   else if(k==='star'){/* 팔방 검기: 검을 바닥에 꽂아 8방향 직선. 줄 사이로 피함. 격노 시 엇갈린 두 번째 파동 */
-    const W=1.0*sp;e.dA={k,t:0,a,dur:W+(R?1.1:.5),hit:W};const wave=(o,w)=>{for(let i=0;i<8;i++){const b=a+o+i*Math.PI/4;lineTele(p0,b,22,2.2,w,()=>{if(P.hp>0&&inLine(P.pos,p0,b,22,2.2))dh(.35);
+    const W=1.0*sp;e.dA={k,t:0,a,dur:W+(R?1.1:.5),hit:W};const wave=(o,w)=>{for(let i=0;i<8;i++){const b=a+o+i*Math.PI/4;lineTele(p0,b,22,2.2,w,()=>{if(P.hp>0&&inLine(P.pos,p0,b,22,2.2))dh(.45);
         for(let j=1;j<5;j++)later(j*.04,()=>{const d=j*4.5,q={x:p0.x+Math.sin(b)*d,z:p0.z+Math.cos(b)*d};blastFx(q,1.3)})})}};
     wave(0,W);if(R)later(W+.1,()=>wave(Math.PI/8,.7*sp))}
   else if(k==='donut'){/* 화염 고리: 보스 주변만 안전. 반경 5~18 바깥 고리 전체가 불탐 → 보스에게 붙어야 함 */
     const W=1.35*sp;e.dA={k,t:0,a,dur:W+.5,hit:W};donutTele(p0,DONUT_SAFE,ARENA_R+1,W,()=>{shake=Math.max(shake,.4);
       for(let i=0;i<24;i++){const t=i/24*6.28,r=rand(DONUT_SAFE+1,ARENA_R);blastFx({x:p0.x+Math.cos(t)*r,z:p0.z+Math.sin(t)*r},1.6)}
-      const d=Math.hypot(P.pos.x-p0.x,P.pos.z-p0.z);if(P.hp>0&&d>DONUT_SAFE)dh(.5)})}
+      const d=Math.hypot(P.pos.x-p0.x,P.pos.z-p0.z);if(P.hp>0&&d>DONUT_SAFE)dh(.45)})}
   else if(k==='meteor'){/* 불꽃 낙하: 검을 하늘로 치켜들면 내 위치와 주변에 불덩이 7~10개가 차례로 떨어짐 */
     const n=R?10:7,W=.8*sp;e.dA={k,t:0,a,dur:1.1+n*.14,hit:.4};
     for(let i=0;i<n;i++)later(.35+i*.14,()=>{const t=rand(0,6.28),r=i===0?0:rand(2.5,8),q={x:P.pos.x+Math.cos(t)*r,z:P.pos.z+Math.sin(t)*r},dd=Math.hypot(q.x,q.z);if(dd>ARENA_R-1.5){q.x*=(ARENA_R-1.5)/dd;q.z*=(ARENA_R-1.5)/dd}
@@ -8011,7 +8011,7 @@ function donutTele(p,r0,r1,dur,end,noSafe){const g=new THREE.Group(),bg=new THRE
 const STORY_BOSS_DR=.8,SIPE_T=15,DPOOLS=[],POOL_R=2.6*1.6;/* v131: 장판 크기 ×1.6 */
 function clearPools(){for(const q of DPOOLS){scene.remove(q.g);q.g.traverse(o=>{if(o.material)mfree(o.material)})}DPOOLS.length=0}
 /* v1559: 3격 사이 페이즈 피자판(검귀 불꽃 분할·아귀 심연의 격노) 피격 = 방어·보호막 무시 즉사 (구르기 무적은 그대로 피함) */
-function sipeHurt(pct){if(gkNow()!==GK.g3){hurtPct(pct);return}if(P.inv>0||P.hp<=0||S.testGod)return;P.es=0;P.hp=0;P.flinch=true;dmgNum(P.pos,'즉사','hurt');const f=$('flash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),60);die()}
+function sipeHurt(pct){hurtPct(pct)}/* v1692: 3격 즉사 폐지 — 격 공격 배율×방어로 계산되는 일반 피해 */
 function sipeStart(e){const U=S.duel&&S.duel.uber,C={x:0,z:0};e.chg=null;const NS=U?6:4,ST=1+(NS-1)*2+1.28;/* v243: 피자판 찍기 일반 4번·우버 6번 후 사이페 종료 (기존 15초·7번) */
   const A={k:'sipe',t:0,a:e.g.rotation.y,dur:ST+.8,hit:.8,from:{x:e.pos.x,z:e.pos.z},to:C};e.dA=A;
   toast('불꽃 분할',`${e.name}이(가) 투기장 중앙에서 검을 치켜듭니다 — 붉은 조각과 줄을 피하세요!`);shake=Math.max(shake,.4);
@@ -8028,7 +8028,7 @@ function sipeStart(e){const U=S.duel&&S.duel.uber,C={x:0,z:0};e.chg=null;const N
   for(let t=1.2;t<ST-.6;t+=gap){const k=n++;later(t,()=>{if(!ok())return;const b=Math.floor(Math.random()*8)*Math.PI/4,o=rand(-.85,.85)*ARENA_R;/* v101: 8방향 */
       const dx=Math.sin(b),dz=Math.cos(b),p0={x:C.x+Math.cos(b)*o-dx*L,z:C.z-Math.sin(b)*o-dz*L};
       lineTele(p0,b,L*2,lw,.8,()=>{if(!ok())return;laserFx(p0,b,L*2,lw);
-        if(inLine(P.pos,p0,b,L*2,lw))hurtPct(U?.4:.2)})})}}
+        if(inLine(P.pos,p0,b,L*2,lw))hurtPct(U?.45:.27)})})}}
 function poopCast(e){const U=S.duel&&S.duel.uber,dur=3;
   const g=new THREE.Group(),ring=flatMesh(ringGeo,0x9a4aff,.9),fill=flatMesh(discGeo,0x6a2aaa,.3);ring.scale.set(POOL_R,POOL_R,1);g.add(ring,fill);scene.add(g);
   toast('잿더미 장판','3초 뒤 서 있는 자리에 사라지지 않는 장판이 깔립니다 — 구석으로 옮기세요');
@@ -8042,16 +8042,16 @@ function poopCast(e){const U=S.duel&&S.duel.uber,dur=3;
 function duelPools(e,dt){const U=S.duel&&S.duel.uber;
   for(const q of DPOOLS){const f=.5+.5*Math.sin(time*3+q.ph);q.d1.material.opacity=.18+.16*f;q.rr.material.opacity=.45+.3*f;
     if(Math.random()<dt*3*QM())emit(PADD,{x:q.x+rnd(-1.8,1.8),y:.2,z:q.z+rnd(-1.8,1.8),vy:rnd(.6,1.4),life:rnd(.5,.9),s0:.25,s1:.5,c0:0xc08aff,c1:0x3a0a5a,a:.6,tex:1})}
-  e.poolTk=(e.poolTk||0)-dt;if(e.poolTk<=0&&P.hp>0&&DPOOLS.some(q=>Math.hypot(P.pos.x-q.x,P.pos.z-q.z)<POOL_R)){e.poolTk=.5;hurtPct((U?.2:.1)*.5,1)}
+  e.poolTk=(e.poolTk||0)-dt;if(e.poolTk<=0&&P.hp>0&&DPOOLS.some(q=>Math.hypot(P.pos.x-q.x,P.pos.z-q.z)<POOL_R)){e.poolTk=.5;hurtPct((U?.2:.12)*.5,1)}
   if(!(e.dA&&e.dA.k==='sipe')){e.poopT=(e.poopT===undefined?7:e.poopT)-dt;if(e.poopT<=0){e.poopT=U?9:12;poopCast(e)}}}
 function duelStep(e,dt){if(e.maw)return mawStep(e,dt);const U=S.duel&&S.duel.uber;
   if(knAppr||(e.introT!==undefined&&e.introT<BKC.introT/BKC.introK+BKC.wait)){/* v589: 다리를 건너는 동안·등장 연출·연출 뒤 대기 시간엔 어떤 패턴(바닥 장판 포함)도 시작하지 않음 */e.poopT=7;e.pt=Math.max(e.pt||0,.6);return}
   duelPools(e,dt);
-  {const n=e.sipeN||0;if(n<2&&e.hp>0&&e.hp<e.mhp*(n?.33:.66)&&!(e.dA&&e.dA.k==='sipe')){e.sipeN=n+1;sipeStart(e)}}if(!e.rage&&e.hp<e.mhp*.5){e.rage=true;e.spd*=1.25;toast('격노',`${e.name}의 검이 불타오릅니다`);ringFx(e.pos,7,0xff4a2a,.6);shake=.35}
+  {const n=e.sipeN||0;if(n<1&&e.hp>0&&e.hp<e.mhp*.5&&!(e.dA&&e.dA.k==='sipe')){e.sipeN=n+1;sipeStart(e)}}/* v1692: 사이페 66/33% 두 번 → 50% 한 번 */if(!e.rage&&e.hp<e.mhp*.5){e.rage=true;e.spd*=1.25;toast('격노',`${e.name}의 검이 불타오릅니다`);ringFx(e.pos,7,0xff4a2a,.6);shake=.35}
   if(e.dA){const A=e.dA;A.t+=dt;
     if(A.k==='slam'){const u=clamp((A.t-(A.lp?.05:.2))/(A.hit-(A.lp?.05:.2)),0,1);e.pos.x=A.from.x+(A.to.x-A.from.x)*u;e.pos.z=A.from.z+(A.to.z-A.from.z)*u;e.jy=Math.sin(u*Math.PI)*(A.lp?2.5:5)}
     if(A.k==='whirl'&&A.t>A.hit){const dx=P.pos.x-e.pos.x,dz=P.pos.z-e.pos.z,d=Math.hypot(dx,dz)||1;if(d>2){e.pos.x+=dx/d*e.spd*.95*dt;e.pos.z+=dz/d*e.spd*.95*dt}A.tk-=dt;
-      if(A.tk<=0){A.tk=.45;ringFx(e.pos,5.5,0xff6a2a,.3);for(let i=0;i<8;i++){const t=i/8*6.28+A.t*9;emit(PADD,{x:e.pos.x+Math.cos(t)*4.5,y:1.5,z:e.pos.z+Math.sin(t)*4.5,vy:rnd(0,1),life:.3,s0:1.3,s1:.2,c0:0xffd0a0,c1:0xff4a10,a:.8,tex:1})}if(P.hp>0&&d<5.5)dh(.12)}}
+      if(A.tk<=0){A.tk=.45;ringFx(e.pos,5.5,0xff6a2a,.3);for(let i=0;i<8;i++){const t=i/8*6.28+A.t*9;emit(PADD,{x:e.pos.x+Math.cos(t)*4.5,y:1.5,z:e.pos.z+Math.sin(t)*4.5,vy:rnd(0,1),life:.3,s0:1.3,s1:.2,c0:0xffd0a0,c1:0xff4a10,a:.8,tex:1})}if(P.hp>0&&d<5.5)dh(.1)}}
     if(A.k==='sipe'){const u=clamp(A.t/A.hit,0,1);e.pos.x=A.from.x+(A.to.x-A.from.x)*u;e.pos.z=A.from.z+(A.to.z-A.from.z)*u;e.jy=Math.sin(u*Math.PI)*4;if(A.t>A.hit){if(A.face!==undefined){const d=Math.atan2(Math.sin(A.face-A.a),Math.cos(A.face-A.a));A.a+=d*Math.min(1,dt*12)}if(Math.random()<dt*6)emit(PADD,{x:e.pos.x+rnd(-1,1),y:rnd(4,7),z:e.pos.z+rnd(-1,1),vy:2,life:.5,s0:1.2,s1:.2,c0:0xffe0a0,c1:0xff3a10,a:.8,tex:1})}}
     if(A.k==='charge'){if(!e.chg&&A.t>.3){if(A.n>1){A.n--;A.t=0;later(.3,()=>{if(e.hp>0&&e.dA===A)bossCharge(e)});A.t=-.35}else A.t=A.dur}}
     if(A.k==='barrage'||A.k==='meteor'){}
@@ -8092,7 +8092,7 @@ function duelAnim(e,dt,moving){const M=e.M,u=M.u,A=e.dA;e.wk+=dt*(moving&&!A?e.s
    패턴 5 심연의 파동: 웅덩이 가까이(안전 원 안)만 안전, 밖은 45%/70% — 가까이 붙기.
    사이 페이즈(체력 50%, 1회): 웅덩이로 잠수·무적. 맵 6등분 → 6칸을 시간차로 예고 → 예고 순서대로 6연타(50%/즉사). 3회 반복 후 종료. 미리 처치하면 생략. */
 const MAW={n:'심연의 아귀',t:70},MAW_BREATH_T={n:8,u:6}/* 브레스 1바퀴 시간(초) — 해보고 조정 */,MAW_MELEE=10.4,/* v211: 근접 범위 2배 */MAW_SAFE=9.8,MAW_POOL=3.9;/* v216: 안전 반경 7.5→8.6, 웅덩이 진입 불가 */
-const mawC=()=>S.duel&&S.duel.uber?{melee:.08,wave:.5,breath:.4,rain:.2,sting:NS()?.45:.55,stingN:9,pull:1,pullV:[14.72,5.52],/* v272: 가까이 -20% · 멀리 +20% → v324: 우버 흡입력 +15% *//* v237: 우버 흡입력 2배 */orb:.3,orbN:5,puddle:.08,ring:.7,sipe:1,sipeInt:.6}:{melee:.05,wave:.3,breath:.25,rain:.12,sting:NS()?.25:.35,stingN:5,pull:.7,pullV:[5.6,1.8],orb:.2,orbN:3,puddle:.05,ring:.45,sipe:.5,sipeInt:.75};
+const mawC=()=>S.duel&&S.duel.uber?{melee:.1,wave:.45,breath:.45,rain:.25,sting:NS()?.45:.55,stingN:9,pull:.8,pullV:[14.72,5.52],/* v272: 가까이 -20% · 멀리 +20% → v324: 우버 흡입력 +15% *//* v237: 우버 흡입력 2배 */orb:.25,orbN:5,puddle:.1,ring:.7,sipe:.8,sipeInt:.6}:{melee:.06,wave:.27,breath:.27,rain:.15,sting:NS()?.27:.35,stingN:5,pull:.5,pullV:[5.6,1.8],orb:.15,orbN:3,puddle:.06,ring:.45,sipe:.5,sipeInt:.75};
 const duelDef=()=>S.duel&&S.duel.b==='maw'?MAW:DUEL;
 /* 구르기 무적을 무시하는 % 피해 (브레스) */
 function hurtPctRaw(pct){if(P.hp<=0||S.testGod)return;if(NS()){nsHurtPct(pct,true);return}const d=Math.max(1,Math.round(P.mhp*pct));P.hp-=d;P.inv=Math.max(P.inv,.15);dmgNum(P.pos,d,'hurt');const f=$('flash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),60);if(P.hp<=0)die()}
@@ -8379,7 +8379,7 @@ function showDuelFail(){const me=skillDps(C().skills[0]).main,req=duelReq();$('c
   <p class="hint">${S.duel&&S.duel.b==='maw'?'브레스는 구르기로 못 피하니 회전 방향 앞으로 달리세요. 흡입은 멀리, 파동은 초록 원 안으로. 잠수 뒤 6칸 공격은 마지막 칸에서 시작해 먼저 터진 칸으로 옮기세요.':'바닥의 빨간 경고 장판이 다 차기 전에 밖으로 피하세요. 점프 내려찍기는 원 밖으로, 검기는 부채꼴 옆으로 비켜서면 됩니다.'}</p>
   <button class="primary" id="duelAgain">다시 도전</button><button class="ghost" id="duelBack" style="width:100%">엔드게임으로 돌아가기</button>`;$('clear').hidden=false;releaseAll()}
 function spawnFinalBoss(){if(enemies.some(e=>e.final))return;const e=spawnEnemy('boss',FB_POS.x,FB_POS.z,3,{name:FINAL.boss});
-  e.final=true;e.hp=e.mhp=NS()?NS_FB:e.mhp*FB_HP;if(S.rmF){e.rm=1;e.hp=e.mhp=Math.round(NS_BOSS.knight.u.hp*GK.g1.h*RM_HP);e.name='아쉬카르';try{e.lab.firstChild.textContent='아쉬카르'}catch(_){}}/* v1269: 재대결 체력 = 우버 검귀 ×10(1격) */e.dmg*=FB_DMG*BOSS_DM;e.xp*=3;e.g.scale.multiplyScalar(1.35);e.r*=1.35;e.mat.color.setHex(0x8a2a1e);e.nova=5;e.rage=false;e.ip=0;
+  e.final=true;e.hp=e.mhp=NS()?NS_FB:e.mhp*FB_HP;if(S.rmF){e.rm=1;e.hp=e.mhp=Math.round(D_GH[19]*100*GK.g1.h*RM_HP)/* v1692: 아쉬카르 재대결 체력은 기존 우버 검귀(×100) 기준 유지 */;e.name='아쉬카르';try{e.lab.firstChild.textContent='아쉬카르'}catch(_){}}/* v1269: 재대결 체력 = 우버 검귀 ×10(1격) */e.dmg*=FB_DMG*BOSS_DM;e.xp*=3;e.g.scale.multiplyScalar(1.35);e.r*=1.35;e.mat.color.setHex(0x8a2a1e);e.nova=5;e.rage=false;e.ip=0;
   e.g.remove(e.M.root);const M=dragonModel(e.mat);e.g.add(M.root);e.M=M;e.h=M.h*e.g.scale.x+.3;if(S.rmF)e.rO={spd:e.spd,r:e.r,h:e.h,sc:e.g.scale.x};const skD=bossFailed.dragon;bossFailed.dragon=0;if(thOn)ashSetup(e,!skD);else if(!skD)drgIntro(e);return e}
 /* 위험도 진행 (v29)
    - 위험도마다 200마리 처치 → 다음 위험도 해금. 「자동 상승」이 켜져 있으면 바로 다음 위험도로 이동
@@ -11821,7 +11821,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1700';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1701';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
