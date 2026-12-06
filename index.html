@@ -6849,9 +6849,9 @@ function swStraight(sw){let mm=null;sw.traverse(o=>{if(o.isMesh&&!mm)mm=o});if(m
 /* v349: 시작 시 미리 불러오기 — 제목 화면이 뜬 뒤 저장 슬롯의 직업부터 하나씩 순서대로 GLB를 받고, 받은 직후 셰이더 컴파일·텍스처 업로드(skwWarm)를 끝내 둠 → 게임에 들어갈 때·직업 선택창에서 멈춤이 없음 */
 const skwQ=[];function skwNext(){while(skwQ.length){const c=skwQ.shift();const K=skMk(c);if(!K.st){skwLoad(c);return}}}
 function skwPreload(){hdPreload();const seen=new Set();try{for(let i=0;i<SLOTS;i++){const d=readSlot(i);if(d&&SKC[d.cls]&&!seen.has(d.cls)){seen.add(d.cls);skwQ.push(d.cls)}}}catch(e){}for(const c in SKC)if(!seen.has(c)&&!(CLS[c]&&CLS[c].testOnly))skwQ.push(c);skwNext()}
-function skwWarm(K){if(K.warm||!K.root||K.root.parent)return;K.warm=1;try{const r=K.root,g=new THREE.Group();g.position.set(camT.x,0,camT.z);g.add(r);scene.add(g);
+function skwWarm(K){if(K.warm||!K.root||K.root.parent)return;K.warm=1;try{const r=K.root,g=new THREE.Group();g.position.set(camT.x,0,camT.z);g.add(r);scene.add(g);try{
   const rt=new THREE.WebGLRenderTarget(4,4),prev=renderer.getRenderTarget();renderer.compile(scene,camera);renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(prev);rt.dispose();
-  scene.remove(g);g.remove(r)}catch(e){}}
+  }finally{scene.remove(g);g.remove(r)}}catch(e){}}/* v1729: 셰이더 준비 중 오류가 나도 모델을 장면에서 반드시 빼냄(전에는 오류가 나면 다른 직업 모델이 화면 중앙에 그대로 서 있었음) */
 
 /*WING<*/
 /* 외형: 빛의 날개 — 빛줄기(리본)마다 곡선을 따라 카메라를 향하는 띠를 만들고, 셰이더에서 줄기별 위상으로 살랑임 */
@@ -11854,7 +11854,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1730';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1731';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
@@ -14646,7 +14646,7 @@ const PSG={};/* v1645: 정적 GLB 펫(키 1·바닥 y=0)을 코드로 통통 튀
 function petStLoad(f){const o=PSG[f]||(PSG[f]={st:0,r:null});if(o.st||!THREE.GLTFLoader)return o;o.st=1;const L=new THREE.GLTFLoader();if(THREE.MeshoptDecoder)L.setMeshoptDecoder(THREE.MeshoptDecoder);L.load('models/'+f+'.glb?'+APP_VER,g=>{try{g.scene.traverse(m=>{if(m.isMesh){m.frustumCulled=false;m.castShadow=true;if(m.material){m.material.metalness=Math.min(m.material.metalness||0,.15);m.material.roughness=Math.min(m.material.roughness??1,.4)}}});o.r=g.scene;o.st=2}catch(_){o.st=3}},undefined,()=>{o.st=3});return o}
 const PETDS=.3,PETKS=.4;
 /* v1726: 주인 없는 보스 모델 청소 — 보스(검귀·아귀·관문 보스) 모델은 하나를 돌려 쓰는데, 연출·전환이 꼬여 맵에 모델만 덩그러니 남는 경우가 있어 살아 있는 보스·쓰러짐 연출 어디에도 속하지 않은 채 1.5초 이상 장면에 있으면 치움 */
-let orphT=0;function orphanTick(dt){orphT+=dt;if(orphT<1.5)return;orphT=0;try{const L=[];if(typeof BKN!=='undefined'&&BKN.root)L.push(BKN.root);if(typeof MWN!=='undefined'&&MWN.root)L.push(MWN.root);if(typeof SBN!=='undefined')for(const k in SBN)if(SBN[k]&&SBN[k].root)L.push(SBN[k].root);
+let orphT=0;function orphanTick(dt){orphT+=dt;if(orphT<1.5)return;orphT=0;try{const L=[];if(typeof BKN!=='undefined'&&BKN.root)L.push(BKN.root);if(typeof MWN!=='undefined'&&MWN.root)L.push(MWN.root);if(typeof SBN!=='undefined')for(const k in SBN)if(SBN[k]&&SBN[k].root)L.push(SBN[k].root);for(const id in SKV)if(SKV[id]&&SKV[id].root)L.push(SKV[id].root);/* 캐릭터 몸(직업·스킨) 모델도 — 내 캐릭터(hero)에 붙은 것만 정상 */
   for(const r of L){let top=r;while(top.parent&&top.parent!==scene)top=top.parent;if(top.parent!==scene||top===hero||(typeof PET!=='undefined'&&PET&&PET.g===top)){r.userData.orph=0;continue}
     const own=enemies.some(e=>e.g===top)||fx.some(f=>f.m===top||(f.m&&f.m.getObjectById&&f.m.getObjectById(r.id)));if(own){r.userData.orph=0;continue}
     if(r.userData.orph>=1){scene.remove(top);try{console.warn('orphan boss model removed',top.name||r.name)}catch(_){}r.userData.orph=0}else r.userData.orph=(r.userData.orph||0)+1}}catch(e){}}
