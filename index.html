@@ -7092,7 +7092,7 @@ function wingTick(dt){lavaTick(dt);const L=FLY.wing?LOOKS.wings_gold:lookOk()&&S
   if(L.em&&dt>0){WG.ec=Math.min(6,(WG.ec||0)+dt*26*QM())}while(L.em&&WG.ec>=1){WG.ec--;const sx=Math.random()<.5?-1:1,r=Math.random(),lx=sx*(.25+2.7*r)*WGC.S,ly=m.position.y+(.9-1.7*r*r)*WGC.S*(.4+.6*Math.random()),lz=m.position.z-.5*r*WGC.S;
     WG._v.set(lx,ly,lz);hero.localToWorld(WG._v);emit(PADD,{x:WG._v.x,y:WG._v.y,z:WG._v.z,vy:rnd(1,2.4),life:rnd(.6,1.1),s0:.32,s1:.05,c0:0xffd070,c1:0x801800,a:1,tex:1})}
   if(FLY.wing){WG.open=FLY.wo;if(FLY.drag)WG.v.set(0,FLY.drag*.25,-FLY.drag*.5)}/* v1054: 추격 연출 — 날개 펼침·바람에 젖힘을 연출이 직접 */
-  U.uDrag.value.copy(WG.v);U.uTw.value=WG.tw;U.uOpen.value=WG.open;U.uT.value+=dt}
+  U.uDrag.value.copy(WG.v);U.uTw.value=WG.tw;U.uOpen.value=WG.open;if(!ivs0)U.uT.value+=dt/* v1698: 장비창 안 날개는 시간도 멈춤 */}
 /* v519 용암 날개 = 모델(models/wing_thorn.glb: 양 날개가 나란히 접힌 한 덩어리 → 좌우로 잘라 뿌리 기준으로 벌림).
    v522 불꽃은 코드로 그림: 날개 곳곳에서 나온 불 띠가 지나온 길을 따라 이어짐 — 서 있으면 위로 날름거리고, 달리면 바람에 날리듯 뒤로 길게 흐름. 연기는 플립북(models/flame02.jpg) 모양을 검회색으로.
    lwBuild(코드로 그린 날개)와 같은 userData 규격(mem·trail·update·trailTick·pt)이라 lavaTick이 그대로 붙이고 움직임 */
@@ -7240,7 +7240,7 @@ function lavaTick(dt){const L=lookOk()&&S.look&&LOOKS[S.look],on=!!(L&&L.lava)&&
   if(!on&&!(g&&g.parent))return;
   const bk=L&&L.lava?(L.cw?(L.cwc||'cw'):L.mdl?'tw':'lw'):g&&g.userData.bk;if(g&&on&&g.userData.bk!==bk){if(g.parent)g.parent.remove(g);const t0=g.userData.trail;if(t0&&t0.parent)t0.parent.remove(t0);gpuFree(g);if(t0)gpuFree(t0);/* v1592: 벗은 날개는 GPU 메모리 해제(보관은 그대로, 다시 끼면 자동으로 다시 올림) */g=LV.g=(LV.gs||{})[bk]||null}/* v1027: 날개 종류가 바뀌면 그 종류로(한 번 만든 건 보관) */
   if(!g){g=LV.g=(bk==='sw'?()=>cwBuild(SWC):bk==='aw'?()=>cwBuild(AWC):bk==='ac'?()=>cwBuild(ACWC):bk==='cw'?cwBuild:bk==='tw'?twBuild:lwBuild)();g.userData.bk=bk;(LV.gs=LV.gs||{})[bk]=g;g.traverse(o=>{if(o.isMesh&&!o.material.isShaderMaterial)o.castShadow=true})}
-  const tr=g.userData.trail;
+  const tr=g.userData.trail,iv=invOpen&&IVS.on&&!S.demo;/* v1698: 장비창 안의 날개는 사냥·이동과 분리 — 움직임·불꽃·흔들림 없이 가만히 */
   if(on&&g.parent!==hero){if(g.parent)g.parent.remove(g);hero.add(g);g.position.set(0,LWC.y,LWC.z);if(tr.parent!==scene)scene.add(tr);LV.a=0;LV.bk=0;LV.spd=0;LV.pp=null;LV.q.identity();LV.yl=null;LV.yawL=null;LV.bob=0;LV.tw=0}
   LV.a=clamp(LV.a+(on?dt*2.2:-dt*4),0,1);const a=LV.a*LV.a*(3-2*LV.a),post=GQS[GUQ].post;const WC=g.userData.C||LWC;g.scale.setScalar(WC.S*(.25+.75*a));
   g.userData.mem.material.uniforms.uK.value=a*(post?1:1.1);tr.material.uniforms.uK.value=a*(post?1.1:1.3);
@@ -7255,12 +7255,13 @@ function lavaTick(dt){const L=lookOk()&&S.look&&LOOKS[S.look],on=!!(L&&L.lava)&&
     if(K.spQ0){const hq=hero.getWorldQuaternion(LV._q2);b.getWorldQuaternion(D);const rq=u.sk.getWorldQuaternion(new THREE.Quaternion()).multiply(K.spQ0);D.multiply(rq.invert());/* 세계 기준 회전 변화 */D.premultiply(hq.clone().invert()).multiply(hq);/* 전부 따라가면 달릴 때 날개가 눕는다 → 일부만(LWC.fw) */D.slerp(LV._q2.identity(),1-WC.fw)}}}
   LV.q.slerp(D,dt>0?1-Math.exp(-dt*22):1);g.quaternion.copy(LV.q);
   const of=LV._o.set(0,WC.dy,WC.dz).applyQuaternion(LV.q);g.position.set(tx+of.x,ty+of.y,tz+of.z);
-  if(dt>0){/* 들썩임: 몸 높이를 늦게 따라가는 점과의 차이 → 가시 끝이 늦게 따라옴 */if(LV.yl===null)LV.yl=by;LV.yl+=(by-LV.yl)*(1-Math.exp(-dt*9));LV.bob+=(clamp((by-LV.yl)*2.6,-.3,.3)-LV.bob)*(1-Math.exp(-dt*18));
+  if(iv){LV.spd=0;LV.bk=0;LV.bob=0;LV.tw=0;LV.pp=null;LV.fd=0}
+  if(dt>0&&!iv){/* 들썩임: 몸 높이를 늦게 따라가는 점과의 차이 → 가시 끝이 늦게 따라옴 */if(LV.yl===null)LV.yl=by;LV.yl+=(by-LV.yl)*(1-Math.exp(-dt*9));LV.bob+=(clamp((by-LV.yl)*2.6,-.3,.3)-LV.bob)*(1-Math.exp(-dt*18));
     /* 회전: 몸(방향+상체 비틀림)이 돌면 날개 끝이 늦게 따라옴 */const f=LV._o.set(0,0,1).applyQuaternion(LV.q),yaw=hero.rotation.y+Math.atan2(f.x,f.z);if(LV.yawL===null)LV.yawL=yaw;let d=yaw-LV.yawL;d=Math.atan2(Math.sin(d),Math.cos(d));LV.yawL+=d*(1-Math.exp(-dt*7));LV.tw+=(clamp(d*.7,-.5,.5)-LV.tw)*(1-Math.exp(-dt*14))}
-  if(dt>0){if(LV.pp){const s=Math.hypot(P.pos.x-LV.pp.x,P.pos.z-LV.pp.z)/dt;LV.spd+=(s-LV.spd)*(1-Math.exp(-dt*10))}LV.pp={x:P.pos.x,z:P.pos.z};
+  if(dt>0&&!iv){if(LV.pp){const s=Math.hypot(P.pos.x-LV.pp.x,P.pos.z-LV.pp.z)/dt;LV.spd+=(s-LV.spd)*(1-Math.exp(-dt*10))}LV.pp={x:P.pos.x,z:P.pos.z};
     LV.bk+=(Math.min(1,LV.spd/5)-LV.bk)*(1-Math.exp(-dt*5));LV.T+=dt}
-  hero.updateMatrixWorld(true);g.userData.update(LV.T,{back:LV.bk*.4,fold:(LV.fd=(LV.fd||0)+((P.mv?1:LV.bk*.6)-(LV.fd||0))*(dt>0?1-Math.exp(-dt*7):0)),/* v526 멈출 때 접힘이 한 번에 풀리지 않게 */mv:LV.bk,bob:LV.bob,tw:LV.tw,dt});
-  if(dt>0){g.userData.trailTick(dt,LV.T,LV.spd,camera.position);
+  hero.updateMatrixWorld(true);g.userData.update(LV.T,{back:LV.bk*.4,fold:(LV.fd=(LV.fd||0)+((iv?0:P.mv?1:LV.bk*.6)-(LV.fd||0))*(dt>0?1-Math.exp(-dt*7):0)),/* v526 멈출 때 접힘이 한 번에 풀리지 않게 */mv:LV.bk,bob:LV.bob,tw:LV.tw,dt:iv?0:dt});
+  if(dt>0&&!iv){g.userData.trailTick(dt,LV.T,LV.spd,camera.position);
     const E=WC.ek;/* v1027: 날개마다 뿌리는 알갱이(수정 날개 = 반짝이 별) */LV.ec=Math.min(20,LV.ec+dt*(E?E.rate+E.rmv*LV.bk:26+40*LV.bk)*QM());while(LV.ec>=1){LV.ec--;const p=g.userData.pt(Math.random()<.5?0:1,Math.floor(Math.random()*7),rnd(.2,.95),Math.random());if(!p)continue;v.set(p[0],p[1],p[2]);g.localToWorld(v);
       if(E)emit(PADD,{x:v.x,y:v.y,z:v.z,vy:rnd(...E.vy),life:rnd(...E.life),s0:E.s0,s1:E.s1,c0:E.c0,c1:E.c1,a:1,tex:E.tex});else emit(PADD,{x:v.x,y:v.y,z:v.z,vy:rnd(1.2,3),life:rnd(.6,1.2),s0:.3,s1:.04,c0:0xffc050,c1:0x901c00,a:1,tex:1})}}}
 /*>WING*/
@@ -9181,7 +9182,7 @@ const sealGeo=new THREE.CylinderGeometry(.4,.4,.14,6),sealMat=new THREE.MeshStan
 /* v1399: 성역의 인장·천공석·고유 장비는 날아오지 않고 바닥에 라벨로 남음 — 가까이 가야 습득 */
 let UQ_ORG='#bd3f00';/* 고유 장비 라벨·기둥 색 */const GL_K={seal:1,uq:1,jw:1,rr:1},glMap=new Map(),glV=new THREE.Vector3();
 function glMake(p,txt,col,cls){const el=document.createElement('div');el.className='gdrop'+(cls?' '+cls:'');el.style.setProperty('--gc',col);el.textContent=txt;el.hidden=true;document.body.appendChild(el);glMap.set(p,el);p.lab=el}
-function glUpd(){BEAM_T.value=performance.now()/1000;const live=new Set();for(const p of pickups){if(!p.lab)continue;live.add(p);const el=p.lab;glV.set(p.m.position.x,1.7,p.m.position.z).project(camera);const off=v=>v.z>1||Math.abs(v.x)>1.15||Math.abs(v.y)>1.15||inTown||cinePause;if(off(glV)){el.hidden=true;continue}el.hidden=false;el.style.transform=`translate(${(glV.x+1)/2*innerWidth}px,${(1-glV.y)/2*innerHeight}px) translate(-50%,-100%)`}
+function glUpd(){BEAM_T.value=performance.now()/1000;const live=new Set();for(const p of pickups){if(!p.lab)continue;live.add(p);const el=p.lab;glV.set(p.m.position.x,1.7,p.m.position.z).project(camera);const off=v=>v.z>1||Math.abs(v.x)>1.15||Math.abs(v.y)>1.15||inTown||cinePause||invOpen/* v1698: 장비창이 열려 있으면 바닥 드랍 표시 숨김 */;if(off(glV)){el.hidden=true;continue}el.hidden=false;el.style.transform=`translate(${(glV.x+1)/2*innerWidth}px,${(1-glV.y)/2*innerHeight}px) translate(-50%,-100%)`}
   for(const [p,el] of glMap)if(!live.has(p)){el.remove();glMap.delete(p)}}
 let DKQ=0;/* v1526: 죽어서 못 먹은 드랍을 다시 놓을 때는 소리·알림·집계 없이 */
 function dropSeal(p,n){if(!DKQ&&curFull('seal'))return;if(!DKQ){SFX.pd('loot_seal');/* v1512: 습득음은 드랍되는 순간 */if(BRK)BRK.acc.s+=n}const q=scatter(p),g=new THREE.Group(),inn=new THREE.Group();inn.position.y=.45;inn.scale.setScalar(1.6);inn.rotation.x=-.35;g.add(inn);
@@ -11820,7 +11821,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1697';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1698';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
