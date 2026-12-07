@@ -11413,7 +11413,9 @@ function totemPlace(x,z,st,base,face){TTM=TTM.filter(f=>fx.includes(f));while(TT
   fx.push(f);TTM.push(f);const c={x,z};groundFx(c,shockTex,0x58d8c0,.5,2.6,.4,.6,true,.07);flash(c,0x58d8c0,1.6);shake=Math.max(shake,.12);
   spray(PADD,c,10,{sp:[3,8],up:[1,3],y:[.1,.4],life:[.3,.6],s0:[.3,.5],s1:[.05,.1],c0:0xffd890,c1:0x987040,a:.45,drag:2,rv:1,tex:0,r0:.6})}
 function totemCast(st,base){const tg=aim(14);P.swing=.15;poseStart('pillar',.5,{pre:P.castPre});const f=P.face,sn=Math.sin(f),cs=Math.cos(f),n=st.place,/* v1751: PC는 마우스 커서 자리(최대 8m), 모바일은 가장 가까운 적 자리(최대 8m, 적이 없으면 8m) */D=pcMode?Math.min(TT_RANGE,Math.max(1.5,Math.hypot(mouseW.x-P.pos.x,mouseW.z-P.pos.z))):tg?Math.min(TT_RANGE,Math.max(1.5,Math.hypot(tg.pos.x-P.pos.x,tg.pos.z-P.pos.z))):TT_RANGE;
-  for(let i=0;i<n;i++){const o=(i-(n-1)/2)*2.6,x=P.pos.x+sn*D+cs*o,z=P.pos.z+cs*D-sn*o;const go=()=>{if(P.hp<=0||!S)return;totemPlace(x,z,st,base,f)};i?later(i*.08,go):go()}}
+  for(let i=0;i<n;i++){const o=(i-(n-1)/2)*2.6,x=P.pos.x+sn*D+cs*o,z=P.pos.z+cs*D-sn*o;const go=()=>{if(P.hp<=0||!S)return;/* v1757: 같은 자리에 계속 겹치지 않게 목표 자리 근처 2.6m 안에서 무작위(다른 토템과 1.6m 이상 띄움) */
+      let tx=x,tz=z;for(let k=0;k<8;k++){const a=Math.random()*6.283,d=2.6*Math.sqrt(Math.random()),qx=x+Math.sin(a)*d,qz=z+Math.cos(a)*d;tx=qx;tz=qz;if(!TTM.some(o=>Math.hypot(o.x-qx,o.z-qz)<1.6))break}
+      totemPlace(tx,tz,st,base,f)};i?later(i*.08,go):go()}}
 function shadowDance(st,base){const sub=cuOn('rogue2')/* v1684: 고유 아이템 낀 동안은 기본 분신 이펙트를 줄여 아이템 효과가 잘 보이게 */,n=st.hits,gap=st.step||.18,T=.16+n*gap+.25;
   const e=shadowPick(P.pos,null,st.rng);if(!e){P.shU=0;return}
   P.shU=time+.5;P.shT0=time/* v1497: 점멸 후 0.5초 이동 잠금 — 그동안만 피해 감소(무적 아님). 다음 발동은 쿨타임만 되면 가능 */;P.mv=null;P.swing=T;SFX.p('whirl');
@@ -11885,7 +11887,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1756';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1757';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
