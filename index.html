@@ -6825,6 +6825,35 @@ function skKnee(m,k){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.
 const MODEL_VER='m3';
 /* v1737: 슬롯 캐릭터가 입은 스킨 파일(5~12MB)을 타이틀·슬롯 화면에 있는 동안 미리 받아 둠 — "플레이"를 누를 때는 이미 받아져 있어 로딩이 짧아짐(받기만 하고 GPU 메모리는 안 씀) */
 const SKPF={};function skPrefetch(){try{const seen=[];for(let i=0;i<SLOTS&&seen.length<2;i++){const d=readSlot(i);if(!d||!d.cls||!d.blook||!BLOOKS[d.blook]||!SKC[d.cls])continue;const C=Object.assign({},BLOOKS[d.blook],(BLOOKS[d.blook].per||{})[d.cls]),f=C.file;if(!f||seen.includes(f))continue;seen.push(f);if(SKPF[f])continue;const o=SKPF[f]={pg:0,done:0,err:0,url:null,cbs:[]},x=new XMLHttpRequest(),fin=()=>{o.done=1;const L=o.cbs;o.cbs=[];L.forEach(c=>{try{c()}catch(e){}});if(!Object.values(SKPF).some(q=>!q.done))skwResume()};skwHold=1;/* 스킨을 받는 동안은 다른 직업 모델 미리 받기를 멈춰 속도를 나눠 쓰지 않게 */x.open('GET',f+'?'+MODEL_VER);x.responseType='blob';x.onprogress=e=>{o.pg=e.total>0?e.loaded/e.total:Math.min(.95,e.loaded/12e6)};x.onload=()=>{if(x.status===200&&x.response){try{o.url=URL.createObjectURL(x.response);o.pg=1}catch(e){o.err=1}}else o.err=1;fin()};x.onerror=()=>{o.err=1;fin()};x.send()}}catch(e){}}
+/* v1738: 사제 — 책을 손에서 놓고 몸 옆에 띄움 · 맨손 대기·달리기.
+   대기·달리기·걷기 = 원래 동작에서 오른팔을 왼팔의 거울 동작으로 반 박자 어긋나게(달리기는 팔이 서로 엇갈려 흔들림) · 피격 = 같은 박자 거울 · 나머지 동작은 오른손 손가락만 왼손 거울로(책 쥔 손가락 풀기). 기본 사제·사제용 외형 파일 모두 같은 방식 */
+
+function prUnarm(K,g,r,sw){
+  const s0=r.scale.x;r.scale.setScalar(1);r.updateMatrixWorld(true);let sk=null;r.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){r.scale.setScalar(s0);return}
+  const bones=sk.skeleton.bones,idx={},Q=()=>new THREE.Quaternion(),v=new THREE.Vector3(),s=new THREE.Vector3();bones.forEach((b,i)=>idx[b.name]=i);
+  const B0=bones.map((b,i)=>{const m=sk.skeleton.boneInverses[i].clone().invert(),q=Q(),p=new THREE.Vector3();m.decompose(p,q,s);return {q,p}});
+  const par=bones.map(b=>b.parent&&b.parent.isBone&&idx[b.parent.name]!==undefined?idx[b.parent.name]:-1),pw=bones.map(b=>b.parent?b.parent.getWorldQuaternion(Q()):Q());
+  const dep=i=>par[i]<0?0:1+dep(par[i]),ord=bones.map((b,i)=>i).sort((a,b)=>dep(a)-dep(b));
+  const rest=bones.map(b=>[b.position.clone(),b.quaternion.clone()]),reset=()=>bones.forEach((b,i)=>{b.position.copy(rest[i][0]);b.quaternion.copy(rest[i][1])});
+  const mx=new THREE.AnimationMixer(r);
+  const samp=c=>{reset();const a=mx.clipAction(c);a.play();a.setEffectiveWeight(1);const n=Math.max(2,Math.round(c.duration*30)+1),T=new Float32Array(n),G=[];
+    for(let f=0;f<n;f++){T[f]=c.duration*f/(n-1);a.time=T[f];mx.update(0);r.updateMatrixWorld(true);G.push(bones.map(b=>b.getWorldQuaternion(Q())))}a.stop();mx.uncacheAction(c);return {T,G,n}};
+  const loc=(Gn,i)=>(par[i]>=0?Gn[par[i]]:pw[i]).clone().invert().multiply(Gn[i]);
+  const put=(c,map)=>{const nm=new Set(Object.keys(map).map(i=>bones[+i].name+'.quaternion'));c.tracks=c.tracks.filter(t=>!nm.has(t.name));for(const i in map)c.tracks.push(new THREE.QuaternionKeyframeTrack(bones[+i].name+'.quaternion',map[i].T,map[i].v))};
+  /* 오른쪽 뼈 = 왼쪽 짝의 세계 회전 차이를 좌우 거울(x 평면)로 */
+  const mirror=(c,re,off)=>{const S=samp(c),R=ord.filter(i=>re.test(bones[i].name)&&idx[bones[i].name.replace('Right','Left')]!==undefined),map={};if(!R.length)return;for(const i of R)map[i]={T:S.T,v:new Float32Array(S.n*4)};
+    for(let f=0;f<S.n;f++){const fo=off?(f+Math.round((S.n-1)/2))%(S.n-1):f,Gn=S.G[f].slice();
+      for(const i of R){const l=idx[bones[i].name.replace('Right','Left')],d=S.G[fo][l].clone().multiply(B0[l].q.clone().invert());d.set(d.x,-d.y,-d.z,d.w);Gn[i]=d.multiply(B0[i].q);map[i].v.set(loc(Gn,i).toArray(),f*4)}}
+    put(c,map)};
+  /* 책 자리: 원래 대기 자세(1초)에서 손에 든 책의 몸 기준 자리 → 몸에 붙임(조금 위·바깥) */
+  const ci=g.animations.find(a=>a.name==='idle');
+  if(ci){reset();const a=mx.clipAction(ci);a.play();a.setEffectiveWeight(1);a.time=1;mx.update(0);r.updateMatrixWorld(true);r.attach(sw);a.stop();mx.uncacheAction(ci);
+    sw.position.set(Math.sign(sw.position.x||-1)*.36,1.12,.06);K.bk={p:sw.position.clone(),q:sw.quaternion.clone(),t:0}}
+  for(const c of g.animations){const arm=/Right(Shoulder|Arm|ForeArm|Hand)/;if(c.name==='idle'||c.name==='run'||c.name==='walk')mirror(c,arm,1);else if(c.name==='hit')mirror(c,arm,0);else mirror(c,/RightHand./,0)}
+  reset();r.scale.setScalar(s0);r.updateMatrixWorld(true)}
+/* 떠 있는 책: 천천히 오르내리고 살짝 흔들림 */
+const _bkQ=new THREE.Quaternion(),_bkE=new THREE.Euler();
+function prBook(K,dt){const B=K.bk,sw=K.sw;if(!B||!sw||sw.parent!==K.root)return;B.t+=dt;sw.position.copy(B.p);sw.position.y+=.035*Math.sin(B.t*2.1);sw.quaternion.copy(B.q).premultiply(_bkQ.setFromEuler(_bkE.set(.05*Math.sin(B.t*1.3),.08*Math.sin(B.t*.9),.04*Math.sin(B.t*1.7))))}
 function skwLoad(cls='warrior',base){const K=base?skBaseK(cls):skMk(cls),C=K.C;if(K.st||!THREE.GLTFLoader){if(!THREE.GLTFLoader)K.st=3;return}K.st=1;K.pg=0;K.try=K.try||0;
   const pf=base?null:SKPF[C.file];if(pf&&!pf.done&&!K.try){K.pgf=pf;pf.cbs.push(()=>{K.st=0;skwLoad(cls)});return}/* 미리 받는 중이면 끝나길 기다렸다가 이어서 */
   const pu=pf&&pf.url&&!K.try?pf.url:null;
@@ -6840,7 +6869,7 @@ function skwLoad(cls='warrior',base){const K=base?skBaseK(cls):skMk(cls),C=K.C;i
     if(sw&&!sw.parent.isBone&&C.wp.test(sw.parent.name))sw=sw.parent;/* v338: 지팡이가 몸통+보석 두 메시로 나뉘면 묶음(Group)을 지팡이로 */if(sw&&C.swT){/* v1108: 압축(양자화)된 무기 노드는 노드 행렬에 보정값이 섞여 있음 → 원래 자리(swT)의 빈 묶음을 손에 두고 무기를 그 아래로(보정값만 남김). swG = 쥐는 자리(주먹 안) */
        sw.updateMatrix();const T=C.swT,M0=new THREE.Matrix4().compose(new THREE.Vector3(...T[0]),new THREE.Quaternion(...T[1]),new THREE.Vector3(...(T[2]||[1,1,1]))),D=M0.clone().invert().multiply(sw.matrix),w=new THREE.Group();
        w.name=sw.name;sw.name+='_q';sw.parent.add(w);M0.decompose(w.position,w.quaternion,w.scale);if(C.swG)w.position.set(...C.swG);w.add(sw);D.decompose(sw.position,sw.quaternion,sw.scale);sw=w}
-     K.sw=sw;if(C.noW&&sw)sw.visible=false;/* v970: 사제 지팡이 숨김(마법서 모델링 전까지) */
+     K.sw=sw;if(C.noW&&sw)sw.visible=false;if(C.book&&sw)prUnarm(K,g,r,sw);/* v970: 사제 지팡이 숨김(마법서 모델링 전까지) */
     if(K.swM&&K.swM.emissiveMap){/* v332: 무기 등급 빛 — 무기 전체가 은은하게(균열·수정은 더 밝게) */const em=K.swM.emissiveMap,im=em.image;K.swCrack=em;
       try{const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const g2=cv.getContext('2d');g2.drawImage(im,0,0);g2.globalCompositeOperation='lighten';g2.fillStyle=`rgb(${C.lift},${C.lift},${C.lift})`;g2.fillRect(0,0,cv.width,cv.height);
         const t=new THREE.CanvasTexture(cv);t.flipY=em.flipY;t.encoding=em.encoding;K.swLift=t}catch(e){}}
@@ -7433,7 +7462,7 @@ function skwTick(dt){const u=hero&&hero.userData,K=skOf(hero);if(u&&u.sk&&K&&K.s
   K.fadeT=Math.max(0,K.fadeT-dt);const f=K.fade>0?K.fadeT/K.fade:0;
   for(const k in A){const a=A[k],w=k===K.cur?1-(K.prev&&K.prev!==k?f:0):(k===K.prev?f:0);a.setEffectiveWeight(w);if(w>0)a.time=K.tm[k]||0}
   if(mage)skmPre(K);K.mx.update(0);if(K.flG)flArm(K);if(mage){K.ftW=(K.ftW||0)+((st==='idle'&&!ASHC.lie?1:0)-(K.ftW||0))*(1-Math.exp(-dt*8));if(ASHC.lie)K.ftW=0;skFootFix(K,K.ftW)}
-  if(arc)skaBow(K,bkB?'back':/* v805: 마을에서는 서 있을 때·달릴 때 모두 활을 등에 */(st==='shot'||st==='sky'||st==='roll'||st==='die')?'aim':'carry',dt);
+  if(K.C.book)prBook(K,invOpen&&IVS.on?0:dt);if(arc)skaBow(K,bkB?'back':/* v805: 마을에서는 서 있을 때·달릴 때 모두 활을 등에 */(st==='shot'||st==='sky'||st==='roll'||st==='die')?'aim':'carry',dt);
   if(mage&&!K.C.book){const free=st==='roll'||st==='hit'||st==='die'||!!ASHC.lie;/* v621: 쓰러진 동안은 지팡이를 하늘로 세우지 않고 손에 쥔 그대로 */skmStaff(K,aim,dt,free?0:st==='run'?45:aim>0?80:70,!free&&st!=='run',free?0:st==='run'?70:110)}
   if(K.flG)flTick(K,dt);
   /* 무기 끝: 기존 이펙트가 쓰는 u.weaponTip을 새 무기 끝 위치로 */
@@ -11901,7 +11930,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1761';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1762';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
