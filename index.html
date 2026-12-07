@@ -2606,7 +2606,7 @@ const NSF={whirl:.948,quake:.981,volley:.944,rain:.853,boom:1.55,frost:1.371,cha
   nsSkillK=id=>nsSkillK0(id)*(NSF[id]||1),nsBossK=()=>{const id=typeof S!=='undefined'&&S&&S.cls?C().skills[0]:null;if(!id||!NS())return 1;const k1=(NSBK[id]||1)/(NS_SKM[id]||1),k0=NSBK0[id]||k1,gs=gems2For(id);let a=0,b=0;for(const g of gs){a+=Math.min(g2(g),g2Max(g));b+=g2Max(g)}const pr=b?a/b:1;return Math.exp(Math.log(k0)+(Math.log(k1)-Math.log(k0))*pr)};/* v826: 보스 피해 계수를 추가 강화 진행도에 따라 — 0단계(스토리·엔드게임 초반) NSBK0 → 모두 찍으면 NSBK (로그 보간) */
 /* 공격·시전 속도 / 쿨타임 */
 const nsAct=h=>1.0*h/(1+gear().aspd/100);
-const nsCd=(u,h)=>(Math.max(.03,u*Math.exp(-gear().cdr/358)))/(uqOn('storm')?1.8:1)*(1-.03*bloodN());/* v968: 혈조의 인장 쿨타임 감소 스택당 3% */ /* v1384: 쿨타임 바닥(0.15초) 제거 — 쿨감이 쌓이는 만큼 계속 줄어듦(0.03초는 0 나눗셈 방지용 안전값). 공격 속도 기준 nsAct는 그대로 */
+const nsCd=(u,h)=>(Math.max(.03,u*Math.exp(-gear().cdr/358)))/(uqOn('storm')?1.8:1)*(1-.03*bloodN())*(auraOn('haste')?1-.04*auraLe('haste'):1);/* v1754: 가속의 오라 — 공격·시전 속도와 같은 수치만큼 쿨타임도 감소 *//* v968: 혈조의 인장 쿨타임 감소 스택당 3% */ /* v1384: 쿨타임 바닥(0.15초) 제거 — 쿨감이 쌓이는 만큼 계속 줄어듦(0.03초는 0 나눗셈 방지용 안전값). 공격 속도 기준 nsAct는 그대로 */
 /* 획득량 옵션 */
 /* v936: 고유 장비 — 하나만 장착(S.uniq). 테스트 캐릭터는 장비 창 고유 칸을 눌러 고름 */
 const UNQ={gale:{n:'질풍의 장화',ic:'u_gale',d:'이동 속도 +100%',c:'#f0e6c8'},
@@ -2655,7 +2655,7 @@ const NAURA={
   eva:{n:'회피의 오라',r:50,c:'#7fe07a',d:L=>`회피력 ×${(1+.03*L).toFixed(2)} 증폭 (장비 % 옵션과 따로 곱함)`},
   es:{n:'보호막의 오라',r:50,c:'#6aa8ff',d:L=>`에너지 쉴드 ×${(1+.03*L).toFixed(2)} 증폭 (장비 % 옵션과 따로 곱함)`},
   crit:{n:'치명타의 오라',r:50,c:'#ff8a6a',d:L=>`치명타 확률 합계·치명타 데미지 합계 +${auraCritAdd(L)}%`},
-  haste:{n:'가속의 오라',r:50,c:'#f0d040',d:L=>`${S&&bc(S.cls)==='mage'?'시전':'공격'} 속도 +${4*L}%`},
+  haste:{n:'가속의 오라',r:50,c:'#f0d040',d:L=>`${S&&bc(S.cls)==='mage'?'시전':'공격'} 속도 +${4*L}%\n쿨타임 -${4*L}%`},
   area:{n:'확장의 오라',r:25,c:'#c89aff',d:L=>`스킬 효과 범위 +${4*L}%`},/* v976: 마나 점유 25% · v979: 효과 범위 단계당 +7%→+4% (10단계 40%) */
   hreg:{n:'생명력 재생의 오라',r:35,c:'#ff7a6a',d:L=>`초당 최대 생명력의 ${auraRegenP(L).toFixed(2)}% 회복`},
   mreg:{n:'마나 재생의 오라',r:35,c:'#6aa8ff',d:L=>`초당 최대 마나의 ${auraRegenP(L).toFixed(2)}% 회복`},
@@ -11883,7 +11883,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1753';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1754';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
