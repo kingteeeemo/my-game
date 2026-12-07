@@ -2998,7 +2998,7 @@ function skillStats(id){
   if(b.kind==='chainl'){const c=cBnc(L('cbounce')),f=cFrk(L('cfork'));st.bn=c.n;st.bk=c.k;st.jr=c.jr;st.forks=f.n;st.csl=f.sl;const x=g2('cstorm'),o=g2('overl');st.cst=x?csSt(x):null;st.ovl=o?ovSt(o):null}
   if(b.kind==='wave'){const l=L('wlen'),e=L('wecho');st.len=wvLen(l);{const w=wvEcho(e);st.dmg*=(1+.05*l)*(1+.04*e)*(1+w.n*w.m)}st.wec={n:0,m:0};/* v648: 한 번 휘둘러 검기 하나 — 추가 검기 몫은 피해로 */const f=g2('wfan'),bu=g2('wburst');st.fan={n:1,m:1,sp:0};/* v645: 갈래 없음 — 하나의 파동 */st.burst=bu?wvBurst(bu):null;st.wk=wvProg(l,e,f);if(cuOn('musa3'))st.bloom={n:3,lo:1,hi:1,ring:8}/* v1401: 만개 일격 — 4번은 피해 ×.5, 5번째는 전방위 8갈래 ×4 검기(검기당 피해 불변) *//* v1265: 삼연매화 검집 */}
   if(b.kind==='blades'){const c=L('bcnt'),v=L('bvel');st.cnt=b.cnt+c+g2('bsplit');st.dmg*=1+.03*c;st.rng=(b.rng+.6*v)*1.3/* v1449: 사거리 ×1.3 */;st.spd=72*(1+.08*v)/* v1441: 비행 속도 +50%(48→72) — 사거리는 그대로(수명=사거리/속도) */;const t=g2('bteth');st.teth=t?bdTeth(t):null}
-  if(b.kind==='totem'){const c=L('tcnt'),w=L('tpow'),x=ttTwin(g2('ttwin'));st.tn=ttCnt(c)+x.cap;st.place=x.n;st.dur=b.dur;st.iv=Math.max(.1,b.iv*st.cd/CD_U);/* v1746: 충격파 간격도 다른 스킬처럼 쿨감·시전 속도(가속 강화 포함)를 받음 — 기본 1초 */st.r=b.r*(1+.03*w);st.dmg*=1+.03*w}/* v1697 */
+  if(b.kind==='totem'){const c=L('tcnt'),w=L('tpow'),x=ttTwin(g2('ttwin'));st.tn=ttCnt(c)+x.cap;st.place=x.n;st.dur=b.dur;st.iv=Math.max(.1,st.cd);/* v1750: 충격파 간격 = 이 스킬의 쿨타임(다른 일반 스킬과 같음: 기본 1.6초, 쿨감·가속 강화 적용) */st.r=b.r*(1+.03*w);st.dmg*=1+.03*w}/* v1697 */
   if(b.kind==='shadow'){const l=L('sdn'),r=L('srg');st.hits=b.hits+Math.floor(l/2);st.dmg*=1+.04*l;st.rng=b.rng;st.step=.18*(1-.03*r)/* v1496: 연출 원래 속도로(이동 잠금이 풀려 길어도 무방) */;const sp=g2('ssplash');st.spl=sp?shSpl(sp):null;const wb=g2('sweb');st.web=wb?shWeb(wb):null}
   if(b.kind==='boom'){const r=L('brad'),q=g2('bret');st.r=bmRad(r);st.dmg*=bmDmg(r);st.ember=null;st.multi=bmMulti(g2('bmulti'));st.bspd=bmSpd(L('bacc'));st.ret=q?retSt(q):null}/* v719: 잔불 삭제 · 가속 화살 1차(10단계) · 2차 회귀 화살 */
   if(b.kind==='smite'){const r=L('srad'),a=L('sarc'),f=g2('sfield'),t=g2('stwin');st.r=smRad(r);st.dmg*=smDmg(r);st.arc=a?smArc(a):null;st.fld=f?smField(f):null;st.stw=t?smTwin(t):null}/* v757: 전사 「심판의 검」 (v760 이름 변경: 옛 천뢰검) */
@@ -11391,7 +11391,7 @@ function shdPullEnd(cx,cz){const c={x:cx,z:cz};/* v1686 소용돌이 끝 대폭�
   for(let k=0;k<40;k++)streaks(c,1,{dir:k*.157,cone:.03,sp:[34,60],up:[0,.6],y:[.4,1.6],life:[.25,.45],w:.09,len:4,c0:shh(0xb898ff),c1:k%2?shh(0xff4ad0):shh(0x7a3aff),drag:2.5});
   spray(PADD,c,30,{sp:[16,34],up:[1,6],y:[.5,1.5],life:[.5,.9],s0:[.5,1],s1:[.1,.2],c0:shh(0xb898ff),c1:shh(0x7a3aff),a:.54,drag:2,rv:1,tex:0,r0:.5})}
 /* v1697 충격파 토템: 앞쪽 땅에 설치 → 지속 동안 iv초마다 중심으로 충격파(원형 범위 피해). 개수를 넘으면 가장 오래된 토템부터 사라짐 */
-let TTM=[],TT_G=null;
+let TTM=[],TT_G=null;const TT_RANGE=8;/* v1750: 토템 설치 거리(최대 사거리) 4→8m */
 function totemMesh(face){if(!TT_G)TT_G={base:new THREE.CylinderGeometry(.6,.78,.4,8),pole:new THREE.CylinderGeometry(.4,.52,1.7,8),blk:new THREE.BoxGeometry(.92,.36,.62),top:new THREE.ConeGeometry(.34,.7,6),ring:new THREE.TorusGeometry(.7,.06,6,20),eye:new THREE.BoxGeometry(.5,.12,.1)};
   const G=new THREE.Group(),lam=c=>new THREE.MeshLambertMaterial({color:c}),bas=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o});
   const add=(g,m,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(0,y,z||0);G.add(o);return o};
@@ -11410,7 +11410,7 @@ function totemPlace(x,z,st,base,face){TTM=TTM.filter(f=>fx.includes(f));while(TT
     f.pt-=dt;if(f.pt<=0&&k<1){f.pt+=st.iv;totemPulse(f)}}};
   fx.push(f);TTM.push(f);const c={x,z};groundFx(c,shockTex,0x58d8c0,.5,2.6,.4,.6,true,.07);flash(c,0x58d8c0,1.6);shake=Math.max(shake,.12);
   spray(PADD,c,10,{sp:[3,8],up:[1,3],y:[.1,.4],life:[.3,.6],s0:[.3,.5],s1:[.05,.1],c0:0xffd890,c1:0x987040,a:.45,drag:2,rv:1,tex:0,r0:.6})}
-function totemCast(st,base){aim(14);P.swing=.15;poseStart('pillar',.5,{pre:P.castPre});const f=P.face,sn=Math.sin(f),cs=Math.cos(f),n=st.place,D=4;
+function totemCast(st,base){aim(14);P.swing=.15;poseStart('pillar',.5,{pre:P.castPre});const f=P.face,sn=Math.sin(f),cs=Math.cos(f),n=st.place,D=TT_RANGE;
   for(let i=0;i<n;i++){const o=(i-(n-1)/2)*2.6,x=P.pos.x+sn*D+cs*o,z=P.pos.z+cs*D-sn*o;const go=()=>{if(P.hp<=0||!S)return;totemPlace(x,z,st,base,f)};i?later(i*.08,go):go()}}
 function shadowDance(st,base){const sub=cuOn('rogue2')/* v1684: 고유 아이템 낀 동안은 기본 분신 이펙트를 줄여 아이템 효과가 잘 보이게 */,n=st.hits,gap=st.step||.18,T=.16+n*gap+.25;
   const e=shadowPick(P.pos,null,st.rng);if(!e){P.shU=0;return}
@@ -11883,7 +11883,7 @@ document.addEventListener('input',e=>{if(nsKind==='xchg'&&e.target&&e.target.id=
 {const dev=()=>{try{return /dev/.test(location.hash)||localStorage.getItem('devOk')==='1'||(typeof S!=='undefined'&&S&&S.test)||(typeof CL!=='undefined'&&CL&&CL.id==='aaaaaa')}catch(e){return false}};
 addEventListener('contextmenu',e=>{if(dev())return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()},true);
 addEventListener('keydown',e=>{if(dev())return;const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key==='F12'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&k==='u')||(e.metaKey&&e.altKey&&'iju'.includes(k))){e.preventDefault();e.stopPropagation()}},true)}
-const APP_VER='v1749';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
+const APP_VER='v1750';const XIC='<svg class="xic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5 5 13.5l4 4M5 13.5h10a4 4 0 0 0 0-8h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';/* v594: 나가기 아이콘을 이모지 대신 SVG로 — 기기마다 파란 이모지 상자로 그려지던 문제 */try{const vt=document.getElementById('verTag');if(vt)vt.textContent=APP_VER}catch(e){}/* v158: 제목 화면 버전 표기 */
 /* v477: 새 버전 알림·강제 재시작 제거 — 플레이 중엔 끊기지 않고, 앱을 직접 껐다 켜면 새 버전 적용 */
 function releaseAll(){for(const k in input.held)input.held[k]=false;input.x=input.z=0;sp=null;knob.hidden=true;document.querySelectorAll('.act').forEach(b=>b.classList.remove('down'))}
 
