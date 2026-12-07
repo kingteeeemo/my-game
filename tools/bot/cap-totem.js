@@ -19,7 +19,7 @@ const rs=m=>require.resolve(m,{paths:[__dirname]});
   await p.evaluate(()=>{window.requestAnimationFrame=()=>0});
   await p.addScriptTag({content:fs.readFileSync(path.join(__dirname,'bot-page.js'),'utf8')});
   const info=await p.evaluate(async (pal,CUP)=>{try{
-    BOT.setup({cls:'totem',main:'totem',ch:7,lv:30,tier:5,enh:4,q:.5,skill:'good'});BOT.on=false;S.test=1;
+    BOT.setup({cls:'mage',main:'totem',ch:7,lv:30,tier:5,enh:4,q:.5,skill:'good'});BOT.on=false;S.test=1;
     {const st=document.createElement('style');st.textContent='.scrim,#cl{display:none!important}';document.head.appendChild(st);for(const e of document.querySelectorAll('.scrim'))e.hidden=true}
     for(const id of ['guide','notice','bossAsk','resume','title','slots','classSel','nick','cine'])if($(id))$(id).hidden=true;
     return {ok:1,cls:S.cls,sk:C().skills[0]}}catch(e){return {err:String(e.stack||e).slice(0,500)}}},pal,CUP);
